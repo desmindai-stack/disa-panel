@@ -607,6 +607,7 @@ async function loadPrices(){const need=[...new Set(C.filter(c=>c&&PRICE[c.n]===u
   try{for(let i=0;i<list.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:list.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
     for(const k of r.data||[]){const v=parseFloat(k.prices.usd||k.prices.usd_foil||k.prices.usd_etched);const val=isNaN(v)?null:v;PRICE[k.name]=val;PRICE[k.name.split(' // ')[0]]=val;got++}
     for(const nf of r.not_found||[])if(nf.name)PRICE[nf.name]=null}
+    if(got)render();
     for(const n of list.filter(n=>PRICE[n]==null).slice(0,20)){try{const q=await fetch('https://api.scryfall.com/cards/search?unique=prints&order=usd&dir=asc&q='+encodeURIComponent('!"'+n.split(' // ')[0]+'" usd>0')).then(r=>r.json());const k=(q.data||[])[0];if(k){const v=parseFloat(k.prices.usd);if(!isNaN(v)){PRICE[n]=v;got++}}}catch(e){}await new Promise(r=>setTimeout(r,120))}
     try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x&&x.rates&&x.rates.TRY)RATE=x.rates.TRY}catch(e){}
     if(got){PT=Date.now();try{localStorage.setItem('disa-price-v1',JSON.stringify({p:PRICE,r:RATE,t:PT}))}catch(e){}}}catch(e){}
