@@ -366,6 +366,32 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
  .seg2 small{font-size:12px}
 }
 </style>
+<style>
+/* plan tablosu: düzenli hizalama */
+.pl{width:100%;table-layout:fixed}
+.pl col.c1{width:40%}.pl col.c2{width:20%}.pl col.c3{width:20%}.pl col.c4{width:20%}
+.pl td{vertical-align:middle}
+.pc{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.pc img{width:44px;flex:none;border-radius:5px;cursor:zoom-in;box-shadow:0 2px 6px #0006}
+.pt{min-width:0;font-size:14px;line-height:1.35}.pt b{font-size:15px;overflow-wrap:anywhere}
+.pm{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.4}.pm s{opacity:.7}
+.pk{font-size:14px;line-height:1.4}
+.pl td.pa{display:table-cell}
+.pl .pa .ab{display:block;width:100%;margin:0 0 6px;min-height:38px;text-align:center}
+.pl .pa .ab:last-child{margin-bottom:0}
+.pl span.ab.in{display:block;text-align:center;padding:8px 6px}
+@media(max-width:640px){
+ .pl,.pl tbody{display:block}.pl colgroup{display:none}
+ .pl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:12px}
+ .pl td{display:block;padding:0}
+ .pl td:first-child,.pl td.pa{grid-column:1/-1}
+ .pl td[data-h]:not(:first-child)::before{content:attr(data-h);display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+ .pl td:nth-child(2)::before,.pl td:nth-child(3)::before{content:attr(data-h)}
+ .pl .pa{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+ .pl .pa .ab{margin:0}
+ .pc img{width:40px}
+}
+</style>
 <div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="zoom" id="zoom"><img id="zi" alt=""></div>
@@ -854,10 +880,15 @@ function plan(){
   $('pg').innerHTML=[['all',L('Tümü','All')+` (${rows.length})`],...groups.map(g=>[g,T(g)+' ('+rows.filter(r=>r[0]===g).length+')'])].map(([x,n])=>`<button data-pgf="${esc(x)}" class="${pgf===x?'on':''}">${esc(n)}</button>`).join('');
   const im=n=>IMG(n,'small')?`<img src="${IMG(n,'small')}" alt="" data-z="${esc(n)}">`:'';
   $('plan').innerHTML=groups.filter(g=>pgf==='all'||pgf===g).map(g=>{const rs=rows.filter(r=>r[0]===g);const tot=rs.reduce((x,r)=>x+(r[5]||0),0);
-   return `<h3 style="margin-top:20px">${esc(T(g))} <span class="note">· ${rs.length} ${L('değişim','swaps')} · ~${tot.toFixed(0)} $</span></h3><table class="pl"><thead><tr><th>Ekle</th><th>Bulamazsan</th><th>Çıkar</th><th></th></tr></thead><tbody>`+rs.map(r=>{const t=rowState(r);
-    return `<tr class="${t.main||t.alt||t.have?'done':''}"><td>${im(r[1])}<b>${esc(r[1])}</b>${r[7]?'<span class="gcb">GAME CHANGER</span>':''}<br><span class="note">${r[5]!=null?r[5].toFixed(2)+' $':'Reserved List'} · ${esc(T(r[4]))}</span><br><span class="trs ${r[6]?'':'no'}">${L('TR','Turkey')}: ${r[6]?esc(T(r[6])):L('Türkiye’de bulunamadı','not found')}</span></td>`+
-    `<td>${r[3]?`${im(r[3])}<b>${esc(r[3])}</b>`:`${L('Kalsın','Keep')}: <b>${esc(r[2])}</b> ${L('destede kalır','stays in the deck')}`}</td><td>${(()=>{const id=t.b>=0?t.b:t.b0,v=usd(C[id].n);return v!=null?`<span class="note pr">${L('değeri','value')} ${fU(v)}</span><br>`:''})()}${t.sub?(t.b>=0?`<s style="opacity:.6">${esc(r[2])}</s> <span class="note">${L('destende yok','not in deck')}</span><br>${im(C[t.b].n)}<b>${esc(C[t.b].n)}</b> <span class="bd x">${L('ÖNERİ','SUGGESTED')}</span>`:`<s style="opacity:.6">${esc(r[2])}</s><br><span class="note">${L('Destende yok; çıkaracak başka kart seç','Not in your deck; pick another card to cut')}</span>`):t.b!==t.b0&&(t.main||t.alt)?`${im(C[t.b].n)}${esc(C[t.b].n)}`:`${im(r[2])}${esc(r[2])}`}</td>`+
-    `<td>${t.have?`<span class="ab in" style="display:inline-block">${L('Zaten destende ✓','Already in deck ✓')}</span>`:`<button class="ab${t.main?' in':''}" data-pl="${t.a}:${t.b}:${t.f}:${t.b0}">${t.main?'Aldım ✓':'Aldım'}</button>${r[3]?` <button class="ab${t.alt?' in':''}" data-pl="${t.f}:${t.b}:${t.a}:${t.b0}">${t.alt?'Alternatif ✓':'Alternatifini aldım'}</button>`:''}`} <button class="ab dt" data-dt="${t.a}">Detay</button></td></tr>`}).join('')+'</tbody></table>'}).join('');
+   return `<h3 style="margin-top:20px">${esc(T(g))} <span class="note">· ${rs.length} ${L('değişim','swaps')} · ~${tot.toFixed(0)} $</span></h3><table class="pl"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>${L('Ekle','Add')}</th><th>${L('Bulamazsan','If not found')}</th><th>${L('Çıkar','Cut')}</th><th></th></tr></thead><tbody>`+rs.map(r=>{const t=rowState(r);
+    const pv=n=>{const v=usd(n);return v!=null?fU(v):''};
+    const cell=(n,meta,extra)=>`<div class="pc">${im(n)}<div class="pt"><b>${esc(n)}</b>${extra||''}${meta?`<div class="pm">${meta}</div>`:''}</div></div>`;
+    const addMeta=`${r[7]?'<span class="gcb">GAME CHANGER</span> ':''}<span class="pr">${usd(r[1])!=null?fU(usd(r[1])):(r[5]!=null?fU(r[5]):'Reserved List')}</span> · ${esc(T(r[4]))}<br><span class="trs ${r[6]?'':'no'}">${L('TR','Turkey')}: ${r[6]?esc(T(r[6])):L('Türkiye’de bulunamadı','not found')}</span>`;
+    const altH=r[3]?cell(r[3],pv(r[3])?`<span class="pr">${pv(r[3])}</span>`:''):`<div class="pk">${L('Kalsın','Keep')}: <b>${esc(r[2])}</b><br><span class="pm">${L('destede kalır','stays in the deck')}</span></div>`;
+    const cutN=t.sub?(t.b>=0?C[t.b].n:null):(t.b!==t.b0&&(t.main||t.alt)?C[t.b].n:r[2]);
+    const cutH=cutN?cell(cutN,pv(cutN)?`<span class="pr">${pv(cutN)}</span>`:'',t.sub?` <span class="bd x">${L('ÖNERİ','SUGGESTED')}</span>`:'')+(t.sub?`<div class="pm"><s>${esc(r[2])}</s> ${L('destende yok','not in deck')}</div>`:''):`<div class="pm"><s>${esc(r[2])}</s><br>${L('Destende yok; çıkaracak başka kart seç','Not in your deck; pick another card to cut')}</div>`;
+    const btn=t.have?`<span class="ab in">${L('Zaten destende ✓','Already in deck ✓')}</span>`:`<button class="ab${t.main?' in':''}" data-pl="${t.a}:${t.b}:${t.f}:${t.b0}">${t.main?'Aldım ✓':'Aldım'}</button>${r[3]?`<button class="ab${t.alt?' in':''}" data-pl="${t.f}:${t.b}:${t.a}:${t.b0}">${t.alt?'Alternatif ✓':'Alternatifini aldım'}</button>`:''}`;
+    return `<tr class="${t.main||t.alt||t.have?'done':''}"><td data-h="${L('Ekle','Add')}">${cell(r[1],addMeta)}</td><td data-h="${L('Bulamazsan','If not found')}">${altH}</td><td data-h="${L('Çıkar','Cut')}">${cutH}</td><td class="pa">${btn}<button class="ab dt" data-dt="${t.a}">Detay</button></td></tr>`}).join('')+'</tbody></table>'}).join('');
   $('outsH').textContent=L(`Çıkacak ${rows.length} kart`,`${rows.length} cards to cut`);$('outs').textContent=st.filter(t=>!t.have).map((t,i)=>t.b>=0?C[t.b].n:'?').join(' · ');
 }
 
