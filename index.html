@@ -155,6 +155,7 @@ section{padding:28px 0}
 .card .ab{min-height:38px;font-size:14px;margin-top:4px}
 .dt{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
 .card .dt{display:block;width:100%;margin-bottom:6px}
+.qtys{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:4px 0}.qtys b{min-width:24px;text-align:center;font-size:18px;color:var(--gold)}.qtys .ab{margin:0;min-width:40px}
 .ab.in{background:var(--grn);color:#fff;border-color:var(--grn)}
 #cres div{background:var(--bg);border-color:var(--line)}#cres button{background:var(--pan);color:var(--ink);border-color:var(--line)}#cres span{color:var(--ink)}
 .bd.x{background:#6b5fb5}.bd.u{background:#b0682a}
@@ -172,7 +173,7 @@ section{padding:28px 0}
 </style>
 <section class="guide" id="rehber"><div class="w">
   <h2>Kart rehberi</h2>
-  <p style="margin:-4px 0 10px"><b>Destem</b> sekmesinde yalnızca destendeki kartlar var. <b>Aday kartlar</b> yükseltme planındaki ve alternatif kartlar; destende değiller, o yüzden “Desteye ekle” yazıyor. <b>Her kartta turuncu Detay düğmesi:</b> kartın nasıl ve ne zaman oynanacağı, Disa ile uyumu, en iyi ortakları ve kural tuzakları. Commander tek kopya (singleton) oynanır: temel araziler dışında her karttan yalnız 1 tane. Kartın altındaki düğmeyle destede olup olmadığını işaretle; deste sayısı üstte görünür. Hazır liste: <button data-pre="eski" class="ab">Orijinal precon</button> <button data-pre="A" class="ab">Bütçe 20</button> <button data-pre="C" class="ab">Sınırsız 20</button> <button data-pre="B" class="ab">Sınırsız tam (54)</button> <button data-pre="K" class="ab">+ Koruma paketi</button></p>
+  <p style="margin:-4px 0 10px"><b>Destem</b> sekmesinde yalnızca destendeki kartlar var. <b>Aday kartlar</b> yükseltme planındaki ve alternatif kartlar; destende değiller, o yüzden “Desteye ekle” yazıyor. <b>Her kartta turuncu Detay düğmesi:</b> kartın nasıl ve ne zaman oynanacağı, Disa ile uyumu, en iyi ortakları ve kural tuzakları. Commander tek kopya (singleton) oynanır: temel araziler dışında her karttan yalnız 1 tane. Kartın altındaki düğmeyle destede olup olmadığını işaretle; deste sayısı üstte görünür. <button data-bos="1" class="ab dt" style="display:inline-block;width:auto">Sıfırdan işaretle (hepsini destede yok yap)</button><br>Hazır liste: <button data-pre="eski" class="ab">Orijinal precon</button> <button data-pre="A" class="ab">Bütçe 20</button> <button data-pre="C" class="ab">Sınırsız 20</button> <button data-pre="B" class="ab">Sınırsız tam (54)</button> <button data-pre="K" class="ab">+ Koruma paketi</button></p>
   <div class="add" style="grid-template-columns:minmax(0,1fr)"><input id="cq" placeholder="Listede olmayan kart ekle (İngilizce adı): ör. Spider Spawning" autocomplete="off"></div>
   <div class="res" id="cres" style="margin-bottom:10px"></div>
   <input id="gq" placeholder="Rehberde ara (İngilizce isim veya Türkçe kelime)">
@@ -537,7 +538,7 @@ const IMG=(n,z)=>{if(IP[n])return 'https://cards.scryfall.io/'+(z||'normal')+'/f
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pips=s=>esc(s).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="p p${x==='B/G'?'H':/^[BRG]$/.test(x)?x:'N'}">${x==='B/G'?'':x}</span>`);
 const $=id=>document.getElementById(id);
-const blank=()=>({lang:'tr',deck:{},custom:[],mode:'yeni',z:{h:[],b:[],g:[],e:[{u:1,id:0}]},life:40,tax:0,tok:0,tre:0,man:[],mcre:0,mland:0,uid:2,log:[]});
+const blank=()=>({lang:'tr',qty:{},deck:{},custom:[],mode:'yeni',z:{h:[],b:[],g:[],e:[{u:1,id:0}]},life:40,tax:0,tok:0,tre:0,man:[],mcre:0,mland:0,uid:2,log:[]});
 let S=blank(),hist=[],filt='in';
 try{const v=JSON.parse(localStorage.getItem('disa-panel-v1'));if(v&&v.z)S=Object.assign(blank(),v)}catch(e){}
 const addC=(o,i)=>{C[1000+i]=Object.assign({id:1000+i,q:1,st:'u',tg:o.t.includes('L')?'a':(o.t.includes('g')?'g':''),tip:'Senin eklediğin kart. Türkçe özet için bana adını yazman yeterli.'},o)};
@@ -556,8 +557,10 @@ async function loadEN(){
 const TX=c=>{let t=c.s;if(S.lang==='en')t=c.st==='u'?c.s.replace('(İngilizce) ',''):(EN[c.n]||'Loading English text… (needs internet)');return pips(t).replace(/\n/g,'<br>')};
 const defIn=c=>c.st==='u'||c.st==='k';
 if(!S.v3){S.deck={};S.v3=1}
-const inDeck=c=>c.id===0||(S.deck[c.id]!==undefined?!!S.deck[c.id]:defIn(c));
-const deckN=()=>C.reduce((a,c)=>a+(inDeck(c)?c.q:0),0);
+const isBasic=c=>c&&['Forest','Mountain','Swamp'].includes(c.n);
+const qty=c=>{S.qty=S.qty||{};return S.qty[c.id]!==undefined?S.qty[c.id]:(S.deck[c.id]===0?0:c.q)};
+const inDeck=c=>c.id===0||(isBasic(c)?qty(c)>0:(S.deck[c.id]!==undefined?!!S.deck[c.id]:defIn(c)));
+const deckN=()=>C.reduce((a,c)=>a+(inDeck(c)?(isBasic(c)?qty(c):c.q):0),0);
 const isPerm=c=>!/[IS]/.test(c.t);
 const isCre=c=>/[Cx]/.test(c.t);
 const onBf=n=>S.z.b.some(x=>C[x.id].n===n);
@@ -600,7 +603,7 @@ function move(u,to,why,ns){
 function addFrom(id,to){
   snap();const inst={u:S.uid++,id};S.z.h.push(inst);move(inst.u,to,to==='g'?'mill':'',true);
 }
-function libCount(c){if(!inDeck(c))return 0;let n=c.q;for(const k in S.z)n-=S.z[k].filter(x=>x.id===c.id).length;return n}
+function libCount(c){if(!inDeck(c))return 0;let n=isBasic(c)?qty(c):c.q;for(const k in S.z)n-=S.z[k].filter(x=>x.id===c.id).length;return n}
 function chip(x,s){const c=C[x.id],p=S.z.b.includes(x)&&GF[c.n]?pt(c,s):null;const im=IMG(c.n,'small');return `<button class="chip${isG(c)&&isPerm(c)?' g':''}${c.id===0?' cmd':''}" data-u="${x.u}" aria-label="${esc(c.n)}">${im?`<img src="${im}" alt="" loading="lazy">`:''}<span class="nm">${esc(c.n)}</span>${p?` <i>${p[0]}/${p[1]}</i>`:''}</button>`}
 function render(){
   const s=stats();
@@ -657,7 +660,7 @@ function guide(){
     const ty=[...c.t].map(k=>TN[k]).filter(Boolean).join(' ')+(c.t.includes('g')?' — Lhurgoyf':'')+(c.t.includes('h')?' — Changeling':'');
     const pa=PL().find(r=>r[1]===c.n),pc=PL().find(r=>r[2]===c.n),pf=PL().find(r=>r[3]===c.n);const bd=pa?`<span class="bd">PLANDA EKLE · ${esc(pa[0])}</span>`:pc?'<span class="bd o">PLANDA ÇIKAR</span>':pf?`<span class="bd x">ALTERNATİF: ${esc(pf[1])}</span>`:c.st==='u'?'<span class="bd u">SENİN EKLEDİĞİN</span>':c.st==='x'?'<span class="bd x">ADAY</span>':'';const on=inDeck(c);const rt=DT[c.n]?`<span class="tip" style="color:var(--acc)">Disa uyumu ${'●'.repeat(DT[c.n].r)}${'○'.repeat(3-DT[c.n].r)}</span>`:'';
     const lc=libCount(c);
-    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
+    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${isBasic(c)?`<span class="qtys">Destede <button class="ab" data-qb="${c.id}:-1">−</button><b>${qty(c)}</b><button class="ab" data-qb="${c.id}:1">+</button> adet</span> `:c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
 }
 let ct;
 $('cq').addEventListener('input',()=>{clearTimeout(ct);const q=$('cq').value.trim();if(q.length<3){$('cres').innerHTML='';return}
@@ -701,7 +704,9 @@ document.addEventListener('click',e=>{
   else if(d.pk){S.pk=d.pk;pgf='all';render()}
   else if(d.pl){const[a,b,o]=d.pl.split(':').map(Number);applyRow(a,b,o);render()}
   else if(d.lg){S.lang=d.lg;render()}
-  else if(d.pre){if(b.dataset.ok){if(d.pre!=='K')S.deck={};if(PLS[d.pre]){S.pk=d.pre;PLS[d.pre].r.forEach(r=>{S.deck[ID(r[1])]=1;S.deck[ID(r[2])]=0})}delete b.dataset.ok;b.textContent={eski:'Orijinal precon',A:'Bütçe 20',C:'Sınırsız 20',B:'Sınırsız tam (54)',K:'+ Koruma paketi'}[d.pre];render()}else{b.dataset.ok=1;b.textContent='İşaretlerin sıfırlanır, tekrar dokun'}}
+  else if(d.qb){const[id,v]=d.qb.split(':').map(Number);S.qty=S.qty||{};S.qty[id]=Math.max(0,qty(C[id])+v);render()}
+  else if(d.bos){if(b.dataset.ok){S.deck={};C.forEach(c=>{if(c&&c.id)S.deck[c.id]=0});S.qty={};C.forEach(c=>{if(isBasic(c))S.qty[c.id]=0});filt='all';delete b.dataset.ok;b.textContent='Sıfırdan işaretle (hepsini destede yok yap)';render()}else{b.dataset.ok=1;b.textContent='Tüm işaretler silinir, emin misin? Tekrar dokun'}}
+  else if(d.pre){if(b.dataset.ok){if(d.pre!=='K'){S.deck={};S.qty={}}if(PLS[d.pre]){S.pk=d.pre;PLS[d.pre].r.forEach(r=>{S.deck[ID(r[1])]=1;S.deck[ID(r[2])]=0})}delete b.dataset.ok;b.textContent={eski:'Orijinal precon',A:'Bütçe 20',C:'Sınırsız 20',B:'Sınırsız tam (54)',K:'+ Koruma paketi'}[d.pre];render()}else{b.dataset.ok=1;b.textContent='İşaretlerin sıfırlanır, tekrar dokun'}}
   else if(d.d){const c=C[+d.d];S.deck[c.id]=inDeck(c)?0:1;render()}
   else if(d.rm){const id=+d.rm;for(const k in S.z)S.z[k]=S.z[k].filter(x=>x.id!==id);S.custom[id-1000]=null;delete C[id];delete S.deck[id];render()}
   else if(d.cn){addCustom(d.cn)}
