@@ -383,6 +383,9 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
 @media(max-width:1000px){
  .pl thead{display:none}
  .pl,.pl tbody{display:block}.pl colgroup{display:none}
+ .pl tr{background:var(--pan);border-radius:14px;margin-bottom:10px;box-shadow:var(--sh)}
+ .pl tr.done{background:light-dark(#e9f4e2,#142316)}
+ .pl td,.pl tr.done td{background:transparent!important;border-radius:0!important}
  .pl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:12px}
  .pl td{display:block;padding:0}
  .pl td:first-child,.pl td.pa{grid-column:1/-1}
