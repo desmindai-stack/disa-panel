@@ -155,7 +155,8 @@ section{padding:28px 0}
 .card .ab{min-height:38px;font-size:14px;margin-top:4px}
 .dt{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
 .card .dt{display:block;width:100%;margin-bottom:6px}
-.gsec{grid-column:1/-1;margin:14px 0 2px;padding:8px 12px;border-radius:10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gsec.in{background:#1d3a1f;color:#bfe8b0;border:1px solid #3c6a35}.gsec.out{background:#2a2320;color:#d9b9a0;border:1px solid #5a4535}.gsec small{font-size:13px;opacity:.8}
+.gsec{grid-column:1/-1;margin:14px 0 2px;padding:8px 12px;border-radius:10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gsec.in{background:#1d3a1f;color:#bfe8b0;border:1px solid #3c6a35}.gsec.out{background:#2a2320;color:#d9b9a0;border:1px solid #5a4535}.pr{color:var(--gold);font-weight:600}
+.gsec small{font-size:13px;opacity:.8}
 .qtys{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:4px 0}.qtys b{min-width:24px;text-align:center;font-size:18px;color:var(--gold)}.qtys .ab{margin:0;min-width:40px}
 .ab.in{background:var(--grn);color:#fff;border-color:var(--grn)}
 #cres div{background:var(--bg);border-color:var(--line)}#cres button{background:var(--pan);color:var(--ink);border-color:var(--line)}#cres span{color:var(--ink)}
@@ -175,6 +176,7 @@ section{padding:28px 0}
 <section class="guide" id="rehber"><div class="w">
   <h2>Kart rehberi</h2>
   <p style="margin:-4px 0 10px">Kartın altındaki düğmeyle destede olup olmadığını işaretle; sayı üstte görünür. Turuncu <b>Detay</b>: nasıl oynanır, Disa uyumu, kural tuzakları. Temel araziler dışında her karttan 1 tane.</p>
+  <p id="dval" class="tip" style="background:var(--pan);border-radius:12px;padding:10px 12px;margin:0 0 10px"></p>
   <div class="gtools"><button data-bos="1" class="ab dt">Sıfırdan işaretle</button><span class="pre"><span>Hazır liste:</span><button data-pre="eski" class="ab">Orijinal precon</button><button data-pre="A" class="ab">Bütçe 20</button><button data-pre="C" class="ab">Sınırsız 20</button><button data-pre="B" class="ab">Sınırsız tam (54)</button><button data-pre="K" class="ab">+ Koruma paketi</button><button data-pre="G" class="ab">+ Güç ve kombo paketi</button></span></div>
   <div class="add" style="grid-template-columns:minmax(0,1fr)"><input id="cq" placeholder="Yeni kart ekle (İngilizce adıyla)" autocomplete="off"></div>
   <div class="res" id="cres" style="margin-bottom:10px"></div>
@@ -593,6 +595,21 @@ const save=()=>{try{localStorage.setItem('disa-panel-v1',JSON.stringify(S))}catc
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
 let EN={};try{EN=JSON.parse(localStorage.getItem('disa-en-v1'))||{}}catch(e){}
 let enBusy=false,enFail=0;
+let PRICE={},RATE=51.3,PT=0,prBusy=false,prFail=0;try{const v=JSON.parse(localStorage.getItem('disa-price-v1'));if(v){PRICE=v.p||{};RATE=v.r||RATE;PT=v.t||0}}catch(e){}
+const usd=n=>{const v=PRICE[n];return typeof v==='number'?v:null};
+const fU=v=>v==null?'':(v<10?v.toFixed(2):v.toFixed(0))+' $';
+const fT=v=>Math.round(v*RATE).toLocaleString('tr-TR')+' TL';
+const cq=c=>isBasic(c)?qty(c):c.q;
+const deckVal=()=>C.reduce((a,c)=>a+(c&&inDeck(c)&&usd(c.n)!=null?usd(c.n)*cq(c):0),0);
+async function loadPrices(){const need=[...new Set(C.filter(c=>c&&PRICE[c.n]===undefined).map(c=>c.n))];
+  if(prBusy||Date.now()-prFail<60000||(!need.length&&Date.now()-PT<12*3600e3))return;prBusy=true;let got=0;
+  const list=need.length?need:[...new Set(C.filter(Boolean).map(c=>c.n))];
+  try{for(let i=0;i<list.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:list.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
+    for(const k of r.data||[]){const v=parseFloat(k.prices.usd||k.prices.usd_foil||k.prices.usd_etched);const val=isNaN(v)?null:v;PRICE[k.name]=val;PRICE[k.name.split(' // ')[0]]=val;got++}
+    for(const nf of r.not_found||[])if(nf.name)PRICE[nf.name]=null}
+    try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x&&x.rates&&x.rates.TRY)RATE=x.rates.TRY}catch(e){}
+    if(got){PT=Date.now();try{localStorage.setItem('disa-price-v1',JSON.stringify({p:PRICE,r:RATE,t:PT}))}catch(e){}}}catch(e){}
+  prBusy=false;if(got)render();else prFail=Date.now()}
 async function loadEN(){
   if(enBusy||Date.now()-enFail<30000)return;let got=0;const need=[...new Set(C.filter(c=>c&&c.st!=='u'&&!EN[c.n]).map(c=>c.n))];if(!need.length)return;enBusy=true;
   try{for(let i=0;i<need.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
@@ -654,7 +671,7 @@ function chip(x,s){const c=C[x.id],p=S.z.b.includes(x)&&GF[c.n]?pt(c,s):null;con
 function render(){
   const s=stats();
   $('life').textContent=S.life;$('taxT').textContent=`Disa: ${5+2*S.tax} mana`;document.documentElement.lang=S.lang;{const ci=$('cmdrImg');if(ci&&!ci.getAttribute('src')&&IMG('Disa the Restless'))ci.src=IMG('Disa the Restless');$('cmdrTax').textContent=`${5+2*S.tax} mana`}$('tok').textContent=S.tok;$('tre').textContent=S.tre;
-  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));if(S.lang==='en')loadEN();
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));if(S.lang==='en')loadEN();loadPrices();
   const dn=deckN();$('dk').textContent=L('Deste','Deck')+`: Disa + ${dn-1}/99`;$('dk').style.color=dn===100?'':'#ff9a7a';
   for(const [k,el] of [['h','zh'],['b','zb'],['g','zg'],['e','ze']]){$(el).innerHTML=S.z[k].length?S.z[k].map(x=>chip(x,s)).join(''):'<span class="empty">Boş</span>';$('n'+k).textContent=S.z[k].length}
   const lib=C.reduce((a,c)=>a+Math.max(0,libCount(c)),0);
@@ -703,13 +720,14 @@ function search(){
 function guide(){
   const q=$('gq').value.trim().toLowerCase();
   const nIn=C.filter(c=>c&&inDeck(c)).length,nOut=C.filter(c=>c&&!inDeck(c)).length;$('fl').innerHTML=FL.map(([k,n])=>`<button data-f="${k}" class="${filt===k?'on':''}">${T(n)}${k==='in'?' ('+deckN()+L(' kart)',' cards)'):k==='out'?' ('+nOut+')':''}</button>`).join('');
+  {const v=deckVal();$('dval').innerHTML=v?`<b>${L('Destenin değeri','Your deck’s value')}: ~${fU(v)} ≈ ${fT(v)}</b><br><span class="note">${L('Scryfall (TCGplayer) fiyatı; TL kur çevirisi, 1 $ = ','Scryfall (TCGplayer) price; TL converted at 1 $ = ')}${RATE.toFixed(2)} TL. ${L('Türkiye’deki mağaza fiyatları farklı olabilir.','Shop prices in Turkey can differ.')}</span>`:L('Fiyatlar yükleniyor (internet gerekir)…','Loading prices (needs internet)…')}
   const list=C.filter(c=>filt==='all'||(filt==='in'?inDeck(c):filt==='out'?!inDeck(c):c.tg.includes(filt))).filter(c=>!q||(c.n+' '+c.s+' '+c.tip+' '+(EN[c.n]||'')).toLowerCase().includes(q));
   const cardH=c=>{
     const ty=[...c.t].map(k=>(isEN()?TNE:TN)[k]).filter(Boolean).join(' ')+(c.t.includes('g')?' — Lhurgoyf':'')+(c.t.includes('h')?' — Changeling':'');
     const pa=PL().find(r=>r[1]===c.n),pc=PL().find(r=>r[2]===c.n),pf=PL().find(r=>r[3]===c.n);const bd=pa?`<span class="bd">${L('PLANDA EKLE','IN PLAN: ADD')} · ${esc(T(pa[0]))}</span>`:pc?'<span class="bd o">PLANDA ÇIKAR</span>':pf?`<span class="bd x">${L('ALTERNATİF','ALTERNATIVE')}: ${esc(pf[1])}</span>`:c.st==='u'?'<span class="bd u">SENİN EKLEDİĞİN</span>':c.st==='x'?'<span class="bd x">ADAY</span>':'';const on=inDeck(c);const rt=DT[c.n]?`<span class="tip" style="color:var(--acc)">${L('Disa uyumu','Disa synergy')} ${'●'.repeat(DT[c.n].r)}${'○'.repeat(3-DT[c.n].r)}</span>`:'';
     const lc=libCount(c);
-    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(T(c.tip))}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${isBasic(c)?`<span class="qtys">Destede <button class="ab" data-qb="${c.id}:-1">−</button><b>${qty(c)}</b><button class="ab" data-qb="${c.id}:1">+</button> adet</span> `:c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`};
-  const sec=(t,arr,cl)=>arr.length?`<h3 class="gsec ${cl}">${t} <small>${arr.length}</small></h3>`+arr.map(cardH).join(''):'';
+    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''}${usd(c.n)!=null?` · <span class="pr">${fU(usd(c.n))}</span>`:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(T(c.tip))}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${isBasic(c)?`<span class="qtys">Destede <button class="ab" data-qb="${c.id}:-1">−</button><b>${qty(c)}</b><button class="ab" data-qb="${c.id}:1">+</button> adet</span> `:c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`};
+  const sec=(t,arr,cl)=>{if(!arr.length)return '';const v=arr.reduce((a,c)=>a+(usd(c.n)||0)*(cl==='in'?cq(c):1),0);return `<h3 class="gsec ${cl}">${t} <small>${arr.length} ${L('kart','cards')}${v?' · ~'+fU(v):''}</small></h3>`+arr.map(cardH).join('')};
   const lands=c=>isBasic(c)?0:1,srt=a=>a.slice().sort((x,y)=>lands(x)-lands(y));
   $('cards').innerHTML=(filt==='in'||filt==='out')?srt(list).map(cardH).join(''):sec(L('Destemde','In my deck'),srt(list.filter(inDeck)),'in')+sec(L('Destede olmayanlar','Not in deck'),srt(list.filter(c=>!inDeck(c))),'out')||`<p class="tip">${L('Kart bulunamadı','No cards found')}</p>`;
 }
@@ -740,7 +758,7 @@ function detail(id){
   const sec=(h,v)=>v?`<h4>${h}</h4><p>${pips(T(v))}</p>`:'';
   $('sh').innerHTML=`<h3>${esc(c.n)}</h3>${bi?`<img class="big" src="${bi}" alt="">`:''}`+
    (t?`<div class="rt">${L('Disa uyumu','Disa synergy')}: ${'●'.repeat(t.r)}${'○'.repeat(3-t.r)} ${(isEN()?['','weak','good','very strong']:['','zayıf','iyi','çok güçlü'])[t.r]}</div>`:'<p>Bu kart için detay yok. Kartın adını bana yazarsan eklerim.</p>')+
-   `<h4>Kartın metni</h4><p>${TX(c)}</p>`+(t?sec('Nasıl ve ne zaman oynanır',t.k)+sec('Disa ile uyumu',t.d)+sec('Birlikte iyi',t.c)+sec('Dikkat',t.x):'')+
+   (usd(c.n)!=null?`<div class="rt">${L('Fiyat','Price')}: ${fU(usd(c.n))} ≈ ${fT(usd(c.n))}</div>`:'')+`<h4>Kartın metni</h4><p>${TX(c)}</p>`+(t?sec('Nasıl ve ne zaman oynanır',t.k)+sec('Disa ile uyumu',t.d)+sec('Birlikte iyi',t.c)+sec('Dikkat',t.x):'')+
    `<div class="acts">${lc>0?`<button data-a="${c.id}:h">Ele ekle</button>`:''}<button data-to="x" class="pr">Kapat</button></div>`;
   delete $('sh').dataset.u;$('ov').classList.add('on');
 }
@@ -827,13 +845,14 @@ function plan(){
   $('pN').textContent=rows.length;$('pN2').textContent=rows.length;$('pUsd').textContent='~'+rows.reduce((x,r)=>x+(r[5]||0),0).toFixed(0)+' $';$('pInfo').innerHTML=T(PLS[k].info);
   const st=rows.map(rowState);$('pDone').textContent=st.filter(t=>t.main||t.alt||t.have).length+'/'+rows.length;
   {const nh=st.filter(t=>t.have).length,ns=st.filter(t=>t.sub&&t.b>=0).length,nx=st.filter(t=>t.sub&&t.b<0).length,nd=st.filter(t=>t.main||t.alt).length;
-   $('pDeck').innerHTML=`<b>${L('Senin destene göre','Based on your deck')}:</b> ${nd} ${L('değişim yapıldı','swaps done')}`+(nh?` · ${nh} ${L('kart zaten destende','cards already in deck')}`:'')+(ns?` · ${ns} ${L('satırda çıkarılacak kart destende yok, yerine öneri verildi','rows: the cut card is not in your deck, a replacement is suggested')}`:'')+(nx?` · ${nx} ${L('satırda çıkaracak kart bulunamadı','rows: no card left to cut')}`:'')+`. ${L('Deste','Deck')}: ${deckN()-1}/99.`}
+   $('pDeck').innerHTML=`<b>${L('Senin destene göre','Based on your deck')}:</b> ${nd} ${L('değişim yapıldı','swaps done')}`+(nh?` · ${nh} ${L('kart zaten destende','cards already in deck')}`:'')+(ns?` · ${ns} ${L('satırda çıkarılacak kart destende yok, yerine öneri verildi','rows: the cut card is not in your deck, a replacement is suggested')}`:'')+(nx?` · ${nx} ${L('satırda çıkaracak kart bulunamadı','rows: no card left to cut')}`:'')+`. ${L('Deste','Deck')}: ${deckN()-1}/99.`;
+   const outV=st.filter(t=>!t.have).reduce((a,t)=>a+(t.b>=0?usd(C[t.b].n)||0:0),0);if(outV)$('pDeck').innerHTML+=`<br>${L('Çıkacak kartların değeri','Value of the cards to cut')}: ~${fU(outV)} ≈ ${fT(outV)}`}
   $('pg').innerHTML=[['all',L('Tümü','All')+` (${rows.length})`],...groups.map(g=>[g,T(g)+' ('+rows.filter(r=>r[0]===g).length+')'])].map(([x,n])=>`<button data-pgf="${esc(x)}" class="${pgf===x?'on':''}">${esc(n)}</button>`).join('');
   const im=n=>IMG(n,'small')?`<img src="${IMG(n,'small')}" alt="" data-z="${esc(n)}">`:'';
   $('plan').innerHTML=groups.filter(g=>pgf==='all'||pgf===g).map(g=>{const rs=rows.filter(r=>r[0]===g);const tot=rs.reduce((x,r)=>x+(r[5]||0),0);
    return `<h3 style="margin-top:20px">${esc(T(g))} <span class="note">· ${rs.length} ${L('değişim','swaps')} · ~${tot.toFixed(0)} $</span></h3><table class="pl"><thead><tr><th>Ekle</th><th>Bulamazsan</th><th>Çıkar</th><th></th></tr></thead><tbody>`+rs.map(r=>{const t=rowState(r);
     return `<tr class="${t.main||t.alt||t.have?'done':''}"><td>${im(r[1])}<b>${esc(r[1])}</b>${r[7]?'<span class="gcb">GAME CHANGER</span>':''}<br><span class="note">${r[5]!=null?r[5].toFixed(2)+' $':'Reserved List'} · ${esc(T(r[4]))}</span><br><span class="trs ${r[6]?'':'no'}">${L('TR','Turkey')}: ${r[6]?esc(T(r[6])):L('Türkiye’de bulunamadı','not found')}</span></td>`+
-    `<td>${r[3]?`${im(r[3])}<b>${esc(r[3])}</b>`:`${L('Kalsın','Keep')}: <b>${esc(r[2])}</b> ${L('destede kalır','stays in the deck')}`}</td><td>${t.sub?(t.b>=0?`<s style="opacity:.6">${esc(r[2])}</s> <span class="note">${L('destende yok','not in deck')}</span><br>${im(C[t.b].n)}<b>${esc(C[t.b].n)}</b> <span class="bd x">${L('ÖNERİ','SUGGESTED')}</span>`:`<s style="opacity:.6">${esc(r[2])}</s><br><span class="note">${L('Destende yok; çıkaracak başka kart seç','Not in your deck; pick another card to cut')}</span>`):t.b!==t.b0&&(t.main||t.alt)?`${im(C[t.b].n)}${esc(C[t.b].n)}`:`${im(r[2])}${esc(r[2])}`}</td>`+
+    `<td>${r[3]?`${im(r[3])}<b>${esc(r[3])}</b>`:`${L('Kalsın','Keep')}: <b>${esc(r[2])}</b> ${L('destede kalır','stays in the deck')}`}</td><td>${(()=>{const id=t.b>=0?t.b:t.b0,v=usd(C[id].n);return v!=null?`<span class="note pr">${L('değeri','value')} ${fU(v)}</span><br>`:''})()}${t.sub?(t.b>=0?`<s style="opacity:.6">${esc(r[2])}</s> <span class="note">${L('destende yok','not in deck')}</span><br>${im(C[t.b].n)}<b>${esc(C[t.b].n)}</b> <span class="bd x">${L('ÖNERİ','SUGGESTED')}</span>`:`<s style="opacity:.6">${esc(r[2])}</s><br><span class="note">${L('Destende yok; çıkaracak başka kart seç','Not in your deck; pick another card to cut')}</span>`):t.b!==t.b0&&(t.main||t.alt)?`${im(C[t.b].n)}${esc(C[t.b].n)}`:`${im(r[2])}${esc(r[2])}`}</td>`+
     `<td>${t.have?`<span class="ab in" style="display:inline-block">${L('Zaten destende ✓','Already in deck ✓')}</span>`:`<button class="ab${t.main?' in':''}" data-pl="${t.a}:${t.b}:${t.f}:${t.b0}">${t.main?'Aldım ✓':'Aldım'}</button>${r[3]?` <button class="ab${t.alt?' in':''}" data-pl="${t.f}:${t.b}:${t.a}:${t.b0}">${t.alt?'Alternatif ✓':'Alternatifini aldım'}</button>`:''}`} <button class="ab dt" data-dt="${t.a}">Detay</button></td></tr>`}).join('')+'</tbody></table>'}).join('');
   $('outsH').textContent=L(`Çıkacak ${rows.length} kart`,`${rows.length} cards to cut`);$('outs').textContent=st.filter(t=>!t.have).map((t,i)=>t.b>=0?C[t.b].n:'?').join(' · ');
 }
