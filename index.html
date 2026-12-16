@@ -156,8 +156,8 @@ section{padding:28px 0}
 .dt{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
 .card .dt{display:block;width:100%;margin-bottom:6px}
 .gsec{grid-column:1/-1;margin:14px 0 2px;padding:8px 12px;border-radius:10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gsec.in{background:#1d3a1f;color:#bfe8b0;border:1px solid #3c6a35}.gsec.out{background:#2a2320;color:#d9b9a0;border:1px solid #5a4535}.pr{color:var(--gold);font-weight:600}
-.dvt{color:#f1c56c;text-decoration:none;font-weight:600}
-@media(max-width:480px){.dvt .dvu,.dvt .dvl{display:none}}
+.top .nav a.dvt{color:#f1c56c;text-decoration:none;font-weight:600;background:#121913;border:1px solid #2c3a2d;padding:5px 8px;font-size:12px;line-height:1.2;text-align:left;border-radius:999px;min-height:0}
+@media(max-width:480px){.dvt .dvu,.dvt .dvl,#dk .dvl{display:none}.top .tools{gap:4px}.top .nav a.dvt{padding:4px 8px;font-size:11.5px}}
 .gsec small{font-size:13px;opacity:.8}
 .qtys{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:4px 0}.qtys b{min-width:24px;text-align:center;font-size:18px;color:var(--gold)}.qtys .ab{margin:0;min-width:40px}
 .ab.in{background:var(--grn);color:#fff;border-color:var(--grn)}
@@ -676,7 +676,7 @@ function render(){
   const s=stats();
   $('life').textContent=S.life;$('taxT').textContent=`Disa: ${5+2*S.tax} mana`;document.documentElement.lang=S.lang;{const ci=$('cmdrImg');if(ci&&!ci.getAttribute('src')&&IMG('Disa the Restless'))ci.src=IMG('Disa the Restless');$('cmdrTax').textContent=`${5+2*S.tax} mana`}$('tok').textContent=S.tok;$('tre').textContent=S.tre;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));if(S.lang==='en')loadEN();loadPrices();
-  const dn=deckN();$('dk').textContent=L('Deste','Deck')+`: Disa + ${dn-1}/99`;$('dk').style.color=dn===100?'':'#ff9a7a';{const v=deckVal(),e=$('dv');if(v){e.hidden=false;e.innerHTML=`<span class="dvl">${L('Değer','Value')}: </span><span class="dvu">~${fU(v)} · </span>${fT(v)}`;e.title=L('Destenin değeri (Scryfall fiyatı, kur çevirisi)','Deck value (Scryfall price, converted)')}else e.hidden=true}
+  const dn=deckN();$('dk').innerHTML=L('Deste','Deck')+`: <span class="dvl">Disa + </span>${dn-1}/99`;$('dk').style.color=dn===100?'':'#ff9a7a';{const v=deckVal(),e=$('dv');if(v){e.hidden=false;e.innerHTML=`<span class="dvl">${L('Değer','Value')}: </span><span class="dvu">~${fU(v)} · </span>${fT(v)}`;e.title=L('Destenin değeri (Scryfall fiyatı, kur çevirisi)','Deck value (Scryfall price, converted)')}else e.hidden=true}
   for(const [k,el] of [['h','zh'],['b','zb'],['g','zg'],['e','ze']]){$(el).innerHTML=S.z[k].length?S.z[k].map(x=>chip(x,s)).join(''):'<span class="empty">Boş</span>';$('n'+k).textContent=S.z[k].length}
   const lib=C.reduce((a,c)=>a+Math.max(0,libCount(c)),0);
   $('lib').innerHTML=L(`Kütüphane: ${lib} kart`,`Library: ${lib} cards`)+` <button id="reset">${L('Yeni oyun','New game')}</button>`;
