@@ -174,7 +174,8 @@ section{padding:28px 0}
 </style>
 <section class="guide" id="rehber"><div class="w">
   <h2>Kart rehberi</h2>
-  <p style="margin:-4px 0 10px"><b>Destem</b> sekmesinde yalnızca destendeki kartlar var. <b>Destede olmayan</b> sekmesi yükseltme planındaki ve alternatif kartlar; destende değiller, o yüzden “Desteye ekle” yazıyor. <b>Her kartta turuncu Detay düğmesi:</b> kartın nasıl ve ne zaman oynanacağı, Disa ile uyumu, en iyi ortakları ve kural tuzakları. Commander tek kopya (singleton) oynanır: temel araziler dışında her karttan yalnız 1 tane. Kartın altındaki düğmeyle destede olup olmadığını işaretle; deste sayısı üstte görünür. <button data-bos="1" class="ab dt" style="display:inline-block;width:auto">Sıfırdan işaretle (hepsini destede yok yap)</button><br>Hazır liste: <button data-pre="eski" class="ab">Orijinal precon</button> <button data-pre="A" class="ab">Bütçe 20</button> <button data-pre="C" class="ab">Sınırsız 20</button> <button data-pre="B" class="ab">Sınırsız tam (54)</button> <button data-pre="K" class="ab">+ Koruma paketi</button></p>
+  <p style="margin:-4px 0 10px">Kartın altındaki düğmeyle destede olup olmadığını işaretle; sayı üstte görünür. Turuncu <b>Detay</b>: nasıl oynanır, Disa uyumu, kural tuzakları. Temel araziler dışında her karttan 1 tane.</p>
+  <div class="gtools"><button data-bos="1" class="ab dt">Sıfırdan işaretle</button><span class="pre"><span>Hazır liste:</span><button data-pre="eski" class="ab">Orijinal precon</button><button data-pre="A" class="ab">Bütçe 20</button><button data-pre="C" class="ab">Sınırsız 20</button><button data-pre="B" class="ab">Sınırsız tam (54)</button><button data-pre="K" class="ab">+ Koruma paketi</button></span></div>
   <div class="add" style="grid-template-columns:minmax(0,1fr)"><input id="cq" placeholder="Yeni kart ekle (İngilizce ad, ör. Spider Spawning)" autocomplete="off"></div>
   <div class="res" id="cres" style="margin-bottom:10px"></div>
   <input id="gq" placeholder="Rehberde ara (kart adı / Türkçe kelime)">
@@ -352,7 +353,9 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
  .tag{font-size:11.5px;padding:4px 8px}
  .seg button{min-height:30px;padding:0 9px}
 }
+.gtools{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.gtools .dt{width:auto;align-self:flex-start;margin:0}.gtools .pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gtools .pre .ab{margin:0}
 @media(max-width:640px){
+ .gtools .dt{align-self:stretch}.gtools .pre .ab{min-height:36px;font-size:14px;padding:0 10px}.gtools .pre span{font-size:14px;width:100%}
  .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .seg2 button{padding:10px 12px;font-size:15px;min-height:0;border-radius:14px}
  .seg2 small{font-size:12px}
@@ -734,7 +737,7 @@ document.addEventListener('click',e=>{
   else if(d.pl){const[a,b,o]=d.pl.split(':').map(Number);applyRow(a,b,o);render()}
   else if(d.lg){S.lang=d.lg;render()}
   else if(d.qb){const[id,v]=d.qb.split(':').map(Number);S.qty=S.qty||{};S.qty[id]=Math.max(0,qty(C[id])+v);render()}
-  else if(d.bos){if(b.dataset.ok){S.deck={};C.forEach(c=>{if(c&&c.id)S.deck[c.id]=0});S.qty={};C.forEach(c=>{if(isBasic(c))S.qty[c.id]=0});filt='all';delete b.dataset.ok;b.textContent='Sıfırdan işaretle (hepsini destede yok yap)';render()}else{b.dataset.ok=1;b.textContent='Tüm işaretler silinir, emin misin? Tekrar dokun'}}
+  else if(d.bos){if(b.dataset.ok){S.deck={};C.forEach(c=>{if(c&&c.id)S.deck[c.id]=0});S.qty={};C.forEach(c=>{if(isBasic(c))S.qty[c.id]=0});filt='all';delete b.dataset.ok;b.textContent='Sıfırdan işaretle';render()}else{b.dataset.ok=1;b.textContent='Hepsi destede yok olacak. Emin misin? Tekrar dokun'}}
   else if(d.pre){if(b.dataset.ok){if(d.pre!=='K'){S.deck={};S.qty={}}if(PLS[d.pre]){S.pk=d.pre;PLS[d.pre].r.forEach(r=>{S.deck[ID(r[1])]=1;S.deck[ID(r[2])]=0})}delete b.dataset.ok;b.textContent={eski:'Orijinal precon',A:'Bütçe 20',C:'Sınırsız 20',B:'Sınırsız tam (54)',K:'+ Koruma paketi'}[d.pre];render()}else{b.dataset.ok=1;b.textContent='İşaretlerin sıfırlanır, tekrar dokun'}}
   else if(d.d){const c=C[+d.d];S.deck[c.id]=inDeck(c)?0:1;render()}
   else if(d.rm){const id=+d.rm;for(const k in S.z)S.z[k]=S.z[k].filter(x=>x.id!==id);S.custom[id-1000]=null;delete C[id];delete S.deck[id];render()}
