@@ -47,6 +47,7 @@ section{padding:28px 0}
   <span class="tag" id="taxT">Disa: 5 mana</span>
   <button id="undo">Geri al</button>
   <span class="tag" id="dk">Deste: 100</span>
+  <div class="seg" id="lang" aria-label="Kart dili"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
 </div></header>
 
 <style>
@@ -366,13 +367,23 @@ const IMG=(n,z)=>{if(IP[n])return 'https://cards.scryfall.io/'+(z||'normal')+'/f
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pips=s=>esc(s).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="p p${x==='B/G'?'H':/^[BRG]$/.test(x)?x:'N'}">${x==='B/G'?'':x}</span>`);
 const $=id=>document.getElementById(id);
-const blank=()=>({deck:{},custom:[],mode:'yeni',z:{h:[],b:[],g:[],e:[{u:1,id:0}]},life:40,tax:0,tok:0,tre:0,man:[],mcre:0,mland:0,uid:2,log:[]});
+const blank=()=>({lang:'tr',deck:{},custom:[],mode:'yeni',z:{h:[],b:[],g:[],e:[{u:1,id:0}]},life:40,tax:0,tok:0,tre:0,man:[],mcre:0,mland:0,uid:2,log:[]});
 let S=blank(),hist=[],filt='all';
 try{const v=JSON.parse(localStorage.getItem('disa-panel-v1'));if(v&&v.z)S=Object.assign(blank(),v)}catch(e){}
 const addC=(o,i)=>{C[1000+i]=Object.assign({id:1000+i,q:1,st:'u',tg:o.t.includes('L')?'a':(o.t.includes('g')?'g':''),tip:'Senin eklediğin kart. Türkçe özet için bana adını yazman yeterli.'},o)};
 S.custom.forEach((o,i)=>{if(o)addC(o,i)});
 const save=()=>{try{localStorage.setItem('disa-panel-v1',JSON.stringify(S))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+let EN={};try{EN=JSON.parse(localStorage.getItem('disa-en-v1'))||{}}catch(e){}
+let enBusy=false;
+async function loadEN(){
+  if(enBusy)return;const need=[...new Set(C.filter(c=>c&&c.st!=='u'&&!EN[c.n]).map(c=>c.n))];if(!need.length)return;enBusy=true;
+  try{for(let i=0;i<need.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
+    for(const k of r.data||[]){const f=k.card_faces||[];const t=k.oracle_text||f.map(x=>(x.name+': '+x.oracle_text)).join('\n\n');EN[k.name]=t;EN[k.name.split(' // ')[0]]=t}}
+    try{localStorage.setItem('disa-en-v1',JSON.stringify(EN))}catch(e){}}catch(e){}
+  enBusy=false;render();
+}
+const TX=c=>{let t=c.s;if(S.lang==='en')t=c.st==='u'?c.s.replace('(İngilizce) ',''):(EN[c.n]||'Loading English text… (needs internet)');return pips(t).replace(/\n/g,'<br>')};
 const defIn=c=>c.st==='u'||c.st==='k'||(S.mode==='yeni'?c.st==='n':c.st==='o');
 const inDeck=c=>c.id===0||(S.deck[c.id]!==undefined?!!S.deck[c.id]:defIn(c));
 const deckN=()=>C.reduce((a,c)=>a+(inDeck(c)?c.q:0),0);
@@ -423,6 +434,7 @@ function chip(x,s){const c=C[x.id],p=S.z.b.includes(x)&&GF[c.n]?pt(c,s):null;con
 function render(){
   const s=stats();
   $('life').textContent=S.life;$('taxT').textContent=`Disa: ${5+2*S.tax} mana`;$('tok').textContent=S.tok;$('tre').textContent=S.tre;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));if(S.lang==='en')loadEN();
   const dn=deckN();$('dk').textContent=`Deste: ${dn}/100`;$('dk').style.color=dn===100?'':'#ff9a7a';
   for(const [k,el] of [['h','zh'],['b','zb'],['g','zg'],['e','ze']]){$(el).innerHTML=S.z[k].length?S.z[k].map(x=>chip(x,s)).join(''):'<span class="empty">Boş</span>';$('n'+k).textContent=S.z[k].length}
   const lib=C.reduce((a,c)=>a+Math.max(0,libCount(c)),0);
@@ -469,11 +481,11 @@ function search(){
 function guide(){
   const q=$('gq').value.trim().toLowerCase();
   $('fl').innerHTML=FL.map(([k,n])=>`<button data-f="${k}" class="${filt===k?'on':''}">${n}</button>`).join('');
-  $('cards').innerHTML=C.filter(c=>filt==='all'||(filt==='in'?inDeck(c):filt==='out'?!inDeck(c):c.tg.includes(filt))).filter(c=>!q||(c.n+' '+c.s+' '+c.tip).toLowerCase().includes(q)).map(c=>{
+  $('cards').innerHTML=C.filter(c=>filt==='all'||(filt==='in'?inDeck(c):filt==='out'?!inDeck(c):c.tg.includes(filt))).filter(c=>!q||(c.n+' '+c.s+' '+c.tip+' '+(EN[c.n]||'')).toLowerCase().includes(q)).map(c=>{
     const ty=[...c.t].map(k=>TN[k]).filter(Boolean).join(' ')+(c.t.includes('g')?' — Lhurgoyf':'')+(c.t.includes('h')?' — Changeling':'');
     const bd=c.st==='n'?'<span class="bd">ÖNERİLEN EKLEME</span>':c.st==='o'?'<span class="bd o">ÖNERİLEN ÇIKARMA</span>':c.st==='x'?'<span class="bd x">ADAY</span>':c.st==='u'?'<span class="bd u">SENİN EKLEDİĞİN</span>':'';const on=inDeck(c);
     const lc=libCount(c);
-    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''}</div><p>${pips(c.s)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}${c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
+    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}${c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
 }
 let ct;
 $('cq').addEventListener('input',()=>{clearTimeout(ct);const q=$('cq').value.trim();if(q.length<3){$('cres').innerHTML='';return}
@@ -494,7 +506,7 @@ function sheet(u){
     g:[['b','Dirilt → masa',1],['h','Ele al'],['e','Sürgün'],['lib','Desteye geri']],
     e:[['b','Masaya',1],['h','Ele al'],['g','Mezarlığa']]}[z].slice();
   if(c.id===0){if(z==='e')A.unshift(['cast','Komutanı oyna (vergi +2)',1]);if(z!=='e')A.push(['c','Komuta bölgesine'])}
-  const bi=IMG(c.n);$('sh').innerHTML=`<h3>${esc(c.n)}</h3>${bi?`<img class="big" src="${bi}" alt="">`:''}<div class="ty">${pips(c.c)} ${p?`· şu an <b>${p[0]}/${p[1]}</b>`:c.pt?'· '+esc(c.pt):''}</div><p>${pips(c.s)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<div class="acts">${A.map(([t,l,pr])=>`<button data-to="${t}" class="${pr?'pr':''}">${l}</button>`).join('')}<button data-to="x">Kapat</button></div>`;
+  const bi=IMG(c.n);$('sh').innerHTML=`<h3>${esc(c.n)}</h3>${bi?`<img class="big" src="${bi}" alt="">`:''}<div class="ty">${pips(c.c)} ${p?`· şu an <b>${p[0]}/${p[1]}</b>`:c.pt?'· '+esc(c.pt):''}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<div class="acts">${A.map(([t,l,pr])=>`<button data-to="${t}" class="${pr?'pr':''}">${l}</button>`).join('')}<button data-to="x">Kapat</button></div>`;
   $('sh').dataset.u=u;$('ov').classList.add('on');$('sh').querySelector('button').focus();
 }
 const close=()=>$('ov').classList.remove('on');
@@ -504,6 +516,7 @@ document.addEventListener('click',e=>{
   const z=e.target.closest('[data-z]');if(z){$('zi').src=IMG(z.dataset.z);$('zoom').classList.add('on');return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.l){snap();S.life+=+d.l;render()}
+  else if(d.lg){S.lang=d.lg;render()}
   else if(d.pre){if(b.dataset.ok){S.mode=d.pre;S.deck={};delete b.dataset.ok;b.textContent=d.pre==='yeni'?'Önerilen 100':'Orijinal precon';render()}else{b.dataset.ok=1;b.textContent='İşaretlerin sıfırlanır, tekrar dokun'}}
   else if(d.d){const c=C[+d.d];S.deck[c.id]=inDeck(c)?0:1;render()}
   else if(d.rm){const id=+d.rm;for(const k in S.z)S.z[k]=S.z[k].filter(x=>x.id!==id);S.custom[id-1000]=null;delete C[id];delete S.deck[id];render()}
