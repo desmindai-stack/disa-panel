@@ -155,6 +155,7 @@ section{padding:28px 0}
 .card .ab{min-height:38px;font-size:14px;margin-top:4px}
 .dt{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
 .card .dt{display:block;width:100%;margin-bottom:6px}
+.gsec{grid-column:1/-1;margin:14px 0 2px;padding:8px 12px;border-radius:10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gsec.in{background:#1d3a1f;color:#bfe8b0;border:1px solid #3c6a35}.gsec.out{background:#2a2320;color:#d9b9a0;border:1px solid #5a4535}.gsec small{font-size:13px;opacity:.8}
 .qtys{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin:4px 0}.qtys b{min-width:24px;text-align:center;font-size:18px;color:var(--gold)}.qtys .ab{margin:0;min-width:40px}
 .ab.in{background:var(--grn);color:#fff;border-color:var(--grn)}
 #cres div{background:var(--bg);border-color:var(--line)}#cres button{background:var(--pan);color:var(--ink);border-color:var(--line)}#cres span{color:var(--ink)}
@@ -656,11 +657,15 @@ function search(){
 function guide(){
   const q=$('gq').value.trim().toLowerCase();
   const nIn=C.filter(c=>c&&inDeck(c)).length,nOut=C.filter(c=>c&&!inDeck(c)).length;$('fl').innerHTML=FL.map(([k,n])=>`<button data-f="${k}" class="${filt===k?'on':''}">${n}${k==='in'?' ('+deckN()+' kart)':k==='out'?' ('+nOut+')':''}</button>`).join('');
-  $('cards').innerHTML=C.filter(c=>filt==='all'||(filt==='in'?inDeck(c):filt==='out'?!inDeck(c):c.tg.includes(filt))).filter(c=>!q||(c.n+' '+c.s+' '+c.tip+' '+(EN[c.n]||'')).toLowerCase().includes(q)).map(c=>{
+  const list=C.filter(c=>filt==='all'||(filt==='in'?inDeck(c):filt==='out'?!inDeck(c):c.tg.includes(filt))).filter(c=>!q||(c.n+' '+c.s+' '+c.tip+' '+(EN[c.n]||'')).toLowerCase().includes(q));
+  const cardH=c=>{
     const ty=[...c.t].map(k=>TN[k]).filter(Boolean).join(' ')+(c.t.includes('g')?' — Lhurgoyf':'')+(c.t.includes('h')?' — Changeling':'');
     const pa=PL().find(r=>r[1]===c.n),pc=PL().find(r=>r[2]===c.n),pf=PL().find(r=>r[3]===c.n);const bd=pa?`<span class="bd">PLANDA EKLE · ${esc(pa[0])}</span>`:pc?'<span class="bd o">PLANDA ÇIKAR</span>':pf?`<span class="bd x">ALTERNATİF: ${esc(pf[1])}</span>`:c.st==='u'?'<span class="bd u">SENİN EKLEDİĞİN</span>':c.st==='x'?'<span class="bd x">ADAY</span>':'';const on=inDeck(c);const rt=DT[c.n]?`<span class="tip" style="color:var(--acc)">Disa uyumu ${'●'.repeat(DT[c.n].r)}${'○'.repeat(3-DT[c.n].r)}</span>`:'';
     const lc=libCount(c);
-    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${isBasic(c)?`<span class="qtys">Destede <button class="ab" data-qb="${c.id}:-1">−</button><b>${qty(c)}</b><button class="ab" data-qb="${c.id}:1">+</button> adet</span> `:c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
+    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${isBasic(c)?`<span class="qtys">Destede <button class="ab" data-qb="${c.id}:-1">−</button><b>${qty(c)}</b><button class="ab" data-qb="${c.id}:1">+</button> adet</span> `:c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`};
+  const sec=(t,arr,cl)=>arr.length?`<h3 class="gsec ${cl}">${t} <small>${arr.length}</small></h3>`+arr.map(cardH).join(''):'';
+  const lands=c=>isBasic(c)?0:1,srt=a=>a.slice().sort((x,y)=>lands(x)-lands(y));
+  $('cards').innerHTML=(filt==='in'||filt==='out')?srt(list).map(cardH).join(''):sec('Destemde',srt(list.filter(inDeck)),'in')+sec('Destede olmayanlar',srt(list.filter(c=>!inDeck(c))),'out')||'<p class="tip">Kart bulunamadı</p>';
 }
 let ct;
 $('cq').addEventListener('input',()=>{clearTimeout(ct);const q=$('cq').value.trim();if(q.length<3){$('cres').innerHTML='';return}
