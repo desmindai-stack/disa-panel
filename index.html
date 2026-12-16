@@ -309,6 +309,10 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
 .card .dt{border-radius:10px;margin-top:8px}
 .card .ab{border-radius:10px}
 
+.card p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.card .tip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px}
+@media(max-width:640px){.card:has(.ci){grid-template-columns:84px minmax(0,1fr);gap:0 12px}.ci{width:84px}.card{padding:12px}}
+.log::before{content:"Son olaylar";display:block;font-weight:700;color:var(--ink);margin:0 0 4px -18px}
 /* upgrade */
 .up{background:var(--bg)}
 .seg2 button{flex:1 1 240px;border-radius:16px;padding:12px 16px;background:var(--pan);box-shadow:var(--sh);font-size:17px}
@@ -325,7 +329,7 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
 
 /* sheet + toast */
 .sh{border-top:3px solid var(--acc);box-shadow:0 -20px 60px -20px #000}
-.toast div{border-radius:14px;background:#142316;border-color:#3c5a35}
+.toast{gap:4px}.toast div{border-radius:12px;background:#142316f2;border-color:#3c5a35;font-size:14px;padding:8px 12px;cursor:pointer;backdrop-filter:blur(6px)}
 </style>
 <div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
@@ -565,7 +569,7 @@ function stats(){
 }
 const GF={Nethergoyf:s=>[s.auto.size,s.auto.size+1],'Boneyard Wurm':s=>[s.myCre,s.myCre],Tarmogoyf:s=>[s.T,s.T+1],Barrowgoyf:s=>[s.T,s.T+1],Polygoyf:s=>[s.T,s.T+1],Pyrogoyf:s=>[s.T,s.T+1],Lhurgoyf:s=>[s.Cr,s.Cr+1],Mortivore:s=>[s.Cr,s.Cr],Necrogoyf:s=>[s.Cr,4],Terravore:s=>[s.L,s.L]};
 function pt(c,s){s=s||stats();if(GF[c.n])return GF[c.n](s);const m=/^(\d+)\/(\d+)$/.exec(c.pt);return m?[+m[1],+m[2]]:null}
-function say(m){S.log.unshift(m);S.log=S.log.slice(0,10);const t=$('toast'),d=document.createElement('div');d.textContent=m;t.prepend(d);setTimeout(()=>d.remove(),6500)}
+function say(m){S.log.unshift(m);S.log=S.log.slice(0,10);const t=$('toast'),d=document.createElement('div');d.textContent=m;d.onclick=()=>d.remove();t.prepend(d);while(t.children.length>3)t.lastChild.remove();setTimeout(()=>d.remove(),5000)}
 function enter(c,s){
   if(isCre(c)&&isG(c)&&(onBf('Pyrogoyf')||c.n==='Pyrogoyf')){const p=pt(c,s);say(`Pyrogoyf: ${c.n} ${p?p[0]:'?'} hasarı istediğin hedefe verir.`)}
   if(c.n==='Archon of Cruelty')say('Archon girdi: rakip kurban + kart atar + 3 can kaybeder; sen 1 kart + 3 can.');
@@ -646,7 +650,7 @@ function guide(){
     const ty=[...c.t].map(k=>TN[k]).filter(Boolean).join(' ')+(c.t.includes('g')?' — Lhurgoyf':'')+(c.t.includes('h')?' — Changeling':'');
     const pa=PL().find(r=>r[1]===c.n),pc=PL().find(r=>r[2]===c.n),pf=PL().find(r=>r[3]===c.n);const bd=pa?`<span class="bd">PLANDA EKLE · ${esc(pa[0])}</span>`:pc?'<span class="bd o">PLANDA ÇIKAR</span>':pf?`<span class="bd x">ALTERNATİF: ${esc(pf[1])}</span>`:c.st==='u'?'<span class="bd u">SENİN EKLEDİĞİN</span>':c.st==='x'?'<span class="bd x">ADAY</span>':'';const on=inDeck(c);const rt=DT[c.n]?`<span class="tip" style="color:var(--acc)">Disa uyumu ${'●'.repeat(DT[c.n].r)}${'○'.repeat(3-DT[c.n].r)}</span>`:'';
     const lc=libCount(c);
-    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır · Disa uyumu</button> ${c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
+    const ci=IMG(c.n,'normal');return `<article class="card">${ci?`<img class="ci" src="${ci}" alt="" loading="lazy" data-z="${esc(c.n)}">`:''}<div><header><h4>${esc(c.n)}</h4>${bd}<span>${pips(c.c)}</span></header><div class="ty">${esc(ty)}${c.pt?' · '+esc(c.pt):''}${c.q>1?' · ×'+c.q:''} ${rt}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<button class="ab dt" data-dt="${c.id}">Detay: nasıl oynanır</button> ${c.id?`<button class="ab${on?' in':''}" data-d="${c.id}">${on?'Destede ✓':'Desteye ekle'}</button> `:''}${c.st==='u'?`<button class="ab" data-rm="${c.id}">Listeden sil</button> `:''}${lc>0?`<button class="ab" data-a="${c.id}:h">Ele ekle</button>`:''}</div></article>`}).join('');
 }
 let ct;
 $('cq').addEventListener('input',()=>{clearTimeout(ct);const q=$('cq').value.trim();if(q.length<3){$('cres').innerHTML='';return}
@@ -667,7 +671,7 @@ function sheet(u){
     g:[['b','Dirilt → masa',1],['h','Ele al'],['e','Sürgün'],['lib','Desteye geri']],
     e:[['b','Masaya',1],['h','Ele al'],['g','Mezarlığa']]}[z].slice();
   if(c.id===0){if(z==='e')A.unshift(['cast','Komutanı oyna (vergi +2)',1]);if(z!=='e')A.push(['c','Komuta bölgesine'])}
-  const bi=IMG(c.n);$('sh').innerHTML=`<h3>${esc(c.n)}</h3>${bi?`<img class="big" src="${bi}" alt="">`:''}<div class="ty">${pips(c.c)} ${p?`· şu an <b>${p[0]}/${p[1]}</b>`:c.pt?'· '+esc(c.pt):''}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<div class="acts">${A.map(([t,l,pr])=>`<button data-to="${t}" class="${pr?'pr':''}">${l}</button>`).join('')}<button data-dt="${c.id}" class="dt">Detay: nasıl oynanır · Disa uyumu</button><button data-to="x">Kapat</button></div>`;
+  const bi=IMG(c.n);$('sh').innerHTML=`<h3>${esc(c.n)}</h3>${bi?`<img class="big" src="${bi}" alt="">`:''}<div class="ty">${pips(c.c)} ${p?`· şu an <b>${p[0]}/${p[1]}</b>`:c.pt?'· '+esc(c.pt):''}</div><p>${TX(c)}</p>${c.tip?`<div class="tip">${esc(c.tip)}</div>`:''}<div class="acts">${A.map(([t,l,pr])=>`<button data-to="${t}" class="${pr?'pr':''}">${l}</button>`).join('')}<button data-dt="${c.id}" class="dt">Detay: nasıl oynanır</button><button data-to="x">Kapat</button></div>`;
   $('sh').dataset.u=u;$('ov').classList.add('on');$('sh').querySelector('button').focus();
 }
 function detail(id){
