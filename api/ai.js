@@ -22,15 +22,23 @@ async function claude(system,user,maxTok){const r=await fetch('https://api.anthr
   const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
   const text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const u=j.usage||{};
   return {text,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
+// Yapılandırılmış çıktı: model sonucu bir araç çağrısı olarak döndürür (her zaman geçerli JSON)
+async function claudeTool(system,user,schema,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
+    body:JSON.stringify({model:MODEL,max_tokens:maxTok,system,tools:[{name:'kaydet',description:'Sonucu kaydet',input_schema:schema}],tool_choice:{type:'tool',name:'kaydet'},messages:[{role:'user',content:user}]})});
+  const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
+  const t=(j.content||[]).find(c=>c.type==='tool_use');const u=j.usage||{};if(!t)throw new Error('araç çıktısı yok');
+  return {obj:t.input,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
+async function retry(f){try{return await f()}catch(e){return await f()}}
 function json(text){const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('json yok');return JSON.parse(text.slice(a,b+1))}
 const STYLE=`Türkçe Magic: The Gathering terimleri (bu sözlüğe sıkı uy):
 battlefield=masa, graveyard=mezarlık, library=kütüphane, hand=el, exile=sürgün (sürgün et), token=jeton, nontoken=jeton olmayan, counter (+1/+1 vb.)=sayaç, counter target spell=karşıla, sacrifice=kurban et, discard=elden at, draw=çek, mill=mill (İngilizce kalır), cast=oyna, permanent=kalıcı, spell=büyü, instant=anlık büyü, sorcery=sorcery büyüsü, creature=yaratık, enchantment=efsun, artifact=eser, land=arazi, mana value=mana değeri, upkeep=bakım adımı, end step=tur sonu, combat damage=savaş hasarı, attack=saldır, block=blokla, tap=tap et, untap=untap et, owner=sahibi, controller=kontrol eden, opponent=rakip, player=oyuncu, commander=komutan, command zone=komuta bölgesi, search your library=kütüphaneni ara, shuffle=karıştır, enters=girer, dies=ölür, return=geri döndür.
 Anahtar kelime yetenekleri İngilizce kalır: flying, trample, haste, deathtouch, lifelink, hexproof, indestructible, menace, vigilance, reach, flash, first strike, double strike, ward, cascade, cycling, equip, kicker, flashback, escape, dredge, changeling, myriad, exalted, madness, scry, surveil vb. Kart adları İngilizce kalır. {T}, {G}, {2}, {B/G} gibi mana sembollerini aynen koru. "Sen" diye hitap et (ikinci tekil). Kısa, doğal, oyuncu ağzıyla yaz; anlamı değiştirme, bilgi ekleme.`;
 async function translate(cards){const list=cards.slice(0,25).map(c=>({n:String(c.n).slice(0,120),o:String(c.o||'').slice(0,1500)})).filter(c=>c.o);
   if(!list.length)return {texts:{},inT:0,outT:0};
-  const sys='Sen Magic: The Gathering kart metinlerini Türkçeye çeviren bir çevirmensin. '+STYLE+'\nYalnızca JSON döndür: {"kart adı":"Türkçe metin", ...}. Satır sonlarını \\n olarak koru. Hatırlatma metinlerini (parantez içi) de çevir.';
-  const r=await claude(sys,JSON.stringify(list),6000);const out=json(r.text);const texts={};
-  for(const c of list){const v=out[c.n];if(typeof v==='string'&&v.trim())texts[c.n]=v.trim()}
+  const sys='Sen Magic: The Gathering kart metinlerini Türkçeye çeviren bir çevirmensin. '+STYLE+'\nHer kartın metnini çevir; satır sonlarını koru; parantez içindeki hatırlatma metinlerini de çevir. Sonucu kaydet aracıyla ver; "n" alanına kart adını aynen yaz.';
+  const schema={type:'object',properties:{items:{type:'array',items:{type:'object',properties:{n:{type:'string'},tr:{type:'string'}},required:['n','tr']}}},required:['items']};
+  const r=await retry(()=>claudeTool(sys,JSON.stringify(list),schema,6000));const texts={};const by={};(r.obj.items||[]).forEach(x=>{if(x&&x.n)by[x.n]=x.tr});
+  for(const c of list){const v=by[c.n];if(typeof v==='string'&&v.trim())texts[c.n]=v.trim()}
   return {texts,inT:r.inT,outT:r.outT}}
 async function scry(names){const out={};for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'EDHPod/1.0','Accept':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})});const j=await r.json();
   for(const k of j.data||[]){const f=(k.card_faces||[]);const o=k.oracle_text||f.map(x=>x.name+': '+(x.oracle_text||'')).join('\n');const v={t:k.type_line||(f[0]||{}).type_line||'',c:k.mana_cost||(f[0]||{}).mana_cost||'',o,pt:k.power!=null?k.power+'/'+k.toughness:''};out[k.name.toLowerCase()]=v;out[k.name.split(' // ')[0].toLowerCase()]=v}}return out}
@@ -43,15 +51,15 @@ async function notes(deckId,uid){
   const line=n=>{const k=S[n.toLowerCase()]||S[n.split(' // ')[0].toLowerCase()]||{};return `${n} | ${k.c||''} | ${k.t||''}${k.pt?' | '+k.pt:''} | ${(k.o||'').replace(/\n/g,' / ')}`};
   const cmdTxt=(d.commanders||[]).map(line).join('\n');
   const nonBasic=names.filter(n=>!(d.commanders||[]).includes(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes|Snow-Covered .*)$/.test(n));
-  const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nYalnızca JSON döndür.';
+  const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nSonucu kaydet aracıyla ver.';
+  const cardSchema={type:'object',properties:{cards:{type:'array',items:{type:'object',properties:{name:{type:'string',description:'kart adı, aynen'},g:{type:'string',description:'destedeki görevi, 2-5 kelime'},n:{type:'string',description:'ne zaman ve nasıl oynanır, 1 cümle'},k:{type:'string',description:'komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle'},t:{type:'string',description:'dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa boş'}},required:['name','g','n','k']}}},required:['cards']};
+  const sumSchema={type:'object',properties:{plan:{type:'string'},acilis:{type:'string'},mulligan:{type:'string'},kazanma:{type:'array',items:{type:'string'}},zayif:{type:'array',items:{type:'string'}},ipucu:{type:'array',items:{type:'string'}}},required:['plan','acilis','mulligan','kazanma','zayif','ipucu']};
   const batches=[];for(let i=0;i<nonBasic.length;i+=26)batches.push(nonBasic.slice(i,i+26));
-  const cardTask=b=>claude(sysC,`Komutan:\n${cmdTxt}\n\nDestenin bu kartları için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını anlat. Her kart için JSON nesnesi:
-{"kart adı":{"g":"destedeki görevi, 2-5 kelime","n":"ne zaman ve nasıl oynanır, 1 cümle","k":"komutanla ya da desteyle uyumu, 1 cümle (uyum zayıfsa açıkça söyle)","t":"dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa boş"}}
-Kartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,7000).then(r=>({...r,obj:json(r.text)}));
-  const sumTask=claude(sysC,`Komutan:\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. JSON:
-{"plan":"destenin kazanma planı, 2-3 cümle","acilis":"iyi açılış eli ve ilk 3 tur, 2 cümle","mulligan":"hangi eli geri atmalı, 1 cümle","kazanma":["kazanma yolu 1","kazanma yolu 2","..."],"zayif":["destenin zayıf yanı 1","..."],"ipucu":["oyun ipucu 1","ipucu 2","ipucu 3"]}`,2500).then(r=>({...r,obj:json(r.text)}));
+  const cardTask=b=>retry(()=>claudeTool(sysC,`Komutan:\n${cmdTxt}\n\nDestenin aşağıdaki kartlarının HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz: görev, nasıl oynanır, uyum, dikkat.\nKartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,cardSchema,7000))
+    .then(r=>{const o={};(r.obj.cards||[]).forEach(x=>{if(x&&x.name)o[x.name]={g:x.g||'',n:x.n||'',k:x.k||'',t:x.t||''}});return {...r,obj:o}}).catch(e=>({obj:{},inT:0,outT:0,fail:1}));
+  const sumTask=retry(()=>claudeTool(sysC,`Komutan:\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz: plan (kazanma planı, 2-3 cümle), acilis (iyi açılış eli ve ilk 3 tur, 2 cümle), mulligan (hangi el geri atılır, 1 cümle), kazanma (kazanma yolları listesi), zayif (zayıf yanlar listesi), ipucu (3-5 oyun ipucu).`,sumSchema,2500));
   const res=await Promise.all([sumTask,...batches.map(cardTask)]);
-  const cards={};res.slice(1).forEach(r=>Object.assign(cards,r.obj));
+  const cards={};res.slice(1).forEach(r=>Object.assign(cards,r.obj));if(!Object.keys(cards).length)throw new Error('notlar üretilemedi');
   const notesObj={summary:res[0].obj,cards,at:new Date().toISOString()};
   await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:notesObj,model:MODEL}],'deck_id');
   return {notes:notesObj,inT:res.reduce((a,r)=>a+r.inT,0),outT:res.reduce((a,r)=>a+r.outT,0)}}
