@@ -3,23 +3,91 @@
 <head>
 <meta charset="utf-8">
 <script src="/assets/move.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDHPod</title>
-<style>body{margin:0;background:#0b100c;color:#ece6d4;font:16px Inter,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EDHPod · Commander destelerin ve online masan</title>
+<meta name="description" content="Commander destelerini ekle, kartları Türkçe oku, yükseltme önerisi al ve arkadaşlarınla online oyna. Ücretsiz.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://edhpod.vercel.app/">
+<meta property="og:title" content="EDHPod · Commander destelerin ve online masan">
+<meta property="og:description" content="Desteni 1 dakikada ekle, kartları Türkçe oku, arkadaşlarınla online oyna. Ücretsiz.">
+<meta property="og:image" content="https://edhpod.vercel.app/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b100c">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/edhpod.css">
+<style>
+.land{padding:56px 0 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.land h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 16px}
+.land h1 em{font-style:normal;color:var(--gold)}
+.land .lead{font-size:19px;color:#d6d0be;max-width:560px;margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta .btn{min-height:56px;padding:0 26px;font-size:18px;border-radius:16px}
+.free{display:inline-block;margin-top:14px;color:var(--mut);font-size:14px}
+.art{position:relative;height:340px}
+.art i{position:absolute;width:190px;height:265px;border-radius:18px;box-shadow:0 30px 60px -20px #000}
+.art i:nth-child(1){left:12%;top:40px;background:linear-gradient(160deg,#2f6b2a,#183a16);border:4px solid #7cc45e;transform:rotate(-12deg)}
+.art i:nth-child(2){left:38%;top:10px;background:linear-gradient(160deg,#7a2c14,#3a160a);border:4px solid #ec6e33;transform:rotate(8deg)}
+.art i:nth-child(3){left:58%;top:70px;background:linear-gradient(160deg,#3a2a12,#1a140a);border:4px solid #f1c56c;transform:rotate(18deg)}
+.art i::after{content:"";position:absolute;inset:16px 16px 45% 16px;border:2px solid #ffffff2a;border-radius:10px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 10px}
+.feat{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.feat .ic{font-size:28px}.feat b{display:block;font-size:17px;margin:8px 0 4px}.feat p{margin:0;color:var(--mut);font-size:15px}
+.how{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 40px;align-items:center}
+.how span{display:flex;align-items:center;gap:10px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:8px 18px 8px 8px;font-weight:700}
+.how span i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
+.how .ar{color:var(--mut)}
+@media(max-width:900px){.land{grid-template-columns:1fr;padding-top:30px}.art{height:220px;order:-1}.art i{width:120px;height:168px}.feats{grid-template-columns:1fr 1fr}.how .ar{display:none}}
+@media(max-width:520px){.feats{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<noscript><a href="/app/" style="color:#f1c56c">EDHPod</a></noscript>
+<header class="top"><div class="w">
+  <a class="brand" href="/"><i></i>EDHPod</a>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <a class="btn sm" id="topbtn" href="/app/#/giris">Giriş</a>
+</div></header>
+<main class="w" id="main"></main>
+<footer><div class="w" id="foot"></div></footer>
 <script>
-// Ana adres: platform ana sayfası (/app/). Eski adresten taşınan kayıtlar (#import=…) burada alınır.
-(function(){var go='/app/';
-  if(location.hash.indexOf('#import=')===0){try{var parts=location.hash.slice(8).split('&next=');var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(parts[0])))));
-    for(var k in o){if(!/^(disa-|km-)/.test(k)||typeof o[k]!=='string')continue;
-      if(k==='km-decks-v1'){var a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(o[k])}catch(e){}
-        b.forEach(function(d){var i=-1;a.forEach(function(x,j){if(x.id===d.id)i=j});if(i<0)a.push(d);else if((d.updated||0)>(a[i].updated||0))a[i]=d});localStorage.setItem(k,JSON.stringify(a))}
-      else if(/^disa-/.test(k)){var cur=localStorage.getItem(k);if(cur!=null&&cur!==o[k])localStorage.setItem(k+'-yedek',cur);localStorage.setItem(k,o[k])}
-      else if(localStorage.getItem(k)==null)localStorage.setItem(k,o[k])}
-    var nx=parts[1]?decodeURIComponent(parts[1]):'';if(nx&&nx.charAt(0)==='/'&&nx!=='/')go=nx}catch(e){}}
-  location.replace(go)})();
+// Eski adresten taşınan kayıtlar (#import=…): al, sonra hedefe git
+(function(){if(location.hash.indexOf('#import=')!==0)return;var go='/app/';try{var parts=location.hash.slice(8).split('&next=');var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(parts[0])))));
+  for(var k in o){if(!/^(disa-|km-)/.test(k)||typeof o[k]!=='string')continue;
+    if(k==='km-decks-v1'){var a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(o[k])}catch(e){}b.forEach(function(d){var i=-1;a.forEach(function(x,j){if(x.id===d.id)i=j});if(i<0)a.push(d);else if((d.updated||0)>(a[i].updated||0))a[i]=d});localStorage.setItem(k,JSON.stringify(a))}
+    else if(/^disa-/.test(k)){var cur=localStorage.getItem(k);if(cur!=null&&cur!==o[k])localStorage.setItem(k+'-yedek',cur);localStorage.setItem(k,o[k])}
+    else if(localStorage.getItem(k)==null)localStorage.setItem(k,o[k])}
+  var nx=parts[1]?decodeURIComponent(parts[1]):'';if(nx&&nx.charAt(0)==='/'&&nx!=='/')go=nx}catch(e){}location.replace(go)})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let UI={lang:'tr'};try{UI=JSON.parse(localStorage.getItem('km-ui-v1'))||UI}catch(e){}
+const L=(a,b)=>UI.lang==='en'?b:a;
+let logged=false;try{const a=JSON.parse(localStorage.getItem('edhpod-auth')||'null');logged=!!(a&&(a.access_token||(a.currentSession&&a.currentSession.access_token)))}catch(e){}
+function render(){document.documentElement.lang=UI.lang;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
+  const tb=$('topbtn');tb.textContent=logged?L('Destelerim','My decks'):L('Giriş','Sign in');tb.href=logged?'/app/':'/app/#/giris';
+  $('main').innerHTML=`<section class="land"><div>
+      <h1>${L('Commander destelerin ve <em>online masan</em>','Your Commander decks and <em>online table</em>')}</h1>
+      <p class="lead">${L('Desteni 1 dakikada ekle, kartları Türkçe oku, arkadaşlarınla online oyna.','Add your deck in a minute, read every card in Turkish or English, play online with friends.')}</p>
+      <div class="cta">${logged?`<a class="btn pri" href="/app/">${L('Destelerime git','Go to my decks')} →</a><a class="btn" href="/masa/">🎲 ${L('Oyun masası','Game table')}</a>`
+        :`<a class="btn pri" href="/app/#/kayit">${L('Hesap aç','Sign up')}</a><a class="btn" href="/app/#/giris">${L('Giriş yap','Sign in')}</a>`}</div>
+      <span class="free">${L('Ücretsiz · reklam yok · hesap 30 saniye','Free · no ads · sign-up takes 30 seconds')}</span></div>
+    <div class="art" aria-hidden="true"><i></i><i></i><i></i></div></section>
+    <div class="feats">
+      <div class="feat"><span class="ic">📥</span><b>${L('Desteni getir','Bring your deck')}</b><p>${L('Moxfield, Archidekt, ManaBox, kutu destesi ya da liste.','Moxfield, Archidekt, ManaBox, precons or a list.')}</p></div>
+      <div class="feat"><span class="ic">📖</span><b>${L('Türkçe kartlar','Cards in Turkish')}</b><p>${L('Her kartın metni Türkçe, terimler oyuncu dilinde.','Every card text translated, with players’ terms.')}</p></div>
+      <div class="feat"><span class="ic">✨</span><b>${L('Akıllı öneriler','Smart suggestions')}</b><p>${L('Oyun rehberi, kart detayları, bütçeye göre yükseltme.','Game guide, card notes, upgrades for your budget.')}</p></div>
+      <div class="feat"><span class="ic">🎲</span><b>${L('Online masa','Online table')}</b><p>${L('2–4 kişi. Kodla katıl; can, kartlar, mezarlık canlı.','2–4 players. Join by code; life, cards, graveyard live.')}</p></div>
+    </div>
+    <div class="how"><b style="margin-right:6px">${L('Nasıl başlarım?','How to start')}</b><span><i>1</i>${L('Hesap aç','Sign up')}</span><span class="ar">→</span><span><i>2</i>${L('Desteni ekle','Add your deck')}</span><span class="ar">→</span><span><i>3</i>${L('Masaya otur','Take a seat')}</span></div>`;
+  $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC. Kart verisi Scryfall’dan.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data from Scryfall.')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(!b)return;UI.lang=b.dataset.lg;try{localStorage.setItem('km-ui-v1',JSON.stringify(UI))}catch(x){}render()});
+render();
+}
 </script>
 </body>
 </html>
