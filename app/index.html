@@ -270,17 +270,18 @@ function comboH(c,miss){const tk='csb:'+c.id;const T=window.EDHTr;const dv=S.lan
    <details data-cid="${c.id}"><summary>${L('Nasıl çalışır?','How does it work?')}</summary>
      ${c.pre?`<div class="steps"><b>${L('Hazırlık','Setup')}:</b> <span data-tx="${tk}:p">${esc(pv||c.pre)}</span></div>`:''}
      <div class="steps" data-tx="${tk}">${esc(dv||c.desc)}</div>${c.mana?`<div class="need">${L('Gereken mana: ','Mana needed: ')}${manaH(c.mana)}</div>`:''}</details></div>`}
-function combosH(d){const st=CMB[d.id];const head=n=>`<div class="sh" style="margin:22px 0 10px"><h2 style="font-size:22px;margin:0">${n}</h2></div>`;
-  if(!st||st.loading)return head(L('Kombolar','Combos'))+`<div class="empty"><span class="load"></span> ${L('Commander Spellbook taranıyor…','Checking Commander Spellbook…')}</div>`;
-  if(st.err)return head(L('Kombolar','Combos'))+`<div class="empty">${L('Kombolar şu an alınamadı.','Could not load combos right now.')} <button class="btn sm" data-a="recombo">${L('Tekrar dene','Retry')}</button></div>`;
+function combosH(d){const st=CMB[d.id];const head=n=>`<div class="sh" style="margin:18px 0 10px"><h2 style="font-size:20px;margin:0">${n}</h2></div>`;
+  const wrap=(sum,body)=>`<details class="card cmbwrap" ${S.cmbo?'open':''}><summary><b style="font-size:17px">🔗 ${L('Kombolar','Combos')}</b> <span class="mut">${sum}</span> <span class="tg">${L('göster / gizle','show / hide')}</span></summary>${body}</details>`;
+  if(!st||st.loading)return wrap(`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Commander Spellbook taranıyor…','Checking Commander Spellbook…')}`,'');
+  if(st.err)return wrap(L('alınamadı','unavailable'),`<div class="empty" style="margin-top:12px">${L('Kombolar şu an alınamadı.','Could not load combos right now.')} <button class="btn sm" data-a="recombo">${L('Tekrar dene','Retry')}</button></div>`);
   const inD=haveSet(d);const inc=st.data.included.slice().sort((a,b)=>b.pop-a.pop);
   const alm=st.data.almost.map(c=>({c,m:c.uses.filter(n=>!inD(n))})).filter(x=>x.m.length===1).sort((a,b)=>b.c.pop-a.c.pop).slice(0,12);
-  return head(L('Destendeki kombolar','Combos in your deck')+` <span class="mut" style="font-family:Inter;font-size:16px">${inc.length}</span>`)
+  return wrap(`· ${L('destende','in deck')} <b style="color:var(--grn)">${inc.length}</b> · ${L('1 kart uzak','1 card away')} <b style="color:var(--gold)">${alm.length}</b>`,head(L('Destendeki kombolar','Combos in your deck')+` <span class="mut" style="font-family:Inter;font-size:16px">${inc.length}</span>`)
    +(inc.length?`<div class="combos">${inc.slice(0,30).map(c=>comboH(c)).join('')}</div>`:`<div class="empty">${L('Bu destede kayıtlı bir kombo yok.','No known combos in this deck.')}</div>`)
    +head(L('1 kart uzaktaki kombolar','Combos one card away')+` <span class="mut" style="font-family:Inter;font-size:16px">${alm.length}</span>`)
    +`<p class="trnote">${L('Destene tek bir kart ekleyince çalışacak kombolar. En popülerler üstte; yükseltme için fikir verir.','Combos that work if you add a single card. Most popular first: ideas for upgrades.')}</p>`
    +(alm.length?`<div class="combos">${alm.map(x=>comboH(x.c,x.m)).join('')}</div>`:`<div class="empty">${L('Tek kart uzakta kombo bulunamadı.','No combos one card away.')}</div>`)
-   +`<p class="trnote" style="margin-top:10px">${L('Kombo verisi: Commander Spellbook.','Combo data: Commander Spellbook.')}</p>`}
+   +`<p class="trnote" style="margin-top:10px">${L('Kombo verisi: Commander Spellbook.','Combo data: Commander Spellbook.')}</p>`)}
 const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
 const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm">${esc(x.n)}</div></div>`;
 
@@ -331,7 +332,7 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
   const vb=e.target.closest('.vt [data-v]');if(vb){S.view=vb.dataset.v;saveUI();route();return}
-  if(e.target.closest('summary'))return;
+  if(e.target.closest('summary'))return;// details açılır
   const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
   if(e.target.id==='ov'){$('ov').classList.remove('on');return}
   if(b){const d=b.dataset;
@@ -362,7 +363,7 @@ document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.valu
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
 function trNote(){const T=window.EDHTr;if(!T)return '';return T.stopped==='quota'?L('Bugünkü ücretsiz çeviri sınırı doldu; kalan kartlar yarın çevrilecek. Çevrilen kartlar herkes için saklanıyor.','Today\'s free translation limit is used up; the rest will be translated tomorrow.'):T.left?`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart metinleri Türkçeye çevriliyor','Translating card texts')} · ${L('kalan','left')} ${T.left}`:L('Kart metinleri otomatik çevrilir; her kart bir kez çevrilip herkes için saklanır. Anahtar kelimeler (trample, haste…) İngilizce kalır.','Card texts are machine-translated once and shared.')}
 if(window.EDHTr)EDHTr.on(()=>{document.querySelectorAll('[data-tx]').forEach(el=>{const v=S.lang==='tr'?EDHTr.get(el.dataset.tx):null;if(v){el.innerHTML=el.tagName==='SPAN'||el.classList.contains('steps')?esc(v):manaH(v);el.classList.remove('pend')}});const n=$('trn');if(n)n.innerHTML=trNote()});
-document.addEventListener('toggle',e=>{const dt=e.target;if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
+document.addEventListener('toggle',e=>{const dt=e.target;if(dt.classList&&dt.classList.contains('cmbwrap')){S.cmbo=dt.open;saveUI();return}if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
   EDHTr.request([{key:'csb:'+c.id,text:c.desc,names:c.uses},...(c.pre?[{key:'csb:'+c.id+':p',text:c.pre,names:c.uses}]:[])],true)},true);
 if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RECOVERY')location.hash='#/sifre';route()});
 route();

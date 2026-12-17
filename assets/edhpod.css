@@ -238,3 +238,4 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .combo .steps{white-space:pre-line;margin-top:6px;color:#ddd6c2}
 .combo .need{font-size:13px;color:var(--mut);margin-top:4px}
 .combo .add{font-size:13px;margin-top:6px}
+.cmbwrap{margin-bottom:18px}.cmbwrap>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cmbwrap>summary::-webkit-details-marker{display:none}.cmbwrap .tg{margin-left:auto;color:var(--acc2);font-weight:700;font-size:14px}
