@@ -94,6 +94,8 @@ textarea{min-height:280px;resize:vertical;font:14px/1.5 ui-monospace,Menlo,Conso
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
 .issues li{margin:3px 0}
+.issues{color:#ffc2b5;margin:10px 0 4px;padding-left:20px}
+.checks{list-style:none;padding:0;margin:10px 0 0}.checks li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.checks li:last-child{border:0}.checks .ok{color:var(--ink)}.checks .ok:first-letter{color:var(--grn)}.checks .bad{color:var(--red)}
 .curve{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
 .curve div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .curve i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--gold),#b9822a);min-height:3px}
@@ -335,7 +337,7 @@ function deckView(id){const d=Store.get(id);if(!d)return `<div class="w"><div cl
       <div class="acts"><button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button><button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button></div>
     </div></div></div>
   <div class="panels">
-    <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Kurallara uygun ✓','Legal ✓')}</p>`}
+    <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<ul class="checks">${[[a.total===100,L('Kart sayısı: ','Card count: ')+a.total+'/100'],[!a.iss.some(i=>/Tekli|Singleton/.test(i)),L('Tekli kural (her karttan 1)','Singleton rule (1 of each card)')],[!a.iss.some(i=>/renk|color/i.test(i)),L('Komutanın renk kimliği','Commander’s color identity')],[!a.iss.some(i=>/yasaklı|Banned/.test(i)),L('Yasaklı kart yok','No banned cards')],[true,'Game Changer: '+a.gc.length+' · '+a.bracket]].map(([ok,t])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${esc(t)}</li>`).join('')}</ul>
       ${a.gc.length?`<p class="help">Game Changer: ${esc(a.gc.join(', '))}</p>`:''}</div>
     <div class="card"><b>${L('Mana eğrisi','Mana curve')}</b><div class="curve">${a.curve.map((n,i)=>`<div><em>${n||''}</em><i style="height:${n/max*100}%"></i><small>${i===7?'7+':i}</small></div>`).join('')}</div>
       <div class="types">${a.ty.map(t=>`<span class="chip">${esc(t[1])} ${t[2]}</span>`).join('')}</div></div>
