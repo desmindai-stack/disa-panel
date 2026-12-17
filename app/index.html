@@ -177,7 +177,7 @@ async function loadPre(){if(PRE)return;PRE=LS.get('km-pre-v1',null);if(PRE&&Date
   try{const l=await fetch('/api/import?precons=1').then(r=>r.json());if(Array.isArray(l)){PRE=l;LS.set('km-pre-v1',{t:Date.now(),l})}}catch(e){}const el=$('plist');if(el)el.innerHTML=preListH()}
 function preListH(){if(!PRE){setTimeout(loadPre,0);return `<p class="help"><span class="load"></span> ${L('Hazır desteler yükleniyor…','Loading precons…')}</p>`}
   const q=(S.pq||'').toLowerCase().trim();const set=q?PRE.filter(d=>(d.n+' '+d.s+' '+d.y).toLowerCase().includes(q)):PRE;
-  return set.slice(0,40).map(d=>`<button class="pre" data-a="getpre" data-f="${esc(d.f)}"><b>${esc(d.n.replace(/ Collector'?s Edition$/i,'')+(/Collector/i.test(d.n)?' ★':''))}</b><small>${esc(d.s)} · ${esc(d.y)}</small></button>`).join('')+(set.length>40?`<p class="help">${set.length-40} ${L('deste daha; aramayı daralt.','more; narrow your search.')}</p>`:'')+(!set.length?`<p class="help">${L('Bulunamadı.','Not found.')}</p>`:'')}
+  return set.slice(0,40).map(d=>`<button class="pre" data-a="getpre" data-pf="${esc(d.f)}"><b>${esc(d.n.replace(/ Collector'?s Edition$/i,'')+(/Collector/i.test(d.n)?' ★':''))}</b><small>${esc(d.s)} · ${esc(d.y)}</small></button>`).join('')+(set.length>40?`<p class="help">${set.length-40} ${L('deste daha; aramayı daralt.','more; narrow your search.')}</p>`:'')+(!set.length?`<p class="help">${L('Bulunamadı.','Not found.')}</p>`:'')}
 let CQT=null;function cmdSearch(q){clearTimeout(CQT);CQT=setTimeout(async()=>{const el=$('clist');if(!el)return;if(q.trim().length<2){el.innerHTML='';return}
   try{const j=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent('is:commander '+q)).then(r=>r.json());
     el.innerHTML=(j.data||[]).slice(0,12).map(k=>{const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};return `<button class="cpick" data-a="pickcmd" data-n="${esc(k.name)}">${iu.small?`<img src="${iu.small}" alt="">`:''}<span>${esc(k.name)}</span></button>`}).join('')||`<p class="help">${L('Komutan bulunamadı.','No commander found.')}</p>`}catch(e){}},260)}
@@ -480,7 +480,7 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     if(d.a==='addc'){const dk=Store.get(id);const v=$('addc')&&$('addc').value;if(dk&&v)addCard(dk,v);return}
     if(d.a==='genotes'){const dk=Store.get(id);if(dk)genNotes(dk);return}
     if(d.a==='getlink'){getLink();return}
-    if(d.a==='getpre'){getPre(d.f);return}
+    if(d.a==='getpre'){getPre(d.pf);return}
     if(d.a==='pickcmd'){pickCmd(d.n);return}
     if(d.a==='parse')doParse();
     else if(d.a==='savedeck')saveDeck();
