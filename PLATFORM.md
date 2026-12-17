@@ -5,7 +5,7 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Kararlar (17.12.2026)
 - Site tamamen ücretsiz (Wizards Fan Content Policy; Scryfall verisi ücret/üyelik arkasına konamaz).
 - Kart sayfaları ve deste görünümleri giriş yapmadan da görülebilir; giriş yalnızca kaydetmek ve masa kurmak için.
-- Mevcut Disa paneli `/` adresinde aynen kalır; platform `/app/` altında büyür.
+- (17.12 güncel) Ana adres `/` → `/app/` (platform). Disa paneli `/disa/` adresinde (dosya: disa/index.html; yedek kopya /home/claude/disa/index.html). Kök index.html yalnız #import taşımasını yapar ve /app/ (ya da next) yönlendirir. Eski adres kökü → /disa/.
 - Alan adı: edhpod.vercel.app (eski disa-panel.vercel.app ikinci adres olarak kalır). Eski adreste 'yeni adrese geç' bandı çıkar; tıklayınca localStorage (disa-*, km-*) import hash'i ile yeni adrese taşınır. Band yalnız yeni adres yayındaysa (alive.svg yüklenirse) görünür.
 - Supabase Site URL / Redirect: edhpod.vercel.app/app/
 - Altyapı: Vercel (site) + Supabase (giriş, veritabanı, Realtime). Kart verisi Scryfall (önbellekli, 75'lik toplu istek, 120 ms aralık).
@@ -58,6 +58,9 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - disa-panel.vercel.app: /assets/move.js her sayfada; ilk ziyarette disa-*/km-* (önbellekler hariç) kayıtları #import=…&next=… ile edhpod'a taşır (desteler id ile birleşir, disa-* üzerine yazılır, eskisi '-yedek'), sonra hep aynı yola yönlendirir.
 - /app/: giriş yoksa deste listesi, deste ekleme ve yerel deste görünümü 'Önce giriş yap' kapısı; paylaşılmış (public) deste linki girişsiz görünür.
 - Desteler varsayılan gizli (is_public=false); 'Paylaşım linki' açar, '🔒 Gizle' kapatır. İlk yüklemede de gizli. Disa paneli 'EDHPod'a aktar' (pub:false).
+
+## Disa notları (17.12)
+- /assets/disa-notes.js: paneldeki DT (183 kart, elle yazılmış TR) + TRE'den İngilizceleri. Komutanı Disa olan destelerde 'Detay: nasıl oynanır' bunlardan gelir (öncelik), yoksa AI notu.
 
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
