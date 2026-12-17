@@ -171,7 +171,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[
   if(a==='login')return loginLink();
   if(a==='x')return $('dlg').close();
   if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(d.c).catch(()=>{});return toast(L('Kod kopyalandı: ','Code copied: ')+d.c)}
-  if(a==='voice'){navigator.clipboard&&navigator.clipboard.writeText(d.c).catch(()=>{});toast(L('Oda kodu kopyalandı, Holycord\'da yapıştır.','Room code copied, paste it in Holycord.'));window.open(VOICE_URL,'_blank','noopener');return}
+  if(a==='voice'){navigator.clipboard&&navigator.clipboard.writeText(d.c).catch(()=>{});toast(L('Oda kodu kopyalandı. Açılan Holycord penceresinde kodu yapıştır, Join room de.','Room code copied, paste it in Holycord.'));(innerWidth>=900?window.open(VOICE_URL,'holycord','popup,width=430,height=780,left='+(screen.availWidth-450)+',top=40'):window.open(VOICE_URL,'_blank'));return}
   if(a==='new'){if(needLogin())return;if(myTable())return toast(L('Zaten bir masadasın. Yeni masa için önce kalk.','You are already at a table. Leave it first.'));return newDlg()}
   if(a==='create'){const vis=NEW.vis,pw=$('tp')?$('tp').value:'';if(vis==='pass'&&pw.length<3)return derr(L('Şifre en az 3 karakter olsun.','Password must be at least 3 characters.'));
     b.disabled=true;const r=await sb.rpc('create_table',{p_name:$('tn').value.trim(),p_max:NEW.players,p_vis:vis,p_pass:vis==='pass'?pw:null,p_bracket:+$('tb').value,p_deck:pickDeck()});b.disabled=false;
