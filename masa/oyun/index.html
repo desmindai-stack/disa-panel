@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Test masası · EDHPod</title>
+<title>Masa · EDHPod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/edhpod.css">
@@ -73,6 +73,28 @@ dialog.viewer{max-width:920px}
 .log li{margin:2px 0}
 .empty-row{color:#ffffff33;font-size:13px;align-self:center;padding-left:6px}
 .start{max-width:560px;margin:40px auto}
+#opps{display:grid;gap:8px;margin-bottom:12px}
+.opp{background:#0b160ccc;border:1px solid #ffffff17;border-radius:16px;padding:10px 12px;min-width:0}
+.opp.dead{opacity:.45;filter:grayscale(.7)}
+.opp .oh{display:flex;align-items:center;gap:8px;min-width:0}
+.opp .oh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .oh .dk{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.opp .ol{margin-left:auto;font:900 28px/1 Cinzel,serif;color:var(--gold);flex:none}
+.opp .ost{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:#c8c1aa;margin:6px 0}
+.opp .ost button{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-decoration:underline dotted;font:inherit}
+.opp .obf{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end;min-height:40px}
+.oc{width:48px;flex:none;cursor:zoom-in;transition:transform .2s}
+.oc img,.oc .fb{width:100%;aspect-ratio:488/680;border-radius:5%/3.6%;display:block;background:#1a231b;box-shadow:0 4px 10px -4px #000}
+.oc .fb{display:flex;align-items:center;justify-content:center;text-align:center;font-size:8px;font-weight:700;padding:2px;border:1px solid #ffffff22;overflow:hidden}
+.oc.tapped{transform:rotate(90deg);margin:0 9px}
+.oc.cm img{box-shadow:0 0 0 2px var(--gold)}
+.lchip{font-size:12px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:zoom-in}
+.oseat-empty{border:1px dashed #ffffff22;border-radius:16px;padding:12px;color:var(--mut);font-size:13px;display:flex;align-items:center;justify-content:center}
+.cdrow{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:6px;gap:6px}
+.cdrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdrow button{border:1px solid var(--line);background:var(--pan2);border-radius:8px;min-width:30px;min-height:30px;font-weight:800;cursor:pointer}
+.cdrow b.hi{color:var(--red)}
+.mpmsg{max-width:560px;margin:60px auto;text-align:center}
 .start .card{padding:22px}
 @media(max-width:900px){
  .layout{grid-template-columns:1fr}
@@ -98,6 +120,9 @@ dialog.viewer{max-width:920px}
 <div class="menu" id="menu"></div>
 <dialog id="dlg" class="viewer"></dialog>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/auth.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -112,12 +137,14 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const ZN={lib:L('Kütüphane','Library'),hand:L('El','Hand'),bf:L('Masa','Battlefield'),gy:L('Mezarlık','Graveyard'),ex:L('Sürgün','Exile'),cmd:L('Komuta bölgesi','Command zone')};
 
 /* ---------- state ---------- */
-let G=LS.get('km-game-v1',null);
-const save=()=>LS.set('km-game-v1',G);
+const QS=new URLSearchParams(location.search);const TID=QS.get('t');const GKEY=TID?'km-game-t-'+TID:'km-game-v1';
+const MP={on:!!TID,opp:{},seats:[],names:{},tlog:[],online:{},push(){},log(){},paint(){}};
+let G=LS.get(GKEY,null);
+const save=()=>{LS.set(GKEY,G);MP.push()};
 const H=[];const snap=()=>{H.push(JSON.stringify(G));if(H.length>40)H.shift()};
-function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60)}
+function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60);MP.log(`${L('Tur','T')}${G.turn}: ${m}`)}
 function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>{for(let i=0;i<x.q;i++)lib.push(inst(x.n))});
-  G={deckId:d.id,deckName:d.name,turn:1,life:40,poison:0,tax:0,mull:0,z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:d.cmd.map(inst)},log:[]};
+  G={deckId:d.id,deckName:d.name,turn:1,life:40,poison:0,tax:0,mull:0,cd:{},z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:d.cmd.map(inst)},log:[]};
   for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());log(L('Oyun başladı, 7 kart çekildi.','Game started, drew 7.'));save()}
 function find(u){for(const k in G.z){const i=G.z[k].findIndex(c=>c.u===u);if(i>=0)return [k,i]}return [null,-1]}
 function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;snap();const c=G.z[from].splice(i,1)[0];
@@ -138,15 +165,15 @@ const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLa
 function render(){document.documentElement.lang=UI.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
   document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables')}[a.dataset.k]);
-  if(!G){startScreen();return}
+  if(!G||(MP.on&&!MP.ready)){startScreen();return}
   const rows={cre:[],oth:[],land:[]};G.z.bf.forEach(c=>rows[row(c)].push(c));
   const cm=G.z.cmd[0];
   $('app').innerHTML=`<div class="gw">
-   <div class="gbar"><h1>${esc(G.deckName)}</h1><span class="turn">${L('Tur','Turn')} ${G.turn}</span>
+   <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t&&MP.t.voice_code?`<button class="btn sm" data-a="voice">🎙️ ${L('Ses','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${G.turn}</span>
      <button class="btn sm pri" data-a="turn">${L('Yeni tur','Next turn')}</button><button class="btn sm" data-a="draw">${L('Kart çek','Draw')}</button><button class="btn sm" data-a="untap">${L('Hepsini çöz','Untap all')}</button>
      <button class="btn sm" data-a="token">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice">${L('Zar','Dice')}</button>
      <span class="sp"></span><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm" data-a="mull">Mulligan</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
-   <div class="oseats">${[1,2,3].map(i=>`<div class="seat"><span><b>${L('Rakip','Opponent')} ${i}</b> · ${L('boş koltuk','empty seat')}</span><span>♥ 40</span></div>`).join('')}</div>
+   ${MP.on?'<div id="opps"></div>':`<div class="oseats">${[1,2,3].map(i=>`<div class="seat"><span><b>${L('Rakip','Opponent')} ${i}</b> · ${L('boş koltuk','empty seat')}</span><span>♥ 40</span></div>`).join('')}</div>`}
    <div class="layout">
     <aside class="side">
      <div class="box life"><div class="mut" style="font-size:13px;font-weight:700">${L('CAN','LIFE')}</div><div class="v" id="lifeV">${G.life}</div>
@@ -157,14 +184,15 @@ function render(){document.documentElement.lang=UI.lang;
      <div class="zone" data-zv="lib" data-drop="lib"><span>${ZN.lib}<small>${L('dokun: çek, bak, ara, mill','tap: draw, look, search, mill')}</small></span><em>${G.z.lib.length}</em></div>
      <div class="zone" data-zv="gy" data-drop="gy"><span>${ZN.gy}<small>${L('dokun: görüntüle','tap: view')}</small></span><em>${G.z.gy.length}</em></div>
      <div class="zone" data-zv="ex" data-drop="ex"><span>${ZN.ex}<small>${L('dokun: görüntüle','tap: view')}</small></span><em>${G.z.ex.length}</em></div>
-     <div class="box"><b style="font-size:13px">${L('Olaylar','Log')}</b><ol class="log">${G.log.slice(0,25).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
+     ${MP.on?`<div class="box" id="cdbox"></div>`:''}
+     <div class="box"><b style="font-size:13px">${MP.on?L('Masa olayları','Table log'):L('Olaylar','Log')}</b><ol class="log" id="logl">${(MP.on?MP.tlog:G.log).slice(0,25).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
     </aside>
     <main class="board">
      ${[['cre',L('Yaratıklar','Creatures')],['oth',L('Diğer kalıcılar','Other permanents')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane" data-drop="bf"><h3>${n} · ${rows[k].length}</h3><div class="cs">${rows[k].map(c=>cH(c,'bf')).join('')||`<span class="empty-row">${L('Kartı buraya sürükle ya da elden “Oyna” de','Drag a card here or choose “Play” from hand')}</span>`}</div></section>`).join('')}
     </main>
    </div></div>
-   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.mull?` <span class="chip" style="text-transform:none;letter-spacing:0">${L('Mulligan','Mulligan')} ${G.mull}: ${L('elinden','put')} ${G.mull} ${L('kartı kütüphanenin altına koy','card(s) on the bottom')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`}
-function startScreen(){const ds=LS.get('km-decks-v1',[]);const want=new URLSearchParams(location.search).get('deck');
+   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.mull?` <span class="chip" style="text-transform:none;letter-spacing:0">${L('Mulligan','Mulligan')} ${G.mull}: ${L('elinden','put')} ${G.mull} ${L('kartı kütüphanenin altına koy','card(s) on the bottom')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;MP.paint()}
+function startScreen(){if(MP.on)return mpStart();const ds=LS.get('km-decks-v1',[]);const want=new URLSearchParams(location.search).get('deck');
   $('app').innerHTML=`<div class="w start"><div class="card"><h1 style="font-size:28px;margin:0 0 6px">${L('Test masası','Test table')}</h1>
    <p class="help">${L('Destenle tek başına oyna: kart çek, oyna, mezarlığa at, jeton yarat. Çok oyunculu masalar da bu ekranın üstüne kurulacak.','Play your deck solo: draw, play, discard, make tokens. Multiplayer tables will build on this screen.')}</p>
    ${ds.length?`<label>${L('Deste','Deck')}</label><select id="pick">${ds.map(d=>`<option value="${d.id}" ${d.id===want?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
@@ -209,6 +237,7 @@ document.addEventListener('click',e=>{
     else if(a==='copy'){snap();G.z.bf.push({u:uid(),n:c.n,tok:!!c.tok,pt:c.pt,copyOf:1});log(c.n+' '+L('kopyası yaratıldı','copy created'));save();render()}
     refreshViewer();return}
   if(!e.target.closest('#menu'))closeMenu();
+  if(mpClick(e))return;
   const cEl=e.target.closest('.c[data-u]');if(cEl){const r=cEl.getBoundingClientRect();cardMenu(cEl.dataset.u,cEl.dataset.zone,r.right+6,r.top);return}
   const zv=e.target.closest('[data-zv]');if(zv){const z=zv.dataset.zv;if(z==='lib'){const r=zv.getBoundingClientRect();libMenu(r.right+6,r.top)}else viewer(z,G.z[z],ZN[z]);return}
   const b=e.target.closest('[data-a],[data-l],[data-pz],[data-tx],[data-lg]');if(!b)return;const d=b.dataset;
@@ -224,14 +253,15 @@ document.addEventListener('click',e=>{
   else if(a==='untap'){snap();G.z.bf.forEach(c=>c.t=false);log(L('Hepsi çözüldü','Untapped all'));save();render()}
   else if(a==='undo'){if(H.length){G=JSON.parse(H.pop());save();render()}}
   else if(a==='mull'){snap();G.z.lib.push(...G.z.hand);G.z.hand=[];shuffle(G.z.lib);for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());G.mull++;log(`Mulligan ${G.mull}`);save();render()}
-  else if(a==='reset'){if(b.dataset.ok){G=null;LS.set('km-game-v1',null);render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
+  else if(a==='reset'){if(b.dataset.ok){G=null;LS.set(GKEY,null);MP.push();render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
   else if(a==='token'){const n=prompt(L('Jeton adı (ör. Tarmogoyf, Treasure, 1/1 Böcek)','Token name (e.g. Tarmogoyf, Treasure, 1/1 Insect)'),'Tarmogoyf');if(!n)return;const pt=prompt(L('Güç/dayanıklılık (boş bırakılabilir)','Power/toughness (optional)'),n==='Tarmogoyf'?'*/1+*':'');snap();G.z.bf.push({u:uid(),n,tok:true,pt:pt||''});log(n+' '+L('jetonu yaratıldı','token created'));save();render()}
   else if(a==='dice'){const r=Math.floor(Math.random()*20)+1,s=Math.floor(Math.random()*6)+1,coin=Math.random()<.5?L('Yazı','Tails'):L('Tura','Heads');toast(`d20: ${r} · d6: ${s} · ${coin}`);log(`${L('Zar','Dice')}: d20=${r}, d6=${s}, ${coin}`);save();render()}
-  else if(a==='vclose')$('dlg').close()});
+  else if(a==='vclose')$('dlg').close();
+  else if(a==='voice'&&MP.t){navigator.clipboard&&navigator.clipboard.writeText(MP.t.voice_code).catch(()=>{});toast(L('Oda kodu kopyalandı, Holycord\'da yapıştır.','Room code copied, paste it in Holycord.'));window.open('https://app.holycord.com/','_blank','noopener')}});
 document.addEventListener('input',e=>{if(e.target.id==='vq'&&viewer.cur){const q=e.target.value,p=e.target.selectionStart;viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,q);const i=$('vq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 /* hover preview (desktop) */
-document.addEventListener('mouseover',e=>{const c=e.target.closest('.c[data-u]');const p=$('prev');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const src=img(G.z[z][i].n,true);if(!src||G.z[z][i].tok){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
-document.addEventListener('mouseout',e=>{if(e.target.closest('.c[data-u]'))$('prev').style.display='none'});
+document.addEventListener('mouseover',e=>{const p=$('prev');const o=e.target.closest('.oc[data-n],.lchip[data-n]');if(o&&innerWidth>=900){const src=img(o.dataset.n,true);if(src){p.querySelector('img').src=src;p.style.display='block'}return}const c=e.target.closest('.c[data-u]');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const src=img(G.z[z][i].n,true);if(!src||G.z[z][i].tok){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.c[data-u],.oc,.lchip'))$('prev').style.display='none'});
 /* drag & drop (desktop) */
 let dragU=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest('.c[data-u]');if(!c)return;dragU=c.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragU);closeMenu();$('prev').style.display='none'});
@@ -241,11 +271,89 @@ document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop]');doc
 document.addEventListener('dragend',()=>{dragU=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* missing images: fetch from Scryfall once */
-(async()=>{if(!G)return;const names=[...new Set(Object.values(G.z).flat().filter(c=>!c.tok&&!card(c.n)).map(c=>c.n))];if(!names.length)return;
+const IMGQ=new Set();async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
   try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
     for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||'',ci:k.color_identity||[],img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
-    LS.set('km-cards-v1',CARDS);render()}catch(e){}})();
+    LS.set('km-cards-v1',CARDS);render()}catch(e){}}
+if(G&&!MP.on)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));
+/* ---------- çok oyunculu ---------- */
+const myName=()=>(window.EDHAuth&&EDHAuth.name())||'?';
+const isLand=n=>{const k=card(n);return k&&/\bLand\b/.test(k.t)&&!/Creature/.test(k.t)};
+function mpMsg(h,btn){$('app').innerHTML=`<div class="w mpmsg"><div class="card"><h2 style="margin:0 0 10px">${h}</h2>${btn||''}</div></div>`}
+function mpStart(){
+  if(MP.err==='login')return mpMsg(L('Bu masaya girmek için giriş yap.','Sign in to join this table.'),`<button class="btn pri" data-a="mplogin">${L('Giriş yap','Sign in')}</button>`);
+  if(MP.err==='notable')return mpMsg(L('Bu masa kapanmış ya da yok.','This table is closed or does not exist.'),`<a class="btn pri" href="/masa/">${L('Lobiye dön','Back to lobby')}</a>`);
+  if(MP.err==='noseat')return mpMsg(L('Bu masada oturmuyorsun.','You are not seated at this table.'),`<a class="btn pri" href="/masa/">${L('Lobiden otur','Sit from the lobby')}</a>`);
+  if(MP.err)return mpMsg(esc(MP.err));
+  if(!MP.ready)return mpMsg(`<span class="load"></span>`);
+  const d=MP.deck;
+  $('app').innerHTML=`<div class="w start"><div class="card"><div class="mut" style="font-size:13px;font-weight:700">${L('MASA','TABLE')} · ${esc(MP.t.code)}</div><h1 style="font-size:28px;margin:0 0 6px">${esc(MP.t.name)}</h1>
+   <p class="help">${MP.seats.map(s=>esc(MP.names[s.user_id]||'…')).join(' · ')}</p>
+   ${d?`<p>${L('Desten:','Your deck:')} <b>${esc(d.name)}</b></p><button class="btn pri" style="width:100%" data-a="mpstart">${L('Oyunu başlat: 7 kart çek','Start: draw 7')}</button>`
+     :MP.decks&&MP.decks.length?`<label>${L('Deste seç','Pick a deck')}</label><select id="mpdk">${MP.decks.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn pri" style="margin-top:14px;width:100%" data-a="mppick">${L('Bu desteyle otur','Use this deck')}</button>`
+     :`<p>${L('Hesabında deste yok.','No decks in your account.')}</p><a class="btn pri" href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a>`}
+   <p class="help" style="margin-top:12px">${L('Diğer oyuncular hazır olunca alanları burada görünür.','Other players appear here once they start.')}</p></div></div>`}
+async function initMP(){const A=window.EDHAuth;MP.sb=A&&A.sb;if(!MP.sb){MP.err=L('Bağlantı kurulamadı.','Could not connect.');render();return}
+  A.on(async a=>{const u=a.user&&a.user.id;if(MP.uid===u&&MP.ready)return;MP.uid=u;if(!u){MP.err='login';render();return}await loadTable()})}
+async function loadTable(){const sb=MP.sb;
+  const t=await sb.from('game_tables').select('id,code,name,host,max_players,voice_code,table_seats(user_id,seat,deck_id)').eq('id',TID).maybeSingle();
+  if(!t.data){MP.err='notable';MP.ready=false;render();return}
+  MP.t=t.data;MP.seats=(t.data.table_seats||[]).sort((a,b)=>a.seat-b.seat);MP.me=MP.seats.find(s=>s.user_id===MP.uid);
+  if(!MP.me){MP.err='noseat';MP.ready=false;render();return}
+  const miss=MP.seats.map(s=>s.user_id).filter(id=>!MP.names[id]);
+  if(miss.length){const p=await sb.from('profiles').select('id,username').in('id',miss);(p.data||[]).forEach(x=>MP.names[x.id]=x.username)}
+  if(MP.me.deck_id&&(!MP.deck||MP.deck.id!==MP.me.deck_id)){const d=await sb.from('decks').select('id,name,commanders,cards').eq('id',MP.me.deck_id).maybeSingle();
+    MP.deck=d.data?{id:d.data.id,name:d.data.name,cmd:d.data.commanders||[],cards:d.data.cards||[]}:null}
+  if(!MP.deck){const r=await sb.from('decks').select('id,name').eq('owner',MP.uid).order('updated_at',{ascending:false});MP.decks=r.data||[]}
+  if(G&&MP.deck&&G.deckId!==MP.deck.id)G=null;
+  MP.err='';MP.ready=true;connect();render();
+  if(G)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));else if(MP.deck)fillImages([...MP.deck.cmd,...MP.deck.cards.map(x=>x.n)])}
+function pub(){const b={u:MP.uid,name:myName(),seat:MP.me&&MP.me.seat,ts:Date.now()};if(!G)return b;
+  return Object.assign(b,{on:1,deck:G.deckName,life:G.life,poison:G.poison,tax:G.tax,turn:G.turn,cd:G.cd||{},cmd:G.z.cmd.map(c=>c.n),
+    bf:G.z.bf.map(c=>({n:c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''})),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
+function connect(){if(MP.ch)return;const sb=MP.sb;
+  const ch=sb.channel('table:'+TID,{config:{broadcast:{self:false},presence:{key:MP.uid}}});MP.ch=ch;
+  const rl=()=>{clearTimeout(MP.rt);MP.rt=setTimeout(loadTable,400)};
+  ch.on('broadcast',{event:'state'},({payload:p})=>{if(!p||p.u===MP.uid)return;MP.opp[p.u]=p;MP.paint();if(p.on)fillImages([...p.cmd,...p.bf.filter(c=>!c.tok).map(c=>c.n),...p.gy.slice(-6)])})
+    .on('broadcast',{event:'hello'},()=>MP.push(true))
+    .on('broadcast',{event:'log'},({payload:p})=>{if(p)addLog(p.name,p.m)})
+    .on('presence',{event:'sync'},()=>{MP.online=ch.presenceState();MP.paint()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'table_seats'},x=>{const r=x.new&&x.new.table_id?x.new:x.old;if(r&&r.table_id===TID)rl()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'game_tables'},x=>{const r=x.new&&x.new.id?x.new:x.old;if(r&&r.id===TID)rl()})
+    .subscribe(st=>{if(st==='SUBSCRIBED'){ch.track({name:myName(),seat:MP.me.seat});ch.send({type:'broadcast',event:'hello',payload:{}});MP.push(true)}});
+  const lb=sb.channel('lobby',{config:{presence:{key:MP.uid}}});MP.lb=lb;
+  lb.subscribe(st=>{if(st==='SUBSCRIBED')lb.track({name:myName(),deck:MP.deck?MP.deck.name:'',table:MP.t.code,tname:MP.t.name})})}
+MP.push=function(force){if(!MP.ch||!MP.ready)return;clearTimeout(MP.pt);MP.pt=setTimeout(()=>MP.ch.send({type:'broadcast',event:'state',payload:pub()}),force?0:120)};
+function addLog(name,m){MP.tlog.unshift(`${name} · ${m}`);MP.tlog=MP.tlog.slice(0,80);const l=$('logl');if(l)l.innerHTML=MP.tlog.slice(0,25).map(x=>`<li>${esc(x)}</li>`).join('')}
+MP.log=function(m){if(!MP.on)return;addLog(myName(),m);if(MP.ch)MP.ch.send({type:'broadcast',event:'log',payload:{name:myName(),m}})};
+const ocH=(c,cls='')=>{const src=c.tok?'':img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" data-n="${esc(c.n)}" title="${esc(c.n)}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}</div>`};
+MP.paint=function(){const box=$('opps');if(!box||!MP.ready)return;
+  const others=MP.seats.filter(s=>s.user_id!==MP.uid);const free=MP.t.max_players-MP.seats.length;const n=others.length+free;
+  box.style.gridTemplateColumns=innerWidth<900?'1fr':`repeat(${Math.max(1,n)},minmax(0,1fr))`;
+  box.innerHTML=others.map(s=>{const p=MP.opp[s.user_id]||{};const on=!!MP.online[s.user_id];const nm=MP.names[s.user_id]||p.name||'…';
+    if(!p.on)return `<div class="opp"><div class="oh"><span class="dot ${on?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${on?L('hazırlanıyor…','getting ready…'):L('bağlı değil','not connected')}</span></div></div>`;
+    const mine=(p.cd||{})[MP.uid]||0;const dead=p.life<=0||p.poison>=10||Object.values(p.cd||{}).some(v=>v>=21);
+    const nonland=p.bf.filter(c=>c.tok||!isLand(c.n));const lands={};p.bf.filter(c=>!c.tok&&isLand(c.n)).forEach(c=>{const k=lands[c.n]||(lands[c.n]={q:0,t:0});k.q++;if(c.t)k.t++});
+    return `<div class="opp ${dead?'dead':''}"><div class="oh"><span class="dot ${on?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${esc(p.deck||'')}</span><span class="ol">♥ ${p.life}</span></div>
+      <div class="ost"><span>✋ ${p.nh}</span><span>📚 ${p.nl}</span><button data-ogy="${s.user_id}" data-z="gy">⚰ ${L('Mezarlık','Graveyard')} ${p.gy.length}</button><button data-ogy="${s.user_id}" data-z="ex">⛔ ${L('Sürgün','Exile')} ${p.ex.length}</button>${p.poison?`<span>☠ ${p.poison}</span>`:''}<span>${L('Tur','Turn')} ${p.turn}</span>${mine?`<span>⚔ ${L('komutanın','your cmdr')}: ${mine}</span>`:''}${dead?`<b style="color:var(--red)">${L('elendi','out')}</b>`:''}</div>
+      <div class="obf">${p.cmd.map(n=>ocH({n},'cm')).join('')}${nonland.map(c=>ocH(c)).join('')}</div>
+      ${Object.keys(lands).length?`<div class="row" style="gap:4px;margin-top:6px">${Object.entries(lands).map(([n,k])=>`<span class="lchip" data-n="${esc(n)}">${esc(n)} ×${k.q}${k.t?` (${k.t} tap)`:''}</span>`).join('')}</div>`:''}</div>`}).join('')
+   +Array.from({length:free},()=>`<div class="oseat-empty">${L('Boş koltuk · kod','Empty seat · code')} <b style="margin-left:6px;color:var(--gold);letter-spacing:.15em">${esc(MP.t.code)}</b></div>`).join('');
+  const cb=$('cdbox');if(cb&&G){cb.innerHTML=`<b style="font-size:13px">${L('Sana komutan hasarı','Commander damage to you')}</b>`+(others.length?others.map(s=>{const v=(G.cd||{})[s.user_id]||0;return `<div class="cdrow"><span>${esc(MP.names[s.user_id]||'…')}</span><span style="display:flex;gap:4px;align-items:center"><button data-cd="${s.user_id}" data-dv="-1">−</button><b class="${v>=15?'hi':''}" style="min-width:22px;text-align:center">${v}</b><button data-cd="${s.user_id}" data-dv="1">+</button></span></div>`}).join(''):`<div class="mut" style="font-size:13px">${L('Rakip bekleniyor','Waiting for opponents')}</div>`)}};
+function mpClick(e){if(!MP.on)return false;
+  const oc=e.target.closest('.oc[data-n],.lchip[data-n]');if(oc){const src=img(oc.dataset.n,true);const d=$('dlg');d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:20px">${esc(oc.dataset.n)}</h2><button class="btn sm" data-a="vclose">✕</button></div>${src?`<img src="${src}" style="width:100%;max-width:380px;display:block;margin:0 auto;border-radius:4.8%/3.5%">`:''}`;if(!d.open)d.showModal();return true}
+  const og=e.target.closest('[data-ogy]');if(og){const p=MP.opp[og.dataset.ogy];if(!p)return true;const z=og.dataset.z;const list=p[z]||[];const d=$('dlg');
+    d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:22px">${esc(MP.names[p.u]||p.name)} · ${z==='gy'?L('Mezarlık','Graveyard'):L('Sürgün','Exile')} · ${list.length}</h2><button class="btn sm" data-a="vclose">✕</button></div><div class="grid">${list.slice().reverse().map(n=>`<div class="c" style="width:auto" data-n="${esc(n)}">${img(n)?`<img src="${img(n)}" alt="${esc(n)}" loading="lazy">`:`<div class="fb">${esc(n)}</div>`}</div>`).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
+    fillImages(list);if(!d.open)d.showModal();return true}
+  const cd=e.target.closest('[data-cd]');if(cd&&G){snap();G.cd=G.cd||{};const k=cd.dataset.cd,v=+cd.dataset.dv;const nv=Math.max(0,(G.cd[k]||0)+v);if(nv!==(G.cd[k]||0)){G.cd[k]=nv;G.life-=v;log(`${L('Komutan hasarı','Commander damage')} ${MP.names[k]||''}: ${nv}`)}save();render();return true}
+  const b=e.target.closest('[data-a]');if(!b)return false;const a=b.dataset.a;
+  if(a==='mplogin'){try{sessionStorage.setItem('edhpod-next',location.pathname+location.search)}catch(x){}location.href='/app/#/giris';return true}
+  if(a==='mppick'){const v=$('mpdk').value;b.disabled=true;MP.sb.from('table_seats').update({deck_id:v}).eq('table_id',TID).eq('user_id',MP.uid).then(r=>{if(r.error){toast(r.error.message);b.disabled=false}else loadTable()});return true}
+  if(a==='mpstart'){if(!MP.deck)return true;newGame(MP.deck);render();fillImages(Object.values(G.z).flat().map(c=>c.n));return true}
+  return false}
+addEventListener('resize',()=>MP.paint());
 render();
+if(MP.on)initMP();
 }
 </script>
 </body>
