@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="/assets/move.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EDHPod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +51,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const AU=window.EDHAuth;const sb=AU&&AU.sb;
 const isUUID=s=>/^[0-9a-f-]{36}$/i.test(s||'');
 const newId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
-const toRow=d=>({id:d.id,name:d.name,commanders:d.cmd,cards:d.cards,is_public:d.pub!==false});
+const toRow=d=>({id:d.id,name:d.name,commanders:d.cmd,cards:d.cards,is_public:d.pub===true});
 const fromRow=r=>({id:r.id,name:r.name,cmd:r.commanders||[],cards:r.cards||[],pub:r.is_public,owner:r.owner,remote:true,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at)});
 const OTHERS={};
 const Store={
@@ -130,7 +131,13 @@ const pipsH=ci=>`<span class="pips">${(ci.length?COL.split('').filter(c=>ci.incl
 const manaH=c=>esc(c).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="pip ${/^[WUBRG]$/.test(x)?x:'C'}" style="width:17px;height:17px">${esc(x)}</span>`);
 
 /* ---------- views ---------- */
-function home(){const ds=Store.decks();
+function gate(msg){const pend=Store.decks().filter(d=>!d.owner).length;
+  return `<div class="w"><div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:28px">
+    <h2 style="margin:0 0 8px">${L('Önce giriş yap','Sign in first')}</h2><p class="help" style="margin:0 0 16px">${msg}</p>
+    <div class="row" style="justify-content:center"><a class="btn pri" href="#/giris" data-keep>${L('Giriş yap','Sign in')}</a><a class="btn" href="#/kayit" data-keep>${L('Hesap aç (ücretsiz)','Sign up (free)')}</a></div>
+    ${pend?`<p class="chip gold" style="margin-top:16px">${L(`Bu cihazda bekleyen ${pend} deste var; giriş yapınca hesabına yüklenecek.`,`${pend} deck(s) waiting on this device; they will be uploaded when you sign in.`)}</p>`:''}
+    <p class="help" style="margin-top:14px;font-size:13px">${L('Destelerin hesabında saklanır, sadece sen görürsün. Paylaşmak istediğin desteyi deste sayfasından “Paylaşım linki” ile açarsın.','Your decks are stored in your account and only you can see them. Share a deck from its page with “Share link”.')}</p></div></div>`}
+function home(){if(sb&&!(AU&&AU.user))return gate(L('Destelerini görmek ve yeni deste eklemek için hesabına gir. Hesabın yoksa e-posta ve şifreyle 30 saniyede açabilirsin.','Sign in to see your decks and add new ones. No account yet? Sign up with an email and password in 30 seconds.'));const ds=Store.decks();
   return `<div class="w"><div class="hero sm">
     <h1>${L('Destelerin ve masan','Your decks and your table')}</h1>
     <p class="lead">${L('Destelerini ekle ve kontrol et, arkadaşlarınla oyna.','Add and check your decks, play with your friends.')}</p>
@@ -145,7 +152,7 @@ function tileH(d){const a=analyze(d);const c=a.cmds[0];
     <h3>${esc(d.name)}</h3><div class="meta">${pipsH(a.ci)}<span>${esc(a.cmds.map(c=>c.n).join(' + ')||L('Komutan yok','No commander'))}</span></div>
     <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
 
-function newDeck(){return `<div class="w"><section>
+function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));return `<div class="w"><section>
   <div class="sh"><h2>${L('Deste ekle','Add a deck')}</h2></div>
   <div class="grid2">
    <div class="card">
@@ -184,7 +191,7 @@ async function demo(){const p=parseList(PRECON);toast(L('Örnek deste yükleniyo
   const d={id:newId(),created:Date.now(),name:'Graveyard Overdrive',cmd:p.cmd,cards:p.deck};Store.save(d);location.hash='#/deste/'+d.id}
 
 let DF={f:'all',q:'',s:'cmc'};
-function deckView(id){const d=Store.get(id);if(!d&&isUUID(id)&&OTHERS[id]!==false){fetchShared(id);return `<div class="w"><div class="empty" style="margin-top:30px"><span class="load"></span> ${L('Deste yükleniyor…','Loading deck…')}</div></div>`}if(!d)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Deste bulunamadı.','Deck not found.')} <a href="#/">${L('Destelerime dön','Back to my decks')}</a></div></div>`;
+function deckView(id){const d=Store.get(id);if(sb&&!(AU&&AU.user)&&d&&!OTHERS[id])return gate(L('Bu deste hesabına yüklenmek üzere bekliyor. Görmek için giriş yap ya da hesap aç.','This deck is waiting to be uploaded to your account. Sign in or sign up to see it.'));if(!d&&isUUID(id)&&OTHERS[id]!==false){fetchShared(id);return `<div class="w"><div class="empty" style="margin-top:30px"><span class="load"></span> ${L('Deste yükleniyor…','Loading deck…')}</div></div>`}if(!d)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Deste bulunamadı.','Deck not found.')} <a href="#/">${L('Destelerime dön','Back to my decks')}</a></div></div>`;
   const miss=[...d.cmd,...d.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length&&!deckView.busy){deckView.busy=1;resolve(miss).finally(()=>{deckView.busy=0;route()})}
   const a=analyze(d);const c=a.cmds[0];
   const lens={all:L('Hepsi','All')};a.ty.forEach(t=>lens[t[0]]=t[1]);
@@ -210,7 +217,7 @@ function deckView(id){const d=Store.get(id);if(!d&&isUUID(id)&&OTHERS[id]!==fals
         <div class="stat"><b>${a.lands}</b><span>${L('arazi','lands')}</span></div>
         <div class="stat"><b>${a.gc.length}</b><span>Game Changer · ${esc(a.bracket)}</span></div>
       </div>
-      <div class="acts">${Store.mine(d)?'':`<span class="chip gold">${L('Paylaşılan deste','Shared deck')}</span><button class="btn sm pri" data-a="copydeck">${L('Destelerime kopyala','Copy to my decks')}</button>`}${Store.mine(d)?`<a class="btn sm pri" href="/masa/oyun/?deck=${d.id}">${L('Masada test et','Test on the table')}</a>`:''}${Store.mine(d)&&d.remote?`<button class="btn sm" data-a="share">${L('Paylaşım linki','Share link')}</button>`:''}<button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button>${Store.mine(d)?`<button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>`:''}${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}${Store.mine(d)?`<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button>`:''}</div>
+      <div class="acts">${Store.mine(d)?'':`<span class="chip gold">${L('Paylaşılan deste','Shared deck')}</span><button class="btn sm pri" data-a="copydeck">${L('Destelerime kopyala','Copy to my decks')}</button>`}${Store.mine(d)?`<a class="btn sm pri" href="/masa/oyun/?deck=${d.id}">${L('Masada test et','Test on the table')}</a>`:''}${Store.mine(d)&&d.remote?(d.pub?`<button class="btn sm" data-a="share">🔗 ${L('Link (açık)','Link (public)')}</button><button class="btn sm ghost" data-a="unshare">🔒 ${L('Gizle','Make private')}</button>`:`<button class="btn sm" data-a="share">${L('Paylaşım linki','Share link')}</button><span class="chip" style="font-size:12px">🔒 ${L('Sadece sen','Only you')}</span>`):''}<button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button>${Store.mine(d)?`<button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>`:''}${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}${Store.mine(d)?`<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button>`:''}</div>
     </div></div></div>
   <div class="panels p3">
     <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<ul class="checks">${[[a.total===100,L('Kart sayısı: ','Card count: ')+a.total+'/100'],[!a.iss.some(i=>/Tekli|Singleton/.test(i)),L('Tekli kural (her karttan 1)','Singleton rule (1 of each card)')],[!a.iss.some(i=>/renk|color/i.test(i)),L('Komutanın renk kimliği','Commander’s color identity')],[!a.iss.some(i=>/yasaklı|Banned/.test(i)),L('Yasaklı kart yok','No banned cards')],[true,'Game Changer: '+a.gc.length+' · '+a.bracket]].map(([ok,t])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${esc(t)}</li>`).join('')}</ul>
@@ -366,7 +373,8 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
   $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
-document.addEventListener('click',e=>{const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
+document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
+  const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
   const vb=e.target.closest('.vt [data-v]');if(vb){S.view=vb.dataset.v;saveUI();route();return}
   if(e.target.closest('summary')||e.target.closest('.det'))return;// details açılır
   const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
@@ -382,7 +390,8 @@ document.addEventListener('click',e=>{const rl=e.target.closest('[data-role]');i
     if(d.a==='forgot'){const e=$('ae').value.trim();if(!e){amsg(L('Önce e-postanı yaz.','Enter your email first.'));return}AU.reset(e).then(()=>amsg(L('Şifre yenileme linki e-postana gönderildi.','A reset link was sent to your email.'),1)).catch(x=>amsg(authErr(x)));return}
     if(d.a==='setpw'){AU.setPassword($('np').value).then(()=>{toast(L('Şifre değişti','Password changed'));location.hash='#/'}).catch(e=>amsg(authErr(e)));return}
     if(d.a==='logout'){const uid=AU.user&&AU.user.id;AU.signOut().then(()=>{LS.set('km-decks-v1',Store.decks().filter(x=>x.owner!==uid));SYNCED=null;location.hash='#/'});return}
-    if(d.a==='share'){const u=location.origin+'/app/#/deste/'+id;navigator.clipboard.writeText(u).then(()=>toast(L('Link kopyalandı: herkes görüntüleyebilir','Link copied: anyone can view it')),()=>prompt('Link',u));return}
+    if(d.a==='share'){const dk=Store.get(id);if(dk&&!dk.pub){dk.pub=true;Store.save(dk)}const u=location.origin+'/app/#/deste/'+id;navigator.clipboard.writeText(u).then(()=>toast(L('Link kopyalandı. Deste artık linki olanlara açık.','Link copied. The deck is now visible to anyone with the link.')),()=>prompt('Link',u));route();return}
+    if(d.a==='unshare'){const dk=Store.get(id);if(dk){dk.pub=false;Store.save(dk);toast(L('Deste gizlendi; artık sadece sen görürsün.','Deck hidden; only you can see it now.'));route()}return}
     if(d.a==='copydeck'){const src=Store.get(id);const nd={id:newId(),created:Date.now(),name:src.name,cmd:[...src.cmd],cards:src.cards.map(x=>({...x}))};Store.save(nd);location.hash='#/deste/'+nd.id;toast(L('Destelerine kopyalandı','Copied to your decks'));return}
     if(d.a==='recombo'){const dk=Store.get(id)||OTHERS[id];if(dk){delete CMB[dk.id];loadCombos(dk);$('cmbs').innerHTML=combosH(dk)}return}
     if(d.a==='genotes'){const dk=Store.get(id);if(dk)genNotes(dk);return}

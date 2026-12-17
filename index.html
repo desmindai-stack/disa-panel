@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="/assets/move.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -440,7 +441,12 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
 <script>
 {
 // adres taşıma: eski adresten gelen kayıtları al
-if(location.hash.startsWith('#import=')){try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(8))))));for(const k in o)if(/^(disa-|km-)/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k]);history.replaceState(null,'',location.pathname);const mb=document.getElementById('movedBar');if(mb)mb.hidden=false}catch(e){}}
+if(location.hash.startsWith('#import=')){try{const parts=location.hash.slice(8).split('&next=');const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(parts[0])))));
+  for(const k in o){if(!/^(disa-|km-)/.test(k)||typeof o[k]!=='string')continue;
+    if(k==='km-decks-v1'){let a=[],b=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}try{b=JSON.parse(o[k])}catch(e){}b.forEach(d=>{const i=a.findIndex(x=>x.id===d.id);if(i<0)a.push(d);else if((d.updated||0)>(a[i].updated||0))a[i]=d});localStorage.setItem(k,JSON.stringify(a))}
+    else if(/^disa-/.test(k)){const cur=localStorage.getItem(k);if(cur!=null&&cur!==o[k])localStorage.setItem(k+'-yedek',cur);localStorage.setItem(k,o[k])}
+    else if(localStorage.getItem(k)==null)localStorage.setItem(k,o[k])}
+  const nx=parts[1]?decodeURIComponent(parts[1]):'';if(nx&&nx.startsWith('/')&&nx!=='/'){location.replace(nx)}else{history.replaceState(null,'',location.pathname);const mb=document.getElementById('movedBar');if(mb)mb.hidden=false}}catch(e){}}
 // [isim, maliyet, tip, güç/day, etiketler, özet, ipucu, durum(k=kalır,o=çıkar,n=yeni), adet]
 // tip: C yaratık A eser E efsun I anlık S büyü P planeswalker L arazi K kindred | g Lhurgoyf h changeling x (Grist: mezarlıkta yaratık)
 const D=[
@@ -1040,7 +1046,7 @@ document.getElementById('toEdh').onclick=()=>{
   const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
   let d=S.edh&&ds.find(x=>x.id===S.edh);
   if(d){Object.assign(d,{cmd:['Disa the Restless'],cards,updated:Date.now(),remote:false})}
-  else{d={id:S.edh||uuid(),name:'Disa – Graveyard Overdrive',cmd:['Disa the Restless'],cards,pub:true,created:Date.now(),updated:Date.now()};ds.unshift(d);S.edh=d.id;save()}
+  else{d={id:S.edh||uuid(),name:'Disa – Graveyard Overdrive',cmd:['Disa the Restless'],cards,pub:false,created:Date.now(),updated:Date.now()};ds.unshift(d);S.edh=d.id;save()}
   localStorage.setItem('km-decks-v1',JSON.stringify(ds));
   location.href='/app/#/deste/'+d.id};
 render();
