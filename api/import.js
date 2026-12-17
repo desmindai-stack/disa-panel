@@ -23,7 +23,7 @@ module.exports=async(req,res)=>{
     if(q.precon){const d=await precon(String(q.precon));res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(d);return}
     const url=String(q.url||'').trim();let m;
     if((m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/i))){res.status(200).json(await archidekt(m[1]));return}
-    if((m=url.match(/moxfield\.com\/decks\/([A-Za-z0-9_\-]+)/i))){try{res.status(200).json(await moxfield(m[1]))}catch(e){res.status(502).json({error:'moxfield'})}return}
+    if((m=url.match(/moxfield\.com\/decks\/([A-Za-z0-9_\-]+)/i))){try{res.status(200).json(await moxfield(m[1]))}catch(e){res.status(502).json({error:'moxfield',detail:String(e.message||e).slice(0,80)})}return}
     res.status(400).json({error:'unsupported'})}
   catch(e){res.status(502).json({error:String(e&&e.message||e).slice(0,200)})}
 };
