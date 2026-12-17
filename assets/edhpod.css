@@ -281,3 +281,6 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .steps3 li{counter-increment:st;display:flex;align-items:center;gap:8px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}
 .steps3 li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
 .steps3 li+li{position:relative}
+
+/* logo: 40 madalyonu */
+.brand i{background:url(/assets/logo-128.png) center/cover no-repeat!important;border-radius:50%!important;width:38px!important;height:38px!important;box-shadow:0 0 18px #f1c56c55!important}

@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b100c">
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/edhpod.css">
@@ -26,7 +26,9 @@
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .cta .btn{min-height:56px;padding:0 26px;font-size:18px;border-radius:16px}
 .free{display:inline-block;margin-top:14px;color:var(--mut);font-size:14px}
-.art{position:relative;height:340px;overflow:hidden;margin:-20px 0 -20px -20px;padding:20px 0 20px 20px}
+.hero-art{margin:0;position:relative}.hero-art img{width:100%;height:auto;display:block;border-radius:24px;border:1px solid #6b3a1c;box-shadow:0 30px 80px -30px #ec6e33aa,0 0 0 6px #ffffff08}
+.hero-art figcaption{position:absolute;left:14px;bottom:14px;background:#0b100ccc;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:#e8dcc0;backdrop-filter:blur(4px)}
+.art{display:none}
 .art i{position:absolute;width:190px;height:265px;border-radius:18px;box-shadow:0 30px 60px -20px #000}
 .art i:nth-child(1){left:12%;top:40px;background:linear-gradient(160deg,#2f6b2a,#183a16);border:4px solid #7cc45e;transform:rotate(-12deg)}
 .art i:nth-child(2){left:38%;top:10px;background:linear-gradient(160deg,#7a2c14,#3a160a);border:4px solid #ec6e33;transform:rotate(8deg)}
@@ -39,7 +41,7 @@
 .how span{display:flex;align-items:center;gap:10px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:8px 18px 8px 8px;font-weight:700}
 .how span i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
 .how .ar{color:var(--mut)}
-@media(max-width:900px){.land{grid-template-columns:1fr;padding-top:30px}.art{height:220px;order:-1}.art i{width:120px;height:168px}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.how .ar{display:none}}
+@media(max-width:900px){.land{grid-template-columns:1fr;padding-top:24px}.hero-art{order:-1;max-width:520px}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.how .ar{display:none}}
 @media(max-width:520px){.feats{grid-template-columns:1fr}}
 </style>
 </head>
@@ -76,7 +78,7 @@ function render(){document.documentElement.lang=UI.lang;
       <div class="cta">${logged?`<a class="btn pri" href="/app/">${L('Destelerime git','Go to my decks')} →</a><a class="btn" href="/masa/">🎲 ${L('Oyun masası','Game table')}</a>`
         :`<a class="btn pri" href="/app/#/kayit">${L('Hesap aç','Sign up')}</a><a class="btn" href="/app/#/giris">${L('Giriş yap','Sign in')}</a>`}</div>
       <span class="free">${L('Ücretsiz · reklam yok · hesap 30 saniye','Free · no ads · sign-up takes 30 seconds')}</span></div>
-    <div class="art" aria-hidden="true"><i></i><i></i><i></i></div></section>
+    <figure class="hero-art"><img src="/assets/hero.jpg" alt="${L('EDHPod masasında dört kişilik bir Commander maçı','A four-player Commander game at the EDHPod table')}" width="900" height="900"><figcaption>${L('İlk 4’lü masamızdan','From our first four-player game')}</figcaption></figure></section>
     <div class="feats">
       <div class="feat"><span class="ic">📥</span><b>${L('Desteni getir','Bring your deck')}</b><p>${L('Moxfield, Archidekt, ManaBox, kutu destesi ya da liste.','Moxfield, Archidekt, ManaBox, precons or a list.')}</p></div>
       <div class="feat"><span class="ic">📖</span><b>${L('Türkçe kartlar','Cards in Turkish')}</b><p>${L('Her kartın metni Türkçe, terimler oyuncu dilinde.','Every card text translated, with players’ terms.')}</p></div>
