@@ -54,6 +54,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Masa efektleri (17.12) ✅
 - /assets/fx.js (EDHFX): canvas parçacık + WAAPI. Masaya giriş (renk halkası, kıvılcım, güç≥5 sarsıntı, komutan altın afiş), mezarlık (gri, duman, kutuya uçuş), sürgün (yanma, kor), ele dönüş, jeton (parıltı), çekme (kütüphaneden dönerek), tap/untap dönüşü, can (+/− sayı, düşük canda kırmızı kenar), tur afişi, d20 zar animasyonu, rakip panelinde yeni kart ve can efekti. ✨ düğmesiyle kapatılır; 'hareketi azalt' tercihine uyar.
 
+## Adres ve gizlilik (17.12)
+- disa-panel.vercel.app: /assets/move.js her sayfada; ilk ziyarette disa-*/km-* (önbellekler hariç) kayıtları #import=…&next=… ile edhpod'a taşır (desteler id ile birleşir, disa-* üzerine yazılır, eskisi '-yedek'), sonra hep aynı yola yönlendirir.
+- /app/: giriş yoksa deste listesi, deste ekleme ve yerel deste görünümü 'Önce giriş yap' kapısı; paylaşılmış (public) deste linki girişsiz görünür.
+- Desteler varsayılan gizli (is_public=false); 'Paylaşım linki' açar, '🔒 Gizle' kapatır. İlk yüklemede de gizli. Disa paneli 'EDHPod'a aktar' (pub:false).
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
