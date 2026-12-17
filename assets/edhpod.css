@@ -174,3 +174,19 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 dialog{border:1px solid var(--line);border-radius:20px;background:var(--pan);color:var(--ink);padding:22px;max-width:460px;width:calc(100% - 32px);box-shadow:0 30px 80px -20px #000}
 dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 @media(max-width:860px){.lob2{grid-template-columns:1fr}}
+/* canlı lobi */
+.mytbl{border:1px solid #6b3a1c;background:linear-gradient(120deg,#2a170c,#141b15 55%,#15301a);border-radius:20px;padding:18px 20px;margin:0 0 18px;box-shadow:0 18px 50px -24px #ec6e33aa}
+.mytbl h2{margin:0;font-size:24px}
+.mytbl .hd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.codebig{font:800 22px/1 Inter,system-ui;letter-spacing:.22em;color:var(--gold);background:#0006;border:1px dashed #6b5a2c;border-radius:12px;padding:8px 12px;cursor:pointer}
+.seatlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:14px 0}
+.seatlist div{display:flex;align-items:center;gap:8px;background:#0005;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.seatlist div b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seatlist .em{color:var(--mut);border-style:dashed}
+.dot.off{background:#4a554a;box-shadow:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.voice{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.voice input{max-width:150px;letter-spacing:.12em}
+.tbl.dim{opacity:.55}
+.invbar{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:55;background:#2a170c;border:1px solid #ec6e33;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 18px 50px -12px #000;max-width:calc(100% - 24px);flex-wrap:wrap}
+.errbox{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}

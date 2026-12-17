@@ -18,65 +18,185 @@
   </nav>
   <span class="sp"></span>
   <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
-  <div class="user"><span class="av">?</span></div>
+  <div class="user" id="user"></div>
 </div></header>
 <main id="main"></main>
 <footer><div class="w" id="foot"></div></footer>
 <dialog id="dlg"></dialog>
+<div id="inv"></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/auth.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const S=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>S.lang==='en'?b:a;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
-let F='all';const NEW={players:4,vis:'open'};
-// Önizleme verisi: hesaplar ve Realtime açılınca Supabase'den gelecek
-const TABLES=[{n:'Cuma akşamı EDH',b:3,p:['Kaan','Mert','Ece'],max:4,lock:0,st:'wait'},{n:'Yeni başlayanlar',b:2,p:['Can'],max:4,lock:0,st:'wait'},{n:'Arkadaş masası',b:3,p:['Selin','Oğuz'],max:3,lock:1,st:'wait'},{n:'Hızlı 1v1',b:3,p:['Burak','Deniz'],max:2,lock:0,st:'play'}];
-const PLAYERS=[['Kaan','lobby','Disa the Restless'],['Mert','lobby','Atraxa'],['Ece','lobby','Ur-Dragon'],['Burak','play','Krenko'],['Deniz','play','Yuriko'],['Can','lobby','Edgar Markov']];
-function render(){document.documentElement.lang=S.lang;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+const AU=window.EDHAuth||{ready:true,on:f=>f({})};const sb=AU.sb;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VOICE_URL='https://app.holycord.com/';
+let F='all',TABLES=[],NAMES={},ONLINE={},DECKS=[],LOADED=false,ERR='',CH=null,DB=null,INVITE=null,SHELL='';
+const NEW={players:4,vis:'open'};
+const me=()=>AU.user&&AU.user.id;
+const seatsOf=t=>(t.table_seats||[]).slice().sort((a,b)=>a.seat-b.seat);
+const myTable=()=>me()&&TABLES.find(t=>seatsOf(t).some(s=>s.user_id===me()));
+const mySeat=t=>t&&seatsOf(t).find(s=>s.user_id===me());
+const nm=id=>NAMES[id]||(ONLINE[id]&&ONLINE[id].name)||'…';
+const deckName=id=>{const d=DECKS.find(x=>x.id===id);return d?d.name:''};
+const visIcon=v=>v==='pass'?'🔒':v==='invite'?'✉️':'';
+function loginLink(){try{sessionStorage.setItem('edhpod-next','/masa/')}catch(e){}location.href='/app/#/giris'}
+function errText(e){const m=String(e&&e.message||e);
+  if(/notfound/.test(m))return L('Bu kodla açık bir masa yok.','No open table with that code.');
+  if(/password/.test(m))return L('Şifre yanlış.','Wrong password.');
+  if(/full/.test(m))return L('Masa dolu.','The table is full.');
+  if(/auth|JWT/i.test(m))return L('Önce giriş yap.','Sign in first.');
+  return m}
+
+// ---- veri
+async function load(){if(!sb){ERR=L('Bağlantı kurulamadı.','Could not connect.');LOADED=true;paint();return}
+  const {data,error}=await sb.from('game_tables').select('id,code,name,host,max_players,visibility,bracket,status,voice_code,created_at,table_seats(user_id,seat,deck_id)').neq('status','done').order('created_at',{ascending:false}).limit(100);
+  if(error){ERR=error.message}else{ERR='';TABLES=data||[]}
+  const ids=[...new Set(TABLES.flatMap(t=>seatsOf(t).map(s=>s.user_id).concat(t.host)))].filter(id=>!NAMES[id]);
+  if(ids.length){const r=await sb.from('profiles').select('id,username').in('id',ids);(r.data||[]).forEach(p=>NAMES[p.id]=p.username)}
+  LOADED=true;paint();track()}
+let tmr=null;const later=()=>{clearTimeout(tmr);tmr=setTimeout(load,350)};
+async function loadDecks(){if(!sb||!me()){DECKS=[];return}
+  const r=await sb.from('decks').select('id,name,commanders').eq('owner',me()).order('updated_at',{ascending:false});DECKS=r.data||[]}
+function watchDb(){if(!sb||DB)return;
+  DB=sb.channel('lobby-db').on('postgres_changes',{event:'*',schema:'public',table:'game_tables'},later).on('postgres_changes',{event:'*',schema:'public',table:'table_seats'},later).subscribe()}
+function presence(){if(!sb)return;
+  if(CH&&CH.key!==me()){sb.removeChannel(CH);CH=null;ONLINE={}}
+  if(!me()||CH)return;
+  CH=sb.channel('lobby',{config:{presence:{key:me()}}});CH.key=me();
+  CH.on('presence',{event:'sync'},()=>{const st=CH.presenceState();ONLINE={};for(const k in st)ONLINE[k]=st[k][0];paint()})
+    .on('broadcast',{event:'invite'},({payload:p})=>{if(p&&p.to===me()){INVITE=p;paintInvite()}})
+    .subscribe(s=>{if(s==='SUBSCRIBED')track(true)})}
+let lastTrack='';
+function track(force){if(!CH||!me())return;const t=myTable();const s=mySeat(t);
+  const st={name:AU.name(),deck:s?deckName(s.deck_id):'',table:t?t.code:null,tname:t?t.name:null};const k=JSON.stringify(st);
+  if(!force&&k===lastTrack)return;lastTrack=k;CH.track(st)}
+
+// ---- çizim
+function header(){document.documentElement.lang=S.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
   document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables')}[a.dataset.k]);
-  const tb=TABLES.filter(t=>F==='all'||(F==='free'?t.p.length<t.max&&t.st==='wait':t.b===+F));
+  $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<button class="btn sm" data-a="login">${L('Giriş','Sign in')}</button>`;
+  $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.')}
+function shell(){const key=S.lang+'|'+!!me();if(SHELL===key)return;SHELL=key;
   $('main').innerHTML=`<div class="w"><section>
     <div class="hero sm" style="padding-bottom:0"><h1>${L('Oyun masası','Game table')}</h1>
       <p class="lead">${L('Masa kur ya da açık bir masaya otur. Kartlarını sen oynarsın; can, komutan hasarı ve bölgeler herkese anlık yansır.','Host a table or sit at an open one. You play your own cards; life, commander damage and zones update live for everyone.')}</p></div>
-    <p class="chip gold" style="margin:4px 0 16px">${L('Önizleme: hesaplar açılınca masalar ve oyuncular canlı görünecek.','Preview: tables and players go live once accounts open.')}</p>
+    ${me()?'':`<div class="card" style="margin:6px 0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:220px">${L('Masa kurmak ve oturmak için giriş yap. Hesap ücretsiz, 30 saniye sürer.','Sign in to host or join a table. Accounts are free and take 30 seconds.')}</b><button class="btn pri" data-a="login">${L('Giriş yap / Hesap aç','Sign in / Sign up')}</button></div>`}
+    <div id="mine"></div>
     <div class="lobhead"><button class="btn pri big" data-a="new">＋ ${L('Masa kur','Host a table')}</button>
       <a class="btn big" href="/masa/oyun/" style="min-height:56px;padding:0 22px;font-size:17px;border-radius:16px">${L('Tek başına dene','Play solo')}</a>
-      <div class="join"><input type="text" id="code" maxlength="6" placeholder="${L('Masa kodu','Table code')}"><button class="btn" data-a="join">${L('Katıl','Join')}</button></div></div>
+      <div class="join"><input type="text" id="code" maxlength="6" autocomplete="off" placeholder="${L('Masa kodu','Table code')}"><button class="btn" data-a="code">${L('Katıl','Join')}</button></div></div>
     <div class="lob2">
-      <div class="card"><div class="sh" style="margin:0 0 10px"><h2 style="font-size:22px">${L('Açık masalar','Open tables')}<span class="prev">${L('ÖRNEK','SAMPLE')}</span></h2>
-        <div class="fl">${[['all',L('Hepsi','All')],['free',L('Boş yer var','Seats free')],['2','Bracket 2'],['3','Bracket 3']].map(([k,n])=>`<button data-f="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</div></div>
-        ${tb.map(t=>`<div class="tbl"><div><b>${esc(t.n)}</b> ${t.lock?'🔒':''} <span class="chip" style="padding:1px 8px;font-size:12px">Bracket ${t.b}</span><div class="who">${esc(t.p.join(', '))}${t.st==='play'?' · '+L('oyunda','in game'):''}</div></div>
-          <div class="row" style="gap:10px"><div class="seats">${Array.from({length:t.max},(_,i)=>`<i class="${i<t.p.length?'f':''}"></i>`).join('')}</div>
-          <button class="btn sm" data-a="sit" ${t.p.length>=t.max||t.st==='play'?'disabled':''}>${t.st==='play'?L('İzle','Watch'):L('Otur','Sit')}</button></div></div>`).join('')||`<div class="empty">${L('Bu filtrede masa yok.','No tables for this filter.')}</div>`}
-      </div>
-      <div class="card"><div class="sh" style="margin:0 0 6px"><h2 style="font-size:22px">${L('Çevrimiçi','Online')} <span class="mut" style="font-family:Inter;font-size:16px">${PLAYERS.length}</span><span class="prev">${L('ÖRNEK','SAMPLE')}</span></h2></div>
-        <ul class="plist">${PLAYERS.map(p=>`<li><span class="dot ${p[1]==='play'?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc(p[0][0])}</span><div style="flex:1"><b>${esc(p[0])}</b><div class="who mut" style="font-size:13px">${esc(p[2])} · ${p[1]==='play'?L('oyunda','in game'):L('lobide','in lobby')}</div></div><button class="btn sm" data-a="invite" ${p[1]==='play'?'disabled':''}>${L('Davet et','Invite')}</button></li>`).join('')}</ul>
-      </div>
-    </div></section></div>`;
-  $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.')}
-function dlg(){const decks=LS.get('km-decks-v1',[]);
-  $('dlg').innerHTML=`<h2 style="margin:0 0 14px;font-size:24px">${L('Masa kur','Host a table')}</h2>
-   <label>${L('Masa adı','Table name')}</label><input type="text" id="tn" placeholder="${L('Cuma akşamı EDH','Friday night EDH')}">
+      <div class="card"><div class="sh" style="margin:0 0 10px"><h2 style="font-size:22px">${L('Açık masalar','Open tables')}</h2><div class="fl" id="filt"></div></div><div id="tables"></div></div>
+      <div class="card"><div class="sh" style="margin:0 0 6px"><h2 style="font-size:22px">${L('Çevrimiçi','Online')} <span class="mut" id="ocount" style="font-family:Inter;font-size:16px"></span></h2></div><div id="online"></div></div>
+    </div></section></div>`}
+function paint(){header();shell();const mt=myTable();
+  // benim masam
+  if(mt){const host=mt.host===me();const ss=seatsOf(mt);const s=mySeat(mt);
+    $('mine').innerHTML=`<div class="mytbl"><div class="hd"><div><div class="mut" style="font-size:13px;font-weight:700">${L('MASAN','YOUR TABLE')}</div><h2>${esc(mt.name)} ${visIcon(mt.visibility)}</h2>
+        <div class="mut" style="font-size:14px">Bracket ${mt.bracket} · ${ss.length}/${mt.max_players} ${L('oyuncu','players')}${s&&deckName(s.deck_id)?' · '+L('desten: ','your deck: ')+esc(deckName(s.deck_id)):''}</div></div>
+      <div style="text-align:right"><div class="mut" style="font-size:12px;margin-bottom:4px">${L('Masa kodu · dokun, kopyala','Table code · tap to copy')}</div><span class="codebig" data-a="copy" data-c="${esc(mt.code)}">${esc(mt.code)}</span></div></div>
+      <div class="seatlist">${Array.from({length:mt.max_players},(_,i)=>{const x=ss.find(q=>q.seat===i+1);
+        return x?`<div><span class="dot ${ONLINE[x.user_id]?'':'off'}"></span><b>${esc(nm(x.user_id))}</b>${x.user_id===mt.host?' 👑':''}${x.user_id===me()?` <span class="mut">(${L('sen','you')})</span>`:''}</div>`:`<div class="em">＋ ${L('Boş koltuk','Empty seat')}</div>`}).join('')}</div>
+      <div class="acts"><a class="btn pri" href="/masa/oyun/?t=${mt.id}${s&&s.deck_id?'&deck='+s.deck_id:''}">${L('Masaya geç','Go to table')} →</a>
+        ${mt.voice_code?`<button class="btn" data-a="voice" data-c="${esc(mt.voice_code)}">🎙️ ${L('Sesli sohbete katıl','Join voice chat')}</button>`:''}
+        <button class="btn" data-a="deck">${L('Desteyi değiştir','Change deck')}</button>
+        <span class="sp"></span>${host?`<button class="btn danger" data-a="close">${L('Masayı kapat','Close table')}</button>`:`<button class="btn danger" data-a="leave">${L('Masadan kalk','Leave table')}</button>`}</div>
+      ${host?`<div class="voice">🎙️ ${L('Holycord oda kodu:','Holycord room code:')} <input type="text" id="vc" maxlength="12" value="${esc(mt.voice_code||'')}" placeholder="123456"><button class="btn sm" data-a="savevc">${L('Kaydet','Save')}</button><span>${L('Kodu girersen masadakiler tek dokunuşla sesli sohbete geçer.','Enter it and players join voice with one tap.')}</span></div>`:''}
+    </div>`}else $('mine').innerHTML='';
+  // filtre + masalar
+  $('filt').innerHTML=[['all',L('Hepsi','All')],['free',L('Boş yer var','Seats free')],['2','Bracket 2'],['3','Bracket 3'],['4','Bracket 4']].map(([k,n])=>`<button data-f="${k}" class="${F===k?'on':''}">${n}</button>`).join('');
+  const others=TABLES.filter(t=>t!==mt);const live=t=>seatsOf(t).some(s=>ONLINE[s.user_id]);
+  const tb=others.filter(t=>F==='all'||(F==='free'?seatsOf(t).length<t.max_players:t.bracket===+F)).sort((a,b)=>me()?(live(b)-live(a)):0);
+  $('tables').innerHTML=!LOADED?`<div class="empty"><span class="load"></span></div>`:ERR?`<div class="empty">${esc(ERR)}</div>`:
+    tb.map(t=>{const ss=seatsOf(t);const full=me()&&ss.length>=t.max_players;const dim=me()&&!live(t);
+      return `<div class="tbl ${dim?'dim':''}"><div style="min-width:0"><b>${esc(t.name)}</b> ${visIcon(t.visibility)} <span class="chip" style="padding:1px 8px;font-size:12px">Bracket ${t.bracket}</span>
+        <div class="who">${me()?(ss.map(s=>esc(nm(s.user_id))).join(', ')||'—'):L('Oyuncuları görmek için giriş yap','Sign in to see players')}${t.status==='play'?' · '+L('oyunda','in game'):''}${dim?' · '+L('kimse çevrimiçi değil','nobody online'):''}</div></div>
+        <div class="row" style="gap:10px;flex-wrap:nowrap">${me()?`<div class="seats">${Array.from({length:t.max_players},(_,i)=>`<i class="${i<ss.length?'f':''}"></i>`).join('')}</div>`:''}
+        <button class="btn sm" data-a="sit" data-id="${t.id}" ${full?'disabled':''}>${full?L('Dolu','Full'):L('Otur','Sit')}</button></div></div>`}).join('')
+    ||`<div class="empty">${others.length?L('Bu filtrede masa yok.','No tables for this filter.'):L('Şu an açık masa yok. İlk masayı sen kur!','No open tables right now. Host the first one!')}</div>`;
+  // çevrimiçi
+  const ol=Object.entries(ONLINE).filter(([k])=>k!==me());const canInv=mt&&seatsOf(mt).length<mt.max_players;
+  $('ocount').textContent=me()?ol.length:'';
+  $('online').innerHTML=!me()?`<div class="empty">${L('Giriş yapınca kimlerin çevrimiçi olduğunu görürsün.','Sign in to see who is online.')}</div>`:
+    ol.length?`<ul class="plist">${ol.map(([id,p])=>`<li><span class="dot ${p.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((p.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut" style="font-size:13px">${p.deck?esc(p.deck)+' · ':''}${p.table?L('masada: ','at table: ')+esc(p.tname||p.table):L('lobide','in lobby')}</div></div>
+      <button class="btn sm" data-a="invite" data-id="${id}" ${canInv&&!(mt&&p.table===mt.code)?'':'disabled'} title="${canInv?'':L('Davet için önce masa kur','Host a table to invite')}">${L('Davet et','Invite')}</button></li>`).join('')}</ul>`
+    :`<div class="empty">${L('Şu an lobide senden başka kimse yok.','Nobody else is in the lobby right now.')}</div>`;
+  track()}
+function paintInvite(){const p=INVITE;$('inv').innerHTML=p?`<div class="invbar">✉️ <span><b>${esc(p.from)}</b> ${L('seni','invites you to')} <b>${esc(p.tname)}</b> ${L('masasına çağırıyor','')}</span><button class="btn sm pri" data-a="accept">${L('Otur','Sit')}</button><button class="btn sm ghost" data-a="dismiss">✕</button></div>`:''}
+
+// ---- pencereler
+function deckSel(id){const last=id||LS.get('km-lastdeck','');
+  return DECKS.length?`<select id="dk">${DECKS.map(d=>`<option value="${d.id}" ${d.id===last?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`
+    :`<div class="mut" style="font-size:14px">${L('Hesabında deste yok.','No decks in your account.')} <a href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a></div>`}
+const pickDeck=()=>{const v=$('dk')&&$('dk').value;if(v&&UUID.test(v)){LS.set('km-lastdeck',v);return v}return null};
+function open(html){$('dlg').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()}
+function newDlg(){const keep={n:$('tn')?$('tn').value:'',p:$('tp')?$('tp').value:''};
+  open(`<h2 style="margin:0 0 14px;font-size:24px">${L('Masa kur','Host a table')}</h2>
+   <label>${L('Masa adı','Table name')}</label><input type="text" id="tn" maxlength="40" value="${esc(keep.n)}" placeholder="${L('Cuma akşamı EDH','Friday night EDH')}">
    <label style="margin-top:14px">${L('Oyuncu sayısı','Players')}</label><div class="fl">${[2,3,4].map(n=>`<button data-p="${n}" class="${NEW.players===n?'on':''}">${n}</button>`).join('')}</div>
    <label style="margin-top:14px">${L('Kimler girebilir?','Who can join?')}</label><div class="fl">${[['open',L('Herkes','Anyone')],['pass',L('Şifreyle','With password')],['invite',L('Davetle','Invite only')]].map(([k,n])=>`<button data-v="${k}" class="${NEW.vis===k?'on':''}">${n}</button>`).join('')}</div>
-   ${NEW.vis==='pass'?`<label style="margin-top:14px">${L('Şifre','Password')}</label><input type="password" id="tp" autocomplete="new-password">`:''}
-   <label style="margin-top:14px">Bracket</label><select id="tb"><option value="2">2 – ${L('Rahat','Casual')}</option><option value="3" selected>3 – ${L('Güçlü','Upgraded')}</option><option value="4">4 – ${L('Çok güçlü','Optimized')}</option></select>
-   <label style="margin-top:14px">${L('Destem','My deck')}</label><select id="td">${decks.map(d=>`<option>${esc(d.name)}</option>`).join('')||`<option value="">${L('Önce deste ekle','Add a deck first')}</option>`}</select>
-   <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn ghost" data-a="close">${L('Vazgeç','Cancel')}</button><button class="btn pri" data-a="open">${L('Masayı aç','Open the table')}</button></div>`;
-  if(!$('dlg').open)$('dlg').showModal()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-lg],[data-f],[data-p],[data-v]');if(!b)return;const d=b.dataset;
-  if(d.lg){S.lang=d.lg;LS.set('km-ui-v1',S);render();return}
-  if(d.f){F=d.f;render();return}
-  if(d.p){NEW.players=+d.p;dlg();return}
-  if(d.v){NEW.vis=d.v;dlg();return}
-  if(d.a==='new')dlg();
-  else if(d.a==='close')$('dlg').close();
-  else if(['open','sit','join','invite'].includes(d.a)){if(d.a==='open')$('dlg').close();toast(L('Bu bölüm hesaplar açılınca çalışacak.','This works once accounts open.'))}});
-render();
+   <div class="mut" style="font-size:13px;margin-top:6px">${NEW.vis==='invite'?L('Masa listede görünmez; kodu ya da daveti alan girer.','Hidden from the list; only people with the code or an invite can join.'):NEW.vis==='pass'?L('Listede görünür, girmek için şifre gerekir.','Listed, but a password is needed to join.'):L('Listede görünür, herkes oturabilir.','Listed, anyone can sit.')}</div>
+   ${NEW.vis==='pass'?`<label style="margin-top:14px">${L('Şifre','Password')}</label><input type="password" id="tp" autocomplete="new-password" value="${esc(keep.p)}">`:''}
+   <label style="margin-top:14px">Bracket</label><select id="tb"><option value="1">1 – ${L('Sergi','Exhibition')}</option><option value="2">2 – ${L('Rahat','Core')}</option><option value="3" selected>3 – ${L('Güçlü','Upgraded')}</option><option value="4">4 – ${L('Çok güçlü','Optimized')}</option><option value="5">5 – cEDH</option></select>
+   <label style="margin-top:14px">${L('Destem','My deck')}</label>${deckSel()}
+   <div class="errbox" id="derr"></div>
+   <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn ghost" data-a="x">${L('Vazgeç','Cancel')}</button><button class="btn pri" data-a="create">${L('Masayı aç','Open the table')}</button></div>`)}
+function sitDlg(o){// o: {code, name, vis}
+  open(`<h2 style="margin:0 0 6px;font-size:24px">${esc(o.name||L('Masaya otur','Join table'))}</h2><div class="mut" style="margin-bottom:14px">${L('Kod','Code')}: <b>${esc(o.code)}</b></div>
+   <label>${L('Destem','My deck')}</label>${deckSel()}
+   ${o.vis!=='open'?`<label style="margin-top:14px">${o.vis==='pass'?L('Şifre','Password'):L('Şifre (varsa)','Password (if any)')}</label><input type="password" id="sp" autocomplete="off">`:''}
+   <div class="errbox" id="derr"></div>
+   <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn ghost" data-a="x">${L('Vazgeç','Cancel')}</button><button class="btn pri" data-a="dojoin" data-c="${esc(o.code)}">${L('Otur','Sit')}</button></div>`)}
+function deckDlg(){const s=mySeat(myTable());open(`<h2 style="margin:0 0 14px;font-size:24px">${L('Desteni seç','Pick your deck')}</h2>${deckSel(s&&s.deck_id)}
+   <div class="errbox" id="derr"></div><div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn ghost" data-a="x">${L('Vazgeç','Cancel')}</button><button class="btn pri" data-a="setdeck">${L('Kaydet','Save')}</button></div>`)}
+const derr=m=>{if($('derr'))$('derr').textContent=m};
+function needLogin(){if(me())return false;loginLink();return true}
+
+// ---- olaylar
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-lg],[data-f],[data-p],[data-v]');if(!b)return;const d=b.dataset;
+  if(d.lg){S.lang=d.lg;LS.set('km-ui-v1',S);SHELL='';paint();if($('dlg').open)$('dlg').close();paintInvite();return}
+  if(d.f){F=d.f;paint();return}
+  if(d.p){NEW.players=+d.p;newDlg();return}
+  if(d.v){NEW.vis=d.v;newDlg();return}
+  const a=d.a;
+  if(a==='login')return loginLink();
+  if(a==='x')return $('dlg').close();
+  if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(d.c).catch(()=>{});return toast(L('Kod kopyalandı: ','Code copied: ')+d.c)}
+  if(a==='voice'){navigator.clipboard&&navigator.clipboard.writeText(d.c).catch(()=>{});toast(L('Oda kodu kopyalandı, Holycord\'da yapıştır.','Room code copied, paste it in Holycord.'));window.open(VOICE_URL,'_blank','noopener');return}
+  if(a==='new'){if(needLogin())return;if(myTable())return toast(L('Zaten bir masadasın. Yeni masa için önce kalk.','You are already at a table. Leave it first.'));return newDlg()}
+  if(a==='create'){const vis=NEW.vis,pw=$('tp')?$('tp').value:'';if(vis==='pass'&&pw.length<3)return derr(L('Şifre en az 3 karakter olsun.','Password must be at least 3 characters.'));
+    b.disabled=true;const r=await sb.rpc('create_table',{p_name:$('tn').value.trim(),p_max:NEW.players,p_vis:vis,p_pass:vis==='pass'?pw:null,p_bracket:+$('tb').value,p_deck:pickDeck()});b.disabled=false;
+    if(r.error)return derr(errText(r.error));$('dlg').close();toast(L('Masa açıldı. Kod: ','Table open. Code: ')+r.data[0].table_code);return load()}
+  if(a==='sit'){if(needLogin())return;if(myTable())return toast(L('Zaten bir masadasın. Önce kalk.','You are already at a table. Leave it first.'));const t=TABLES.find(x=>x.id===d.id);if(t)sitDlg({code:t.code,name:t.name,vis:t.visibility});return}
+  if(a==='code'){const c=$('code').value.trim().toUpperCase();if(c.length!==6)return toast(L('Masa kodu 6 karakter.','Table codes have 6 characters.'));if(needLogin())return;
+    const t=TABLES.find(x=>x.code===c);if(mySeat(t))return toast(L('Bu masada zaten oturuyorsun.','You are already at this table.'));if(myTable())return toast(L('Zaten bir masadasın. Önce kalk.','You are already at a table. Leave it first.'));
+    return sitDlg(t?{code:c,name:t.name,vis:t.visibility}:{code:c,vis:'?'})}
+  if(a==='dojoin'){b.disabled=true;const r=await sb.rpc('join_table',{p_code:d.c,p_pass:$('sp')?$('sp').value:null,p_deck:pickDeck()});b.disabled=false;
+    if(r.error){if(/password/.test(r.error.message)&&!$('sp')){const t=TABLES.find(x=>x.code===d.c);sitDlg({code:d.c,name:t&&t.name,vis:'pass'})}return derr(errText(r.error))}
+    $('dlg').close();INVITE=null;paintInvite();$('code')&&($('code').value='');toast(L('Masaya oturdun.','You took a seat.'));return load()}
+  if(a==='deck')return deckDlg();
+  if(a==='setdeck'){const t=myTable();const v=pickDeck();if(!t||!v)return $('dlg').close();const r=await sb.from('table_seats').update({deck_id:v}).eq('table_id',t.id).eq('user_id',me());if(r.error)return derr(r.error.message);$('dlg').close();return load()}
+  if(a==='leave'||a==='close'){if(!d.ok){d.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again');return}
+    const t=myTable();if(!t)return;const r=a==='close'?await sb.from('game_tables').delete().eq('id',t.id):await sb.from('table_seats').delete().eq('table_id',t.id).eq('user_id',me());
+    if(r.error)return toast(r.error.message);toast(a==='close'?L('Masa kapatıldı.','Table closed.'):L('Masadan kalktın.','You left the table.'));return load()}
+  if(a==='savevc'){const t=myTable();const v=$('vc').value.trim().replace(/\s/g,'');const r=await sb.from('game_tables').update({voice_code:v||null}).eq('id',t.id);if(r.error)return toast(r.error.message);toast(L('Ses kodu kaydedildi.','Voice code saved.'));return load()}
+  if(a==='invite'){const t=myTable();if(!t||!CH)return;await CH.send({type:'broadcast',event:'invite',payload:{to:d.id,from:AU.name(),code:t.code,tname:t.name,vis:t.visibility}});return toast(L('Davet gönderildi: ','Invite sent: ')+(ONLINE[d.id]&&ONLINE[d.id].name||''))}
+  if(a==='accept'){const p=INVITE;if(!p)return;if(myTable())return toast(L('Zaten bir masadasın. Önce kalk.','You are already at a table. Leave it first.'));return sitDlg({code:p.code,name:p.tname,vis:p.vis==='pass'?'pass':'open'})}
+  if(a==='dismiss'){INVITE=null;paintInvite()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code'){e.preventDefault();document.querySelector('[data-a="code"]').click()}});
+setInterval(()=>{if(document.visibilityState==='visible')load()},45000);
+paint();
+AU.on(async()=>{SHELL='';await loadDecks();presence();watchDb();load()});
 }
 </script>
 </body>
