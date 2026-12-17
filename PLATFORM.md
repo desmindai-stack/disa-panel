@@ -19,11 +19,13 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Fazlar
 1. **Faz 1a – Deste panelleri (yerel)**: deste ekleme (liste yapıştır), deste sayfası, kontrol, eğri, fiyat. ✅ ilk sürüm
 2. **Faz 1b – Hesaplar**: Supabase Auth (e-posta+şifre), profiles.username, desteler hesaba (decks tablosu, RLS), yerel desteler girişte otomatik yüklenir, paylaşım linki (#/deste/<uuid>, herkese açık), 'Destelerime kopyala'. Kod: /assets/config.js (URL + publishable key), /assets/auth.js (EDHAuth). ✅ kod hazır
-3. **Faz 2 – Lobi ve masa**: /masa/ lobi (önizleme) ✅; /masa/oyun/ tek kişilik test masası ✅ (bölgeler, sürükle-bırak, tap, sayaç, jeton, mulligan, geri al, kütüphane menüsü). Sırada: Supabase Realtime ile çok oyunculu senkron.
+3. **Faz 2 – Lobi ve masa**: SQL (game_tables, table_seats, RLS, create_table/join_table RPC, realtime, touch_updated_at, boş masa düşürme) ✅ 17.12. /masa/ canlı lobi ✅ 17.12 (masa kur 2-4/açık-şifre-davet, kodla katıl, şifre/dolu/bulunamadı hataları, Realtime liste, presence 'lobby' kanalı ile çevrimiçi, broadcast davet, host Holycord kodu → 'Sesli sohbete katıl' (kodu kopyala + app.holycord.com), desteyi değiştir, kalk/kapat). Uçtan uca 3 test hesabıyla denendi. Girişten sonra geri dönüş: sessionStorage 'edhpod-next'. Not: tarayıcısı kapanan oyuncunun koltuğu kalır; lobi 'kimse çevrimiçi değil' masaları soluk gösterir. İleride: eski masaları temizleyen zamanlı görev, host devri.
+   Önceki: /masa/ lobi (önizleme) ✅; /masa/oyun/ tek kişilik test masası ✅ (bölgeler, sürükle-bırak, tap, sayaç, jeton, mulligan, geri al, kütüphane menüsü). Sırada: Supabase Realtime ile çok oyunculu senkron.
    Eski satır:: açık/şifreli/davetli masa, 2–4 oyuncu, canlı senkron.
 4. **Faz 3 – Ses**: arkadaşın uygulaması.
 5. Sonra: masa efektleri, Disa panelindeki asistan özelliklerinin (öneriler, kombolar, yükseltme) her desteye genellenmesi.
 
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
-- Ses uygulaması bilgisi (kullanıcıdan).
+- Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
+- Kullanıcı silecek test hesapları: edhpod.test+l4egq, +a42dgs, +b42dgs, +c42dgs @gmail.com
