@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test masası · EDHPod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/edhpod.css">
+<style>
+body{background:radial-gradient(1400px 700px at 50% 30%,#1c3320 0,#10200f 55%,#0a120b 100%);background-attachment:fixed}
+.gw{max-width:1500px;margin:0 auto;padding:12px 14px 120px}
+.gbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.gbar h1{font-size:20px;margin:0 8px 0 0}
+.gbar .turn{font:800 14px Inter;background:#0b100cc0;border:1px solid #ffffff1a;border-radius:999px;padding:6px 12px}
+.gbar .sp{flex:1}
+.oseats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.seat{border:1px dashed #ffffff22;border-radius:14px;padding:8px 12px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;align-items:center;background:#0b100c55}
+.seat b{color:#cfc8b2}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:start}
+.side{display:flex;flex-direction:column;gap:10px;position:sticky;top:74px}
+.box{background:#0d150ee6;border:1px solid #ffffff17;border-radius:16px;padding:12px;box-shadow:var(--sh)}
+.life{text-align:center}
+.life .v{font:900 54px/1 Cinzel,serif;color:var(--gold);text-shadow:0 0 22px #f1c56c55;margin:4px 0 8px;transition:transform .15s}
+.life .v.bump{transform:scale(1.12)}
+.life .b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.life .b button,.mini button{border:1px solid var(--line);background:var(--pan2);border-radius:10px;min-height:40px;font-weight:800;cursor:pointer}
+.mini{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+.mini span{display:flex;align-items:center;gap:6px}
+.mini button{min-height:30px;min-width:30px}
+.zone{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--pan2);border:1px solid var(--line);cursor:pointer;font-weight:700;transition:border-color .2s,background .2s}
+.zone:hover,.zone.over{border-color:var(--acc);background:#2a1d14}
+.zone em{font-style:normal;font:800 18px Inter;color:var(--gold)}
+.zone small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.cmdz{display:flex;gap:10px;align-items:center}
+.cmdz img{width:64px;border-radius:5px;box-shadow:0 6px 14px -6px #000;cursor:pointer}
+.board{display:flex;flex-direction:column;gap:10px}
+.lane{min-height:118px;border-radius:16px;background:#0b160ccc;border:1px solid #ffffff12;padding:8px 10px 10px;position:relative;transition:border-color .2s,background .2s}
+.lane.over{border-color:var(--acc);background:#1b1a10cc}
+.lane h3{margin:0 0 6px;font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:#9fb090}
+.lane .cs{display:flex;flex-wrap:wrap;gap:8px;min-height:84px}
+.c{position:relative;width:86px;flex:none;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),margin .22s;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}}
+.c img,.c .fb{width:100%;aspect-ratio:488/680;border-radius:5%/3.6%;display:block;box-shadow:0 6px 14px -6px #000;background:#1a231b}
+.c .fb{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:11px;font-weight:700;border:1px solid #ffffff22}
+.c.tok .fb{background:linear-gradient(160deg,#2a3a2c,#15201a);color:#e8e0c8}
+.c.tapped{transform:rotate(90deg);margin:0 18px}
+.c:hover{z-index:3}
+.c:hover img{box-shadow:0 0 0 2px var(--acc),0 10px 20px -6px #000}
+.c .ct{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font:800 12px Inter;box-shadow:0 2px 6px #0008;padding:0 6px}
+.c .pt{position:absolute;bottom:4px;right:4px;background:#000d;color:#fff;border-radius:6px;padding:0 5px;font:800 11px Inter}
+.c.sel img{box-shadow:0 0 0 3px var(--gold),0 0 18px #f1c56c88}
+.hand{position:fixed;left:0;right:0;bottom:0;z-index:15;background:linear-gradient(0deg,#070b07f2 60%,#070b0700);padding:14px 14px 10px}
+.hand .in{max-width:1500px;margin:0 auto}
+.hand h3{margin:0 0 6px;font:700 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:#9fb090;display:flex;gap:10px;align-items:center}
+.hand .cs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hand .c{width:96px}
+.hand .c:hover{transform:translateY(-14px) scale(1.06)}
+.hand.over{outline:2px solid var(--acc)}
+.zprev{position:fixed;right:16px;top:84px;width:280px;z-index:30;pointer-events:none;display:none;filter:drop-shadow(0 20px 40px #000)}
+.zprev img{width:100%;border-radius:4.8%/3.5%}
+.menu{position:fixed;z-index:40;background:#141b15f7;border:1px solid #3a4a3c;border-radius:14px;padding:6px;min-width:210px;box-shadow:0 20px 50px -10px #000;display:none;backdrop-filter:blur(8px)}
+.menu.on{display:block;animation:pop .15s ease-out}
+.menu b{display:block;padding:6px 10px 8px;font-size:13px;color:var(--gold);border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer}
+.menu button:hover{background:var(--pan3)}
+.menu .sep{height:1px;background:var(--line);margin:4px 0}
+.viewer .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:4px}
+.viewer .c{width:auto}
+.viewer input{margin:0 0 10px}
+dialog.viewer{max-width:920px}
+.log{max-height:180px;overflow:auto;font-size:13px;color:#c8c1aa;margin:0;padding-left:18px}
+.log li{margin:2px 0}
+.empty-row{color:#ffffff33;font-size:13px;align-self:center;padding-left:6px}
+.start{max-width:560px;margin:40px auto}
+.start .card{padding:22px}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .side .life{grid-column:1/-1}
+ .oseats{grid-template-columns:1fr}
+ .zprev{display:none!important}
+ .c{width:66px}.hand .c{width:72px}
+ .c.tapped{margin:0 12px}
+ .gw{padding-bottom:150px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="/app/"><i></i>EDHPod</a>
+  <nav class="nav" id="nav"><a href="/app/" data-k="decks">Destelerim</a><a href="/app/#/yeni" data-k="add">Deste ekle</a><a href="/masa/" class="on" data-k="tables">Masalar</a></nav>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+</div></header>
+<div id="app"></div>
+<div class="zprev" id="prev"><img alt=""></div>
+<div class="menu" id="menu"></div>
+<dialog id="dlg" class="viewer"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const UI=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>UI.lang==='en'?b:a;
+const CARDS=LS.get('km-cards-v1',{});
+const card=n=>CARDS[String(n).toLowerCase()]||CARDS[String(n).split(' // ')[0].toLowerCase()];
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ZN={lib:L('Kütüphane','Library'),hand:L('El','Hand'),bf:L('Masa','Battlefield'),gy:L('Mezarlık','Graveyard'),ex:L('Sürgün','Exile'),cmd:L('Komuta bölgesi','Command zone')};
+
+/* ---------- state ---------- */
+let G=LS.get('km-game-v1',null);
+const save=()=>LS.set('km-game-v1',G);
+const H=[];const snap=()=>{H.push(JSON.stringify(G));if(H.length>40)H.shift()};
+function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60)}
+function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>{for(let i=0;i<x.q;i++)lib.push(inst(x.n))});
+  G={deckId:d.id,deckName:d.name,turn:1,life:40,poison:0,tax:0,mull:0,z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:d.cmd.map(inst)},log:[]};
+  for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());log(L('Oyun başladı, 7 kart çekildi.','Game started, drew 7.'));save()}
+function find(u){for(const k in G.z){const i=G.z[k].findIndex(c=>c.u===u);if(i>=0)return [k,i]}return [null,-1]}
+function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;snap();const c=G.z[from].splice(i,1)[0];
+  if(c.tok&&to!=='bf'){log(`${c.n} ${L('jetonu yok oldu','token ceased to exist')}`);save();render();return}
+  if(to!=='bf'){c.t=false;c.ct=0}
+  if(opt.bottom)G.z[to].push(c);else if(to==='lib')G.z[to].unshift(c);else G.z[to].push(c);
+  if(from==='cmd'&&to==='bf'){G.tax++;}
+  log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render()}
+function draw(n=1){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.hand.push(c);k++}log(`${k} ${L('kart çekildi','card(s) drawn')}`);save();render()}
+function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.gy.push(c);k++}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
+
+/* ---------- render ---------- */
+const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
+function cH(c,zone){const k=card(c.n);const src=c.tok?'':img(c.n);
+  return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${k&&k.pt&&/Creature/.test(k.t)&&c.ct?`<span class="pt">${ptMod(k.pt,c.ct)}</span>`:''}</div>`}
+const ptMod=(pt,n)=>{const [p,t]=pt.split('/');return isNaN(+p)?pt:`${+p+n}/${+t+n}`};
+const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLand\b/.test(t)&&!/Creature/.test(t)?'land':/Creature/.test(t)?'cre':'oth'};
+function render(){document.documentElement.lang=UI.lang;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
+  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables')}[a.dataset.k]);
+  if(!G){startScreen();return}
+  const rows={cre:[],oth:[],land:[]};G.z.bf.forEach(c=>rows[row(c)].push(c));
+  const cm=G.z.cmd[0];
+  $('app').innerHTML=`<div class="gw">
+   <div class="gbar"><h1>${esc(G.deckName)}</h1><span class="turn">${L('Tur','Turn')} ${G.turn}</span>
+     <button class="btn sm pri" data-a="turn">${L('Yeni tur','Next turn')}</button><button class="btn sm" data-a="draw">${L('Kart çek','Draw')}</button><button class="btn sm" data-a="untap">${L('Hepsini çöz','Untap all')}</button>
+     <button class="btn sm" data-a="token">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice">${L('Zar','Dice')}</button>
+     <span class="sp"></span><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm" data-a="mull">Mulligan</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
+   <div class="oseats">${[1,2,3].map(i=>`<div class="seat"><span><b>${L('Rakip','Opponent')} ${i}</b> · ${L('boş koltuk','empty seat')}</span><span>♥ 40</span></div>`).join('')}</div>
+   <div class="layout">
+    <aside class="side">
+     <div class="box life"><div class="mut" style="font-size:13px;font-weight:700">${L('CAN','LIFE')}</div><div class="v" id="lifeV">${G.life}</div>
+       <div class="b"><button data-l="-5">−5</button><button data-l="-1">−1</button><button data-l="1">+1</button><button data-l="5">+5</button></div>
+       <div class="mini"><span>☠ ${L('Zehir','Poison')} <b>${G.poison}</b></span><span><button data-pz="-1">−</button><button data-pz="1">+</button></span></div>
+       <div class="mini"><span>${L('Komutan vergisi','Commander tax')} <b>+${G.tax*2}</b></span><span><button data-tx="-1">−</button><button data-tx="1">+</button></span></div></div>
+     <div class="box cmdz">${cm?`<img src="${img(cm.n)}" alt="${esc(cm.n)}" data-u="${cm.u}" data-zone="cmd" class="c" style="width:64px">`:''}<div><b style="font-size:14px">${ZN.cmd}</b><div class="mut" style="font-size:13px">${cm?esc(cm.n):L('Komutan masada','Commander out')}</div></div></div>
+     <div class="zone" data-zv="lib" data-drop="lib"><span>${ZN.lib}<small>${L('dokun: çek, bak, ara, mill','tap: draw, look, search, mill')}</small></span><em>${G.z.lib.length}</em></div>
+     <div class="zone" data-zv="gy" data-drop="gy"><span>${ZN.gy}<small>${L('dokun: görüntüle','tap: view')}</small></span><em>${G.z.gy.length}</em></div>
+     <div class="zone" data-zv="ex" data-drop="ex"><span>${ZN.ex}<small>${L('dokun: görüntüle','tap: view')}</small></span><em>${G.z.ex.length}</em></div>
+     <div class="box"><b style="font-size:13px">${L('Olaylar','Log')}</b><ol class="log">${G.log.slice(0,25).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
+    </aside>
+    <main class="board">
+     ${[['cre',L('Yaratıklar','Creatures')],['oth',L('Diğer kalıcılar','Other permanents')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane" data-drop="bf"><h3>${n} · ${rows[k].length}</h3><div class="cs">${rows[k].map(c=>cH(c,'bf')).join('')||`<span class="empty-row">${L('Kartı buraya sürükle ya da elden “Oyna” de','Drag a card here or choose “Play” from hand')}</span>`}</div></section>`).join('')}
+    </main>
+   </div></div>
+   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.mull?` <span class="chip" style="text-transform:none;letter-spacing:0">${L('Mulligan','Mulligan')} ${G.mull}: ${L('elinden','put')} ${G.mull} ${L('kartı kütüphanenin altına koy','card(s) on the bottom')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`}
+function startScreen(){const ds=LS.get('km-decks-v1',[]);const want=new URLSearchParams(location.search).get('deck');
+  $('app').innerHTML=`<div class="w start"><div class="card"><h1 style="font-size:28px;margin:0 0 6px">${L('Test masası','Test table')}</h1>
+   <p class="help">${L('Destenle tek başına oyna: kart çek, oyna, mezarlığa at, jeton yarat. Çok oyunculu masalar da bu ekranın üstüne kurulacak.','Play your deck solo: draw, play, discard, make tokens. Multiplayer tables will build on this screen.')}</p>
+   ${ds.length?`<label>${L('Deste','Deck')}</label><select id="pick">${ds.map(d=>`<option value="${d.id}" ${d.id===want?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
+   <button class="btn pri" style="margin-top:14px;width:100%" data-a="start">${L('Oyunu başlat','Start the game')}</button>`:`<p>${L('Önce bir deste ekle.','Add a deck first.')}</p><a class="btn pri" href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a>`}</div></div>`}
+
+/* ---------- menus ---------- */
+function openMenu(x,y,title,items){const m=$('menu');m.innerHTML=`<b>${esc(title)}</b>`+items.map(it=>it==='-'?'<div class="sep"></div>':`<button data-mi="${it[0]}">${esc(it[1])}</button>`).join('');
+  m.classList.add('on');const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';openMenu.items=items}
+const closeMenu=()=>$('menu').classList.remove('on');
+function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i];closeMenu();openMenu.ctx={u};
+  const mv=(to,lab)=>[`mv:${to}`,lab];
+  const it={hand:[mv('bf',L('Oyna → masa','Play → battlefield')),mv('gy',L('At → mezarlık','Discard → graveyard')),mv('ex',L('Sürgün et','Exile')),'-',mv('lib',L('Kütüphanenin üstüne','Top of library')),['bot',L('Kütüphanenin altına','Bottom of library')]],
+   bf:[['tap',c.t?L('Çöz (untap)','Untap'):L('Tap et','Tap')],['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')],['c-',L('Sayaç çıkar','Remove counter')],'-',mv('gy',L('Öldü / kurban → mezarlık','Dies / sacrificed → graveyard')),mv('ex',L('Sürgün et','Exile')),mv('hand',L('Ele geri','Return to hand')),mv('lib',L('Kütüphanenin üstüne','Top of library')),['cmdback',L('Komuta bölgesine','To command zone')],'-',['copy',L('Jeton kopyası yarat','Create a token copy')]],
+   gy:[mv('hand',L('Ele al','Return to hand')),mv('bf',L('Dirilt → masa','Reanimate → battlefield')),mv('ex',L('Sürgün et','Exile')),mv('lib',L('Kütüphanenin üstüne','Top of library')),['bot',L('Kütüphanenin altına','Bottom of library')],['cmdback',L('Komuta bölgesine','To command zone')]],
+   ex:[mv('hand',L('Ele al','Return to hand')),mv('bf',L('Masaya koy','Put onto battlefield')),mv('gy',L('Mezarlığa','To graveyard')),['cmdback',L('Komuta bölgesine','To command zone')]],
+   cmd:[mv('bf',L(`Komutanı oyna (vergi +${G.tax*2})`,`Cast commander (tax +${G.tax*2})`)),mv('hand',L('Ele al','To hand'))],
+   lib:[mv('hand',L('Ele al','To hand')),mv('bf',L('Masaya koy','Put onto battlefield')),mv('gy',L('Mezarlığa (mill)','To graveyard (mill)')),['bot',L('Kütüphanenin altına','Bottom of library')]]}[z]||[];
+  if(c.tok&&z==='bf')it.push(['del',L('Jetonu sil','Remove token')]);
+  openMenu(x,y,c.n,it)}
+function libMenu(x,y){openMenu.ctx={lib:1};openMenu(x,y,ZN.lib+` (${G.z.lib.length})`,[['d1',L('1 kart çek','Draw 1')],['dx',L('X kart çek…','Draw X…')],['look',L('Üstten X karta bak…','Look at top X…')],['millx',L('X kart mill et…','Mill X…')],['search',L('Kütüphanede ara','Search library')],['shuf',L('Karıştır','Shuffle')]])}
+function viewer(zone,list,title,q=''){const d=$('dlg');const L2=list.filter(c=>!q||c.n.toLowerCase().includes(q.toLowerCase()));
+  d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px;background:none;border:0;padding:0;min-height:0"><h2 style="margin:0;font-size:22px">${esc(title)} · ${list.length}</h2><button class="btn sm" data-a="vclose">✕</button></div>
+   ${list.length>8?`<input type="text" id="vq" placeholder="${L('Ara…','Search…')}" value="${esc(q)}">`:''}
+   <p class="help" style="margin:0 0 8px">${L('Karta dokun: ne yapılacağını seç.','Tap a card to choose an action.')}</p>
+   <div class="grid">${L2.map(c=>cH(c,zone)).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
+  viewer.cur={zone,list:()=>zone==='look'?G.z.lib.slice(0,viewer.n):G.z[zone==='search'?'lib':zone],title};if(!d.open)d.showModal()}
+const refreshViewer=()=>{if($('dlg').open&&viewer.cur)viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,($('vq')||{}).value||'')};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const mi=e.target.closest('[data-mi]');
+  if(mi){const a=mi.dataset.mi,ctx=openMenu.ctx||{};closeMenu();
+    if(ctx.lib){if(a==='d1')draw(1);else if(a==='dx'){const n=+prompt(L('Kaç kart?','How many?'),'2');if(n>0)draw(n)}else if(a==='look'){const n=+prompt(L('Kaç karta bakılsın?','Look at how many?'),'3');if(n>0){viewer.n=n;viewer('look',G.z.lib.slice(0,n),L(`Üstteki ${n} kart`,`Top ${n} cards`))}}else if(a==='millx'){const n=+prompt(L('Kaç kart mill edilsin?','Mill how many?'),'3');if(n>0)mill(n)}else if(a==='search')viewer('search',G.z.lib,L('Kütüphane','Library'));else if(a==='shuf'){snap();shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save();render();toast(L('Karıştırıldı','Shuffled'))}return}
+    const u=ctx.u;const [z,i]=find(u);if(!z)return;const c=G.z[z][i];
+    if(a.startsWith('mv:'))move(u,a.slice(3));
+    else if(a==='bot')move(u,'lib',{bottom:true});
+    else if(a==='cmdback'){move(u,'cmd')}
+    else if(a==='tap'){snap();c.t=!c.t;save();render()}
+    else if(a==='c+'){snap();c.ct=(c.ct||0)+1;save();render()}
+    else if(a==='c-'){snap();c.ct=(c.ct||0)-1;save();render()}
+    else if(a==='del'){snap();G.z.bf.splice(i,1);log(c.n+' '+L('jetonu silindi','token removed'));save();render()}
+    else if(a==='copy'){snap();G.z.bf.push({u:uid(),n:c.n,tok:!!c.tok,pt:c.pt,copyOf:1});log(c.n+' '+L('kopyası yaratıldı','copy created'));save();render()}
+    refreshViewer();return}
+  if(!e.target.closest('#menu'))closeMenu();
+  const cEl=e.target.closest('.c[data-u]');if(cEl){const r=cEl.getBoundingClientRect();cardMenu(cEl.dataset.u,cEl.dataset.zone,r.right+6,r.top);return}
+  const zv=e.target.closest('[data-zv]');if(zv){const z=zv.dataset.zv;if(z==='lib'){const r=zv.getBoundingClientRect();libMenu(r.right+6,r.top)}else viewer(z,G.z[z],ZN[z]);return}
+  const b=e.target.closest('[data-a],[data-l],[data-pz],[data-tx],[data-lg]');if(!b)return;const d=b.dataset;
+  if(d.lg){UI.lang=d.lg;LS.set('km-ui-v1',UI);location.reload();return}
+  if(d.l){snap();G.life+=+d.l;save();render();const v=$('lifeV');v.classList.add('bump');setTimeout(()=>v.classList.remove('bump'),150);return}
+  if(d.pz){snap();G.poison=Math.max(0,G.poison+ +d.pz);save();render();return}
+  if(d.tx){snap();G.tax=Math.max(0,G.tax+ +d.tx);save();render();return}
+  const a=d.a;
+  if(a==='start'){const ds=LS.get('km-decks-v1',[]);const dk=ds.find(x=>x.id===$('pick').value);if(!dk)return;
+    const miss=[...dk.cmd,...dk.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length)toast(L('Bazı kart görselleri eksik; önce deste sayfasını aç.','Some card images are missing; open the deck page first.'));newGame(dk);render()}
+  else if(a==='turn'){snap();G.turn++;G.z.bf.forEach(c=>c.t=false);const c=G.z.lib.shift();if(c)G.z.hand.push(c);G.mull=0;log(L('Yeni tur: hepsi çözüldü, 1 kart çekildi','New turn: untapped, drew 1'));save();render()}
+  else if(a==='draw')draw(1);
+  else if(a==='untap'){snap();G.z.bf.forEach(c=>c.t=false);log(L('Hepsi çözüldü','Untapped all'));save();render()}
+  else if(a==='undo'){if(H.length){G=JSON.parse(H.pop());save();render()}}
+  else if(a==='mull'){snap();G.z.lib.push(...G.z.hand);G.z.hand=[];shuffle(G.z.lib);for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());G.mull++;log(`Mulligan ${G.mull}`);save();render()}
+  else if(a==='reset'){if(b.dataset.ok){G=null;LS.set('km-game-v1',null);render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
+  else if(a==='token'){const n=prompt(L('Jeton adı (ör. Tarmogoyf, Treasure, 1/1 Böcek)','Token name (e.g. Tarmogoyf, Treasure, 1/1 Insect)'),'Tarmogoyf');if(!n)return;const pt=prompt(L('Güç/dayanıklılık (boş bırakılabilir)','Power/toughness (optional)'),n==='Tarmogoyf'?'*/1+*':'');snap();G.z.bf.push({u:uid(),n,tok:true,pt:pt||''});log(n+' '+L('jetonu yaratıldı','token created'));save();render()}
+  else if(a==='dice'){const r=Math.floor(Math.random()*20)+1,s=Math.floor(Math.random()*6)+1,coin=Math.random()<.5?L('Yazı','Tails'):L('Tura','Heads');toast(`d20: ${r} · d6: ${s} · ${coin}`);log(`${L('Zar','Dice')}: d20=${r}, d6=${s}, ${coin}`);save();render()}
+  else if(a==='vclose')$('dlg').close()});
+document.addEventListener('input',e=>{if(e.target.id==='vq'&&viewer.cur){const q=e.target.value,p=e.target.selectionStart;viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,q);const i=$('vq');if(i){i.focus();i.setSelectionRange(p,p)}}});
+/* hover preview (desktop) */
+document.addEventListener('mouseover',e=>{const c=e.target.closest('.c[data-u]');const p=$('prev');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const src=img(G.z[z][i].n,true);if(!src||G.z[z][i].tok){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
+document.addEventListener('mouseout',e=>{if(e.target.closest('.c[data-u]'))$('prev').style.display='none'});
+/* drag & drop (desktop) */
+let dragU=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.c[data-u]');if(!c)return;dragU=c.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragU);closeMenu();$('prev').style.display='none'});
+document.addEventListener('dragover',e=>{const t=e.target.closest('[data-drop]');if(t&&dragU){e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==t&&x.classList.remove('over'));t.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const t=e.target.closest('[data-drop]');if(t&&!t.contains(e.relatedTarget))t.classList.remove('over')});
+document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop]');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(!t||!dragU)return;e.preventDefault();const [z]=find(dragU);if(z!==t.dataset.drop)move(dragU,t.dataset.drop);dragU=null});
+document.addEventListener('dragend',()=>{dragU=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+/* missing images: fetch from Scryfall once */
+(async()=>{if(!G)return;const names=[...new Set(Object.values(G.z).flat().filter(c=>!c.tok&&!card(c.n)).map(c=>c.n))];if(!names.length)return;
+  try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
+    for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||'',ci:k.color_identity||[],img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
+    LS.set('km-cards-v1',CARDS);render()}catch(e){}})();
+render();
+}
+</script>
+</body>
+</html>
