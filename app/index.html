@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Komutan Masası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b100c;--bg2:#0f1610;--pan:#141b15;--pan2:#1a231b;--pan3:#212c22;--ink:#ece6d4;--mut:#9aa08c;--line:#27332a;--acc:#ec6e33;--acc2:#ff8a4c;--gold:#f1c56c;--grn:#7cc45e;--red:#ff8a73;--sh:0 1px 2px #0003,0 12px 32px -14px #000a;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1d2a1c 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#2a1a10 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2,.brand{font-family:Cinzel,serif;letter-spacing:.02em}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#0b100cd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;gap:14px;min-height:62px}
+.brand{font-weight:900;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 200deg,#2f6b2a,#7cc45e,#f1c56c,#ec6e33,#8b2a1a,#2f6b2a);box-shadow:0 0 18px #ec6e3355;display:inline-block}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{text-decoration:none;padding:8px 12px;border-radius:10px;color:var(--mut);font-weight:600;font-size:15px}
+.nav a.on,.nav a:hover{color:var(--ink);background:var(--pan2)}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 11px;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--pan2);padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;transition:transform .12s,background .2s,border-color .2s}
+.btn:hover{border-color:#3a4a3c;background:var(--pan3)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px #ec6e33}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.danger{color:var(--red)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.user{display:flex;align-items:center;gap:8px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pan3);display:grid;place-items:center;font-weight:800;color:var(--gold);border:1px solid var(--line)}
+/* hero */
+.hero{padding:56px 0 28px}
+.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.05;margin:0 0 14px;background:linear-gradient(180deg,#fff3d6,#f1c56c 60%,#b9822a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(16px,2.2vw,19px);color:#cfc8b2;max-width:640px;margin:0 0 22px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:34px 0 8px}
+.feat div{background:linear-gradient(180deg,var(--pan),#111712);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.feat b{display:block;font-size:16px;margin-bottom:4px}
+.feat span{color:var(--mut);font-size:14px}
+.feat em{font-style:normal;font-size:12px;font-weight:700;color:var(--gold);background:#3a2f15;border-radius:6px;padding:2px 7px;margin-left:6px}
+section{padding:18px 0 40px}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:10px 0 16px;flex-wrap:wrap}
+.sh h2{margin:0;font-size:clamp(22px,3vw,30px)}
+.mut{color:var(--mut)}
+/* deck tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tile{position:relative;border-radius:var(--r);overflow:hidden;background:var(--pan);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;display:block;transition:transform .18s,border-color .2s}
+.tile:hover{transform:translateY(-3px);border-color:#3d4f3f}
+.tile .art{height:150px;background:#1a231b center 22%/cover no-repeat;position:relative}
+.tile .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#141b15)}
+.tile .bd{padding:4px 16px 16px;position:relative;margin-top:-30px}
+.tile h3{margin:0 0 2px;font-size:18px}
+.tile .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.tile.add{display:grid;place-items:center;min-height:250px;border-style:dashed;color:var(--mut);font-weight:700;background:transparent}
+.tile.add span{font-size:40px;line-height:1;color:var(--acc)}
+.pips{display:inline-flex;gap:3px}
+.pip{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font:800 10px Inter;color:#111;box-shadow:inset 0 -2px 0 #0003}
+.pip.W{background:#f8f2d8}.pip.U{background:#7ab4e6}.pip.B{background:#a69a9a}.pip.R{background:#ec8a6a}.pip.G{background:#8cc47a}.pip.C{background:#cfcac0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.chip.gold{color:var(--gold)}.chip.ok{color:var(--grn)}.chip.bad{color:var(--red)}
+/* forms */
+.card{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input[type=text],input[type=password],input[type=email],textarea,select{width:100%;background:#0e140f;border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{min-height:280px;resize:vertical;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.help{font-size:14px;color:var(--mut)}
+.help code{background:var(--pan2);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.res{margin-top:14px}
+.res ul{margin:6px 0;padding-left:20px}
+/* deck page */
+.dhead{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);margin:22px 0 18px;background:#111}
+.dhead .bg{position:absolute;inset:0;background:center 25%/cover no-repeat;opacity:.55;filter:saturate(1.1)}
+.dhead .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b100cf2 0,#0b100cc0 45%,#0b100c40 100%),linear-gradient(0deg,#0b100c 0,transparent 50%)}
+.dhead .in{position:relative;display:flex;gap:22px;padding:24px;align-items:flex-end;flex-wrap:wrap}
+.dhead .cmd{width:190px;border-radius:12px;box-shadow:0 18px 40px -12px #000;cursor:zoom-in;flex:none}
+.dhead h1{font-size:clamp(26px,4vw,42px);margin:0 0 6px;line-height:1.1}
+.dhead .sub{color:#d9d2bc;margin-bottom:12px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#0b100cb0;border:1px solid #ffffff1a;border-radius:12px;padding:8px 12px;min-width:92px}
+.stat b{display:block;font-size:19px;line-height:1.2}
+.stat span{font-size:12px;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.issues li{margin:3px 0}
+.curve{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.curve div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.curve i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--gold),#b9822a);min-height:3px}
+.curve small{font-size:12px;color:var(--mut)}
+.curve em{font-style:normal;font-size:12px;font-weight:700}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.bar input{max-width:280px}
+.fl{display:flex;gap:6px;flex-wrap:wrap}
+.fl button{border:1px solid var(--line);background:var(--pan);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;min-height:36px}
+.fl button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.grp h3{font-size:16px;margin:20px 0 10px;color:var(--gold);display:flex;gap:8px;align-items:center}
+.grp h3 small{color:var(--mut);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ci{position:relative;cursor:zoom-in;border-radius:10px;transition:transform .15s}
+.ci:hover{transform:translateY(-3px) scale(1.02);z-index:2}
+.ci img{width:100%;aspect-ratio:488/680;border-radius:4.8%/3.5%;display:block;box-shadow:0 8px 22px -10px #000;background:var(--pan2)}
+.ci .q{position:absolute;top:6px;left:6px;background:#000c;color:#fff;border-radius:8px;padding:1px 7px;font-weight:800;font-size:13px}
+.ci .p{position:absolute;bottom:8px;right:8px;background:#000c;color:var(--gold);border-radius:8px;padding:1px 7px;font-weight:700;font-size:12px}
+.ci .gc{position:absolute;top:6px;right:6px;background:#7b2bd6;color:#fff;border-radius:6px;padding:1px 6px;font-weight:800;font-size:10px}
+.ci .x{position:absolute;inset:auto 6px 34px 6px;background:#3a1010e6;color:#ffb3a6;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:700;text-align:center}
+.ci .nm{font-size:13px;margin-top:5px;line-height:1.3;color:#d7d0bb}
+.ci.noimg{background:var(--pan2);border:1px solid var(--line);aspect-ratio:488/680;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}
+/* modal */
+.ov{position:fixed;inset:0;background:#000c;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.ov.on{display:flex}
+.mod{background:var(--pan);border:1px solid var(--line);border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:20px;padding:20px;box-shadow:0 30px 80px -20px #000}
+.mod img{width:100%;border-radius:4.8%/3.5%}
+.mod h3{margin:0 0 4px;font-size:22px}
+.mod .ot{white-space:pre-line;background:var(--pan2);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px}
+.mod .x{float:right}
+/* lobby */
+.lob{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+.tbl{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--pan2);margin-bottom:10px}
+.seats{display:flex;gap:4px}
+.seats i{width:12px;height:12px;border-radius:50%;background:var(--pan3);border:1px solid #3a4a3c}
+.seats i.f{background:var(--grn);border-color:var(--grn)}
+.soon{display:inline-block;font-size:12px;font-weight:800;color:#111;background:var(--gold);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle;font-family:Inter}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2a20;border:1px solid #3a4a3c;padding:10px 16px;border-radius:12px;z-index:60;box-shadow:var(--sh);display:none}
+.toast.on{display:block}
+.empty{padding:34px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:var(--r)}
+.load{display:inline-block;width:16px;height:16px;border:2px solid #fff4;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:13px}
+@media(max-width:860px){.grid2,.panels,.lob{grid-template-columns:1fr}.mod{grid-template-columns:1fr}.mod img{max-width:300px;margin:0 auto;display:block}}
+@media(max-width:640px){
+ .top .w{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px;min-height:0}
+ .nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(3,1fr)}
+ .nav a{text-align:center;background:var(--pan);border:1px solid var(--line)}
+ .brand{font-size:17px}
+ .hero{padding:30px 0 10px}
+ .dhead .cmd{width:130px}
+ .dhead .in{padding:16px;gap:14px}
+ .cards{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+ .ci .nm{display:none}
+ .stat{min-width:0;flex:1 1 30%}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="#/"><i></i>Komutan Masası</a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-r="">Destelerim</a>
+    <a href="#/yeni" data-r="yeni">Deste ekle</a>
+    <a href="#/masalar" data-r="masalar">Masalar</a>
+  </nav>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="user" id="user"></div>
+</div></header>
+<main id="main"></main>
+<footer><div class="w">
+  <div id="foot"></div>
+</div></footer>
+<div class="ov" id="ov"><div class="mod" id="mod"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const PRECON="Commander\n1 Disa the Restless\n\nDeck\n1 Accursed Marauder\n1 Anger\n1 Archon of Cruelty\n1 Barrowgoyf\n1 Bloodbraid Challenger\n1 Bloodbraid Elf\n1 Brawn\n1 Broodmate Tyrant\n1 Burnished Hart\n1 Coram, the Undertaker\n1 Eternal Witness\n1 Exterminator Magmarch\n1 Gluttonous Hellkite\n1 Graveshifter\n1 Ignoble Hierarch\n1 Infested Thrinax\n1 Izoni, Thousand-Eyed\n1 Junji, the Midnight Sky\n1 Lhurgoyf\n1 Mortivore\n1 Necrogoyf\n1 Polygoyf\n1 Pyrogoyf\n1 Sakura-Tribe Elder\n1 Sawhorn Nemesis\n1 Selvala, Heart of the Wilds\n1 Siege-Gang Lieutenant\n1 Stitcher's Supplier\n1 Syr Konrad, the Grim\n1 Yavimaya Elder\n1 Ziatora, the Incinerator\n1 Bituminous Blast\n1 Grapple with the Past\n1 Grisly Salvage\n1 Kolaghan's Command\n1 Riveteers Charm\n1 Tempt with Mayhem\n1 Terminate\n1 Chandra's Ignition\n1 Faithless Looting\n1 Final Act\n1 Find // Finality\n1 Maelstrom Pulse\n1 Rampant Growth\n1 Syphon Mind\n1 Altar of the Goyf\n1 Arcane Signet\n1 Lightning Greaves\n1 Maskwood Nexus\n1 Sol Ring\n1 Talisman of Impulse\n1 Talisman of Indulgence\n1 Talisman of Resilience\n1 The Reaver Cleaver\n1 Deadbridge Chant\n1 Deathreap Ritual\n1 Tarmogoyf Nest\n1 Garruk, Apex Predator\n1 Grist, the Hunger Tide\n1 Liliana, Death's Majesty\n1 Command Tower\n1 Canyon Slough\n1 Cinder Glade\n1 Dakmor Salvage\n1 Demolition Field\n1 Evolving Wilds\n1 Exotic Orchard\n1 Forgotten Cave\n1 Kessig Wolf Run\n1 Mossfire Valley\n1 Myriad Landscape\n1 Path of Ancestry\n1 Raging Ravine\n1 Riveteers Overlook\n1 Savage Lands\n1 Shadowblood Ridge\n1 Sheltered Thicket\n1 Smoldering Marsh\n1 Tainted Peak\n1 Tainted Wood\n1 Temple of Abandon\n1 Temple of Malady\n1 Temple of Malice\n1 Terramorphic Expanse\n1 Tranquil Thicket\n1 Twisted Landscape\n1 Viridescent Bog\n5 Forest\n3 Mountain\n4 Swamp";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=LS.get('km-ui-v1',{lang:'tr'});
+const L=(tr,en)=>S.lang==='en'?en:tr;
+const saveUI=()=>LS.set('km-ui-v1',S);
+let RATE=LS.get('km-rate-v1',{r:51.3,t:0});
+const fU=v=>v==null?'–':(v<10?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+' $';
+const fT=v=>Math.round(v*RATE.r).toLocaleString('tr-TR')+' TL';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+(async()=>{if(Date.now()-RATE.t<12*3600e3)return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};LS.set('km-rate-v1',RATE);route()}}catch(e){}})();
+
+/* ---------- storage (local now; Supabase later) ---------- */
+const Store={
+  decks(){return LS.get('km-decks-v1',[])},
+  save(d){const a=this.decks();const i=a.findIndex(x=>x.id===d.id);d.updated=Date.now();if(i>=0)a[i]=d;else a.unshift(d);LS.set('km-decks-v1',a)},
+  get(id){return this.decks().find(d=>d.id===id)},
+  del(id){LS.set('km-decks-v1',this.decks().filter(d=>d.id!==id))}
+};
+const CARDS=LS.get('km-cards-v1',{});
+const saveCards=()=>LS.set('km-cards-v1',CARDS);
+
+/* ---------- Scryfall ---------- */
+const slim=k=>{const f=k.card_faces||[];const fr=f[0]||{};const iu=k.image_uris||fr.image_uris||{};const p=parseFloat(k.prices&&(k.prices.usd||k.prices.usd_foil||k.prices.usd_etched));
+  return {n:k.name,c:k.mana_cost||fr.mana_cost||'',cmc:k.cmc||0,t:k.type_line||fr.type_line||'',o:k.oracle_text||f.map(x=>x.name+'\n'+(x.oracle_text||'')).join('\n\n'),ci:k.color_identity||[],img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:isNaN(p)?null:p,gc:!!k.game_changer,leg:(k.legalities||{}).commander||'',pt:k.power!=null?k.power+'/'+k.toughness:(fr.power!=null?fr.power+'/'+fr.toughness:''),ts:Date.now()}};
+async function resolve(names,onProg){const need=[...new Set(names)].filter(n=>!CARDS[n.toLowerCase()]||Date.now()-CARDS[n.toLowerCase()].ts>3*864e5);const nf=[];
+  for(let i=0;i<need.length;i+=75){const part=need.slice(i,i+75);onProg&&onProg(i,need.length);
+    const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:part.map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
+    for(const k of r.data||[]){const s=slim(k);CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}
+    for(const x of r.not_found||[])if(x.name)nf.push(x.name);
+    await new Promise(r=>setTimeout(r,120))}
+  saveCards();return nf}
+const card=n=>CARDS[String(n).toLowerCase()]||CARDS[String(n).split(' // ')[0].toLowerCase()];
+
+/* ---------- decklist parsing ---------- */
+function parseList(txt){let sec='deck';const cmd=[],deck=[];
+  for(let raw of txt.split(/\r?\n/)){let l=raw.trim();if(!l)continue;
+    const h=l.replace(/^\/\/\s*/,'').replace(/[:]$/,'').toLowerCase();
+    if(/^(commander|commanders|komutan)$/.test(h)){sec='cmd';continue}
+    if(/^(deck|main|mainboard|deste|companion)$/.test(h)){sec='deck';continue}
+    if(/^(sideboard|maybeboard|maybe|considering|tokens?)$/.test(h)){sec='skip';continue}
+    if(l.startsWith('//')||l.startsWith('#'))continue;
+    if(sec==='skip')continue;
+    let m=l.match(/^(\d+)\s*x?\s+(.+)$/i);let q=1,n=l;if(m){q=+m[1];n=m[2]}
+    n=n.replace(/\s+\*[A-Z]+\*\s*$/,'').replace(/\s+\([A-Za-z0-9]{2,6}\)\s*[\w-]*\s*$/,'').replace(/\s+\[[^\]]+\]\s*[\w-]*$/,'').replace(/\s+#.*$/,'').trim();
+    if(/\*CMDR\*|\(commander\)/i.test(l)){cmd.push(n.replace(/\s*\*CMDR\*/i,'').trim());continue}
+    (sec==='cmd'?cmd:deck).push({n,q})}
+  return {cmd:cmd.map(x=>typeof x==='string'?x:x.n),deck}}
+
+/* ---------- deck analysis ---------- */
+const COL='WUBRG';
+function analyze(d){const cmds=d.cmd.map(card).filter(Boolean);const ci=new Set(cmds.flatMap(c=>c.ci));
+  const rows=d.cards.map(x=>({...x,k:card(x.n)}));
+  const total=rows.reduce((a,x)=>a+x.q,0)+d.cmd.length;
+  const iss=[];const nf=rows.filter(x=>!x.k).map(x=>x.n);
+  if(total!==100)iss.push(L(`Deste ${total} kart; Commander'da komutan dahil tam 100 olmalı.`,`Deck has ${total} cards; Commander needs exactly 100 including the commander.`));
+  const multi=rows.filter(x=>x.k&&x.q>1&&!/Basic Land/.test(x.k.t)&&!/any number of cards named/i.test(x.k.o));
+  if(multi.length)iss.push(L('Tekli kural ihlali (birden fazla kopya): ','Singleton violation (more than one copy): ')+multi.map(x=>x.q+'× '+x.n).join(', '));
+  const off=rows.filter(x=>x.k&&ci.size&&x.k.ci.some(c=>!ci.has(c)));
+  if(cmds.length&&off.length)iss.push(L('Komutanın renk kimliği dışında: ','Outside the commander’s color identity: ')+off.map(x=>x.n).join(', '));
+  const ban=[...rows.map(x=>x.k),...cmds].filter(k=>k&&k.leg==='banned');
+  if(ban.length)iss.push(L('Commander’da yasaklı: ','Banned in Commander: ')+ban.map(k=>k.n).join(', '));
+  if(nf.length)iss.push(L('Bulunamayan kartlar: ','Cards not found: ')+nf.join(', '));
+  if(!cmds.length)iss.push(L('Komutan seçilmedi.','No commander chosen.'));
+  const gc=[...rows.filter(x=>x.k&&x.k.gc).map(x=>x.k.n),...cmds.filter(c=>c.gc).map(c=>c.n)];
+  const val=rows.reduce((a,x)=>a+(x.k&&x.k.usd!=null?x.k.usd*x.q:0),0)+cmds.reduce((a,c)=>a+(c.usd||0),0);
+  const non=rows.filter(x=>x.k&&!/\bLand\b/.test(x.k.t));const nq=non.reduce((a,x)=>a+x.q,0);
+  const avg=nq?non.reduce((a,x)=>a+x.k.cmc*x.q,0)/nq:0;
+  const curve=Array(8).fill(0);non.forEach(x=>curve[Math.min(7,Math.floor(x.k.cmc))]+=x.q);
+  const TY=[['Creature',L('Yaratık','Creature')],['Instant',L('Anlık','Instant')],['Sorcery',L('Büyü','Sorcery')],['Artifact',L('Eser','Artifact')],['Enchantment',L('Efsun','Enchantment')],['Planeswalker','Planeswalker'],['Battle',L('Savaş','Battle')],['Land',L('Arazi','Land')]];
+  const ty=TY.map(([k,n])=>[k,n,rows.filter(x=>x.k&&new RegExp('\\b'+k+'\\b').test(x.k.t)).reduce((a,x)=>a+x.q,0)]).filter(t=>t[2]);
+  const bracket=gc.length===0?L('Bracket 1-2 uygun','Fits Bracket 1-2'):gc.length<=3?L('Bracket 3 (en fazla 3 GC)','Bracket 3 (max 3 GC)'):L('Bracket 4+','Bracket 4+');
+  return {cmds,ci:[...ci],rows,total,iss,gc,val,avg,curve,ty,TY,bracket,lands:ty.find(t=>t[0]==='Land')?.[2]||0}}
+const pipsH=ci=>`<span class="pips">${(ci.length?COL.split('').filter(c=>ci.includes(c)):['C']).map(c=>`<span class="pip ${c}">${c}</span>`).join('')}</span>`;
+const manaH=c=>esc(c).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="pip ${/^[WUBRG]$/.test(x)?x:'C'}" style="width:17px;height:17px">${esc(x)}</span>`);
+
+/* ---------- views ---------- */
+function home(){const ds=Store.decks();
+  return `<div class="w"><div class="hero">
+    <h1>${L('Destelerin. Masan.<br>Arkadaşların.','Your decks. Your table.<br>Your friends.')}</h1>
+    <p class="lead">${L('Commander destelerini ekle, her biri için kart rehberi, fiyat, deste kontrolü ve öneriler al. Yakında arkadaşlarınla ya da açık masalarda 2-4 kişilik online oyunlar.','Add your Commander decks and get a card guide, prices, deck checks and tips for each. Soon: 2-4 player online games with friends or at open tables.')}</p>
+    <div class="cta"><a class="btn pri" href="#/yeni">＋ ${L('Deste ekle','Add a deck')}</a><a class="btn" href="#/masalar">${L('Masalara bak','See tables')}</a></div>
+    <div class="feat">
+      <div><b>${L('Deste paneli','Deck panel')}</b><span>${L('Kart görselleri, mana eğrisi, renk ve tekli kontrolü, Game Changer sayısı.','Card images, mana curve, color and singleton checks, Game Changer count.')}</span></div>
+      <div><b>${L('Fiyat ve değer','Price and value')}</b><span>${L('Her kartın fiyatı ve destenin $ / TL değeri, güncel kurla.','Every card’s price and the deck’s $ / TL value at today’s rate.')}</span></div>
+      <div><b>${L('Online masalar','Online tables')}<em>${L('YAKINDA','SOON')}</em></b><span>${L('Açık ya da şifreli masa kur, 2-4 kişi oyna, sesli konuş.','Open or password tables, 2-4 players, voice chat.')}</span></div>
+    </div></div>
+  <section><div class="sh"><h2>${L('Destelerim','My decks')}</h2><span class="mut">${ds.length?ds.length+' '+L('deste','decks'):''}</span></div>
+    <div class="tiles">${ds.map(tileH).join('')}<a class="tile add" href="#/yeni"><div><span>＋</span><br>${L('Yeni deste ekle','Add a new deck')}</div></a></div>
+    ${ds.length?'':`<p class="help" style="margin-top:14px">${L('İlk desteni eklemek için listeyi yapıştır ya da örnek desteyi dene.','Paste a list to add your first deck, or try the sample deck.')} <button class="btn sm" data-a="demo">${L('Örnek: Graveyard Overdrive (Disa)','Sample: Graveyard Overdrive (Disa)')}</button></p>`}
+  </section></div>`}
+function tileH(d){const a=analyze(d);const c=a.cmds[0];
+  return `<a class="tile" href="#/deste/${d.id}"><div class="art" style="background-image:url('${c?c.art:''}')"></div><div class="bd">
+    <h3>${esc(d.name)}</h3><div class="meta">${pipsH(a.ci)}<span>${esc(a.cmds.map(c=>c.n).join(' + ')||L('Komutan yok','No commander'))}</span></div>
+    <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
+
+function newDeck(){return `<div class="w"><section>
+  <div class="sh"><h2>${L('Deste ekle','Add a deck')}</h2></div>
+  <div class="grid2">
+   <div class="card">
+    <label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
+    <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>
+    <textarea id="dl" placeholder="Commander&#10;1 Disa the Restless&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Buried Alive&#10;5 Forest"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button><button class="btn ghost" data-a="demo">${L('Örnek deste','Sample deck')}</button></div>
+    <div class="res" id="res"></div>
+   </div>
+   <div class="card help">
+    <b style="color:var(--ink)">${L('Hangi formatlar çalışır?','Which formats work?')}</b>
+    <p>${L('Her satıra bir kart: <code>1 Sol Ring</code>, <code>1x Sol Ring</code> ya da sadece <code>Sol Ring</code>. Set kodları ve foil işaretleri (<code>(C21) 263 *F*</code>) otomatik temizlenir.','One card per line: <code>1 Sol Ring</code>, <code>1x Sol Ring</code> or just <code>Sol Ring</code>. Set codes and foil marks (<code>(C21) 263 *F*</code>) are cleaned automatically.')}</p>
+    <p>${L('Komutanı <code>Commander</code> başlığının altına yaz. Moxfield, Archidekt ve MTG Arena dışa aktarımları doğrudan yapıştırılabilir. <code>Sideboard</code> ve <code>Maybeboard</code> bölümleri atlanır.','Put the commander under a <code>Commander</code> heading. Moxfield, Archidekt and MTG Arena exports can be pasted directly. <code>Sideboard</code> and <code>Maybeboard</code> sections are skipped.')}</p>
+    <p>${L('Kart bilgileri ve görselleri Scryfall’dan gelir. Desteler şimdilik bu cihazda saklanır; hesaplar açılınca hesabına taşınır.','Card data and images come from Scryfall. Decks are stored on this device for now and move to your account once accounts open.')}</p>
+   </div>
+  </div></section></div>`}
+
+let PEND=null;
+async function doParse(){const txt=$('dl').value.trim();if(!txt){toast(L('Önce listeyi yapıştır','Paste a list first'));return}
+  const p=parseList(txt);const names=[...p.cmd,...p.deck.map(x=>x.n)];if(!names.length){toast(L('Kart bulunamadı','No cards found'));return}
+  $('res').innerHTML=`<span class="load"></span> ${L('Kartlar Scryfall’dan okunuyor…','Reading cards from Scryfall…')}`;
+  let nf=[];try{nf=await resolve(names,(i,n)=>{$('res').innerHTML=`<span class="load"></span> ${L('Okunuyor','Reading')} ${i}/${n}…`})}catch(e){$('res').innerHTML=`<span class="chip bad">${L('Bağlantı hatası, tekrar dene','Connection error, try again')}</span>`;return}
+  let cmd=p.cmd.map(n=>card(n)?card(n).n:n);let deck=p.deck.map(x=>({n:card(x.n)?card(x.n).n:x.n,q:x.q}));
+  const legends=deck.filter(x=>card(x.n)&&/Legendary.*Creature|can be your commander/i.test(card(x.n).t+' '+card(x.n).o));
+  if(!cmd.length&&legends.length){cmd=[legends[0].n];deck=deck.filter(x=>x!==legends[0])}
+  PEND={name:$('dn').value.trim()||(cmd[0]?cmd[0].split(',')[0]:L('Yeni deste','New deck')),cmd,cards:deck};
+  const a=analyze({...PEND,id:'x'});
+  $('res').innerHTML=`<div class="row" style="margin-bottom:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)} · ${fT(a.val)}</span>${nf.length?`<span class="chip bad">${nf.length} ${L('kart bulunamadı','not found')}</span>`:''}</div>
+   <label style="margin-top:8px">${L('Komutan','Commander')}</label>
+   <select id="cmdSel">${[...new Set([...cmd,...legends.map(x=>x.n)])].map(n=>`<option ${cmd[0]===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+   ${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Deste kurallara uygun ✓','Deck is legal ✓')}</p>`}
+   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="savedeck">${L('Desteyi kaydet','Save deck')}</button></div>`}
+function saveDeck(){if(!PEND)return;const sel=$('cmdSel');if(sel){const c=sel.value;if(!PEND.cmd.includes(c)){const i=PEND.cards.findIndex(x=>x.n===c);if(i>=0){PEND.cards[i].q>1?PEND.cards[i].q--:PEND.cards.splice(i,1)}if(PEND.cmd[0])PEND.cards.push({n:PEND.cmd[0],q:1});PEND.cmd=[c]}}
+  const d={id:Math.random().toString(36).slice(2,10),created:Date.now(),...PEND};Store.save(d);PEND=null;location.hash='#/deste/'+d.id}
+async function demo(){const p=parseList(PRECON);toast(L('Örnek deste yükleniyor…','Loading the sample deck…'));try{await resolve([...p.cmd,...p.deck.map(x=>x.n)])}catch(e){toast(L('Bağlantı hatası','Connection error'));return}
+  const d={id:Math.random().toString(36).slice(2,10),created:Date.now(),name:'Graveyard Overdrive',cmd:p.cmd,cards:p.deck};Store.save(d);location.hash='#/deste/'+d.id}
+
+let DF={f:'all',q:'',s:'cmc'};
+function deckView(id){const d=Store.get(id);if(!d)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Deste bulunamadı.','Deck not found.')} <a href="#/">${L('Destelerime dön','Back to my decks')}</a></div></div>`;
+  const miss=[...d.cmd,...d.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length&&!deckView.busy){deckView.busy=1;resolve(miss).finally(()=>{deckView.busy=0;route()})}
+  const a=analyze(d);const c=a.cmds[0];
+  const lens={all:L('Hepsi','All')};a.ty.forEach(t=>lens[t[0]]=t[1]);
+  let rows=a.rows.filter(x=>x.k);
+  if(DF.f!=='all')rows=rows.filter(x=>new RegExp('\\b'+DF.f+'\\b').test(x.k.t));
+  if(DF.q){const q=DF.q.toLowerCase();rows=rows.filter(x=>(x.n+' '+x.k.t+' '+x.k.o).toLowerCase().includes(q))}
+  const so={cmc:(x,y)=>x.k.cmc-y.k.cmc||x.n.localeCompare(y.n),price:(x,y)=>(y.k.usd||0)-(x.k.usd||0),name:(x,y)=>x.n.localeCompare(y.n)}[DF.s];rows.sort(so);
+  const groups=DF.f==='all'?a.TY.map(([k,n])=>[n,rows.filter(x=>primary(x.k.t)===k)]).filter(g=>g[1].length):[[lens[DF.f],rows]];
+  const max=Math.max(1,...a.curve);
+  const off=new Set(a.rows.filter(x=>x.k&&a.ci.length&&x.k.ci.some(cc=>!a.ci.includes(cc))).map(x=>x.n));
+  return `<div class="w">
+  <div class="dhead"><div class="bg" style="background-image:url('${c?c.art:''}')"></div><div class="in">
+    ${c?`<img class="cmd" src="${c.img}" alt="${esc(c.n)}" data-z="${esc(c.n)}">`:''}
+    <div style="flex:1;min-width:240px"><h1>${esc(d.name)}</h1>
+      <div class="sub">${pipsH(a.ci)} ${esc(a.cmds.map(c=>c.n).join(' + '))}</div>
+      <div class="stats">
+        <div class="stat"><b style="color:${a.total===100?'var(--grn)':'var(--red)'}">${a.total}/100</b><span>${L('kart','cards')}</span></div>
+        <div class="stat"><b style="color:var(--gold)">${fU(a.val)}</b><span>≈ ${fT(a.val)}</span></div>
+        <div class="stat"><b>${a.avg.toFixed(2)}</b><span>${L('ort. mana','avg. mana')}</span></div>
+        <div class="stat"><b>${a.lands}</b><span>${L('arazi','lands')}</span></div>
+        <div class="stat"><b>${a.gc.length}</b><span>Game Changer · ${esc(a.bracket)}</span></div>
+      </div>
+      <div class="acts"><button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button><button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button></div>
+    </div></div></div>
+  <div class="panels">
+    <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Kurallara uygun ✓','Legal ✓')}</p>`}
+      ${a.gc.length?`<p class="help">Game Changer: ${esc(a.gc.join(', '))}</p>`:''}</div>
+    <div class="card"><b>${L('Mana eğrisi','Mana curve')}</b><div class="curve">${a.curve.map((n,i)=>`<div><em>${n||''}</em><i style="height:${n/max*100}%"></i><small>${i===7?'7+':i}</small></div>`).join('')}</div>
+      <div class="types">${a.ty.map(t=>`<span class="chip">${esc(t[1])} ${t[2]}</span>`).join('')}</div></div>
+  </div>
+  <div class="bar"><input type="text" id="dq" placeholder="${L('Kart ara (isim, tür, metin)','Search cards (name, type, text)')}" value="${esc(DF.q)}">
+    <select id="ds" style="max-width:180px"><option value="cmc" ${DF.s==='cmc'?'selected':''}>${L('Mana değerine göre','By mana value')}</option><option value="price" ${DF.s==='price'?'selected':''}>${L('Fiyata göre','By price')}</option><option value="name" ${DF.s==='name'?'selected':''}>${L('İsme göre','By name')}</option></select></div>
+  <div class="fl">${Object.entries(lens).map(([k,n])=>`<button data-f="${k}" class="${DF.f===k?'on':''}">${esc(n)}</button>`).join('')}</div>
+  ${groups.map(([n,rs])=>`<div class="grp"><h3>${esc(n)} <small>${rs.reduce((a,x)=>a+x.q,0)}</small></h3><div class="cards">${rs.map(x=>cardH(x,off.has(x.n))).join('')}</div></div>`).join('')}
+  </div>`}
+const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
+const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm">${esc(x.n)}</div></div>`;
+
+function tables(){return `<div class="w"><section>
+  <div class="sh"><h2>${L('Masalar','Tables')}<span class="soon">${L('YAKINDA','SOON')}</span></h2></div>
+  <p class="help" style="max-width:720px">${L('Hesaplar açıldığında burada masa kurabilecek ya da açık masalara katılabileceksin. Kartları oyuncular kendisi oynar; can, komutan hasarı ve mezarlıklar herkes için anlık güncellenir. Sesli sohbet de masaya eklenecek.','Once accounts open you’ll be able to host a table here or join open ones. Players play their own cards; life, commander damage and graveyards update live for everyone. Voice chat will be added to the table too.')}</p>
+  <div class="lob">
+   <div class="card"><b>${L('Masa kur','Host a table')}</b>
+    <label style="margin-top:12px">${L('Masa adı','Table name')}</label><input type="text" placeholder="${L('Cuma akşamı EDH','Friday night EDH')}" disabled>
+    <label style="margin-top:12px">${L('Oyuncu sayısı','Players')}</label><div class="fl"><button disabled>2</button><button disabled>3</button><button class="on" disabled>4</button></div>
+    <label style="margin-top:12px">${L('Görünürlük','Visibility')}</label><div class="fl"><button class="on" disabled>${L('Açık','Open')}</button><button disabled>${L('Şifreli','Password')}</button><button disabled>${L('Sadece davetle','Invite only')}</button></div>
+    <label style="margin-top:12px">${L('Destem','My deck')}</label><select disabled>${Store.decks().map(d=>`<option>${esc(d.name)}</option>`).join('')||`<option>${L('Önce deste ekle','Add a deck first')}</option>`}</select>
+    <button class="btn pri" style="margin-top:16px;width:100%" disabled>${L('Masayı aç','Open the table')}</button></div>
+   <div class="card"><b>${L('Açık masalar','Open tables')}</b><p class="help">${L('Örnek görünüm:','Preview:')}</p>
+    ${[['Cuma akşamı EDH','Bracket 3',3,4,0],['Yeni başlayanlar masası','Bracket 2',1,4,0],['Arkadaş masası','Bracket 3',2,3,1]].map(t=>`<div class="tbl"><div><b>${esc(t[0])}</b> ${t[4]?'🔒':''}<div class="help">${t[1]}</div></div><div class="seats">${Array.from({length:t[3]},(_,i)=>`<i class="${i<t[2]?'f':''}"></i>`).join('')}</div><button class="btn sm" disabled>${L('Katıl','Join')}</button></div>`).join('')}
+   </div></div></section></div>`}
+
+/* ---------- modal ---------- */
+function zoom(n){const k=card(n);if(!k)return;$('mod').innerHTML=`<div>${k.img?`<img src="${k.img}" alt="${esc(k.n)}">`:''}</div><div><button class="btn sm x" data-a="close">✕</button><h3>${esc(k.n)}</h3><div class="help">${manaH(k.c)} · ${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</div><div class="ot">${esc(k.o)}</div>
+  <div class="row"><span class="chip gold">${fU(k.usd)}${k.usd!=null?' · '+fT(k.usd):''}</span>${k.gc?'<span class="chip">Game Changer</span>':''}<span class="chip ${k.leg==='banned'?'bad':'ok'}">Commander: ${k.leg==='legal'?L('yasal','legal'):k.leg==='banned'?L('yasaklı','banned'):esc(k.leg)}</span></div></div>`;$('ov').classList.add('on')}
+
+/* ---------- router ---------- */
+function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split('/');
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),masalar:L('Masalar','Tables')}[a.dataset.r]});
+  $('user').innerHTML=`<span class="av" title="${L('Hesaplar yakında','Accounts soon')}">?</span>`;
+  $('main').innerHTML=r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?tables():home();
+  $('foot').innerHTML=`${L('Komutan Masası resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','Komutan Masası is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
+  document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'Komutan Masası'}
+addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc'};route();scrollTo(0,0)});
+document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
+  if(e.target.id==='ov'){$('ov').classList.remove('on');return}
+  if(b){const d=b.dataset;
+    if(d.lg){S.lang=d.lg;saveUI();route();return}
+    if(d.f){DF.f=d.f;route();return}
+    const id=(location.hash.split('/')[2]||'');
+    if(d.a==='parse')doParse();
+    else if(d.a==='savedeck')saveDeck();
+    else if(d.a==='demo')demo();
+    else if(d.a==='close')$('ov').classList.remove('on');
+    else if(d.a==='del'){if(b.dataset.ok){Store.del(id);location.hash='#/'}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
+    else if(d.a==='rename'){const dk=Store.get(id);const n=prompt(L('Yeni ad','New name'),dk.name);if(n&&n.trim()){dk.name=n.trim();Store.save(dk);route()}}
+    else if(d.a==='export'){const dk=Store.get(id);const t=['Commander',...dk.cmd.map(n=>'1 '+n),'','Deck',...dk.cards.map(x=>x.q+' '+x.n)].join('\n');navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>toast(L('Kopyalanamadı','Copy failed')))}
+    return}
+  if(z){zoom(z.dataset.z)}});
+document.addEventListener('input',e=>{if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+route();
+}
+</script>
+</body>
+</html>

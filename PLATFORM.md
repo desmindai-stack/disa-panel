@@ -1,0 +1,22 @@
+# Komutan Masası – platform notları
+
+Kararlar ve durum. Her önemli adımda güncellenir.
+
+## Kararlar (17.12.2026)
+- Site tamamen ücretsiz (Wizards Fan Content Policy; Scryfall verisi ücret/üyelik arkasına konamaz).
+- Kart sayfaları ve deste görünümleri giriş yapmadan da görülebilir; giriş yalnızca kaydetmek ve masa kurmak için.
+- Mevcut Disa paneli `/` adresinde aynen kalır; platform `/app/` altında büyür.
+- Altyapı: Vercel (site) + Supabase (giriş, veritabanı, Realtime). Kart verisi Scryfall (önbellekli, 75'lik toplu istek, 120 ms aralık).
+- Oyun masasında kural motoru yok: oyuncular kartlarını kendi oynar; can, komutan hasarı, bölgeler herkese canlı yansır.
+- Sesli sohbet: arkadaşın uygulaması entegre edilecek (bilgi bekleniyor).
+
+## Fazlar
+1. **Faz 1a – Deste panelleri (yerel)**: deste ekleme (liste yapıştır), deste sayfası, kontrol, eğri, fiyat. ✅ ilk sürüm
+2. **Faz 1b – Hesaplar**: Supabase Auth, desteler hesaba, paylaşım linki.
+3. **Faz 2 – Lobi ve masa**: açık/şifreli/davetli masa, 2–4 oyuncu, canlı senkron.
+4. **Faz 3 – Ses**: arkadaşın uygulaması.
+5. Sonra: masa efektleri, Disa panelindeki asistan özelliklerinin (öneriler, kombolar, yükseltme) her desteye genellenmesi.
+
+## Bekleyenler
+- Supabase projesi: URL + anon key (kullanıcıdan).
+- Ses uygulaması bilgisi (kullanıcıdan).
