@@ -260,3 +260,16 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .upp .why{font-size:14px;color:#ddd6c2;margin:8px 0}
 .xrm{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:8px;min-width:30px;min-height:28px;cursor:pointer;font-weight:800}.xrm:hover{color:#ff8a73;border-color:#5a2c22}.xrm.ask{color:#fff;background:#8a2a1f;border-color:#8a2a1f}
 @media(max-width:640px){.uppairs{grid-template-columns:1fr}}
+
+.addtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.addtabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:84px;transition:border-color .2s,background .2s}
+.addtabs button .ic{font-size:22px}.addtabs button b{font-size:16px}.addtabs button small{color:var(--mut);font-size:13px}
+.addtabs button.on{border-color:var(--acc);background:linear-gradient(160deg,#2a170c,#141b15);box-shadow:0 10px 30px -18px #ec6e33}
+@media(max-width:760px){.addtabs{grid-template-columns:1fr 1fr}}
+.addbody{max-width:860px}.addbody .help{margin-top:10px}
+.plist2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px;max-height:440px;overflow:auto;padding-right:4px}
+.plist2 .pre{text-align:left;border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}.plist2 .pre:hover{border-color:var(--acc)}.plist2 .pre small{color:var(--mut)}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.cpick{border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-weight:700;font-size:13px}.cpick:hover{border-color:var(--acc)}.cpick img{width:100%;border-radius:5%/3.6%}
+.prevw{display:flex;gap:18px;align-items:flex-start;max-width:860px}.prevw>img{width:160px;border-radius:5%/3.6%;flex:none}
+@media(max-width:640px){.prevw{flex-direction:column}.prevw>img{width:130px}}

@@ -152,40 +152,64 @@ function tileH(d){const a=analyze(d);const c=a.cmds[0];
     <h3>${esc(d.name)}</h3><div class="meta">${pipsH(a.ci)}<span>${esc(a.cmds.map(c=>c.n).join(' + ')||L('Komutan yok','No commander'))}</span></div>
     <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
 
-function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));return `<div class="w"><section>
+function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));const t=S.addTab||'link';
+  const tabs=[['link','🔗',L('Linkten al','From a link'),L('Moxfield, Archidekt','Moxfield, Archidekt')],['pre','📦',L('Hazır deste','Precon'),L('Kutudan çıkan deste','Out of the box')],['paste','📋',L('Listeyi yapıştır','Paste a list'),L('Metin listesi','Text list')],['new','✨',L('Sıfırdan kur','Start from scratch'),L('Komutanı seç','Pick a commander')]];
+  const body=t==='link'?`<label for="lk">${L('Deste linki','Deck link')}</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="lk" placeholder="https://moxfield.com/decks/…  ${L('ya da','or')}  https://archidekt.com/decks/…"><button class="btn pri" data-a="getlink">${L('Getir','Import')}</button></div>
+      <p class="help">${L('Moxfield ya da Archidekt’te desteni aç, tarayıcının adres çubuğundaki linki kopyala ve buraya yapıştır. Destenin “Public” ya da “Unlisted” olması gerekir; “Private” desteler okunamaz.','Open your deck on Moxfield or Archidekt, copy the link from the address bar and paste it here. The deck must be Public or Unlisted.')}</p>`
+   :t==='pre'?`<label for="pq">${L('Hazır deste ara (ad, komutan değil kutu adı, ya da set)','Search precons (deck name or set)')}</label><input type="text" id="pq" placeholder="${L('ör. Graveyard Overdrive, Duskmourn, 2025…','e.g. Graveyard Overdrive, Duskmourn, 2025…')}" value="${esc(S.pq||'')}">
+      <div id="plist" class="plist2">${preListH()}</div>`
+   :t==='paste'?`<label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
+      <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>
+      <textarea id="dl" placeholder="Commander&#10;1 Disa the Restless&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Buried Alive&#10;5 Forest"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button></div>
+      <p class="help">${L('Her satıra bir kart: <code>1 Sol Ring</code>. Komutanı <code>Commander</code> başlığının altına yaz. Moxfield’da <b>More → Export → Copy for MTGA</b>, Archidekt’te <b>Export → Text</b> ile kopyalanan liste doğrudan çalışır. Set kodları ve foil işaretleri otomatik temizlenir.','One card per line: <code>1 Sol Ring</code>. Put the commander under a <code>Commander</code> heading. Exports from Moxfield (Export → Copy for MTGA) and Archidekt (Export → Text) work as they are.')}</p>`
+   :`<label for="cq">${L('Komutanını ara','Search your commander')}</label><input type="text" id="cq" autocomplete="off" placeholder="${L('ör. Disa, Atraxa, Krenko…','e.g. Disa, Atraxa, Krenko…')}">
+      <div id="clist" class="clist"></div>
+      <p class="help">${L('Komutanı seç; boş bir deste açılır. Sonra deste sayfasında kart arayıp ekleyebilir ya da “Yükseltme önerileri” ile Claude’dan kart önerisi alabilirsin.','Pick a commander to open an empty deck, then add cards or ask Claude for suggestions on the deck page.')}</p>`;
+  return `<div class="w"><section>
   <div class="sh"><h2>${L('Deste ekle','Add a deck')}</h2></div>
-  <div class="grid2">
-   <div class="card">
-    <label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
-    <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>
-    <textarea id="dl" placeholder="Commander&#10;1 Disa the Restless&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Buried Alive&#10;5 Forest"></textarea>
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button><button class="btn ghost" data-a="demo">${L('Örnek deste','Sample deck')}</button></div>
-    <div class="res" id="res"></div>
-   </div>
-   <div class="card help">
-    <b style="color:var(--ink)">${L('Hangi formatlar çalışır?','Which formats work?')}</b>
-    <p>${L('Her satıra bir kart: <code>1 Sol Ring</code>, <code>1x Sol Ring</code> ya da sadece <code>Sol Ring</code>. Set kodları ve foil işaretleri (<code>(C21) 263 *F*</code>) otomatik temizlenir.','One card per line: <code>1 Sol Ring</code>, <code>1x Sol Ring</code> or just <code>Sol Ring</code>. Set codes and foil marks (<code>(C21) 263 *F*</code>) are cleaned automatically.')}</p>
-    <p>${L('Komutanı <code>Commander</code> başlığının altına yaz. Moxfield, Archidekt ve MTG Arena dışa aktarımları doğrudan yapıştırılabilir. <code>Sideboard</code> ve <code>Maybeboard</code> bölümleri atlanır.','Put the commander under a <code>Commander</code> heading. Moxfield, Archidekt and MTG Arena exports can be pasted directly. <code>Sideboard</code> and <code>Maybeboard</code> sections are skipped.')}</p>
-    <p>${L('Kart bilgileri ve görselleri Scryfall’dan gelir. Desteler şimdilik bu cihazda saklanır; hesaplar açılınca hesabına taşınır.','Card data and images come from Scryfall. Decks are stored on this device for now and move to your account once accounts open.')}</p>
-   </div>
-  </div></section></div>`}
-
+  <div class="addtabs">${tabs.map(([k,i,n,sub])=>`<button data-tab="${k}" class="${t===k?'on':''}"><span class="ic">${i}</span><b>${n}</b><small>${sub}</small></button>`).join('')}</div>
+  <div class="card addbody">${body}</div>
+  <div class="res" id="res"></div></section></div>`}
+let PRE=null;
+async function loadPre(){if(PRE)return;PRE=LS.get('km-pre-v1',null);if(PRE&&Date.now()-PRE.t<864e5){PRE=PRE.l;return}PRE=null;
+  try{const l=await fetch('/api/import?precons=1').then(r=>r.json());if(Array.isArray(l)){PRE=l;LS.set('km-pre-v1',{t:Date.now(),l})}}catch(e){}const el=$('plist');if(el)el.innerHTML=preListH()}
+function preListH(){if(!PRE){setTimeout(loadPre,0);return `<p class="help"><span class="load"></span> ${L('Hazır desteler yükleniyor…','Loading precons…')}</p>`}
+  const q=(S.pq||'').toLowerCase().trim();const set=q?PRE.filter(d=>(d.n+' '+d.s+' '+d.y).toLowerCase().includes(q)):PRE;
+  return set.slice(0,40).map(d=>`<button class="pre" data-a="getpre" data-f="${esc(d.f)}"><b>${esc(d.n.replace(/ Collector'?s Edition$/i,'')+(/Collector/i.test(d.n)?' ★':''))}</b><small>${esc(d.s)} · ${esc(d.y)}</small></button>`).join('')+(set.length>40?`<p class="help">${set.length-40} ${L('deste daha; aramayı daralt.','more; narrow your search.')}</p>`:'')+(!set.length?`<p class="help">${L('Bulunamadı.','Not found.')}</p>`:'')}
+let CQT=null;function cmdSearch(q){clearTimeout(CQT);CQT=setTimeout(async()=>{const el=$('clist');if(!el)return;if(q.trim().length<2){el.innerHTML='';return}
+  try{const j=await fetch('https://api.scryfall.com/cards/search?order=edhrec&q='+encodeURIComponent('is:commander '+q)).then(r=>r.json());
+    el.innerHTML=(j.data||[]).slice(0,12).map(k=>{const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};return `<button class="cpick" data-a="pickcmd" data-n="${esc(k.name)}">${iu.small?`<img src="${iu.small}" alt="">`:''}<span>${esc(k.name)}</span></button>`}).join('')||`<p class="help">${L('Komutan bulunamadı.','No commander found.')}</p>`}catch(e){}},260)}
 let PEND=null;
 async function doParse(){const txt=$('dl').value.trim();if(!txt){toast(L('Önce listeyi yapıştır','Paste a list first'));return}
-  const p=parseList(txt);const names=[...p.cmd,...p.deck.map(x=>x.n)];if(!names.length){toast(L('Kart bulunamadı','No cards found'));return}
-  $('res').innerHTML=`<span class="load"></span> ${L('Kartlar Scryfall’dan okunuyor…','Reading cards from Scryfall…')}`;
-  let nf=[];try{nf=await resolve(names,(i,n)=>{$('res').innerHTML=`<span class="load"></span> ${L('Okunuyor','Reading')} ${i}/${n}…`})}catch(e){$('res').innerHTML=`<span class="chip bad">${L('Bağlantı hatası, tekrar dene','Connection error, try again')}</span>`;return}
+  const p=parseList(txt);preview(p,$('dn').value.trim())}
+async function preview(p,name){const names=[...p.cmd,...p.deck.map(x=>x.n)];if(!names.length){toast(L('Kart bulunamadı','No cards found'));return}
+  $('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Kartlar Scryfall’dan okunuyor…','Reading cards from Scryfall…')}</div>`;$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+  let nf=[];try{nf=await resolve(names,(i,n)=>{$('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Okunuyor','Reading')} ${i}/${n}…</div>`})}catch(e){$('res').innerHTML=`<span class="chip bad">${L('Bağlantı hatası, tekrar dene','Connection error, try again')}</span>`;return}
   let cmd=p.cmd.map(n=>card(n)?card(n).n:n);let deck=p.deck.map(x=>({n:card(x.n)?card(x.n).n:x.n,q:x.q}));
   const legends=deck.filter(x=>card(x.n)&&/Legendary.*Creature|can be your commander/i.test(card(x.n).t+' '+card(x.n).o));
   if(!cmd.length&&legends.length){cmd=[legends[0].n];deck=deck.filter(x=>x!==legends[0])}
-  PEND={name:$('dn').value.trim()||(cmd[0]?cmd[0].split(',')[0]:L('Yeni deste','New deck')),cmd,cards:deck};
-  const a=analyze({...PEND,id:'x'});
-  $('res').innerHTML=`<div class="row" style="margin-bottom:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)} · ${fT(a.val)}</span>${nf.length?`<span class="chip bad">${nf.length} ${L('kart bulunamadı','not found')}</span>`:''}</div>
-   <label style="margin-top:8px">${L('Komutan','Commander')}</label>
+  PEND={name:name||(cmd[0]?cmd[0].split(',')[0]:L('Yeni deste','New deck')),cmd,cards:deck};
+  const a=analyze({...PEND,id:'x'});const c=card(cmd[0]);
+  $('res').innerHTML=`<div class="card prevw">${c&&c.img?`<img src="${c.sm||c.img}" alt="">`:''}<div style="flex:1;min-width:0">
+   <label for="dn2">${L('Deste adı','Deck name')}</label><input type="text" id="dn2" value="${esc(PEND.name)}">
+   <div class="row" style="margin:10px 0"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100 ${L('kart','cards')}</span><span class="chip gold">${fU(a.val)} · ${fT(a.val)}</span>${nf.length?`<span class="chip bad">${nf.length} ${L('kart bulunamadı','not found')}</span>`:''}</div>
+   <label>${L('Komutan','Commander')}</label>
    <select id="cmdSel">${[...new Set([...cmd,...legends.map(x=>x.n)])].map(n=>`<option ${cmd[0]===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
    ${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Deste kurallara uygun ✓','Deck is legal ✓')}</p>`}
-   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="savedeck">${L('Desteyi kaydet','Save deck')}</button></div>`}
-function saveDeck(){if(!PEND)return;const sel=$('cmdSel');if(sel){const c=sel.value;if(!PEND.cmd.includes(c)){const i=PEND.cards.findIndex(x=>x.n===c);if(i>=0){PEND.cards[i].q>1?PEND.cards[i].q--:PEND.cards.splice(i,1)}if(PEND.cmd[0])PEND.cards.push({n:PEND.cmd[0],q:1});PEND.cmd=[c]}}
+   <div class="row" style="margin-top:12px"><button class="btn pri big" data-a="savedeck">✓ ${L('Desteyi kaydet','Save deck')}</button></div></div></div>`}
+async function getLink(){const u=($('lk').value||'').trim();if(!u){toast(L('Önce linki yapıştır','Paste a link first'));return}
+  if(!/moxfield\.com\/decks\/|archidekt\.com\/decks\//i.test(u)){$('res').innerHTML=`<div class="card"><b>${L('Bu site desteklenmiyor.','This site is not supported.')}</b><p class="help">${L('Şimdilik Moxfield ve Archidekt linkleri çalışıyor. Diğer sitelerde desteyi metin olarak dışa aktarıp “Listeyi yapıştır” sekmesini kullan.','Moxfield and Archidekt links work for now. From other sites, export the deck as text and use “Paste a list”.')}</p></div>`;return}
+  $('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Deste getiriliyor…','Fetching the deck…')}</div>`;
+  try{const r=await fetch('/api/import?url='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw j;
+    if(!(j.cards||[]).length)throw {error:'empty'};preview({cmd:j.commanders||[],deck:j.cards},j.name)}
+  catch(e){const mox=/moxfield/i.test(u);$('res').innerHTML=`<div class="card"><b>${L('Deste okunamadı.','Could not read the deck.')}</b><p class="help">${L('Destenin “Public” ya da “Unlisted” olduğundan emin ol. Olmazsa: ','Make sure the deck is Public or Unlisted. Otherwise: ')}${mox?L('Moxfield’da <b>More → Export → Copy for MTGA</b> de, sonra “Listeyi yapıştır” sekmesine yapıştır.','on Moxfield use More → Export → Copy for MTGA and paste it under “Paste a list”.'):L('Archidekt’te <b>Export → Text</b> de, sonra “Listeyi yapıştır” sekmesine yapıştır.','on Archidekt use Export → Text and paste it under “Paste a list”.')}</p></div>`}}
+async function getPre(f){$('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Hazır deste getiriliyor…','Loading the precon…')}</div>`;$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
+  try{const r=await fetch('/api/import?precon='+encodeURIComponent(f));const j=await r.json();if(!r.ok)throw j;preview({cmd:j.commanders||[],deck:j.cards},j.name)}
+  catch(e){$('res').innerHTML=`<span class="chip bad">${L('Deste getirilemedi, tekrar dene','Could not load the deck, try again')}</span>`}}
+async function pickCmd(n){try{await resolve([n])}catch(e){}const d={id:newId(),created:Date.now(),name:n.split(',')[0],cmd:[n],cards:[]};Store.save(d);toast(L('Boş deste açıldı; şimdi kart ekle ya da öneri al.','Empty deck created; add cards or get suggestions.'));location.hash='#/deste/'+d.id}
+function saveDeck(){if(!PEND)return;if($('dn2')&&$('dn2').value.trim())PEND.name=$('dn2').value.trim();const sel=$('cmdSel');if(sel){const c=sel.value;if(!PEND.cmd.includes(c)){const i=PEND.cards.findIndex(x=>x.n===c);if(i>=0){PEND.cards[i].q>1?PEND.cards[i].q--:PEND.cards.splice(i,1)}if(PEND.cmd[0])PEND.cards.push({n:PEND.cmd[0],q:1});PEND.cmd=[c]}}
   const d={id:newId(),created:Date.now(),...PEND};Store.save(d);PEND=null;location.hash='#/deste/'+d.id}
 async function demo(){const p=parseList(PRECON);toast(L('Örnek deste yükleniyor…','Loading the sample deck…'));try{await resolve([...p.cmd,...p.deck.map(x=>x.n)])}catch(e){toast(L('Bağlantı hatası','Connection error'));return}
   const d={id:newId(),created:Date.now(),name:'Graveyard Overdrive',cmd:p.cmd,cards:p.deck};Store.save(d);location.hash='#/deste/'+d.id}
@@ -427,6 +451,7 @@ addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scroll
 document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
   const rm=e.target.closest('[data-rm]');if(rm){if(!rm.dataset.ok){rm.dataset.ok=1;rm.textContent=L('Çıkar?','Remove?');rm.classList.add('ask');setTimeout(()=>{if(rm.isConnected){delete rm.dataset.ok;rm.textContent='✕';rm.classList.remove('ask')}},2500);return}const dk=Store.get(location.hash.split('/')[2]);if(dk)rmCard(dk,rm.dataset.rm);return}
   const uk=e.target.closest('[data-upk]');if(uk){S.up[uk.dataset.upk]=uk.dataset.upk==='focus'?uk.dataset.upv:+uk.dataset.upv;saveUI();const dk=Store.get(location.hash.split('/')[2]);if(dk)paintUp(dk);return}
+  const tb=e.target.closest('[data-tab]');if(tb){S.addTab=tb.dataset.tab;saveUI();PEND=null;route();return}
   const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
   const vb=e.target.closest('.vt [data-v]');if(vb){S.view=vb.dataset.v;saveUI();route();return}
   if(e.target.closest('summary')||e.target.closest('.det'))return;// details açılır
@@ -454,6 +479,9 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     if(d.a==='upundo'){const dk=Store.get(id);if(dk&&UNDO[dk.id]){dk.cards=UNDO[dk.id];delete UNDO[dk.id];Store.save(dk);toast(L('Geri alındı','Undone'));route()}return}
     if(d.a==='addc'){const dk=Store.get(id);const v=$('addc')&&$('addc').value;if(dk&&v)addCard(dk,v);return}
     if(d.a==='genotes'){const dk=Store.get(id);if(dk)genNotes(dk);return}
+    if(d.a==='getlink'){getLink();return}
+    if(d.a==='getpre'){getPre(d.f);return}
+    if(d.a==='pickcmd'){pickCmd(d.n);return}
     if(d.a==='parse')doParse();
     else if(d.a==='savedeck')saveDeck();
     else if(d.a==='demo')demo();
@@ -463,9 +491,9 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     else if(d.a==='export'){const dk=Store.get(id);const t=['Commander',...dk.cmd.map(n=>'1 '+n),'','Deck',...dk.cards.map(x=>x.q+' '+x.n)].join('\n');navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>toast(L('Kopyalanamadı','Copy failed')))}
     return}
   if(z){zoom(z.dataset.z)}});
-document.addEventListener('input',e=>{if(e.target.id==='addc'){acFetch(e.target.value);return}if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='addc'){acFetch(e.target.value);return}if(e.target.id==='pq'){S.pq=e.target.value;const el=$('plist');if(el)el.innerHTML=preListH();return}if(e.target.id==='cq'){cmdSearch(e.target.value);return}if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on');if(e.key==='Enter'&&e.target.id==='addc'){e.preventDefault();const dk=Store.get(location.hash.split('/')[2]);if(dk)addCard(dk,e.target.value)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on');if(e.key==='Enter'&&e.target.id==='lk'){e.preventDefault();getLink();return}if(e.key==='Enter'&&e.target.id==='addc'){e.preventDefault();const dk=Store.get(location.hash.split('/')[2]);if(dk)addCard(dk,e.target.value)}});
 function trNote(){const T=window.EDHTr;if(!T)return '';return T.ai==='off'&&T.aiWhy===429&&!T.left?L('Bugünkü yapay zekâ çeviri sınırı doldu; ücretsiz çeviriyle devam ediliyor.','Today\'s AI translation limit is reached; continuing with free translation.'):T.stopped==='quota'?L('Bugünkü ücretsiz çeviri sınırı doldu; kalan kartlar yarın çevrilecek. Çevrilen kartlar herkes için saklanıyor.','Today\'s free translation limit is used up; the rest will be translated tomorrow.'):T.left?`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart metinleri Türkçeye çevriliyor','Translating card texts')} · ${L('kalan','left')} ${T.left}`:L('Kart metinleri otomatik çevrilir; her kart bir kez çevrilip herkes için saklanır. Anahtar kelimeler (trample, haste…) İngilizce kalır.','Card texts are machine-translated once and shared.')}
 if(window.EDHTr)EDHTr.on(()=>{document.querySelectorAll('[data-tx]').forEach(el=>{const v=S.lang==='tr'?EDHTr.get(el.dataset.tx):null;if(v){el.innerHTML=el.tagName==='SPAN'||el.classList.contains('steps')?esc(v):manaH(v);el.classList.remove('pend')}});const n=$('trn');if(n)n.innerHTML=trNote()});
 document.addEventListener('toggle',e=>{const dt=e.target;if(dt.classList&&dt.classList.contains('cmbwrap')){S.cmbo=dt.open;saveUI();return}if(dt.classList&&dt.classList.contains('nbox')){S.nopen=dt.open;saveUI();return}if(dt.classList&&dt.classList.contains('upbox')){S.upopen=dt.open;saveUI();return}if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
