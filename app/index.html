@@ -368,6 +368,32 @@ S.up=S.up||{focus:'dengeli',budget:2000,count:10,bracket:3};const UPB={};const U
 const upKey=()=>{const b=S.up.budget?Math.round(S.up.budget/RATE.r):0;return {key:`${S.up.focus}|${b}|${S.up.count}|${S.up.bracket}`,budgetUSD:b}};
 const upData=d=>{const st=NOTES[d.id];return st&&st.notes&&st.notes.up&&st.notes.up[upKey().key]};
 const hasCard=(d,n)=>d.cmd.includes(n)||d.cards.some(x=>x.n===n||x.n.split(' // ')[0]===n.split(' // ')[0]);
+/* Disa paneli planları (elle hazırlanmış) */
+const DPORD=['C','K','G','A','B'];let DPRES=null;
+const DT2=v=>S.lang==='en'&&window.DISA_PLANS_EN&&DISA_PLANS_EN[v]||v;
+function dplanRows(d,key){const P=window.DISA_PLANS&&DISA_PLANS[key];if(!P)return [];const has=n=>n&&hasCard(d,n);
+  const ref=new Set();Object.values(DISA_PLANS).forEach(p=>p.rows.forEach(r=>[r.add,r.cut,r.alt].forEach(n=>n&&ref.add(n))));
+  const pool=d.cards.map(x=>x.n).filter(n=>!ref.has(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes)$/.test(n)&&window.DISA_NOTES&&DISA_NOTES[n]&&DISA_NOTES[n].r===1);const used=new Set();
+  return P.rows.map(r=>{const inA=has(r.add)||(r.alt&&has(r.alt));let st,cut=r.cut,sub=false;
+    if(inA&&!has(r.cut))st='done';else if(inA&&has(r.cut))st='both';else if(has(r.cut))st='todo';
+    else{const c=pool.find(n=>!used.has(n));if(c){used.add(c);cut=c;sub=true;st='todo'}else st='nocut'}
+    return {...r,st,cut,sub}})}
+function dplanH(d){if(!isDisa(d)||!window.DISA_PLANS)return '';const k=DPORD.includes(S.dplan)?S.dplan:'C';const P=DISA_PLANS[k];const rows=dplanRows(d,k);
+  const need=[...new Set(rows.flatMap(r=>[r.add,r.alt,r.cut]).filter(n=>n&&!card(n)))];if(need.length&&DPRES!==k){DPRES=k;resolve(need).then(()=>paintUp(d)).catch(()=>{})}
+  const left=rows.filter(r=>r.st==='todo');const cost=left.reduce((a,r)=>a+(r.usd||0),0);const done=rows.filter(r=>r.st==='done').length;
+  const im=n=>{const c=card(n);return c&&(c.sm||c.img)?`<img src="${c.sm||c.img}" alt="">`:'<i></i>'};
+  return `<div class="dplan"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">📋 ${L('Disa panelindeki planların','Your Disa panel plans')}</b><span class="mut" style="font-size:13px">${L('Senin için hazırladığımız planlar','The plans we prepared for you')}</span></div>
+    <div class="fl" style="margin:10px 0">${DPORD.map(x=>`<button data-dplan="${x}" class="${k===x?'on':''}">${esc(DT2(DISA_PLANS[x].t))}</button>`).join('')}</div>
+    <p class="help" style="margin:0 0 10px">${DT2(P.info)}</p>
+    <div class="uptot"><b>${done}/${rows.length} ${L('uygulandı','applied')}</b> · ${L('kalan eklemeler','remaining adds')}: <span style="color:var(--gold)">${fU(cost)} ≈ ${fT(cost)}</span><span class="sp"></span>${left.length?`<button class="btn sm pri" data-a="dpall">${L('Hepsini uygula','Apply all')} (${left.length})</button>`:''}<button class="btn sm" data-a="dpshare">📋 ${L('Paylaşılacak liste','Shareable list')}</button></div>
+    <div class="uppairs">${rows.map((r,i)=>`<div class="upp ${r.st==='done'?'done':''}"><span class="chip" style="font-size:11px;margin-bottom:6px">${esc(DT2(r.cat))}</span><div class="sides"><div class="side add" data-z="${esc(r.add)}">${im(r.add)}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(r.add)}</b><small>${r.usd!=null?fU(r.usd)+' ≈ '+fT(r.usd):''}${r.shop?' · '+esc(r.shop):''}</small></div></div>
+        <div class="side cut" data-z="${esc(r.cut)}">${im(r.cut)}<div><span class="r">🔴 ${L('Çıkar','Cut')}</span><b>${esc(r.cut)}</b>${r.sub?`<small style="color:var(--mut)">${L('asıl kart destende yok, yerine','planned cut not in deck; instead')}</small>`:''}</div></div></div>
+        <p class="why">${esc(DT2(r.why))}</p>${r.alt?`<p class="why" style="margin-top:-4px">🟡 ${L('Alınmazsa','If you skip it')}: <b data-z="${esc(r.alt)}" style="cursor:zoom-in">${esc(r.alt)}</b></p>`:''}
+        ${r.st==='done'?`<span class="chip ok">✓ ${L('Uygulandı','Applied')}</span>`:r.st==='both'?`<span class="chip">${L('Eklenecek kart zaten destede','The card is already in the deck')}</span>`:r.st==='nocut'?`<span class="chip">${L('Çıkarılacak kart bulunamadı','No card to cut')}</span>`:`<div class="row" style="gap:6px"><button class="btn sm" data-a="dpone" data-i="${i}">${L('Uygula','Apply')}</button>${r.alt&&!hasCard(d,r.alt)?`<button class="btn sm ghost" data-a="dpalt" data-i="${i}">🟡 ${L('Ucuzunu uygula','Apply the cheaper one')}</button>`:''}</div>`}</div>`).join('')}</div>
+    <p class="help" style="margin:14px 0 6px;border-top:1px solid var(--line);padding-top:12px">${L('İstersen aşağıdan Claude’a yeni öneri de yaptırabilirsin:','Or ask Claude for new suggestions below:')}</p></div>`}
+function shareDplan(d){const k=DPORD.includes(S.dplan)?S.dplan:'C';const P=DISA_PLANS[k];const rows=dplanRows(d,k).filter(r=>r.st!=='done');
+  const t=[`${d.name} – ${DT2(P.t)}`,'',...rows.map(r=>`🟢 ${L('Ekle','Add')}: ${r.add}${r.usd!=null?' ('+fT(r.usd)+(r.shop?', '+r.shop:'')+')':''}\n🔴 ${L('Çıkar','Cut')}: ${r.cut}${r.alt?`\n🟡 ${L('Alınmazsa','If skipped')}: ${r.alt}`:''}`),'',`${L('Toplam','Total')}: ${fU(rows.reduce((a,r)=>a+(r.usd||0),0))} ≈ ${fT(rows.reduce((a,r)=>a+(r.usd||0),0))}`].join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>prompt(L('Liste','List'),t))}
 function upH(d){if(!Store.mine(d)||!(AU&&AU.user))return '';const u=S.up;const res=upData(d);const busy=UPB[d.id];
   const opt=(k,v,lab)=>`<button data-upk="${k}" data-upv="${v}" class="${String(u[k])===String(v)?'on':''}">${lab}</button>`;
   const head=`<summary><b style="font-size:17px">⬆️ ${L('Yükseltme önerileri','Upgrade suggestions')}</b> <span class="tg">${L('göster / gizle','show / hide')}</span></summary>`;
@@ -385,7 +411,7 @@ function upH(d){if(!Store.mine(d)||!(AU&&AU.user))return '';const u=S.up;const r
         return `<div class="upp ${done?'done':''}"><div class="sides"><div class="side add" data-z="${esc(p.add)}">${ka&&(ka.sm||ka.img)?`<img src="${ka.sm||ka.img}" alt="">`:'<i></i>'}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(p.add)}</b><small>${p.usd!=null?fU(p.usd)+' ≈ '+fT(p.usd):''}${p.gc?' · GC':''}</small></div></div>
           <div class="side cut" data-z="${esc(p.cut)}">${kc&&(kc.sm||kc.img)?`<img src="${kc.sm||kc.img}" alt="">`:'<i></i>'}<div><span class="r">🔴 ${L('Çıkar','Cut')}</span><b>${esc(p.cut)}</b></div></div></div>
           <p class="why">${esc(p.why)}</p>${done?`<span class="chip ok">✓ ${L('Uygulandı','Applied')}</span>`:`<button class="btn sm" data-a="upone" data-i="${i}">${L('Uygula','Apply')}</button>`}</div>`}).join('')}</div>`}
-  return `<details class="card upbox" ${S.upopen!==false?'open':''}>${head}${form}${out}</details>`}
+  return `<details class="card upbox" ${S.upopen!==false?'open':''}>${head}${dplanH(d)}${form}${out}</details>`}
 function paintUp(d){const el=$('upbox');if(el&&location.hash.includes(d.id))el.innerHTML=upH(d)}
 async function getUp(d){if(UPB[d.id]&&!UPB[d.id].err)return;UPB[d.id]={};paintUp(d);const {budgetUSD}=upKey();
   try{const s=await sb.auth.getSession();const tok=s.data.session&&s.data.session.access_token;
@@ -458,6 +484,7 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
   const rm=e.target.closest('[data-rm]');if(rm){if(!rm.dataset.ok){rm.dataset.ok=1;rm.textContent=L('Çıkar?','Remove?');rm.classList.add('ask');setTimeout(()=>{if(rm.isConnected){delete rm.dataset.ok;rm.textContent='✕';rm.classList.remove('ask')}},2500);return}const dk=Store.get(location.hash.split('/')[2]);if(dk)rmCard(dk,rm.dataset.rm);return}
+  const dp=e.target.closest('[data-dplan]');if(dp){S.dplan=dp.dataset.dplan;saveUI();const dk=Store.get(location.hash.split('/')[2]);if(dk)paintUp(dk);return}
   const uk=e.target.closest('[data-upk]');if(uk){S.up[uk.dataset.upk]=uk.dataset.upk==='focus'?uk.dataset.upv:+uk.dataset.upv;saveUI();const dk=Store.get(location.hash.split('/')[2]);if(dk)paintUp(dk);return}
   const tb=e.target.closest('[data-tab]');if(tb){S.addTab=tb.dataset.tab;saveUI();PEND=null;route();return}
   const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
@@ -480,6 +507,9 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     if(d.a==='unshare'){const dk=Store.get(id);if(dk){dk.pub=false;Store.save(dk);toast(L('Deste gizlendi; artık sadece sen görürsün.','Deck hidden; only you can see it now.'));route()}return}
     if(d.a==='copydeck'){const src=Store.get(id);const nd={id:newId(),created:Date.now(),name:src.name,cmd:[...src.cmd],cards:src.cards.map(x=>({...x}))};Store.save(nd);location.hash='#/deste/'+nd.id;toast(L('Destelerine kopyalandı','Copied to your decks'));return}
     if(d.a==='recombo'){const dk=Store.get(id)||OTHERS[id];if(dk){delete CMB[dk.id];loadCombos(dk);$('cmbs').innerHTML=combosH(dk)}return}
+    if(d.a==='dpone'||d.a==='dpalt'||d.a==='dpall'){const dk=Store.get(id);if(!dk)return;const k=DPORD.includes(S.dplan)?S.dplan:'C';const rows=dplanRows(dk,k);
+      const sel=d.a==='dpall'?rows.filter(r=>r.st==='todo'):[rows[+d.i]];applyPairs(dk,sel.map(r=>({add:d.a==='dpalt'&&r.alt?r.alt:r.add,cut:r.cut})));return}
+    if(d.a==='dpshare'){const dk=Store.get(id);if(dk)shareDplan(dk);return}
     if(d.a==='upgo'){const dk=Store.get(id);if(dk)getUp(dk);return}
     if(d.a==='upall'){const dk=Store.get(id);const res=dk&&upData(dk);if(res)applyPairs(dk,res.pairs);return}
     if(d.a==='upone'){const dk=Store.get(id);const res=dk&&upData(dk);if(res)applyPairs(dk,[res.pairs[+d.i]]);return}
