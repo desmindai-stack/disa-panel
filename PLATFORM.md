@@ -83,6 +83,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Logo: altın '40' madalyonu (Commander başlangıç canı) + dört enerji (yeşil sarmaşık, ateş, kemik, su), kullanıcının ilk 4'lü maç görselinden esinlenerek. Kaynak betik /tmp/logo/make2.py (PIL, Cinzel 900). Dosyalar: assets/logo-512.png (tam), logo-128.png (başlık, kırpılmış), icon-64/32.png, apple-touch-icon.png. .brand i tüm sayfalarda logo-128.
 - Ana sayfa görseli: assets/hero.jpg (kullanıcının paylaştığı 4'lü maç görseli; alt yazı kullanıcı isteğiyle kaldırıldı). og.png da bu görselle yenilendi.
 
+## Disa planları yeni sistemde (17.12) ✅
+- disa-notes.js'e DISA_PLANS (A Bütçe 20, C Sınırsız 20, K Koruma 3, G Güç ve kombo 10, B Sınırsız tam 54; satır: cat, add, cut, alt(🟡), why, usd, shop) + DISA_PLANS_EN eklendi (panelin PA/PC/PK/PX/PB/PLS ve TRE'sinden).
+- Komutanı Disa olan destede '⬆️ Yükseltme önerileri' kutusunun başında '📋 Disa panelindeki planların': sıra C → K → G → A → B (kullanıcının alım sırası: Sınırsız 20 → Koruma → Güç ve kombo). Satır durumu desteye göre: ✓ uygulandı / zaten destede / çıkarılacak kart yoksa DISA_NOTES r=1 zayıf karttan yedek. Uygula, 🟡 Ucuzunu uygula, Hepsini uygula, Geri al, 📋 liste (🟢/🔴/🟡 + TL + dükkan notu).
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
