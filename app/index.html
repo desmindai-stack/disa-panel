@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Komutan Masası</title>
+<title>EDHPod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -157,7 +157,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 </head>
 <body>
 <header class="top"><div class="w">
-  <a class="brand" href="#/"><i></i>Komutan Masası</a>
+  <a class="brand" href="#/"><i></i>EDHPod</a>
   <nav class="nav" id="nav">
     <a href="#/" data-r="">Destelerim</a>
     <a href="#/yeni" data-r="yeni">Deste ekle</a>
@@ -375,8 +375,8 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),masalar:L('Masalar','Tables')}[a.dataset.r]});
   $('user').innerHTML=`<span class="av" title="${L('Hesaplar yakında','Accounts soon')}">?</span>`;
   $('main').innerHTML=r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?tables():home();
-  $('foot').innerHTML=`${L('Komutan Masası resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','Komutan Masası is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
-  document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'Komutan Masası'}
+  $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
+  document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc'};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
   if(e.target.id==='ov'){$('ov').classList.remove('on');return}

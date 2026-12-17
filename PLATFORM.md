@@ -1,4 +1,4 @@
-# Komutan Masası – platform notları
+# EDHPod – platform notları
 
 Kararlar ve durum. Her önemli adımda güncellenir.
 
@@ -6,8 +6,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Site tamamen ücretsiz (Wizards Fan Content Policy; Scryfall verisi ücret/üyelik arkasına konamaz).
 - Kart sayfaları ve deste görünümleri giriş yapmadan da görülebilir; giriş yalnızca kaydetmek ve masa kurmak için.
 - Mevcut Disa paneli `/` adresinde aynen kalır; platform `/app/` altında büyür.
-- Alan adı: komutan-masasi.vercel.app (eski disa-panel.vercel.app ikinci adres olarak kalır). Eski adreste 'yeni adrese geç' bandı çıkar; tıklayınca localStorage (disa-*, km-*) import hash'i ile yeni adrese taşınır. Band yalnız yeni adres yayındaysa (alive.svg yüklenirse) görünür.
-- Supabase Site URL / Redirect: komutan-masasi.vercel.app/app/
+- Alan adı: edhpod.vercel.app (eski disa-panel.vercel.app ikinci adres olarak kalır). Eski adreste 'yeni adrese geç' bandı çıkar; tıklayınca localStorage (disa-*, km-*) import hash'i ile yeni adrese taşınır. Band yalnız yeni adres yayındaysa (alive.svg yüklenirse) görünür.
+- Supabase Site URL / Redirect: edhpod.vercel.app/app/
 - Altyapı: Vercel (site) + Supabase (giriş, veritabanı, Realtime). Kart verisi Scryfall (önbellekli, 75'lik toplu istek, 120 ms aralık).
 - Oyun masasında kural motoru yok: oyuncular kartlarını kendi oynar; can, komutan hasarı, bölgeler herkese canlı yansır.
 - Sesli sohbet: arkadaşın uygulaması entegre edilecek (bilgi bekleniyor).
