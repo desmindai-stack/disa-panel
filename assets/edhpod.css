@@ -248,3 +248,15 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 
 .ci .p{display:none}.ci .nm{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.ci .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ci .nm b{color:var(--gold);white-space:nowrap;font-size:12px}
 @media(max-width:640px){.ci .p{display:block}}
+
+.upbox{margin-bottom:14px}.upbox>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.upbox>summary::-webkit-details-marker{display:none}.upbox .tg{margin-left:auto;color:var(--acc2);font-weight:700;font-size:14px}
+.upf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.upf label{font-size:13px;color:var(--mut)}
+.uptot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 10px;padding-top:12px;border-top:1px solid var(--line)}.uptot .sp{flex:1}
+.uppairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.upp{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:10px}.upp.done{opacity:.6}
+.upp .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}.upp .side{display:flex;gap:8px;align-items:flex-start;cursor:zoom-in;min-width:0}
+.upp .side img,.upp .side i{width:54px;flex:none;border-radius:5%/3.6%;aspect-ratio:488/680;background:#1a231b}.upp .side.add img{outline:2px solid var(--grn);outline-offset:1px}.upp .side.cut img{outline:2px solid #ff6b5a;outline-offset:1px;filter:saturate(.6)}
+.upp .side div{display:flex;flex-direction:column;min-width:0}.upp .side b{font-size:14px;overflow:hidden;text-overflow:ellipsis}.upp .side small{color:var(--gold);font-size:12px}.upp .g{color:var(--grn);font-size:12px;font-weight:800}.upp .r{color:#ff8a73;font-size:12px;font-weight:800}
+.upp .why{font-size:14px;color:#ddd6c2;margin:8px 0}
+.xrm{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:8px;min-width:30px;min-height:28px;cursor:pointer;font-weight:800}.xrm:hover{color:#ff8a73;border-color:#5a2c22}.xrm.ask{color:#fff;background:#8a2a1f;border-color:#8a2a1f}
+@media(max-width:640px){.uppairs{grid-template-columns:1fr}}

@@ -68,7 +68,7 @@ async function notes(deckId,uid,step){
   let r,notesObj;
   if(step===0){
     r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)\nHer madde tek cümle olsun.`,4000,true));
-    notesObj={summary:parseSummary(r.text),cards:{},done:[0],total,complete:total===1,at:new Date().toISOString()};
+    notesObj={summary:parseSummary(r.text),cards:{},done:[0],total,complete:total===1,at:new Date().toISOString(),up:(same&&ex.notes.up)||{}};
   }else{
     const b=nonBasic.slice((step-1)*BATCH,step*BATCH);
     const ask=list=>retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki ${list.length} kartın HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz. Hiçbir kartı atlama. TAM OLARAK bu biçimi kullan, her kart için:\n### Kart Adı (aynen)\nG: destedeki görevi, 2-5 kelime\nN: ne zaman ve nasıl oynanır, 1 cümle\nK: komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle\nT: dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa "-"\n\nKartlar (ad | mana | tür | güç | metin):\n${list.map(line).join('\n')}`,5000,true));
@@ -83,6 +83,39 @@ async function notes(deckId,uid,step){
   }
   await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:notesObj,model:NOTES_MODEL}],'deck_id');
   return {notes:notesObj,total,inT:r.inT,outT:r.outT}}
+// ---- Yükseltme önerileri
+async function scryFull(names){const out={};for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'EDHPod/1.0','Accept':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})});const j=await r.json();
+  for(const k of j.data||[]){const f=k.card_faces||[];const v={n:k.name,t:k.type_line||(f[0]||{}).type_line||'',c:k.mana_cost||(f[0]||{}).mana_cost||'',ci:k.color_identity||[],leg:(k.legalities||{}).commander||'',gc:!!k.game_changer,usd:parseFloat(k.prices&&(k.prices.usd||k.prices.usd_foil||k.prices.usd_etched))||null};out[k.name.toLowerCase()]=v;out[k.name.split(' // ')[0].toLowerCase()]=v}
+  await new Promise(r=>setTimeout(r,90))}return out}
+const FOCUS={dengeli:'dengeli: destenin eksik görevlerini (rampa, kart çekme, removal, board wipe, koruma) tamamla ve komutanla uyumu zayıf kartları çıkar',guc:'güç ve kombo: destenin kazanma gücünü artır; komutanla güçlü sinerji, verimli tutorlar, kombo parçaları ve kazanma yolları ekle',koruma:'koruma ve dayanıklılık: komutanı ve kilit kalıcıları korumaya, masa silmeye karşı toparlanmaya, mezarlık/sürgün etkilerine karşı dayanıklılığa odaklan'};
+async function upgrade(b,uid){
+  const ds=await sbGet(`decks?id=eq.${encodeURIComponent(String(b.deckId||''))}&select=id,owner,is_public,commanders,cards`);const d=ds[0];
+  if(!d||!(d.is_public||d.owner===uid))return {err:'notfound'};
+  const focus=FOCUS[b.focus]?b.focus:'dengeli';const count=[5,10,20].includes(+b.count)?+b.count:10;const bracket=[2,3,4].includes(+b.bracket)?+b.bracket:3;
+  const budget=b.budgetUSD>0?Math.round(b.budgetUSD):0;const key=`${focus}|${budget}|${count}|${bracket}`;
+  const g=sig(d);const ex=(await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`))[0];const same=ex&&ex.sig===g&&ex.notes;
+  if(same&&ex.notes.up&&ex.notes.up[key])return {up:ex.notes.up[key],key,cached:true,inT:0,outT:0};
+  const names=[...new Set([...(d.commanders||[]),...(d.cards||[]).map(x=>x.n)])];const S=await scryFull(names);const get=n=>S[n.toLowerCase()]||S[n.split(' // ')[0].toLowerCase()];
+  const ci=new Set((d.commanders||[]).flatMap(n=>(get(n)||{}).ci||[]));const gcNow=names.filter(n=>(get(n)||{}).gc).length;
+  const gcMax=bracket<=2?0:bracket===3?3:99;
+  const list=(d.cards||[]).map(x=>{const k=get(x.n)||{};return `${x.q} ${x.n} | ${k.c||''} | ${k.t||''}${k.gc?' | GC':''}`}).join('\n');
+  const sys='Sen deneyimli bir Commander (EDH) deste kurucususun ve Türkçe yazıyorsun. '+STYLE+'\nSadece gerçek, Commander’da yasal kartlar öner. Komutanın renk kimliği dışına çıkma. Destede zaten olan kartı ekleme önerme.';
+  const user=`Komutan: ${(d.commanders||[]).join(' + ')} (renk kimliği: ${[...ci].join('')||'renksiz'})\nHedef bracket: ${bracket} (Game Changer sınırı: ${gcMax===99?'yok':gcMax}; destede şu an ${gcNow} Game Changer var)\nBütçe: ${budget?('eklenecek kartların toplamı en fazla '+budget+' USD; ucuz ama etkili kartları seç'):'sınırsız'}\nOdak: ${FOCUS[focus]}\n\nDeste (adet ad | mana | tür):\n${list}\n\nBu deste için ${count*2} adet değişim öner (en iyiden başlayarak sırala; fazlası yedek). Her değişim bir kart ekler, bir kart çıkarır; deste 100 kartta kalır. Temel arazi çıkarmak serbest. TAM OLARAK bu biçimde, her değişim tek satır:\nEKLE: kart adı | ÇIKAR: kart adı | NEDEN: bir cümle`;
+  const r=await retry(()=>claudeModel(NOTES_MODEL,sys,user,4000,true));
+  const cand=[];for(const raw of r.text.split('\n')){const l=raw.replace(/\*\*/g,'').trim();const m=l.match(/EKLE:\s*(.+?)\s*\|\s*[ÇC]IKAR:\s*(.+?)\s*\|\s*NEDEN:\s*(.+)$/i);if(m)cand.push({add:m[1].trim(),cut:m[2].trim(),why:m[3].trim()})}
+  const A=await scryFull([...new Set(cand.map(x=>x.add))]);const getA=n=>A[n.toLowerCase()]||A[n.split(' // ')[0].toLowerCase()];
+  const inDeck=new Set(names.flatMap(n=>[n.toLowerCase(),n.split(' // ')[0].toLowerCase()]));const cutQ={};(d.cards||[]).forEach(x=>{cutQ[x.n.toLowerCase()]=(cutQ[x.n.toLowerCase()]||0)+x.q});
+  const pairs=[];const usedA=new Set();let spent=0,gc=gcNow;
+  for(const c of cand){if(pairs.length>=count)break;const a=getA(c.add);if(!a||a.leg!=='legal')continue;if(a.ci.some(x=>!ci.has(x)))continue;
+    if(inDeck.has(a.n.toLowerCase())||usedA.has(a.n))continue;const cutK=Object.keys(cutQ).find(k=>k===c.cut.toLowerCase()||k.split(' // ')[0]===c.cut.toLowerCase());if(!cutK||cutQ[cutK]<=0)continue;
+    const cutName=(d.cards||[]).find(x=>x.n.toLowerCase()===cutK).n;const cutGc=(get(cutName)||{}).gc;
+    const ng=gc+(a.gc?1:0)-(cutGc?1:0);if(ng>gcMax&&a.gc)continue;
+    if(budget&&(spent+(a.usd||0))>budget)continue;
+    pairs.push({add:a.n,usd:a.usd,gc:a.gc,cut:cutName,why:c.why});usedA.add(a.n);cutQ[cutK]--;spent+=a.usd||0;gc=ng}
+  const up={pairs,total:Math.round(spent*100)/100,asked:cand.length,at:new Date().toISOString(),focus,budget,count,bracket};
+  const base=same?ex.notes:{summary:null,cards:{},done:[],total:0,complete:false};
+  await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:{...base,up:{...(same&&ex.notes.up||{}),[key]:up}},model:NOTES_MODEL}],'deck_id');
+  return {up,key,inT:r.inT,outT:r.outT}}
 module.exports=async(req,res)=>{
   if(req.method!=='POST'){res.status(405).json({error:'POST'});return}
   if(!AK()||!SK()){res.status(503).json({error:'notconfigured'});return}
@@ -96,6 +129,8 @@ module.exports=async(req,res)=>{
       await addUsage(u.id,r.inT,r.outT);res.status(200).json({texts:r.texts});return}
     if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id,Math.max(0,parseInt(b.step)||0));if(r.err){res.status(r.err==='restart'?409:404).json({error:r.err});return}
       if(!r.cached)await addUsage(u.id,r.inT,r.outT*20);res.status(200).json({notes:r.notes,total:r.total,cached:!!r.cached});return}
+    if(b.action==='upgrade'){r=await upgrade(b,u.id);if(r.err){res.status(404).json({error:r.err});return}
+      if(!r.cached)await addUsage(u.id,r.inT,r.outT*20);res.status(200).json({up:r.up,key:r.key,cached:!!r.cached});return}
     res.status(400).json({error:'action'})}
   catch(e){console.error(e);res.status(500).json({error:String(e&&e.message||e).slice(0,300)})}
 };

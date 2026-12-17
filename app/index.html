@@ -229,10 +229,12 @@ function deckView(id){const d=Store.get(id);if(sb&&!(AU&&AU.user)&&d&&!OTHERS[id
         <li data-role="" class="${!DF.r?'':''}" style="color:var(--mut);font-size:13px">${L('Arazi','Lands')}: <b class="${a.lands>=34&&a.lands<=39?'g':'y'}">${a.lands}</b><small>${L('öneri','aim')} 35-38</small></li></ul></div>
   </div>
   <div id="nbox">${notesH(d)}</div>
+  <div id="upbox">${upH(d)}</div>
   <div id="cmbs">${combosH(d)}</div>
   <div class="sh" style="margin:22px 0 10px"><h2 style="font-size:22px;margin:0">${L('Kartlar','Cards')}</h2><div class="vt"><button data-v="list" class="${S.view!=='grid'?'on':''}">☰ ${L('Liste','List')}</button><button data-v="grid" class="${S.view==='grid'?'on':''}">▦ ${L('Görseller','Images')}</button></div></div>
   <div class="bar" style="margin-top:0"><input type="text" id="dq" placeholder="${L('Kart ara (isim, tür, metin)','Search cards (name, type, text)')}" value="${esc(DF.q)}">
     <select id="ds" style="max-width:240px;min-width:200px"><option value="cmc" ${DF.s==='cmc'?'selected':''}>${L('Mana değerine göre','By mana value')}</option><option value="price" ${DF.s==='price'?'selected':''}>${L('Fiyata göre','By price')}</option><option value="name" ${DF.s==='name'?'selected':''}>${L('İsme göre','By name')}</option></select></div>
+  ${Store.mine(d)&&AU&&AU.user?`<div class="bar" style="margin-top:-4px"><input type="text" id="addc" list="acl" autocomplete="off" placeholder="${L('Kart ekle: adını yaz (İngilizce)…','Add a card: type its name…')}"><datalist id="acl"></datalist><button class="btn" data-a="addc">＋ ${L('Ekle','Add')}</button>${UNDO[d.id]?`<button class="btn ghost" data-a="upundo">↶ ${L('Geri al','Undo')}</button>`:''}</div>`:''}
   <div class="fl">${Object.entries(lens).map(([k,n])=>`<button data-f="${k}" class="${DF.f===k?'on':''}">${esc(n)}</button>`).join('')}${DF.r?`<button data-role="" class="on">${esc(roleName(DF.r))} ✕</button>`:''}</div>
   ${S.lang==='tr'&&S.view!=='grid'?`<p class="trnote" id="trn" style="margin-top:10px">${trNote()}</p>`:''}
   ${groups.map(([n,rs])=>`<div class="grp"><h3>${esc(n)} <small>${rs.reduce((a,x)=>a+x.q,0)}</small></h3>${S.view==='grid'?`<div class="cards">${rs.map(x=>cardH(x,off.has(x.n))).join('')}</div>`:`<div class="crows">${rs.map(x=>rowH(x,off.has(x.n))).join('')}</div>`}</div>`).join('')||`<div class="empty">${L('Bu filtrede kart yok.','No cards for this filter.')}</div>`}
@@ -259,7 +261,7 @@ let CURD=null;
 const rowH=(x,off)=>{const k=x.k;const rs=roles(k);return `<div class="crow ${off?'off':''}" data-z="${esc(x.n)}">${k.img?`<img loading="lazy" src="${k.sm||k.img}" alt="${esc(x.n)}">`:`<div class="noimg">${esc(x.n)}</div>`}
   <div style="min-width:0"><div class="ch"><b>${esc(x.n)}</b>${k.c?`<span>${manaH(k.c)}</span>`:''}<span class="ty">${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</span></div>
   ${rs.length?`<div>${rs.map(r=>`<span class="rchip ${r}">${esc(roleName(r))}</span>`).join('')}</div>`:''}${k.o?txH(k):''}${CURD?detH(CURD,x.n):''}</div>
-  <div class="cp">${x.q>1?`<span>×${x.q}</span>`:''}${k.usd!=null?`<span class="pr">${fU(k.usd)}</span>`:''}${k.gc?'<span class="gc2">GC</span>':''}${off?`<span style="color:var(--red)">${L('renk dışı','off-color')}</span>`:''}</div></div>`};
+  <div class="cp">${CURD&&Store.mine(CURD)&&AU&&AU.user&&!CURD.cmd.includes(x.n)?`<button class="xrm" data-rm="${esc(x.n)}" title="${L('Desteden çıkar','Remove from deck')}">✕</button>`:''}${x.q>1?`<span>×${x.q}</span>`:''}${k.usd!=null?`<span class="pr">${fU(k.usd)}</span>`:''}${k.gc?'<span class="gc2">GC</span>':''}${off?`<span style="color:var(--red)">${L('renk dışı','off-color')}</span>`:''}</div></div>`};
 /* ---------- kombolar (Commander Spellbook) ---------- */
 const CMB={};
 const FEATW=[['Near-infinite','Neredeyse sonsuz'],['Infinite','Sonsuz'],['Win the game','Oyunu kazanır'],['Draw the game','Oyunu berabere bitirir'],['colorless mana','renksiz mana'],['colored mana','renkli mana'],['mana','mana'],['card draw','kart çekme'],['damage','hasar'],['lifegain','can kazanma'],['lifeloss','can kaybı'],['life loss','can kaybı'],['death triggers','ölüm tetiği'],['ETB','girme tetiği'],['LTB','çıkma tetiği'],['sacrifice outlet','kurban yolu'],['creature tokens','yaratık jetonu'],['tokens','jeton'],['storm count','storm sayısı'],['Lock','Kilit'],['turns','ek tur'],['untap','untap'],['self-mill','kendini mill'],['graveyard','mezarlık']];
@@ -311,7 +313,7 @@ const noteOf=(d,n)=>{const st=NOTES[d.id];return st&&st.notes&&st.notes.cards?(s
 function notesH(d){const st=NOTES[d.id];const mine=Store.mine(d);
   const head=`<b style="font-size:17px">✨ ${L('Oyun rehberi ve kart detayları','Game guide and card details')}</b>`;
   if(st&&st.busy&&!(st.notes&&st.notes.summary))return `<div class="card nbox">${head}<p class="help"><span class="load"></span> ${L('Claude desteni inceliyor: önce oyun planı, sonra kartlar 15’er 15’er. Toplam 1–3 dakika; sayfayı açık bırak.','Claude is studying your deck: game plan first, then cards 15 at a time. 1–3 minutes; keep the page open.')}</p></div>`;
-  if(st&&st.notes){const m=st.notes.summary||{};const old=st.sig&&st.sig!==sig(d);const li=a=>Array.isArray(a)&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  if(st&&st.notes&&st.notes.summary){const m=st.notes.summary||{};const old=st.sig&&st.sig!==sig(d);const li=a=>Array.isArray(a)&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
     return `<details class="card nbox" ${S.nopen!==false?'open':''}><summary>${head} <span class="tg">${L('göster / gizle','show / hide')}</span></summary>
       ${st.busy?`<p class="chip gold" style="margin:10px 0"><span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart detayları yazılıyor','Writing card details')}: ${Math.min(st.step,st.total)}/${st.total}</p>`:st.notes.complete===false?`<p class="chip gold" style="margin:10px 0">${L('Kart detaylarının bir kısmı eksik kaldı.','Some card details are missing.')} ${AU&&AU.user&&Store.mine(d)?`<button class="btn sm" data-a="genotes">${L('Devam et','Continue')}</button>`:''}</p>`:''}
       ${st.err?`<p style="color:var(--red);font-size:14px">${esc(st.err)}</p>`:''}
@@ -329,6 +331,51 @@ function needDisa(d){if(!isDisa(d)||window.DISA_NOTES||needDisa.busy)return;need
 const curH=n=>{const t=window.DISA_NOTES&&(DISA_NOTES[n]||DISA_NOTES[n.split(' // ')[0]]);if(!t)return '';const T2=v=>S.lang==='en'&&window.DISA_NOTES_EN&&DISA_NOTES_EN[v]||v;const sec=(h,v,cl)=>v?`<p class="${cl||''}"><b>${h}:</b> ${manaH(T2(v))}</p>`:'';
   return `<details class="det"><summary>${L('Detay: nasıl oynanır','Detail: how to play')}</summary><p style="color:var(--gold);font-weight:700">${L('Disa uyumu','Disa synergy')}: ${'●'.repeat(t.r)}${'○'.repeat(3-t.r)} ${(S.lang==='en'?['','weak','good','very strong']:['','zayıf','iyi','çok güçlü'])[t.r]||''}</p>${sec(L('Nasıl ve ne zaman oynanır','How and when to play'),t.k)}${sec(L('Disa ile uyumu','Synergy with Disa'),t.d)}${sec(L('Birlikte iyi','Good together'),t.c)}${sec(L('Dikkat','Watch out'),t.x,'trap')}<p class="mut" style="font-size:12px">${L('Disa paneli notu','From the Disa panel')}</p></details>`};
 const detH=(d,n)=>{if(isDisa(d)){const c=curH(n);if(c)return c}const x=noteOf(d,n);if(!x)return '';return `<details class="det"><summary>${L('Detay','Detail')}</summary>${x.g?`<span class="rchip" style="background:#3a2a12;color:var(--gold);border-color:#5a4220">${esc(x.g)}</span>`:''}${x.n?`<p><b>${L('Nasıl oynanır','How to play')}:</b> ${esc(x.n)}</p>`:''}${x.k?`<p><b>${L('Uyum','Synergy')}:</b> ${esc(x.k)}</p>`:''}${x.t?`<p class="trap"><b>${L('Dikkat','Watch out')}:</b> ${esc(x.t)}</p>`:''}</details>`};
+/* ---------- yükseltme önerileri ---------- */
+S.up=S.up||{focus:'dengeli',budget:2000,count:10,bracket:3};const UPB={};const UNDO={};
+const upKey=()=>{const b=S.up.budget?Math.round(S.up.budget/RATE.r):0;return {key:`${S.up.focus}|${b}|${S.up.count}|${S.up.bracket}`,budgetUSD:b}};
+const upData=d=>{const st=NOTES[d.id];return st&&st.notes&&st.notes.up&&st.notes.up[upKey().key]};
+const hasCard=(d,n)=>d.cmd.includes(n)||d.cards.some(x=>x.n===n||x.n.split(' // ')[0]===n.split(' // ')[0]);
+function upH(d){if(!Store.mine(d)||!(AU&&AU.user))return '';const u=S.up;const res=upData(d);const busy=UPB[d.id];
+  const opt=(k,v,lab)=>`<button data-upk="${k}" data-upv="${v}" class="${String(u[k])===String(v)?'on':''}">${lab}</button>`;
+  const head=`<summary><b style="font-size:17px">⬆️ ${L('Yükseltme önerileri','Upgrade suggestions')}</b> <span class="tg">${L('göster / gizle','show / hide')}</span></summary>`;
+  const form=`<p class="help" style="margin:8px 0 12px">${L('Ne istediğini seç; Claude destene uygun değişimler önersin. Her öneri bir kart ekler, bir kart çıkarır.','Pick what you want; Claude suggests swaps for your deck. Each swap adds one card and cuts one.')}</p>
+    <div class="upf"><div><label>${L('Odak','Focus')}</label><div class="fl">${opt('focus','dengeli',L('Dengeli','Balanced'))}${opt('focus','guc',L('Güç ve kombo','Power & combo'))}${opt('focus','koruma',L('Koruma','Protection'))}</div></div>
+    <div><label>${L('Bütçe (eklenecekler toplamı)','Budget (total for adds)')}</label><div class="fl">${opt('budget',500,'500 TL')}${opt('budget',2000,'2.000 TL')}${opt('budget',0,L('Sınırsız','Unlimited'))}</div></div>
+    <div><label>${L('Değişim sayısı','Swaps')}</label><div class="fl">${opt('count',5,'5')}${opt('count',10,'10')}${opt('count',20,'20')}</div></div>
+    <div><label>${L('Hedef bracket','Target bracket')}</label><div class="fl">${opt('bracket',2,'2')}${opt('bracket',3,'3')}${opt('bracket',4,'4')}</div></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-a="upgo" ${busy?'disabled':''}>${busy?`<span class="load"></span> ${L('Claude düşünüyor… (30–60 sn)','Claude is thinking… (30–60 s)')}`:res?'↻ '+L('Yeniden öner','Suggest again'):'✨ '+L('Öneri al','Get suggestions')}</button>${UNDO[d.id]?`<button class="btn" data-a="upundo">↶ ${L('Son değişikliği geri al','Undo last change')}</button>`:''}</div>
+    ${busy&&busy.err?`<p style="color:var(--red);font-size:14px">${esc(busy.err)}</p>`:''}`;
+  let out='';if(res){const ps=res.pairs||[];const left=ps.filter(p=>!(hasCard(d,p.add)&&!hasCard(d,p.cut)));
+    out=`<div class="uptot"><b>${ps.length} ${L('değişim','swaps')}</b> · ${L('eklenecekler','adds')}: <span style="color:var(--gold)">${fU(res.total)} ≈ ${fT(res.total)}</span>${ps.length<res.count?` <span class="mut" style="font-size:13px">(${L('kurallara uyan','valid')} ${ps.length}/${res.count})</span>`:''}
+      <span class="sp"></span>${left.length?`<button class="btn sm pri" data-a="upall">${L('Hepsini uygula','Apply all')} (${left.length})</button>`:''}<button class="btn sm" data-a="upshare">📋 ${L('Paylaşılacak liste','Shareable list')}</button></div>
+      <div class="uppairs">${ps.map((p,i)=>{const done=hasCard(d,p.add)&&!hasCard(d,p.cut);const ka=card(p.add),kc=card(p.cut);
+        return `<div class="upp ${done?'done':''}"><div class="sides"><div class="side add" data-z="${esc(p.add)}">${ka&&(ka.sm||ka.img)?`<img src="${ka.sm||ka.img}" alt="">`:'<i></i>'}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(p.add)}</b><small>${p.usd!=null?fU(p.usd)+' ≈ '+fT(p.usd):''}${p.gc?' · GC':''}</small></div></div>
+          <div class="side cut" data-z="${esc(p.cut)}">${kc&&(kc.sm||kc.img)?`<img src="${kc.sm||kc.img}" alt="">`:'<i></i>'}<div><span class="r">🔴 ${L('Çıkar','Cut')}</span><b>${esc(p.cut)}</b></div></div></div>
+          <p class="why">${esc(p.why)}</p>${done?`<span class="chip ok">✓ ${L('Uygulandı','Applied')}</span>`:`<button class="btn sm" data-a="upone" data-i="${i}">${L('Uygula','Apply')}</button>`}</div>`}).join('')}</div>`}
+  return `<details class="card upbox" ${S.upopen!==false?'open':''}>${head}${form}${out}</details>`}
+function paintUp(d){const el=$('upbox');if(el&&location.hash.includes(d.id))el.innerHTML=upH(d)}
+async function getUp(d){if(UPB[d.id]&&!UPB[d.id].err)return;UPB[d.id]={};paintUp(d);const {budgetUSD}=upKey();
+  try{const s=await sb.auth.getSession();const tok=s.data.session&&s.data.session.access_token;
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'upgrade',deckId:d.id,focus:S.up.focus,budgetUSD,count:S.up.count,bracket:S.up.bracket})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error==='limit'?L('Bugünkü yapay zekâ sınırı doldu, yarın tekrar dene.','Today\'s AI limit is reached.'):j.error==='notfound'?L('Deste hesapta bulunamadı.','Deck not found in your account.'):(j.error||('HTTP '+r.status)));
+    const st=NOTES[d.id]&&NOTES[d.id].notes?NOTES[d.id]:{sig:sig(d),notes:{up:{}}};st.notes.up=st.notes.up||{};st.notes.up[j.key]=j.up;NOTES[d.id]=st;delete UPB[d.id];
+    const need=(j.up.pairs||[]).map(p=>p.add);if(need.length)await resolve(need).catch(()=>{});
+    if(!(j.up.pairs||[]).length)UPB[d.id]={err:L('Kurallara uyan öneri çıkmadı; bütçeyi ya da bracket’i değiştirip tekrar dene.','No valid suggestions; try another budget or bracket.')}}
+  catch(e){UPB[d.id]={err:String(e.message||e)}}
+  paintUp(d)}
+function applyPairs(d,ps){UNDO[d.id]=d.cards.map(x=>({...x}));
+  for(const p of ps){if(hasCard(d,p.add)&&!hasCard(d,p.cut))continue;const i=d.cards.findIndex(x=>x.n===p.cut);if(i>=0){if(d.cards[i].q>1)d.cards[i].q--;else d.cards.splice(i,1)}if(!hasCard(d,p.add))d.cards.push({n:p.add,q:1})}
+  Store.save(d);toast(L('Desteye işlendi','Applied to the deck'));route()}
+function shareUp(d){const res=upData(d);if(!res)return;const t=[`${d.name} – ${L('yükseltme','upgrade')} (${res.pairs.length})`,'',...res.pairs.map(p=>`🟢 ${L('Ekle','Add')}: ${p.add}${p.usd!=null?' ('+fT(p.usd)+')':''}\n🔴 ${L('Çıkar','Cut')}: ${p.cut}`),'',`${L('Toplam','Total')}: ${fU(res.total)} ≈ ${fT(res.total)}`].join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı; WhatsApp’a yapıştırabilirsin','List copied; paste it anywhere')),()=>prompt(L('Liste','List'),t))}
+/* ---------- elle ekle / çıkar ---------- */
+let ACT=null;async function acFetch(q){clearTimeout(ACT);ACT=setTimeout(async()=>{if(q.length<2)return;try{const j=await fetch('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).then(r=>r.json());const dl=$('acl');if(dl)dl.innerHTML=(j.data||[]).slice(0,12).map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}},220)}
+async function addCard(d,name){name=name.trim();if(!name)return;try{await resolve([name])}catch(e){}const k=card(name);if(!k){toast(L('Kart bulunamadı: ','Card not found: ')+name);return}
+  const a=analyze(d);if(a.ci.length&&k.ci.some(c=>!a.ci.includes(c))){toast(L('Komutanın rengine uymuyor: ','Off-color for your commander: ')+k.n);return}
+  const basic=/Basic Land/.test(k.t);const ex=d.cards.find(x=>x.n===k.n);if(ex&&!basic){toast(L('Bu kart zaten destede.','Already in the deck.'));return}
+  UNDO[d.id]=d.cards.map(x=>({...x}));if(ex)ex.q++;else d.cards.push({n:k.n,q:1});Store.save(d);toast(k.n+' '+L('eklendi','added'));route()}
+function rmCard(d,n){const i=d.cards.findIndex(x=>x.n===n);if(i<0)return;UNDO[d.id]=d.cards.map(x=>({...x}));if(d.cards[i].q>1)d.cards[i].q--;else d.cards.splice(i,1);Store.save(d);toast(n+' '+L('çıkarıldı','removed'));route()}
 const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
 const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm"><span>${esc(x.n)}</span>${x.k.usd!=null?`<b>${fU(x.k.usd)}</b>`:''}</div></div>`;
 
@@ -378,6 +425,8 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
+  const rm=e.target.closest('[data-rm]');if(rm){if(!rm.dataset.ok){rm.dataset.ok=1;rm.textContent=L('Çıkar?','Remove?');rm.classList.add('ask');setTimeout(()=>{if(rm.isConnected){delete rm.dataset.ok;rm.textContent='✕';rm.classList.remove('ask')}},2500);return}const dk=Store.get(location.hash.split('/')[2]);if(dk)rmCard(dk,rm.dataset.rm);return}
+  const uk=e.target.closest('[data-upk]');if(uk){S.up[uk.dataset.upk]=uk.dataset.upk==='focus'?uk.dataset.upv:+uk.dataset.upv;saveUI();const dk=Store.get(location.hash.split('/')[2]);if(dk)paintUp(dk);return}
   const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
   const vb=e.target.closest('.vt [data-v]');if(vb){S.view=vb.dataset.v;saveUI();route();return}
   if(e.target.closest('summary')||e.target.closest('.det'))return;// details açılır
@@ -398,6 +447,12 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     if(d.a==='unshare'){const dk=Store.get(id);if(dk){dk.pub=false;Store.save(dk);toast(L('Deste gizlendi; artık sadece sen görürsün.','Deck hidden; only you can see it now.'));route()}return}
     if(d.a==='copydeck'){const src=Store.get(id);const nd={id:newId(),created:Date.now(),name:src.name,cmd:[...src.cmd],cards:src.cards.map(x=>({...x}))};Store.save(nd);location.hash='#/deste/'+nd.id;toast(L('Destelerine kopyalandı','Copied to your decks'));return}
     if(d.a==='recombo'){const dk=Store.get(id)||OTHERS[id];if(dk){delete CMB[dk.id];loadCombos(dk);$('cmbs').innerHTML=combosH(dk)}return}
+    if(d.a==='upgo'){const dk=Store.get(id);if(dk)getUp(dk);return}
+    if(d.a==='upall'){const dk=Store.get(id);const res=dk&&upData(dk);if(res)applyPairs(dk,res.pairs);return}
+    if(d.a==='upone'){const dk=Store.get(id);const res=dk&&upData(dk);if(res)applyPairs(dk,[res.pairs[+d.i]]);return}
+    if(d.a==='upshare'){const dk=Store.get(id);if(dk)shareUp(dk);return}
+    if(d.a==='upundo'){const dk=Store.get(id);if(dk&&UNDO[dk.id]){dk.cards=UNDO[dk.id];delete UNDO[dk.id];Store.save(dk);toast(L('Geri alındı','Undone'));route()}return}
+    if(d.a==='addc'){const dk=Store.get(id);const v=$('addc')&&$('addc').value;if(dk&&v)addCard(dk,v);return}
     if(d.a==='genotes'){const dk=Store.get(id);if(dk)genNotes(dk);return}
     if(d.a==='parse')doParse();
     else if(d.a==='savedeck')saveDeck();
@@ -408,12 +463,12 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     else if(d.a==='export'){const dk=Store.get(id);const t=['Commander',...dk.cmd.map(n=>'1 '+n),'','Deck',...dk.cards.map(x=>x.q+' '+x.n)].join('\n');navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>toast(L('Kopyalanamadı','Copy failed')))}
     return}
   if(z){zoom(z.dataset.z)}});
-document.addEventListener('input',e=>{if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='addc'){acFetch(e.target.value);return}if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on');if(e.key==='Enter'&&e.target.id==='addc'){e.preventDefault();const dk=Store.get(location.hash.split('/')[2]);if(dk)addCard(dk,e.target.value)}});
 function trNote(){const T=window.EDHTr;if(!T)return '';return T.ai==='off'&&T.aiWhy===429&&!T.left?L('Bugünkü yapay zekâ çeviri sınırı doldu; ücretsiz çeviriyle devam ediliyor.','Today\'s AI translation limit is reached; continuing with free translation.'):T.stopped==='quota'?L('Bugünkü ücretsiz çeviri sınırı doldu; kalan kartlar yarın çevrilecek. Çevrilen kartlar herkes için saklanıyor.','Today\'s free translation limit is used up; the rest will be translated tomorrow.'):T.left?`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart metinleri Türkçeye çevriliyor','Translating card texts')} · ${L('kalan','left')} ${T.left}`:L('Kart metinleri otomatik çevrilir; her kart bir kez çevrilip herkes için saklanır. Anahtar kelimeler (trample, haste…) İngilizce kalır.','Card texts are machine-translated once and shared.')}
 if(window.EDHTr)EDHTr.on(()=>{document.querySelectorAll('[data-tx]').forEach(el=>{const v=S.lang==='tr'?EDHTr.get(el.dataset.tx):null;if(v){el.innerHTML=el.tagName==='SPAN'||el.classList.contains('steps')?esc(v):manaH(v);el.classList.remove('pend')}});const n=$('trn');if(n)n.innerHTML=trNote()});
-document.addEventListener('toggle',e=>{const dt=e.target;if(dt.classList&&dt.classList.contains('cmbwrap')){S.cmbo=dt.open;saveUI();return}if(dt.classList&&dt.classList.contains('nbox')){S.nopen=dt.open;saveUI();return}if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
+document.addEventListener('toggle',e=>{const dt=e.target;if(dt.classList&&dt.classList.contains('cmbwrap')){S.cmbo=dt.open;saveUI();return}if(dt.classList&&dt.classList.contains('nbox')){S.nopen=dt.open;saveUI();return}if(dt.classList&&dt.classList.contains('upbox')){S.upopen=dt.open;saveUI();return}if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
   EDHTr.request([{key:'csb:'+c.id,text:c.desc,names:c.uses},...(c.pre?[{key:'csb:'+c.id+':p',text:c.pre,names:c.uses}]:[])],true)},true);
 if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RECOVERY')location.hash='#/sifre';route()});
 route();
