@@ -26,6 +26,9 @@
 </div></footer>
 <div class="ov" id="ov"><div class="mod" id="mod"></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/auth.js"></script>
 <script>
 {
 const PRECON="Commander\n1 Disa the Restless\n\nDeck\n1 Accursed Marauder\n1 Anger\n1 Archon of Cruelty\n1 Barrowgoyf\n1 Bloodbraid Challenger\n1 Bloodbraid Elf\n1 Brawn\n1 Broodmate Tyrant\n1 Burnished Hart\n1 Coram, the Undertaker\n1 Eternal Witness\n1 Exterminator Magmarch\n1 Gluttonous Hellkite\n1 Graveshifter\n1 Ignoble Hierarch\n1 Infested Thrinax\n1 Izoni, Thousand-Eyed\n1 Junji, the Midnight Sky\n1 Lhurgoyf\n1 Mortivore\n1 Necrogoyf\n1 Polygoyf\n1 Pyrogoyf\n1 Sakura-Tribe Elder\n1 Sawhorn Nemesis\n1 Selvala, Heart of the Wilds\n1 Siege-Gang Lieutenant\n1 Stitcher's Supplier\n1 Syr Konrad, the Grim\n1 Yavimaya Elder\n1 Ziatora, the Incinerator\n1 Bituminous Blast\n1 Grapple with the Past\n1 Grisly Salvage\n1 Kolaghan's Command\n1 Riveteers Charm\n1 Tempt with Mayhem\n1 Terminate\n1 Chandra's Ignition\n1 Faithless Looting\n1 Final Act\n1 Find // Finality\n1 Maelstrom Pulse\n1 Rampant Growth\n1 Syphon Mind\n1 Altar of the Goyf\n1 Arcane Signet\n1 Lightning Greaves\n1 Maskwood Nexus\n1 Sol Ring\n1 Talisman of Impulse\n1 Talisman of Indulgence\n1 Talisman of Resilience\n1 The Reaver Cleaver\n1 Deadbridge Chant\n1 Deathreap Ritual\n1 Tarmogoyf Nest\n1 Garruk, Apex Predator\n1 Grist, the Hunger Tide\n1 Liliana, Death's Majesty\n1 Command Tower\n1 Canyon Slough\n1 Cinder Glade\n1 Dakmor Salvage\n1 Demolition Field\n1 Evolving Wilds\n1 Exotic Orchard\n1 Forgotten Cave\n1 Kessig Wolf Run\n1 Mossfire Valley\n1 Myriad Landscape\n1 Path of Ancestry\n1 Raging Ravine\n1 Riveteers Overlook\n1 Savage Lands\n1 Shadowblood Ridge\n1 Sheltered Thicket\n1 Smoldering Marsh\n1 Tainted Peak\n1 Tainted Wood\n1 Temple of Abandon\n1 Temple of Malady\n1 Temple of Malice\n1 Terramorphic Expanse\n1 Tranquil Thicket\n1 Twisted Landscape\n1 Viridescent Bog\n5 Forest\n3 Mountain\n4 Swamp";
@@ -42,12 +45,32 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 (async()=>{if(Date.now()-RATE.t<12*3600e3)return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};LS.set('km-rate-v1',RATE);route()}}catch(e){}})();
 
 /* ---------- storage (local now; Supabase later) ---------- */
+/* ---------- storage: yerel önbellek + hesap (Supabase) ---------- */
+const AU=window.EDHAuth;const sb=AU&&AU.sb;
+const isUUID=s=>/^[0-9a-f-]{36}$/i.test(s||'');
+const newId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+const toRow=d=>({id:d.id,name:d.name,commanders:d.cmd,cards:d.cards,is_public:d.pub!==false});
+const fromRow=r=>({id:r.id,name:r.name,cmd:r.commanders||[],cards:r.cards||[],pub:r.is_public,owner:r.owner,remote:true,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at)});
+const OTHERS={};
 const Store={
   decks(){return LS.get('km-decks-v1',[])},
-  save(d){const a=this.decks();const i=a.findIndex(x=>x.id===d.id);d.updated=Date.now();if(i>=0)a[i]=d;else a.unshift(d);LS.set('km-decks-v1',a)},
-  get(id){return this.decks().find(d=>d.id===id)},
-  del(id){LS.set('km-decks-v1',this.decks().filter(d=>d.id!==id))}
+  get(id){return this.decks().find(d=>d.id===id)||OTHERS[id]},
+  mine(d){return !!d&&(!d.owner||(AU&&AU.user&&d.owner===AU.user.id))},
+  save(d){const a=this.decks();const i=a.findIndex(x=>x.id===d.id);d.updated=Date.now();if(i>=0)a[i]=d;else a.unshift(d);LS.set('km-decks-v1',a);
+    if(sb&&AU.user){sb.from('decks').upsert(toRow(d)).then(r=>{if(r.error){toast(L('Hesaba kaydedilemedi: ','Could not save to account: ')+r.error.message)}else if(!d.remote){d.remote=true;d.owner=AU.user.id;const b=this.decks();const j=b.findIndex(x=>x.id===d.id);if(j>=0){b[j]=d;LS.set('km-decks-v1',b)}}})}},
+  del(id){LS.set('km-decks-v1',this.decks().filter(d=>d.id!==id));if(sb&&AU.user)sb.from('decks').delete().eq('id',id).then(r=>{if(r.error)toast(r.error.message)})}
 };
+let SYNCED=null;
+async function syncDecks(){if(!sb||!AU.user){SYNCED=null;return}
+  if(SYNCED===AU.user.id)return;SYNCED=AU.user.id;
+  const {data,error}=await sb.from('decks').select('*').eq('owner',AU.user.id).order('updated_at',{ascending:false});if(error){toast(error.message);return}
+  const remote=(data||[]).map(fromRow);const local=Store.decks().filter(d=>!d.remote||d.owner!==AU.user.id);
+  const up=[];for(const d of local){if(d.owner&&d.owner!==AU.user.id)continue;const old=d.id;if(!isUUID(d.id))d.id=newId();up.push({...toRow(d)});d.remote=true;d.owner=AU.user.id;if(location.hash==='#/deste/'+old)history.replaceState(null,'','#/deste/'+d.id)}
+  if(up.length){const r=await sb.from('decks').upsert(up);if(r.error)toast(L('Yerel desteler yüklenemedi: ','Local decks could not be uploaded: ')+r.error.message);else toast(up.length+' '+L('deste hesabına taşındı','deck(s) moved to your account'))}
+  const all=[...local.filter(d=>d.owner===AU.user.id),...remote.filter(r=>!local.some(l=>l.id===r.id))];
+  LS.set('km-decks-v1',all);route()}
+async function fetchShared(id){if(!sb||!isUUID(id)||OTHERS[id]!==undefined)return;OTHERS[id]=null;
+  const {data}=await sb.from('decks').select('*').eq('id',id).maybeSingle();if(data){OTHERS[id]=fromRow(data);route()}else{OTHERS[id]=false;route()}}
 const CARDS=LS.get('km-cards-v1',{});
 const saveCards=()=>LS.set('km-cards-v1',CARDS);
 
@@ -155,12 +178,12 @@ async function doParse(){const txt=$('dl').value.trim();if(!txt){toast(L('Önce 
    ${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Deste kurallara uygun ✓','Deck is legal ✓')}</p>`}
    <div class="row" style="margin-top:12px"><button class="btn pri" data-a="savedeck">${L('Desteyi kaydet','Save deck')}</button></div>`}
 function saveDeck(){if(!PEND)return;const sel=$('cmdSel');if(sel){const c=sel.value;if(!PEND.cmd.includes(c)){const i=PEND.cards.findIndex(x=>x.n===c);if(i>=0){PEND.cards[i].q>1?PEND.cards[i].q--:PEND.cards.splice(i,1)}if(PEND.cmd[0])PEND.cards.push({n:PEND.cmd[0],q:1});PEND.cmd=[c]}}
-  const d={id:Math.random().toString(36).slice(2,10),created:Date.now(),...PEND};Store.save(d);PEND=null;location.hash='#/deste/'+d.id}
+  const d={id:newId(),created:Date.now(),...PEND};Store.save(d);PEND=null;location.hash='#/deste/'+d.id}
 async function demo(){const p=parseList(PRECON);toast(L('Örnek deste yükleniyor…','Loading the sample deck…'));try{await resolve([...p.cmd,...p.deck.map(x=>x.n)])}catch(e){toast(L('Bağlantı hatası','Connection error'));return}
-  const d={id:Math.random().toString(36).slice(2,10),created:Date.now(),name:'Graveyard Overdrive',cmd:p.cmd,cards:p.deck};Store.save(d);location.hash='#/deste/'+d.id}
+  const d={id:newId(),created:Date.now(),name:'Graveyard Overdrive',cmd:p.cmd,cards:p.deck};Store.save(d);location.hash='#/deste/'+d.id}
 
 let DF={f:'all',q:'',s:'cmc'};
-function deckView(id){const d=Store.get(id);if(!d)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Deste bulunamadı.','Deck not found.')} <a href="#/">${L('Destelerime dön','Back to my decks')}</a></div></div>`;
+function deckView(id){const d=Store.get(id);if(!d&&isUUID(id)&&OTHERS[id]!==false){fetchShared(id);return `<div class="w"><div class="empty" style="margin-top:30px"><span class="load"></span> ${L('Deste yükleniyor…','Loading deck…')}</div></div>`}if(!d)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Deste bulunamadı.','Deck not found.')} <a href="#/">${L('Destelerime dön','Back to my decks')}</a></div></div>`;
   const miss=[...d.cmd,...d.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length&&!deckView.busy){deckView.busy=1;resolve(miss).finally(()=>{deckView.busy=0;route()})}
   const a=analyze(d);const c=a.cmds[0];
   const lens={all:L('Hepsi','All')};a.ty.forEach(t=>lens[t[0]]=t[1]);
@@ -183,7 +206,7 @@ function deckView(id){const d=Store.get(id);if(!d)return `<div class="w"><div cl
         <div class="stat"><b>${a.lands}</b><span>${L('arazi','lands')}</span></div>
         <div class="stat"><b>${a.gc.length}</b><span>Game Changer · ${esc(a.bracket)}</span></div>
       </div>
-      <div class="acts"><a class="btn sm pri" href="/masa/oyun/?deck=${d.id}">${L('Masada test et','Test on the table')}</a><button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button><button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button></div>
+      <div class="acts">${Store.mine(d)?'':`<span class="chip gold">${L('Paylaşılan deste','Shared deck')}</span><button class="btn sm pri" data-a="copydeck">${L('Destelerime kopyala','Copy to my decks')}</button>`}${Store.mine(d)?`<a class="btn sm pri" href="/masa/oyun/?deck=${d.id}">${L('Masada test et','Test on the table')}</a>`:''}${Store.mine(d)&&d.remote?`<button class="btn sm" data-a="share">${L('Paylaşım linki','Share link')}</button>`:''}<button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button>${Store.mine(d)?`<button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>`:''}${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}${Store.mine(d)?`<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button>`:''}</div>
     </div></div></div>
   <div class="panels">
     <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<ul class="checks">${[[a.total===100,L('Kart sayısı: ','Card count: ')+a.total+'/100'],[!a.iss.some(i=>/Tekli|Singleton/.test(i)),L('Tekli kural (her karttan 1)','Singleton rule (1 of each card)')],[!a.iss.some(i=>/renk|color/i.test(i)),L('Komutanın renk kimliği','Commander’s color identity')],[!a.iss.some(i=>/yasaklı|Banned/.test(i)),L('Yasaklı kart yok','No banned cards')],[true,'Game Changer: '+a.gc.length+' · '+a.bracket]].map(([ok,t])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${esc(t)}</li>`).join('')}</ul>
@@ -199,6 +222,22 @@ function deckView(id){const d=Store.get(id);if(!d)return `<div class="w"><div cl
 const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
 const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm">${esc(x.n)}</div></div>`;
 
+
+function authView(mode){if(!sb)return `<div class="w"><div class="empty" style="margin-top:30px">${L('Hesap sistemi şu an yüklenemedi; internet bağlantını kontrol et.','The account system could not load; check your connection.')}</div></div>`;
+  if(AU.user&&mode!=='sifre')return `<div class="w"><section><div class="card" style="max-width:520px;margin:30px auto"><h2 style="margin:0 0 6px">${L('Hesabım','My account')}</h2><p class="help">${esc(AU.name())} · ${esc(AU.user.email)}</p><div class="row"><a class="btn" href="#/">${L('Destelerim','My decks')}</a><button class="btn ghost danger" data-a="logout">${L('Çıkış yap','Sign out')}</button></div></div></section></div>`;
+  if(mode==='sifre')return `<div class="w"><section><div class="card" style="max-width:460px;margin:30px auto"><h2 style="margin:0 0 12px">${L('Yeni şifre','New password')}</h2><label>${L('Yeni şifre (en az 6 karakter)','New password (at least 6 characters)')}</label><input type="password" id="np" autocomplete="new-password"><button class="btn pri" style="margin-top:14px;width:100%" data-a="setpw">${L('Şifreyi kaydet','Save password')}</button><p class="help" id="amsg"></p></div></section></div>`;
+  const su=mode==='kayit';
+  return `<div class="w"><section><div class="card" style="max-width:460px;margin:30px auto">
+    <div class="seg" style="margin-bottom:16px"><button class="${su?'':'on'}" data-a="m-in">${L('Giriş yap','Sign in')}</button><button class="${su?'on':''}" data-a="m-up">${L('Hesap aç','Sign up')}</button></div>
+    ${su?`<label>${L('Kullanıcı adı','Username')}</label><input type="text" id="au" maxlength="20" autocomplete="username" placeholder="${L('masada görünecek ad','name shown at the table')}"><div style="height:12px"></div>`:''}
+    <label>${L('E-posta','Email')}</label><input type="email" id="ae" autocomplete="email">
+    <label style="margin-top:12px">${L('Şifre','Password')}</label><input type="password" id="ap" autocomplete="${su?'new-password':'current-password'}" placeholder="${su?L('en az 6 karakter','at least 6 characters'):''}">
+    <button class="btn pri" style="margin-top:16px;width:100%" data-a="${su?'signup':'signin'}">${su?L('Hesap aç','Create account'):L('Giriş yap','Sign in')}</button>
+    ${su?'':`<button class="btn ghost sm" style="margin-top:8px" data-a="forgot">${L('Şifremi unuttum','Forgot password')}</button>`}
+    <p class="help" id="amsg"></p>
+    <p class="help">${L('Hesabın yalnızca destelerini kaydetmek ve masalara oturmak için. Desteleri görmek için hesap gerekmez.','An account is only for saving your decks and sitting at tables. You don’t need one to view decks.')}</p></div></section></div>`}
+const amsg=(m,ok)=>{const e=$('amsg');if(e){e.textContent=m;e.style.color=ok?'var(--grn)':'var(--red)'}};
+const authErr=e=>{const m=String(e&&e.message||e);return /username/.test(m)?L('Kullanıcı adı 3-20 karakter olmalı; harf, rakam, _ . - kullanılabilir.','Username must be 3-20 characters: letters, digits, _ . -'):/taken/.test(m)?L('Bu kullanıcı adı alınmış.','That username is taken.'):/Invalid login/i.test(m)?L('E-posta ya da şifre hatalı.','Wrong email or password.'):/not confirmed/i.test(m)?L('E-postanı henüz onaylamadın; gelen kutunu kontrol et.','Your email is not confirmed yet; check your inbox.'):/already registered/i.test(m)?L('Bu e-postayla zaten hesap var; giriş yap.','An account with this email exists; sign in.'):/rate limit/i.test(m)?L('Çok fazla deneme; birkaç dakika sonra tekrar dene.','Too many attempts; try again in a few minutes.'):/Password/i.test(m)?L('Şifre en az 6 karakter olmalı.','Password must be at least 6 characters.'):m};
 function tables(){return `<div class="w"><section>
   <div class="sh"><h2>${L('Masalar','Tables')}<span class="soon">${L('YAKINDA','SOON')}</span></h2></div>
   <p class="help" style="max-width:720px">${L('Hesaplar açıldığında burada masa kurabilecek ya da açık masalara katılabileceksin. Kartları oyuncular kendisi oynar; can, komutan hasarı ve mezarlıklar herkes için anlık güncellenir. Sesli sohbet de masaya eklenecek.','Once accounts open you’ll be able to host a table here or join open ones. Players play their own cards; life, commander damage and graveyards update live for everyone. Voice chat will be added to the table too.')}</p>
@@ -222,8 +261,8 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
   document.documentElement.lang=S.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),masalar:L('Masalar','Tables')}[a.dataset.r]});
-  $('user').innerHTML=`<span class="av" title="${L('Hesaplar yakında','Accounts soon')}">?</span>`;
-  $('main').innerHTML=r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
+  $('user').innerHTML=AU&&AU.user?`<a class="av" href="#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="#/giris">${L('Giriş','Sign in')}</a>`;
+  $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
   $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc'};route();scrollTo(0,0)});
@@ -233,6 +272,15 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const
     if(d.lg){S.lang=d.lg;saveUI();route();return}
     if(d.f){DF.f=d.f;route();return}
     const id=(location.hash.split('/')[2]||'');
+    if(d.a==='m-in'){location.hash='#/giris';return}
+    if(d.a==='m-up'){location.hash='#/kayit';return}
+    if(d.a==='signup'){b.disabled=true;AU.signUp($('au').value,$('ae').value.trim(),$('ap').value).then(r=>{if(r.session){toast(L('Hoş geldin!','Welcome!'));location.hash='#/'}else amsg(L('Hesap açıldı. E-postana gelen onay linkine tıkla, sonra giriş yap.','Account created. Click the confirmation link in your email, then sign in.'),1)}).catch(e=>amsg(authErr(e))).finally(()=>b.disabled=false);return}
+    if(d.a==='signin'){b.disabled=true;AU.signIn($('ae').value.trim(),$('ap').value).then(()=>{toast(L('Giriş yapıldı','Signed in'));location.hash='#/'}).catch(e=>amsg(authErr(e))).finally(()=>b.disabled=false);return}
+    if(d.a==='forgot'){const e=$('ae').value.trim();if(!e){amsg(L('Önce e-postanı yaz.','Enter your email first.'));return}AU.reset(e).then(()=>amsg(L('Şifre yenileme linki e-postana gönderildi.','A reset link was sent to your email.'),1)).catch(x=>amsg(authErr(x)));return}
+    if(d.a==='setpw'){AU.setPassword($('np').value).then(()=>{toast(L('Şifre değişti','Password changed'));location.hash='#/'}).catch(e=>amsg(authErr(e)));return}
+    if(d.a==='logout'){const uid=AU.user&&AU.user.id;AU.signOut().then(()=>{LS.set('km-decks-v1',Store.decks().filter(x=>x.owner!==uid));SYNCED=null;location.hash='#/'});return}
+    if(d.a==='share'){const u=location.origin+'/app/#/deste/'+id;navigator.clipboard.writeText(u).then(()=>toast(L('Link kopyalandı: herkes görüntüleyebilir','Link copied: anyone can view it')),()=>prompt('Link',u));return}
+    if(d.a==='copydeck'){const src=Store.get(id);const nd={id:newId(),created:Date.now(),name:src.name,cmd:[...src.cmd],cards:src.cards.map(x=>({...x}))};Store.save(nd);location.hash='#/deste/'+nd.id;toast(L('Destelerine kopyalandı','Copied to your decks'));return}
     if(d.a==='parse')doParse();
     else if(d.a==='savedeck')saveDeck();
     else if(d.a==='demo')demo();
@@ -245,6 +293,7 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const
 document.addEventListener('input',e=>{if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RECOVERY')location.hash='#/sifre';route()});
 route();
 }
 </script>

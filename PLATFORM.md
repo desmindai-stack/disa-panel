@@ -18,12 +18,12 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 
 ## Fazlar
 1. **Faz 1a – Deste panelleri (yerel)**: deste ekleme (liste yapıştır), deste sayfası, kontrol, eğri, fiyat. ✅ ilk sürüm
-2. **Faz 1b – Hesaplar**: Supabase Auth, desteler hesaba, paylaşım linki.
+2. **Faz 1b – Hesaplar**: Supabase Auth (e-posta+şifre), profiles.username, desteler hesaba (decks tablosu, RLS), yerel desteler girişte otomatik yüklenir, paylaşım linki (#/deste/<uuid>, herkese açık), 'Destelerime kopyala'. Kod: /assets/config.js (URL + publishable key), /assets/auth.js (EDHAuth). ✅ kod hazır
 3. **Faz 2 – Lobi ve masa**: /masa/ lobi (önizleme) ✅; /masa/oyun/ tek kişilik test masası ✅ (bölgeler, sürükle-bırak, tap, sayaç, jeton, mulligan, geri al, kütüphane menüsü). Sırada: Supabase Realtime ile çok oyunculu senkron.
    Eski satır:: açık/şifreli/davetli masa, 2–4 oyuncu, canlı senkron.
 4. **Faz 3 – Ses**: arkadaşın uygulaması.
 5. Sonra: masa efektleri, Disa panelindeki asistan özelliklerinin (öneriler, kombolar, yükseltme) her desteye genellenmesi.
 
 ## Bekleyenler
-- Supabase projesi KURULDU (17.12, kullanıcı: SQL + URL ayarları yapıldı). Eksik: Project URL + anon key bana iletilmedi.
+- Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses uygulaması bilgisi (kullanıcıdan).
