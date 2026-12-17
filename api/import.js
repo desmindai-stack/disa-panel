@@ -19,6 +19,7 @@ async function precon(f){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');
   return {name:d.name,commanders:sum(d.commander).map(c=>c.n),cards:sum(d.mainBoard).filter(c=>!(d.commander||[]).some(x=>x.name===c.n)),source:'precon'}}
 module.exports=async(req,res)=>{
   try{const q=req.query||{};
+    if(q.moxsearch){const r=await fetch('https://api2.moxfield.com/v2/decks/search?q='+encodeURIComponent(q.moxsearch)+'&pageSize=3&sortType=views',{headers:UA});res.status(r.status).send(await r.text());return}
     if(q.precons){const l=await precons();res.setHeader('Cache-Control','s-maxage=43200, stale-while-revalidate=86400');res.status(200).json(l);return}
     if(q.precon){const d=await precon(String(q.precon));res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(d);return}
     const url=String(q.url||'').trim();let m;
