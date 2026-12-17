@@ -49,6 +49,12 @@ section{padding:28px 0}
  </div>
  <nav class="w nav"><a href="#masa">Masa</a><a href="#oneri">Öneriler</a><a href="#goyf">Goyf</a><a href="#rehber">Rehber</a><a href="#yukselt">Yükseltme</a><span class="tools"><span class="tag" id="taxT">Disa: 5 mana</span><span class="tag" id="dk">Deste: 100</span><a class="tag dvt" id="dv" href="#rehber" hidden></a><span class="seg" id="lang" aria-label="Kart dili"><button data-lg="tr">TR</button><button data-lg="en">EN</button></span></span></nav>
 </header>
+<div id="moveBar" hidden style="background:#3a2a12;border-bottom:1px solid #6b4e1e;color:#ffe3b0;padding:10px 16px;text-align:center;font-weight:600">Panel yeni adrese taşındı: <b>komutan-masasi.vercel.app</b>. <button id="moveBtn" style="margin-left:8px;background:#ec6e33;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">İşaretlerimle birlikte yeni adrese geç</button></div>
+<div id="movedBar" hidden style="background:#16301a;border-bottom:1px solid #2f5a33;color:#c9f0c0;padding:10px 16px;text-align:center;font-weight:600">Taşındı ✓ İşaretlerin, desten ve ayarların bu adreste. Bundan sonra bu adresi kullan.</div>
+<script>
+(function(){if(location.hostname==='disa-panel.vercel.app'){const b=document.getElementById('moveBar');const pr=new Image();pr.onload=function(){b.hidden=false};pr.src='https://komutan-masasi.vercel.app/alive.svg?'+Date.now();document.getElementById('moveBtn').onclick=function(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(disa-|km-)/.test(k))o[k]=localStorage.getItem(k)}const h=btoa(unescape(encodeURIComponent(JSON.stringify(o))));location.href='https://komutan-masasi.vercel.app/#import='+encodeURIComponent(h)}}
+if(/[?&]tasindi=1/.test(location.search))document.getElementById('movedBar').hidden=false})();
+</script>
 
 <style>
 .hero{background:linear-gradient(180deg,light-dark(#2b3826,#151c13) 0,light-dark(#3c4b33,#1d2619) 100%);color:#ece6d4;padding:22px 0 26px}
@@ -434,6 +440,8 @@ input{border-radius:12px;background:var(--pan2);border-color:var(--line)}
 
 <script>
 {
+// adres taşıma: eski adresten gelen kayıtları al
+if(location.hash.startsWith('#import=')){try{const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(8))))));for(const k in o)if(/^(disa-|km-)/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k]);history.replaceState(null,'',location.pathname+'?tasindi=1')}catch(e){}}
 // [isim, maliyet, tip, güç/day, etiketler, özet, ipucu, durum(k=kalır,o=çıkar,n=yeni), adet]
 // tip: C yaratık A eser E efsun I anlık S büyü P planeswalker L arazi K kindred | g Lhurgoyf h changeling x (Grist: mezarlıkta yaratık)
 const D=[
