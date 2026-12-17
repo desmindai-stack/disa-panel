@@ -72,6 +72,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - /api/import.js: ?url= (Archidekt, Moxfield), ?precons=1 (MTGJSON DeckList, 'Commander Deck' türü, 208 deste, 12 sa önbellek), ?precon=<dosya> (MTGJSON deste dosyası).
 - /app/#/yeni 4 sekme: 🔗 Linkten al · 📦 Hazır deste (arama) · 📋 Listeyi yapıştır · ✨ Sıfırdan kur (Scryfall is:commander arama → boş deste → deste sayfasında kart ekle / öneri al). Hepsi ortak önizleme (ad, kart sayısı, değer, komutan seçimi, kurallar) → Kaydet.
 
+- Deste ekle tasarım kuralı (kullanıcı, 17.12): uzun açıklama yok; 'Desten nerede?' uygulama seçici (Moxfield, Archidekt, ManaBox, MTG Arena, Kutu destesi, Elimde liste var, Sıfırdan kur) + 2-3 kısa numaralı adım.
+- YAPILACAK: ManaBox paylaşım linkiyle içe aktarma (kullanıcı örnek link verecek).
 - ManaBox (17.12): paylaşım linkinin biçimi bulunamadı (herkese açık örnek yok) → kullanıcıdan örnek link istendi. Şimdilik: Export → .txt dosyası 'Dosyadan yükle' ya da yapıştır. CSV (ManaBox/TopDecked/Delver Lens): 'Name' + 'Quantity/Count' (+ 'Board') sütunları okunur.
 
 ## Bekleyenler
