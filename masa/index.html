@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oyun masası · EDHPod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/edhpod.css">
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="/app/"><i></i>EDHPod</a>
+  <nav class="nav" id="nav">
+    <a href="/app/" data-k="decks">Destelerim</a>
+    <a href="/app/#/yeni" data-k="add">Deste ekle</a>
+    <a href="/masa/" class="on" data-k="tables">Masalar</a>
+  </nav>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="user"><span class="av">?</span></div>
+</div></header>
+<main id="main"></main>
+<footer><div class="w" id="foot"></div></footer>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>S.lang==='en'?b:a;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
+let F='all';const NEW={players:4,vis:'open'};
+// Önizleme verisi: hesaplar ve Realtime açılınca Supabase'den gelecek
+const TABLES=[{n:'Cuma akşamı EDH',b:3,p:['Kaan','Mert','Ece'],max:4,lock:0,st:'wait'},{n:'Yeni başlayanlar',b:2,p:['Can'],max:4,lock:0,st:'wait'},{n:'Arkadaş masası',b:3,p:['Selin','Oğuz'],max:3,lock:1,st:'wait'},{n:'Hızlı 1v1',b:3,p:['Burak','Deniz'],max:2,lock:0,st:'play'}];
+const PLAYERS=[['Kaan','lobby','Disa the Restless'],['Mert','lobby','Atraxa'],['Ece','lobby','Ur-Dragon'],['Burak','play','Krenko'],['Deniz','play','Yuriko'],['Can','lobby','Edgar Markov']];
+function render(){document.documentElement.lang=S.lang;
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
+  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables')}[a.dataset.k]);
+  const tb=TABLES.filter(t=>F==='all'||(F==='free'?t.p.length<t.max&&t.st==='wait':t.b===+F));
+  $('main').innerHTML=`<div class="w"><section>
+    <div class="hero sm" style="padding-bottom:0"><h1>${L('Oyun masası','Game table')}</h1>
+      <p class="lead">${L('Masa kur ya da açık bir masaya otur. Kartlarını sen oynarsın; can, komutan hasarı ve bölgeler herkese anlık yansır.','Host a table or sit at an open one. You play your own cards; life, commander damage and zones update live for everyone.')}</p></div>
+    <p class="chip gold" style="margin:4px 0 16px">${L('Önizleme: hesaplar açılınca masalar ve oyuncular canlı görünecek.','Preview: tables and players go live once accounts open.')}</p>
+    <div class="lobhead"><button class="btn pri big" data-a="new">＋ ${L('Masa kur','Host a table')}</button>
+      <div class="join"><input type="text" id="code" maxlength="6" placeholder="${L('Masa kodu','Table code')}"><button class="btn" data-a="join">${L('Katıl','Join')}</button></div></div>
+    <div class="lob2">
+      <div class="card"><div class="sh" style="margin:0 0 10px"><h2 style="font-size:22px">${L('Açık masalar','Open tables')}<span class="prev">${L('ÖRNEK','SAMPLE')}</span></h2>
+        <div class="fl">${[['all',L('Hepsi','All')],['free',L('Boş yer var','Seats free')],['2','Bracket 2'],['3','Bracket 3']].map(([k,n])=>`<button data-f="${k}" class="${F===k?'on':''}">${n}</button>`).join('')}</div></div>
+        ${tb.map(t=>`<div class="tbl"><div><b>${esc(t.n)}</b> ${t.lock?'🔒':''} <span class="chip" style="padding:1px 8px;font-size:12px">Bracket ${t.b}</span><div class="who">${esc(t.p.join(', '))}${t.st==='play'?' · '+L('oyunda','in game'):''}</div></div>
+          <div class="row" style="gap:10px"><div class="seats">${Array.from({length:t.max},(_,i)=>`<i class="${i<t.p.length?'f':''}"></i>`).join('')}</div>
+          <button class="btn sm" data-a="sit" ${t.p.length>=t.max||t.st==='play'?'disabled':''}>${t.st==='play'?L('İzle','Watch'):L('Otur','Sit')}</button></div></div>`).join('')||`<div class="empty">${L('Bu filtrede masa yok.','No tables for this filter.')}</div>`}
+      </div>
+      <div class="card"><div class="sh" style="margin:0 0 6px"><h2 style="font-size:22px">${L('Çevrimiçi','Online')} <span class="mut" style="font-family:Inter;font-size:16px">${PLAYERS.length}</span><span class="prev">${L('ÖRNEK','SAMPLE')}</span></h2></div>
+        <ul class="plist">${PLAYERS.map(p=>`<li><span class="dot ${p[1]==='play'?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc(p[0][0])}</span><div style="flex:1"><b>${esc(p[0])}</b><div class="who mut" style="font-size:13px">${esc(p[2])} · ${p[1]==='play'?L('oyunda','in game'):L('lobide','in lobby')}</div></div><button class="btn sm" data-a="invite" ${p[1]==='play'?'disabled':''}>${L('Davet et','Invite')}</button></li>`).join('')}</ul>
+      </div>
+    </div></section></div>`;
+  $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.')}
+function dlg(){const decks=LS.get('km-decks-v1',[]);
+  $('dlg').innerHTML=`<h2 style="margin:0 0 14px;font-size:24px">${L('Masa kur','Host a table')}</h2>
+   <label>${L('Masa adı','Table name')}</label><input type="text" id="tn" placeholder="${L('Cuma akşamı EDH','Friday night EDH')}">
+   <label style="margin-top:14px">${L('Oyuncu sayısı','Players')}</label><div class="fl">${[2,3,4].map(n=>`<button data-p="${n}" class="${NEW.players===n?'on':''}">${n}</button>`).join('')}</div>
+   <label style="margin-top:14px">${L('Kimler girebilir?','Who can join?')}</label><div class="fl">${[['open',L('Herkes','Anyone')],['pass',L('Şifreyle','With password')],['invite',L('Davetle','Invite only')]].map(([k,n])=>`<button data-v="${k}" class="${NEW.vis===k?'on':''}">${n}</button>`).join('')}</div>
+   ${NEW.vis==='pass'?`<label style="margin-top:14px">${L('Şifre','Password')}</label><input type="password" id="tp" autocomplete="new-password">`:''}
+   <label style="margin-top:14px">Bracket</label><select id="tb"><option value="2">2 – ${L('Rahat','Casual')}</option><option value="3" selected>3 – ${L('Güçlü','Upgraded')}</option><option value="4">4 – ${L('Çok güçlü','Optimized')}</option></select>
+   <label style="margin-top:14px">${L('Destem','My deck')}</label><select id="td">${decks.map(d=>`<option>${esc(d.name)}</option>`).join('')||`<option value="">${L('Önce deste ekle','Add a deck first')}</option>`}</select>
+   <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn ghost" data-a="close">${L('Vazgeç','Cancel')}</button><button class="btn pri" data-a="open">${L('Masayı aç','Open the table')}</button></div>`;
+  if(!$('dlg').open)$('dlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-lg],[data-f],[data-p],[data-v]');if(!b)return;const d=b.dataset;
+  if(d.lg){S.lang=d.lg;LS.set('km-ui-v1',S);render();return}
+  if(d.f){F=d.f;render();return}
+  if(d.p){NEW.players=+d.p;dlg();return}
+  if(d.v){NEW.vis=d.v;dlg();return}
+  if(d.a==='new')dlg();
+  else if(d.a==='close')$('dlg').close();
+  else if(['open','sit','join','invite'].includes(d.a)){if(d.a==='open')$('dlg').close();toast(L('Bu bölüm hesaplar açılınca çalışacak.','This works once accounts open.'))}});
+render();
+}
+</script>
+</body>
+</html>
