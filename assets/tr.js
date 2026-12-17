@@ -4,7 +4,7 @@
 (function(){
   const KW=['nontoken','tokens','token','double strike','first strike','deathtouch','lifelink','hexproof','indestructible','trample','flying','haste','menace','vigilance','reach','flash','defender','ward','shroud','prowess','cascade','convoke','cycling','equip','kicker','flashback','escape','dredge','myriad','exalted','encore','madness','miracle','changeling','storm','scry','surveil','mill','mills','milled','affinity','annihilator','infect','toxic','undying','persist','delve','emerge','evoke','foretell','connive','discover','blitz','casualty','partner','landfall','morph','megamorph','ninjutsu','unearth','embalm','eternalize','buyback','retrace','jump-start','afterlife','riot','enlist','backup','bargain','craft','offspring','treasure','clue','food','surge','spectacle','plot','saddle','disguise','manifest','crew','fabricate','proliferate','populate','investigate','amass','explore','adapt','monstrosity','bloodrush','channel','suspend','rebound','splice','entwine','replicate','overload','bestow','dash','exploit','outlast','prowl','ripple','ascend'];
   const KRE=new RegExp('\\b('+KW.map(k=>k.replace(/-/g,'\\-')).join('|')+')\\b','gi');
-  const LSK='km-tr-v2';
+  const LSK='km-tr-v3';
   const TRW={token:'jeton',tokens:'jeton',nontoken:'jeton olmayan',Token:'Jeton',Tokens:'Jeton',Nontoken:'Jeton olmayan'};
   let MEM={};try{MEM=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){}
   let saveT=null;const saveMem=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(MEM))}catch(e){}},400)};
@@ -13,7 +13,7 @@
   T.on=f=>subs.push(f);
   T.get=k=>MEM[k]||null;
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  function protect(text,names){const map=[];let s=text;
+  function protect(text,names){const map=[];let s=text.replace(/(\{[^}]+\})+/g,m=>{map.push(m);return '{K'+(map.length-1)+'}'});
     (names||[]).filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{s=s.replace(new RegExp('\\b'+esc(n)+'\\b','g'),m=>{map.push(m);return '{K'+(map.length-1)+'}'})});
     s=s.replace(KRE,m=>{map.push(m.toLowerCase()===m?m:m);return '{K'+(map.length-1)+'}'});
     return [s,map]}
@@ -50,10 +50,11 @@
   T.request=async items=>{items=items.filter(x=>x&&x.key&&x.text&&!MEM[x.key]);if(!items.length)return;
     await prefetch(items.map(x=>x.key));
     items.filter(x=>!MEM[x.key]&&!queued.has(x.key)).forEach(x=>{queued.add(x.key);Q.push(x)});T.left=Q.length;emit();run()};
-  async function run(){if(T.busy||T.stopped)return;T.busy=true;
+  let workers=0;
+  function run(){while(workers<3&&Q.length&&!T.stopped){workers++;T.busy=true;worker().finally(()=>{workers--;if(!workers){T.busy=false;emit()}})}}
+  async function worker(){
     while(Q.length&&!T.stopped){const x=Q.shift();T.left=Q.length;
       try{const t=await translate(x.text,x.names);if(t&&t.trim()){MEM[x.key]=t;saveMem();share(x.key,t);T.done++}}catch(e){if(T.stopped)break;await new Promise(r=>setTimeout(r,1500))}
-      emit()}
-    T.busy=false;emit()}
+      emit()}}
   window.EDHTr=T;
 })();
