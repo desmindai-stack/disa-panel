@@ -4,7 +4,7 @@
 const SB_URL='https://zvrwrcwriutjtvifltua.supabase.co';
 const SB_PUB='sb_publishable_ep0O1CeeusHBq-p_J9RxEQ_IP4LkaEz';
 const MODEL='claude-haiku-5-5';
-const LIM={userCalls:80,userOut:250000,siteOut:2500000};// günlük
+const LIM={userCalls:120,userOut:600000,siteOut:4000000};// out: Haiku çıktı tokeni eşdeğeri (Sonnet ×20)// günlük
 const SK=()=>process.env.SUPABASE_SECRET_KEY,AK=()=>process.env.ANTHROPIC_API_KEY;
 const sbH=()=>({apikey:SK(),'Content-Type':'application/json'});
 async function sbGet(path){const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:sbH()});if(!r.ok)throw new Error('db '+r.status+' '+await r.text());return r.json()}
@@ -17,14 +17,15 @@ async function checkLimits(uid){const d=today();const rows=await sbGet(`ai_usage
   if(mine.calls>=LIM.userCalls||mine.out_tokens>=LIM.userOut)return 'user';if(site>=LIM.siteOut)return 'site';return null}
 async function addUsage(uid,inT,outT){const d=today();const rows=await sbGet(`ai_usage?day=eq.${d}&user_id=eq.${uid}&select=calls,in_tokens,out_tokens`);const m=rows[0]||{calls:0,in_tokens:0,out_tokens:0};
   await sbUpsert('ai_usage',[{user_id:uid,day:d,calls:m.calls+1,in_tokens:m.in_tokens+inT,out_tokens:m.out_tokens+outT}],'user_id,day')}
-async function claude(system,user,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
-    body:JSON.stringify({model:MODEL,max_tokens:maxTok,system,messages:[{role:'user',content:user}]})});
+const claude=(system,user,maxTok)=>claudeModel(MODEL,system,user,maxTok);
+async function claudeModel(model,system,user,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
+    body:JSON.stringify({model,max_tokens:maxTok,system,messages:[{role:'user',content:user}]})});
   const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
   const text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const u=j.usage||{};
   return {text,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
 // Yapılandırılmış çıktı: model sonucu bir araç çağrısı olarak döndürür (her zaman geçerli JSON)
-async function claudeTool(system,user,schema,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
-    body:JSON.stringify({model:MODEL,max_tokens:maxTok,system,tools:[{name:'kaydet',description:'Sonucu kaydet',input_schema:schema}],tool_choice:{type:'tool',name:'kaydet'},messages:[{role:'user',content:user}]})});
+async function claudeTool(system,user,schema,maxTok,model){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
+    body:JSON.stringify({model:model||MODEL,max_tokens:maxTok,system,tools:[{name:'kaydet',description:'Sonucu kaydet',input_schema:schema}],tool_choice:{type:'tool',name:'kaydet'},messages:[{role:'user',content:user}]})});
   const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
   const t=(j.content||[]).find(c=>c.type==='tool_use');const u=j.usage||{};if(!t)throw new Error('araç çıktısı yok');
   return {obj:t.input,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
@@ -43,26 +44,41 @@ async function translate(cards){const list=cards.slice(0,25).map(c=>({n:String(c
 async function scry(names){const out={};for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'EDHPod/1.0','Accept':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})});const j=await r.json();
   for(const k of j.data||[]){const f=(k.card_faces||[]);const o=k.oracle_text||f.map(x=>x.name+': '+(x.oracle_text||'')).join('\n');const v={t:k.type_line||(f[0]||{}).type_line||'',c:k.mana_cost||(f[0]||{}).mana_cost||'',o,pt:k.power!=null?k.power+'/'+k.toughness:''};out[k.name.toLowerCase()]=v;out[k.name.split(' // ')[0].toLowerCase()]=v}}return out}
 const sig=d=>(d.commanders||[]).join('|')+'#'+(d.cards||[]).map(x=>x.n+x.q).join('|');
-async function notes(deckId,uid){
+const NOTES_MODEL='claude-sonnet-5-5';const BATCH=15;
+function parseSummary(t){const o={plan:'',acilis:'',mulligan:'',kazanma:[],zayif:[],ipucu:[]};let cur=null;
+  const key=w=>/^PLAN/i.test(w)?'plan':/^A[CÇ]ILI/i.test(w)?'acilis':/^MULL/i.test(w)?'mulligan':/^KAZAN/i.test(w)?'kazanma':/^ZAYIF/i.test(w)?'zayif':/^[Iİı]PUCU/i.test(w)?'ipucu':null;
+  for(const raw of t.split('\n')){const l=raw.replace(/\*\*/g,'').trim();if(!l)continue;const m=l.match(/^#*\s*([A-Za-zÇİıŞçş]+)\s*:\s*(.*)$/);const k=m&&key(m[1]);
+    if(k){cur=k;const v=m[2].trim();if(v){if(Array.isArray(o[k]))o[k].push(v.replace(/^[-•*]\s*/,''));else o[k]=v}continue}
+    if(!cur)continue;const v=l.replace(/^[-•*]\s*|^\d+[.)]\s*/,'');if(Array.isArray(o[cur]))o[cur].push(v);else o[cur]=(o[cur]?o[cur]+' ':'')+v}
+  return o}
+async function notes(deckId,uid,step){
   const ds=await sbGet(`decks?id=eq.${encodeURIComponent(deckId)}&select=id,name,owner,is_public,commanders,cards`);const d=ds[0];
   if(!d||!(d.is_public||d.owner===uid))return {err:'notfound'};
-  const g=sig(d);const ex=await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`);if(ex[0]&&ex[0].sig===g)return {notes:ex[0].notes,cached:true,inT:0,outT:0};
-  const names=[...new Set([...(d.commanders||[]),...(d.cards||[]).map(x=>x.n)])];const S=await scry(names);
+  const g=sig(d);const ex=(await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`))[0];
+  const names=[...new Set([...(d.commanders||[]),...(d.cards||[]).map(x=>x.n)])];
+  const nonBasic=names.filter(n=>!(d.commanders||[]).includes(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes|Snow-Covered .*)$/.test(n));
+  const total=1+Math.ceil(nonBasic.length/BATCH);
+  const same=ex&&ex.sig===g&&ex.notes;
+  if(same&&(ex.notes.complete||(ex.notes.done||[]).includes(step)))return {notes:ex.notes,total,cached:true,inT:0,outT:0};
+  if(step>0&&!same)return {err:'restart'};
+  const S=await scry(step===0?[...(d.commanders||[])]:[...(d.commanders||[]),...nonBasic.slice((step-1)*BATCH,step*BATCH)]);
   const line=n=>{const k=S[n.toLowerCase()]||S[n.split(' // ')[0].toLowerCase()]||{};return `${n} | ${k.c||''} | ${k.t||''}${k.pt?' | '+k.pt:''} | ${(k.o||'').replace(/\n/g,' / ')}`};
   const cmdTxt=(d.commanders||[]).map(line).join('\n');
-  const nonBasic=names.filter(n=>!(d.commanders||[]).includes(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes|Snow-Covered .*)$/.test(n));
-  const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nSonucu kaydet aracıyla ver.';
-  const cardSchema={type:'object',properties:{cards:{type:'array',items:{type:'object',properties:{name:{type:'string',description:'kart adı, aynen'},g:{type:'string',description:'destedeki görevi, 2-5 kelime'},n:{type:'string',description:'ne zaman ve nasıl oynanır, 1 cümle'},k:{type:'string',description:'komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle'},t:{type:'string',description:'dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa boş'}},required:['name','g','n','k']}}},required:['cards']};
-  const sumSchema={type:'object',properties:{plan:{type:'string'},acilis:{type:'string'},mulligan:{type:'string'},kazanma:{type:'array',items:{type:'string'}},zayif:{type:'array',items:{type:'string'}},ipucu:{type:'array',items:{type:'string'}}},required:['plan','acilis','mulligan','kazanma','zayif','ipucu']};
-  const batches=[];for(let i=0;i<nonBasic.length;i+=26)batches.push(nonBasic.slice(i,i+26));
-  const cardTask=b=>retry(()=>claudeTool(sysC,`Komutan:\n${cmdTxt}\n\nDestenin aşağıdaki kartlarının HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz: görev, nasıl oynanır, uyum, dikkat.\nKartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,cardSchema,7000))
-    .then(r=>{const o={};(r.obj.cards||[]).forEach(x=>{if(x&&x.name)o[x.name]={g:x.g||'',n:x.n||'',k:x.k||'',t:x.t||''}});return {...r,obj:o}}).catch(e=>({obj:{},inT:0,outT:0,fail:1}));
-  const sumTask=retry(()=>claudeTool(sysC,`Komutan:\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz: plan (kazanma planı, 2-3 cümle), acilis (iyi açılış eli ve ilk 3 tur, 2 cümle), mulligan (hangi el geri atılır, 1 cümle), kazanma (kazanma yolları listesi), zayif (zayıf yanlar listesi), ipucu (3-5 oyun ipucu).`,sumSchema,2500));
-  const res=await Promise.all([sumTask,...batches.map(cardTask)]);
-  const cards={};res.slice(1).forEach(r=>Object.assign(cards,r.obj));if(!Object.keys(cards).length)throw new Error('notlar üretilemedi');
-  const notesObj={summary:res[0].obj,cards,at:new Date().toISOString()};
-  await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:notesObj,model:MODEL}],'deck_id');
-  return {notes:notesObj,inT:res.reduce((a,r)=>a+r.inT,0),outT:res.reduce((a,r)=>a+r.outT,0)}}
+  const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nKurallara sadık kal: kart metninde yazmayan bir etki uydurma, mana maliyetlerini verilen metinden oku, emin olmadığın etkileşimi yazma. Kısa ve net yaz.';
+  let r,notesObj;
+  if(step===0){
+    r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)`,1800));
+    notesObj={summary:parseSummary(r.text),cards:{},done:[0],total,complete:total===1,at:new Date().toISOString()};
+  }else{
+    const b=nonBasic.slice((step-1)*BATCH,step*BATCH);
+    const cardSchema={type:'object',properties:{cards:{type:'array',items:{type:'object',properties:{name:{type:'string',description:'kart adı, aynen'},g:{type:'string',description:'destedeki görevi, 2-5 kelime'},n:{type:'string',description:'ne zaman ve nasıl oynanır, 1 cümle'},k:{type:'string',description:'komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle'},t:{type:'string',description:'dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa boş'}},required:['name','g','n','k']}}},required:['cards']};
+    r=await retry(()=>claudeTool(sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki kartların HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz.\nKartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,cardSchema,4000,NOTES_MODEL));
+    const add={};(r.obj.cards||[]).forEach(x=>{if(x&&x.name)add[x.name]={g:x.g||'',n:x.n||'',k:x.k||'',t:x.t||''}});
+    notesObj={...ex.notes,cards:{...(ex.notes.cards||{}),...add},done:[...new Set([...(ex.notes.done||[]),step])],total,at:new Date().toISOString()};
+    notesObj.complete=notesObj.done.length>=total;
+  }
+  await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:notesObj,model:NOTES_MODEL}],'deck_id');
+  return {notes:notesObj,total,inT:r.inT,outT:r.outT}}
 module.exports=async(req,res)=>{
   if(req.method!=='POST'){res.status(405).json({error:'POST'});return}
   if(!AK()||!SK()){res.status(503).json({error:'notconfigured'});return}
@@ -74,8 +90,8 @@ module.exports=async(req,res)=>{
       r=await translate(b.cards);const rows=Object.entries(r.texts).map(([name,text])=>({name,lang:'tr',text:text.slice(0,2900),source:'ai'}));
       if(rows.length)await sbUpsert('card_texts',rows,'name,lang');
       await addUsage(u.id,r.inT,r.outT);res.status(200).json({texts:r.texts});return}
-    if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id);if(r.err){res.status(404).json({error:r.err});return}
-      if(!r.cached)await addUsage(u.id,r.inT,r.outT);res.status(200).json({notes:r.notes,cached:!!r.cached});return}
+    if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id,Math.max(0,parseInt(b.step)||0));if(r.err){res.status(r.err==='restart'?409:404).json({error:r.err});return}
+      if(!r.cached)await addUsage(u.id,r.inT,r.outT*20);res.status(200).json({notes:r.notes,total:r.total,cached:!!r.cached});return}
     res.status(400).json({error:'action'})}
   catch(e){console.error(e);res.status(500).json({error:String(e&&e.message||e).slice(0,300)})}
 };
