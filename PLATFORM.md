@@ -38,6 +38,12 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Kombolar: Commander Spellbook (backend.commanderspellbook.com/find-my-combos). Tarayıcıdan CORS kapalı → Vercel fonksiyonu /api/combos aracılığıyla. 'Desteye 1 kart uzak' kombolar = yükseltme önerisi.
 - Kart rolleri: kart metninden otomatik etiket (ramp, çekme, removal, wipe, tutor, koruma).
 
+## Faz 1c – Deste sayfası (17.12) ✅
+- /app/#/deste/<id>: 'Kartların görevleri' paneli (rampa, kart çekme, removal, wipe, tutor, koruma, mezarlıktan dönüş; öneri sayılarıyla, dokununca filtre), Liste/Görseller görünümü (S.view), liste satırı: görsel + mana + tür + rol etiketi + TR/EN metin + fiyat.
+- Türkçe metin: /assets/tr.js (EDHTr). Koruma: mana sembolleri, kart adı ve anahtar kelimeler {Kn} yer tutucuyla korunur; token→jeton. Önbellek: localStorage 'km-tr-v3' + Supabase card_texts (girişliyse paylaşır; anon okur). 3 paralel. Açılan kombo/kart kuyruğun önüne alınır. MyMemory günlük sınırı testte 43 kartta doldu (cihaz/IP başına).
+- Kombolar: /api/combos (Vercel fonksiyonu → Commander Spellbook find-my-combos?limit=400, kırpılmış yanıt). Katlanır 'Kombolar' bölümü: destedekiler + 1 kart uzaktakiler (en popüler 12, eksik kartın fiyatı). 'Nasıl çalışır?' açılınca adımlar çevrilir.
+- Seçenek: MyMemory 'de' (e-posta) parametresi günlük sınırı 50k karaktere çıkarır; kullanıcıdan e-posta bekleniyor (isteğe bağlı).
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
