@@ -27,6 +27,17 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 4. **Faz 3 – Ses**: arkadaşın uygulaması.
 5. Sonra: masa efektleri, Disa panelindeki asistan özelliklerinin (öneriler, kombolar, yükseltme) her desteye genellenmesi.
 
+## Ses (Holycord) – 17.12 test
+- app.holycord.com iframe içinde beyaz kalıyor (hata mesajı yok, büyük ihtimalle 3. taraf çerez/depolama). Arkadaş yardımı olmadan gömme yok.
+- Şimdiki çözüm: 'Ses' düğmesi kodu kopyalar, masaüstünde Holycord'u masanın yanında küçük pencerede açar (telefonda yeni sekme). Oyuncu kodu yapıştırır.
+- Arkadaştan istenenler (öncelik): 1) ?code=&name= ile misafir olarak doğrudan katılma linki 2) edhpod.vercel.app için iframe izni + mikrofon 3) oda açan API.
+
+## Deste hazırlama planı (Faz 1c, 17.12 kararı)
+- Deste sayfası Disa paneli yapısına getirilecek: kart satırları + görsel, Detay, sayfanın tamamı TR/EN.
+- Türkçe kart metni: makine çevirisi + ortak önbellek tablosu public.card_texts (her kart bir kez çevrilir). Kaynak sırası: Chrome masaüstü yerleşik Translator API → MyMemory (CORS açık, anonim 5000 karakter/gün/IP) → İngilizce. MTG terim sözlüğü ile düzeltme. Test: Disa metni anlaşılır çevrildi ama 'except' yanlış çevrildi → sözlük/düzeltme gerekli.
+- Kombolar: Commander Spellbook (backend.commanderspellbook.com/find-my-combos). Tarayıcıdan CORS kapalı → Vercel fonksiyonu /api/combos aracılığıyla. 'Desteye 1 kart uzak' kombolar = yükseltme önerisi.
+- Kart rolleri: kart metninden otomatik etiket (ramp, çekme, removal, wipe, tutor, koruma).
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
