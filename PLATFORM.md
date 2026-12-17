@@ -76,6 +76,9 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - YAPILACAK: ManaBox paylaşım linkiyle içe aktarma (kullanıcı örnek link verecek).
 - ManaBox (17.12): paylaşım linkinin biçimi bulunamadı (herkese açık örnek yok) → kullanıcıdan örnek link istendi. Şimdilik: Export → .txt dosyası 'Dosyadan yükle' ya da yapıştır. CSV (ManaBox/TopDecked/Delver Lens): 'Name' + 'Quantity/Count' (+ 'Board') sütunları okunur.
 
+## Masa: kart büyüt (17.12) ✅
+- zoomCard(n): büyük görsel + mana/tür + Türkçe metin (EDHTr, tr.js oyun sayfasına eklendi) + İngilizce açılır. Kendi kartın: menünün başında '🔍 Büyüt / oku'. Rakip kartı / arazi çipi / rakip mezarlık-sürgün kartı: dokununca. Masaüstünde fareyle üzerine gelince büyük önizleme de var.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
