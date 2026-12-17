@@ -81,7 +81,7 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 
 ## Logo ve görsel kimlik (17.12)
 - Logo: altın '40' madalyonu (Commander başlangıç canı) + dört enerji (yeşil sarmaşık, ateş, kemik, su), kullanıcının ilk 4'lü maç görselinden esinlenerek. Kaynak betik /tmp/logo/make2.py (PIL, Cinzel 900). Dosyalar: assets/logo-512.png (tam), logo-128.png (başlık, kırpılmış), icon-64/32.png, apple-touch-icon.png. .brand i tüm sayfalarda logo-128.
-- Ana sayfa görseli: assets/hero.jpg (kullanıcının paylaştığı 4'lü maç görseli, 'İlk 4’lü masamızdan'). og.png da bu görselle yenilendi.
+- Ana sayfa görseli: assets/hero.jpg (kullanıcının paylaştığı 4'lü maç görseli; alt yazı kullanıcı isteğiyle kaldırıldı). og.png da bu görselle yenilendi.
 
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
