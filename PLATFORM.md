@@ -12,6 +12,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Oyun masasında kural motoru yok: oyuncular kartlarını kendi oynar; can, komutan hasarı, bölgeler herkese canlı yansır.
 - Sesli sohbet: arkadaşın uygulaması entegre edilecek (bilgi bekleniyor).
 
+## Tasarım ilkesi
+- Ana sayfa sade kalır: kısa başlık, büyük 'Oyun masası' düğmesi, Destelerim. Yeni özellikler ihtiyaç oldukça, kendi sayfalarında eklenir.
+- Oyun masası ayrı sayfa: /masa/ (lobi: masa kur, kodla katıl, açık masalar, çevrimiçi oyuncular). Ortak stil: /assets/edhpod.css.
+
 ## Fazlar
 1. **Faz 1a – Deste panelleri (yerel)**: deste ekleme (liste yapıştır), deste sayfası, kontrol, eğri, fiyat. ✅ ilk sürüm
 2. **Faz 1b – Hesaplar**: Supabase Auth, desteler hesaba, paylaşım linki.
