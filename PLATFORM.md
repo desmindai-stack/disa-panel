@@ -5,7 +5,7 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Kararlar (17.12.2026)
 - Site tamamen ücretsiz (Wizards Fan Content Policy; Scryfall verisi ücret/üyelik arkasına konamaz).
 - Kart sayfaları ve deste görünümleri giriş yapmadan da görülebilir; giriş yalnızca kaydetmek ve masa kurmak için.
-- (17.12 güncel) Ana adres `/` → `/app/` (platform). Disa paneli `/disa/` adresinde (dosya: disa/index.html; yedek kopya /home/claude/disa/index.html). Kök index.html yalnız #import taşımasını yapar ve /app/ (ya da next) yönlendirir. Eski adres kökü → /disa/.
+- (17.12 güncel) Ana adres `/` = tanıtım ana sayfası (index.html: başlık, Hesap aç / Giriş yap; girişliyse Destelerime git / Oyun masası; 4 özellik kartı; 3 adım; #import taşıma kodu burada). og:image /assets/og.png (1200x630, PIL + Cinzel/Inter fontsource'tan), simge /assets/icon.svg tüm sayfalarda. Paylaşım adresi: edhpod.vercel.app. Disa paneli `/disa/` adresinde (dosya: disa/index.html; yedek kopya /home/claude/disa/index.html). Kök index.html yalnız #import taşımasını yapar ve /app/ (ya da next) yönlendirir. Eski adres kökü → /disa/.
 - Alan adı: edhpod.vercel.app (eski disa-panel.vercel.app ikinci adres olarak kalır). Eski adreste 'yeni adrese geç' bandı çıkar; tıklayınca localStorage (disa-*, km-*) import hash'i ile yeni adrese taşınır. Band yalnız yeni adres yayındaysa (alive.svg yüklenirse) görünür.
 - Supabase Site URL / Redirect: edhpod.vercel.app/app/
 - Altyapı: Vercel (site) + Supabase (giriş, veritabanı, Realtime). Kart verisi Scryfall (önbellekli, 75'lik toplu istek, 120 ms aralık).
