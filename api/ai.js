@@ -1,0 +1,73 @@
+// EDHPod yapay zekâ katmanı (Claude Haiku 5.5). Yalnız giriş yapmış kullanıcılar; günlük sınırlar; sonuçlar Supabase'de saklanır.
+// action:'translate' {cards:[{n,o}]} → {texts:{name:tr}}
+// action:'notes' {deckId} → {notes}
+const SB_URL='https://zvrwrcwriutjtvifltua.supabase.co';
+const SB_PUB='sb_publishable_ep0O1CeeusHBq-p_J9RxEQ_IP4LkaEz';
+const MODEL='claude-haiku-5-5';
+const LIM={userCalls:80,userOut:250000,siteOut:2500000};// günlük
+const SK=()=>process.env.SUPABASE_SECRET_KEY,AK=()=>process.env.ANTHROPIC_API_KEY;
+const sbH=()=>({apikey:SK(),'Content-Type':'application/json'});
+async function sbGet(path){const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:sbH()});if(!r.ok)throw new Error('db '+r.status+' '+await r.text());return r.json()}
+async function sbUpsert(table,rows,conflict){const r=await fetch(SB_URL+'/rest/v1/'+table+(conflict?'?on_conflict='+conflict:''),{method:'POST',headers:{...sbH(),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!r.ok)throw new Error('db '+r.status+' '+await r.text())}
+async function who(req){const t=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');if(!t)return null;
+  const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_PUB,Authorization:'Bearer '+t}});if(!r.ok)return null;const u=await r.json();return u&&u.id?u:null}
+const today=()=>new Date().toISOString().slice(0,10);
+async function checkLimits(uid){const d=today();const rows=await sbGet(`ai_usage?day=eq.${d}&select=user_id,calls,out_tokens`);
+  const mine=rows.find(x=>x.user_id===uid)||{calls:0,out_tokens:0};const site=rows.reduce((a,x)=>a+x.out_tokens,0);
+  if(mine.calls>=LIM.userCalls||mine.out_tokens>=LIM.userOut)return 'user';if(site>=LIM.siteOut)return 'site';return null}
+async function addUsage(uid,inT,outT){const d=today();const rows=await sbGet(`ai_usage?day=eq.${d}&user_id=eq.${uid}&select=calls,in_tokens,out_tokens`);const m=rows[0]||{calls:0,in_tokens:0,out_tokens:0};
+  await sbUpsert('ai_usage',[{user_id:uid,day:d,calls:m.calls+1,in_tokens:m.in_tokens+inT,out_tokens:m.out_tokens+outT}],'user_id,day')}
+async function claude(system,user,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
+    body:JSON.stringify({model:MODEL,max_tokens:maxTok,system,messages:[{role:'user',content:user}]})});
+  const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
+  const text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const u=j.usage||{};
+  return {text,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
+function json(text){const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('json yok');return JSON.parse(text.slice(a,b+1))}
+const STYLE=`Türkçe Magic: The Gathering terimleri (bu sözlüğe sıkı uy):
+battlefield=masa, graveyard=mezarlık, library=kütüphane, hand=el, exile=sürgün (sürgün et), token=jeton, nontoken=jeton olmayan, counter (+1/+1 vb.)=sayaç, counter target spell=karşıla, sacrifice=kurban et, discard=elden at, draw=çek, mill=mill (İngilizce kalır), cast=oyna, permanent=kalıcı, spell=büyü, instant=anlık büyü, sorcery=sorcery büyüsü, creature=yaratık, enchantment=efsun, artifact=eser, land=arazi, mana value=mana değeri, upkeep=bakım adımı, end step=tur sonu, combat damage=savaş hasarı, attack=saldır, block=blokla, tap=tap et, untap=untap et, owner=sahibi, controller=kontrol eden, opponent=rakip, player=oyuncu, commander=komutan, command zone=komuta bölgesi, search your library=kütüphaneni ara, shuffle=karıştır, enters=girer, dies=ölür, return=geri döndür.
+Anahtar kelime yetenekleri İngilizce kalır: flying, trample, haste, deathtouch, lifelink, hexproof, indestructible, menace, vigilance, reach, flash, first strike, double strike, ward, cascade, cycling, equip, kicker, flashback, escape, dredge, changeling, myriad, exalted, madness, scry, surveil vb. Kart adları İngilizce kalır. {T}, {G}, {2}, {B/G} gibi mana sembollerini aynen koru. "Sen" diye hitap et (ikinci tekil). Kısa, doğal, oyuncu ağzıyla yaz; anlamı değiştirme, bilgi ekleme.`;
+async function translate(cards){const list=cards.slice(0,25).map(c=>({n:String(c.n).slice(0,120),o:String(c.o||'').slice(0,1500)})).filter(c=>c.o);
+  if(!list.length)return {texts:{},inT:0,outT:0};
+  const sys='Sen Magic: The Gathering kart metinlerini Türkçeye çeviren bir çevirmensin. '+STYLE+'\nYalnızca JSON döndür: {"kart adı":"Türkçe metin", ...}. Satır sonlarını \\n olarak koru. Hatırlatma metinlerini (parantez içi) de çevir.';
+  const r=await claude(sys,JSON.stringify(list),6000);const out=json(r.text);const texts={};
+  for(const c of list){const v=out[c.n];if(typeof v==='string'&&v.trim())texts[c.n]=v.trim()}
+  return {texts,inT:r.inT,outT:r.outT}}
+async function scry(names){const out={};for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'EDHPod/1.0','Accept':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})});const j=await r.json();
+  for(const k of j.data||[]){const f=(k.card_faces||[]);const o=k.oracle_text||f.map(x=>x.name+': '+(x.oracle_text||'')).join('\n');const v={t:k.type_line||(f[0]||{}).type_line||'',c:k.mana_cost||(f[0]||{}).mana_cost||'',o,pt:k.power!=null?k.power+'/'+k.toughness:''};out[k.name.toLowerCase()]=v;out[k.name.split(' // ')[0].toLowerCase()]=v}}return out}
+const sig=d=>(d.commanders||[]).join('|')+'#'+(d.cards||[]).map(x=>x.n+x.q).join('|');
+async function notes(deckId,uid){
+  const ds=await sbGet(`decks?id=eq.${encodeURIComponent(deckId)}&select=id,name,owner,is_public,commanders,cards`);const d=ds[0];
+  if(!d||!(d.is_public||d.owner===uid))return {err:'notfound'};
+  const g=sig(d);const ex=await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`);if(ex[0]&&ex[0].sig===g)return {notes:ex[0].notes,cached:true,inT:0,outT:0};
+  const names=[...new Set([...(d.commanders||[]),...(d.cards||[]).map(x=>x.n)])];const S=await scry(names);
+  const line=n=>{const k=S[n.toLowerCase()]||S[n.split(' // ')[0].toLowerCase()]||{};return `${n} | ${k.c||''} | ${k.t||''}${k.pt?' | '+k.pt:''} | ${(k.o||'').replace(/\n/g,' / ')}`};
+  const cmdTxt=(d.commanders||[]).map(line).join('\n');
+  const nonBasic=names.filter(n=>!(d.commanders||[]).includes(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes|Snow-Covered .*)$/.test(n));
+  const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nYalnızca JSON döndür.';
+  const batches=[];for(let i=0;i<nonBasic.length;i+=26)batches.push(nonBasic.slice(i,i+26));
+  const cardTask=b=>claude(sysC,`Komutan:\n${cmdTxt}\n\nDestenin bu kartları için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını anlat. Her kart için JSON nesnesi:
+{"kart adı":{"g":"destedeki görevi, 2-5 kelime","n":"ne zaman ve nasıl oynanır, 1 cümle","k":"komutanla ya da desteyle uyumu, 1 cümle (uyum zayıfsa açıkça söyle)","t":"dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa boş"}}
+Kartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,7000).then(r=>({...r,obj:json(r.text)}));
+  const sumTask=claude(sysC,`Komutan:\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. JSON:
+{"plan":"destenin kazanma planı, 2-3 cümle","acilis":"iyi açılış eli ve ilk 3 tur, 2 cümle","mulligan":"hangi eli geri atmalı, 1 cümle","kazanma":["kazanma yolu 1","kazanma yolu 2","..."],"zayif":["destenin zayıf yanı 1","..."],"ipucu":["oyun ipucu 1","ipucu 2","ipucu 3"]}`,2500).then(r=>({...r,obj:json(r.text)}));
+  const res=await Promise.all([sumTask,...batches.map(cardTask)]);
+  const cards={};res.slice(1).forEach(r=>Object.assign(cards,r.obj));
+  const notesObj={summary:res[0].obj,cards,at:new Date().toISOString()};
+  await sbUpsert('deck_notes',[{deck_id:d.id,sig:g,lang:'tr',notes:notesObj,model:MODEL}],'deck_id');
+  return {notes:notesObj,inT:res.reduce((a,r)=>a+r.inT,0),outT:res.reduce((a,r)=>a+r.outT,0)}}
+module.exports=async(req,res)=>{
+  if(req.method!=='POST'){res.status(405).json({error:'POST'});return}
+  if(!AK()||!SK()){res.status(503).json({error:'notconfigured'});return}
+  let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch(e){b=null}}if(!b){res.status(400).json({error:'bad'});return}
+  try{const u=await who(req);if(!u){res.status(401).json({error:'auth'});return}
+    const lim=await checkLimits(u.id);if(lim){res.status(429).json({error:'limit',scope:lim});return}
+    let r;
+    if(b.action==='translate'){if(!Array.isArray(b.cards)){res.status(400).json({error:'bad'});return}
+      r=await translate(b.cards);const rows=Object.entries(r.texts).map(([name,text])=>({name,lang:'tr',text:text.slice(0,2900),source:'ai'}));
+      if(rows.length)await sbUpsert('card_texts',rows,'name,lang');
+      await addUsage(u.id,r.inT,r.outT);res.status(200).json({texts:r.texts});return}
+    if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id);if(r.err){res.status(404).json({error:r.err});return}
+      if(!r.cached)await addUsage(u.id,r.inT,r.outT);res.status(200).json({notes:r.notes,cached:!!r.cached});return}
+    res.status(400).json({error:'action'})}
+  catch(e){console.error(e);res.status(500).json({error:String(e&&e.message||e).slice(0,300)})}
+};
