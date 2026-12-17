@@ -157,7 +157,7 @@ function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesa
   const body=t==='link'?`<label for="lk">${L('Deste linki','Deck link')}</label>
       <div class="row" style="flex-wrap:nowrap"><input type="text" id="lk" placeholder="https://moxfield.com/decks/…  ${L('ya da','or')}  https://archidekt.com/decks/…"><button class="btn pri" data-a="getlink">${L('Getir','Import')}</button></div>
       <p class="help">${L('Moxfield ya da Archidekt’te desteni aç, tarayıcının adres çubuğundaki linki kopyala ve buraya yapıştır. Destenin “Public” ya da “Unlisted” olması gerekir; “Private” desteler okunamaz.','Open your deck on Moxfield or Archidekt, copy the link from the address bar and paste it here. The deck must be Public or Unlisted.')}</p>`
-   :t==='pre'?`<label for="pq">${L('Hazır deste ara (ad, komutan değil kutu adı, ya da set)','Search precons (deck name or set)')}</label><input type="text" id="pq" placeholder="${L('ör. Graveyard Overdrive, Duskmourn, 2025…','e.g. Graveyard Overdrive, Duskmourn, 2025…')}" value="${esc(S.pq||'')}">
+   :t==='pre'?`<label for="pq">${L('Hazır deste ara (deste adı, set ya da yıl)','Search precons (deck name, set or year)')}</label><input type="text" id="pq" placeholder="${L('ör. Graveyard Overdrive, Duskmourn, 2025…','e.g. Graveyard Overdrive, Duskmourn, 2025…')}" value="${esc(S.pq||'')}">
       <div id="plist" class="plist2">${preListH()}</div>`
    :t==='paste'?`<label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
       <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>

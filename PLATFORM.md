@@ -67,6 +67,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - İstemci: '⬆️ Yükseltme önerileri' kutusu (sahip + giriş), çiftler 🟢/🔴 görselli, Uygula / Hepsini uygula, tek adım Geri al (UNDO), 📋 Paylaşılacak liste (🟢/🔴 + TL). Elle: 'Kart ekle' (Scryfall autocomplete, renk ve tekli kontrol), satırda ✕ (iki dokunuş).
 - İlk sürüm sadece kart adı veriyordu → Maskwood Nexus'u çıkarmayı önerdi; metin + görev sayısı eklenince düzeldi.
 
+## Deste ekleme (17.12) ✅
+- Araştırma: diğer siteler (Moxfield, Archidekt, ManaBox, playgroup.gg, TableCommander, Cockatrice) link + metin içe aktarma sunuyor; bazıları Moxfield'in engellediğini söylüyor ama Vercel'den api2.moxfield.com/v3/decks/all/<id> çalıştı (test: Winota 100 kart). Archidekt: archidekt.com/api/decks/<id>/ (kategoriler; includedInDeck=false atlanır, 'Commander' kategorisi komutan).
+- /api/import.js: ?url= (Archidekt, Moxfield), ?precons=1 (MTGJSON DeckList, 'Commander Deck' türü, 208 deste, 12 sa önbellek), ?precon=<dosya> (MTGJSON deste dosyası).
+- /app/#/yeni 4 sekme: 🔗 Linkten al · 📦 Hazır deste (arama) · 📋 Listeyi yapıştır · ✨ Sıfırdan kur (Scryfall is:commander arama → boş deste → deste sayfasında kart ekle / öneri al). Hepsi ortak önizleme (ad, kart sayısı, değer, komutan seçimi, kurallar) → Kaydet.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
