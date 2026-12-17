@@ -287,7 +287,7 @@ function combosH(d){const st=CMB[d.id];const head=n=>`<div class="sh" style="mar
 /* ---------- yapay zekâ oyun rehberi (Detay) ---------- */
 const NOTES={};
 async function loadNotes(d){if(!sb||NOTES[d.id]!==undefined||!isUUID(d.id))return;NOTES[d.id]=null;
-  const r=await sb.from('deck_notes').select('sig,notes').eq('deck_id',d.id).maybeSingle();NOTES[d.id]=r.data||false;if(r.data)paintNotes(d)}
+  const r=await sb.from('deck_notes').select('sig,notes').eq('deck_id',d.id).maybeSingle();NOTES[d.id]=r.data||false;if(r.data&&location.hash.includes(d.id))route()}
 async function genNotes(d){const st=NOTES[d.id];if(st&&st.busy)return;const keep=st&&st.notes?st.notes:null;NOTES[d.id]={sig:st&&st.sig,notes:keep,busy:true,step:0,total:keep&&keep.total||0};paintNotes(d);
   const call=async step=>{const s=await sb.auth.getSession();const tok=s.data.session&&s.data.session.access_token;
     const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'notes',deckId:d.id,step})});const j=await r.json().catch(()=>({}));

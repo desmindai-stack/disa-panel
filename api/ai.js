@@ -4,7 +4,7 @@
 const SB_URL='https://zvrwrcwriutjtvifltua.supabase.co';
 const SB_PUB='sb_publishable_ep0O1CeeusHBq-p_J9RxEQ_IP4LkaEz';
 const MODEL='claude-haiku-5-5';
-const LIM={userCalls:120,userOut:600000,siteOut:4000000};// out: Haiku çıktı tokeni eşdeğeri (Sonnet ×20)// günlük
+const LIM={userCalls:150,userOut:1200000,siteOut:4000000};// out: Haiku çıktı tokeni eşdeğeri (Sonnet ×20)// günlük
 const SK=()=>process.env.SUPABASE_SECRET_KEY,AK=()=>process.env.ANTHROPIC_API_KEY;
 const sbH=()=>({apikey:SK(),'Content-Type':'application/json'});
 async function sbGet(path){const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:sbH()});if(!r.ok)throw new Error('db '+r.status+' '+await r.text());return r.json()}
