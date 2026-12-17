@@ -89,7 +89,14 @@ async function resolve(names,onProg){const need=[...new Set(names)].filter(n=>!C
 const card=n=>CARDS[String(n).toLowerCase()]||CARDS[String(n).split(' // ')[0].toLowerCase()];
 
 /* ---------- decklist parsing ---------- */
-function parseList(txt){let sec='deck';const cmd=[],deck=[];
+function csvRows(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','||c===';'||c==='\t'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function csvToList(t){const rows=csvRows(t);if(rows.length<2)return null;const h=rows[0].map(x=>x.trim().toLowerCase());
+  const ni=h.findIndex(x=>/^(name|card name|card|kart|kart adı)$/.test(x));if(ni<0)return null;const qi=h.findIndex(x=>/^(quantity|qty|count|amount|adet|miktar)$/.test(x));
+  const bi=h.findIndex(x=>/^(board|section|category|zone|categories)$/.test(x));const out={cmd:[],deck:[]};
+  for(const r of rows.slice(1)){const n=(r[ni]||'').trim();if(!n)continue;const q=qi>=0?(parseInt(r[qi])||1):1;const b=bi>=0?(r[bi]||'').toLowerCase():'';
+    if(/side|maybe|token|considering/.test(b))continue;if(/commander/.test(b))out.cmd.push(n);else out.deck.push({n,q})}
+  return out}
+function parseList(txt){if(/^[^\n]*(name|card name)[^\n]*[,;\t]/i.test(txt)){const c=csvToList(txt);if(c&&(c.cmd.length||c.deck.length))return c}let sec='deck';const cmd=[],deck=[];
   for(let raw of txt.split(/\r?\n/)){let l=raw.trim();if(!l)continue;
     const h=l.replace(/^\/\/\s*/,'').replace(/[:]$/,'').toLowerCase();
     if(/^(commander|commanders|komutan)$/.test(h)){sec='cmd';continue}
@@ -162,8 +169,8 @@ function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesa
    :t==='paste'?`<label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
       <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>
       <textarea id="dl" placeholder="Commander&#10;1 Disa the Restless&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Buried Alive&#10;5 Forest"></textarea>
-      <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button></div>
-      <p class="help">${L('Her satıra bir kart: <code>1 Sol Ring</code>. Komutanı <code>Commander</code> başlığının altına yaz. Moxfield’da <b>More → Export → Copy for MTGA</b>, Archidekt’te <b>Export → Text</b> ile kopyalanan liste doğrudan çalışır. Set kodları ve foil işaretleri otomatik temizlenir.','One card per line: <code>1 Sol Ring</code>. Put the commander under a <code>Commander</code> heading. Exports from Moxfield (Export → Copy for MTGA) and Archidekt (Export → Text) work as they are.')}</p>`
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button><label class="btn" style="margin:0;cursor:pointer">📄 ${L('Dosyadan yükle (.txt, .csv)','Load from file (.txt, .csv)')}<input type="file" id="dfile" accept=".txt,.csv,.dck,.dec,text/plain,text/csv" hidden></label></div>
+      <p class="help">${L('Her satıra bir kart: <code>1 Sol Ring</code>. Komutanı <code>Commander</code> başlığının altına yaz. Moxfield’da <b>More → Export → Copy for MTGA</b>, Archidekt’te <b>Export → Text</b> ile kopyalanan liste doğrudan çalışır. Set kodları ve foil işaretleri otomatik temizlenir.<br><b>ManaBox:</b> desteyi aç → sağ üstteki üç nokta → <b>Export</b> → dosyayı kaydet ve buradan “Dosyadan yükle” ile seç (ya da metni kopyalayıp yapıştır). TopDecked, Delver Lens gibi uygulamaların .txt ve .csv dışa aktarımları da çalışır.','One card per line: <code>1 Sol Ring</code>. Put the commander under a <code>Commander</code> heading. Exports from Moxfield (Export → Copy for MTGA) and Archidekt (Export → Text) work as they are.')}</p>`
    :`<label for="cq">${L('Komutanını ara','Search your commander')}</label><input type="text" id="cq" autocomplete="off" placeholder="${L('ör. Disa, Atraxa, Krenko…','e.g. Disa, Atraxa, Krenko…')}">
       <div id="clist" class="clist"></div>
       <p class="help">${L('Komutanı seç; boş bir deste açılır. Sonra deste sayfasında kart arayıp ekleyebilir ya da “Yükseltme önerileri” ile Claude’dan kart önerisi alabilirsin.','Pick a commander to open an empty deck, then add cards or ask Claude for suggestions on the deck page.')}</p>`;
@@ -492,7 +499,7 @@ document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');i
     return}
   if(z){zoom(z.dataset.z)}});
 document.addEventListener('input',e=>{if(e.target.id==='addc'){acFetch(e.target.value);return}if(e.target.id==='pq'){S.pq=e.target.value;const el=$('plist');if(el)el.innerHTML=preListH();return}if(e.target.id==='cq'){cmdSearch(e.target.value);return}if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
-document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
+document.addEventListener('change',e=>{if(e.target.id==='dfile'){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('dl').value=String(r.result||'');if(!$('dn').value)$('dn').value=f.name.replace(/\.[^.]+$/,'');doParse()};r.readAsText(f);return}if(e.target.id==='ds'){DF.s=e.target.value;route()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on');if(e.key==='Enter'&&e.target.id==='lk'){e.preventDefault();getLink();return}if(e.key==='Enter'&&e.target.id==='addc'){e.preventDefault();const dk=Store.get(location.hash.split('/')[2]);if(dk)addCard(dk,e.target.value)}});
 function trNote(){const T=window.EDHTr;if(!T)return '';return T.ai==='off'&&T.aiWhy===429&&!T.left?L('Bugünkü yapay zekâ çeviri sınırı doldu; ücretsiz çeviriyle devam ediliyor.','Today\'s AI translation limit is reached; continuing with free translation.'):T.stopped==='quota'?L('Bugünkü ücretsiz çeviri sınırı doldu; kalan kartlar yarın çevrilecek. Çevrilen kartlar herkes için saklanıyor.','Today\'s free translation limit is used up; the rest will be translated tomorrow.'):T.left?`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart metinleri Türkçeye çevriliyor','Translating card texts')} · ${L('kalan','left')} ${T.left}`:L('Kart metinleri otomatik çevrilir; her kart bir kez çevrilip herkes için saklanır. Anahtar kelimeler (trample, haste…) İngilizce kalır.','Card texts are machine-translated once and shared.')}
 if(window.EDHTr)EDHTr.on(()=>{document.querySelectorAll('[data-tx]').forEach(el=>{const v=S.lang==='tr'?EDHTr.get(el.dataset.tx):null;if(v){el.innerHTML=el.tagName==='SPAN'||el.classList.contains('steps')?esc(v):manaH(v);el.classList.remove('pend')}});const n=$('trn');if(n)n.innerHTML=trNote()});
