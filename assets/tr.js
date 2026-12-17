@@ -1,0 +1,57 @@
+// EDHPod Türkçe kart metni: önce ortak önbellek (Supabase card_texts), yoksa makine çevirisi.
+// Motor sırası: Chrome'un yerleşik çevirmeni (masaüstü, sınırsız) → MyMemory (ücretsiz, cihaz başına günlük sınır).
+// Anahtar kelimeler (trample, haste, mill…) ve kartın kendi adı çeviriden korunur, İngilizce kalır.
+(function(){
+  const KW=['double strike','first strike','deathtouch','lifelink','hexproof','indestructible','trample','flying','haste','menace','vigilance','reach','flash','defender','ward','shroud','prowess','cascade','convoke','cycling','equip','kicker','flashback','escape','dredge','myriad','exalted','encore','madness','miracle','changeling','storm','scry','surveil','mill','mills','milled','affinity','annihilator','infect','toxic','undying','persist','delve','emerge','evoke','foretell','connive','discover','blitz','casualty','partner','landfall','morph','megamorph','ninjutsu','unearth','embalm','eternalize','buyback','retrace','jump-start','afterlife','riot','enlist','backup','bargain','craft','offspring','treasure','clue','food','surge','spectacle','plot','saddle','disguise','manifest','crew','fabricate','proliferate','populate','investigate','amass','explore','adapt','monstrosity','bloodrush','channel','suspend','rebound','splice','entwine','replicate','overload','bestow','dash','exploit','outlast','prowl','ripple','ascend'];
+  const KRE=new RegExp('\\b('+KW.map(k=>k.replace(/-/g,'\\-')).join('|')+')\\b','gi');
+  const LSK='km-tr-v1';
+  let MEM={};try{MEM=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){}
+  let saveT=null;const saveMem=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(MEM))}catch(e){}},400)};
+  const T={stopped:'',busy:false,done:0,left:0};const subs=[];let emitT=null;
+  const emit=()=>{clearTimeout(emitT);emitT=setTimeout(()=>subs.forEach(f=>{try{f(T)}catch(e){console.error(e)}}),150)};
+  T.on=f=>subs.push(f);
+  T.get=k=>MEM[k]||null;
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  function protect(text,names){const map=[];let s=text;
+    (names||[]).filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{s=s.replace(new RegExp('\\b'+esc(n)+'\\b','g'),m=>{map.push(m);return '{K'+(map.length-1)+'}'})});
+    s=s.replace(KRE,m=>{map.push(m.toLowerCase()===m?m:m);return '{K'+(map.length-1)+'}'});
+    return [s,map]}
+  const restore=(s,map)=>s.replace(/\{\s*K\s*(\d+)\s*\}/gi,(m,i)=>map[+i]!=null?map[+i]:m);
+  // motorlar
+  let chromeTr=null,chromeState='';
+  async function chromeReady(gesture){if(chromeTr)return chromeTr;if(!('Translator' in self))return null;
+    try{const a=await Promise.race([Translator.availability({sourceLanguage:'en',targetLanguage:'tr'}),new Promise(r=>setTimeout(()=>r('timeout'),2500))]);chromeState=a;
+      if(a==='available'||(gesture&&(a==='downloadable'||a==='downloading')))chromeTr=await Translator.create({sourceLanguage:'en',targetLanguage:'tr'})}catch(e){chromeTr=null}
+    return chromeTr}
+  T.warm=()=>{chromeReady(true)};// kullanıcı dokunuşunda çağrılır: gerekirse Chrome dil paketini indirir
+  const bytes=s=>new TextEncoder().encode(s).length;
+  async function mm(line){const r=await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q='+encodeURIComponent(line));const j=await r.json();
+    const t=j&&j.responseData&&j.responseData.translatedText||'';
+    if(j.responseStatus==429||/MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(t)){T.stopped='quota';throw new Error('quota')}
+    if(j.responseStatus!=200||!t)throw new Error('mm '+j.responseStatus);return t}
+  async function translate(text,names){const [p,map]=protect(text,names);const tr=await chromeReady(false);let out;
+    if(tr){out=(await Promise.all(p.split('\n').map(l=>l.trim()?tr.translate(l):l))).join('\n')}
+    else{const parts=[];for(const line of p.split('\n')){if(!line.trim()){parts.push(line);continue}
+        if(bytes(line)<=480){parts.push(await mm(line))}else{const ss=line.split(/(?<=\.)\s+/);let buf='';const acc=[];for(const s of ss){if(bytes(buf+' '+s)>480&&buf){acc.push(await mm(buf));buf=s}else buf=buf?buf+' '+s:s}if(buf)acc.push(await mm(buf));parts.push(acc.join(' '))}
+        await new Promise(r=>setTimeout(r,250))}
+      out=parts.join('\n')}
+    return restore(out,map)}
+  // ortak önbellek
+  const sb=()=>window.EDHAuth&&EDHAuth.sb;
+  const asked=new Set();
+  async function prefetch(keys){const c=sb();const need=keys.filter(k=>!MEM[k]&&!asked.has(k));need.forEach(k=>asked.add(k));if(!c||!need.length)return;
+    for(let i=0;i<need.length;i+=50){const r=await c.from('card_texts').select('name,text').eq('lang','tr').in('name',need.slice(i,i+50));(r.data||[]).forEach(x=>{MEM[x.name]=x.text})}
+    saveMem();emit()}
+  function share(key,text){const c=sb();if(!c||!window.EDHAuth.user)return;c.from('card_texts').upsert({name:key,lang:'tr',text,source:'mt'},{onConflict:'name,lang',ignoreDuplicates:true}).then(()=>{})}
+  const Q=[];const queued=new Set();
+  // items: [{key, text, names}]
+  T.request=async items=>{items=items.filter(x=>x&&x.key&&x.text&&!MEM[x.key]);if(!items.length)return;
+    await prefetch(items.map(x=>x.key));
+    items.filter(x=>!MEM[x.key]&&!queued.has(x.key)).forEach(x=>{queued.add(x.key);Q.push(x)});T.left=Q.length;emit();run()};
+  async function run(){if(T.busy||T.stopped)return;T.busy=true;
+    while(Q.length&&!T.stopped){const x=Q.shift();T.left=Q.length;
+      try{const t=await translate(x.text,x.names);if(t&&t.trim()){MEM[x.key]=t;saveMem();share(x.key,t);T.done++}}catch(e){if(T.stopped)break;await new Promise(r=>setTimeout(r,1500))}
+      emit()}
+    T.busy=false;emit()}
+  window.EDHTr=T;
+})();

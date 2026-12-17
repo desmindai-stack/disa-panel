@@ -29,6 +29,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
+<script src="/assets/tr.js"></script>
 <script>
 {
 const PRECON="Commander\n1 Disa the Restless\n\nDeck\n1 Accursed Marauder\n1 Anger\n1 Archon of Cruelty\n1 Barrowgoyf\n1 Bloodbraid Challenger\n1 Bloodbraid Elf\n1 Brawn\n1 Broodmate Tyrant\n1 Burnished Hart\n1 Coram, the Undertaker\n1 Eternal Witness\n1 Exterminator Magmarch\n1 Gluttonous Hellkite\n1 Graveshifter\n1 Ignoble Hierarch\n1 Infested Thrinax\n1 Izoni, Thousand-Eyed\n1 Junji, the Midnight Sky\n1 Lhurgoyf\n1 Mortivore\n1 Necrogoyf\n1 Polygoyf\n1 Pyrogoyf\n1 Sakura-Tribe Elder\n1 Sawhorn Nemesis\n1 Selvala, Heart of the Wilds\n1 Siege-Gang Lieutenant\n1 Stitcher's Supplier\n1 Syr Konrad, the Grim\n1 Yavimaya Elder\n1 Ziatora, the Incinerator\n1 Bituminous Blast\n1 Grapple with the Past\n1 Grisly Salvage\n1 Kolaghan's Command\n1 Riveteers Charm\n1 Tempt with Mayhem\n1 Terminate\n1 Chandra's Ignition\n1 Faithless Looting\n1 Final Act\n1 Find // Finality\n1 Maelstrom Pulse\n1 Rampant Growth\n1 Syphon Mind\n1 Altar of the Goyf\n1 Arcane Signet\n1 Lightning Greaves\n1 Maskwood Nexus\n1 Sol Ring\n1 Talisman of Impulse\n1 Talisman of Indulgence\n1 Talisman of Resilience\n1 The Reaver Cleaver\n1 Deadbridge Chant\n1 Deathreap Ritual\n1 Tarmogoyf Nest\n1 Garruk, Apex Predator\n1 Grist, the Hunger Tide\n1 Liliana, Death's Majesty\n1 Command Tower\n1 Canyon Slough\n1 Cinder Glade\n1 Dakmor Salvage\n1 Demolition Field\n1 Evolving Wilds\n1 Exotic Orchard\n1 Forgotten Cave\n1 Kessig Wolf Run\n1 Mossfire Valley\n1 Myriad Landscape\n1 Path of Ancestry\n1 Raging Ravine\n1 Riveteers Overlook\n1 Savage Lands\n1 Shadowblood Ridge\n1 Sheltered Thicket\n1 Smoldering Marsh\n1 Tainted Peak\n1 Tainted Wood\n1 Temple of Abandon\n1 Temple of Malady\n1 Temple of Malice\n1 Terramorphic Expanse\n1 Tranquil Thicket\n1 Twisted Landscape\n1 Viridescent Bog\n5 Forest\n3 Mountain\n4 Swamp";
@@ -189,6 +190,9 @@ function deckView(id){const d=Store.get(id);if(!d&&isUUID(id)&&OTHERS[id]!==fals
   const lens={all:L('Hepsi','All')};a.ty.forEach(t=>lens[t[0]]=t[1]);
   let rows=a.rows.filter(x=>x.k);
   if(DF.f!=='all')rows=rows.filter(x=>new RegExp('\\b'+DF.f+'\\b').test(x.k.t));
+  if(DF.r)rows=rows.filter(x=>roles(x.k).includes(DF.r));
+  const rc={};a.rows.filter(x=>x.k).forEach(x=>roles(x.k).forEach(r=>rc[r]=(rc[r]||0)+x.q));
+  setTimeout(()=>{trWant(a.rows);loadCombos(d)},0);
   if(DF.q){const q=DF.q.toLowerCase();rows=rows.filter(x=>(x.n+' '+x.k.t+' '+x.k.o).toLowerCase().includes(q))}
   const so={cmc:(x,y)=>x.k.cmc-y.k.cmc||x.n.localeCompare(y.n),price:(x,y)=>(y.k.usd||0)-(x.k.usd||0),name:(x,y)=>x.n.localeCompare(y.n)}[DF.s];rows.sort(so);
   const groups=DF.f==='all'?a.TY.map(([k,n])=>[n,rows.filter(x=>primary(x.k.t)===k)]).filter(g=>g[1].length):[[lens[DF.f],rows]];
@@ -208,17 +212,75 @@ function deckView(id){const d=Store.get(id);if(!d&&isUUID(id)&&OTHERS[id]!==fals
       </div>
       <div class="acts">${Store.mine(d)?'':`<span class="chip gold">${L('Paylaşılan deste','Shared deck')}</span><button class="btn sm pri" data-a="copydeck">${L('Destelerime kopyala','Copy to my decks')}</button>`}${Store.mine(d)?`<a class="btn sm pri" href="/masa/oyun/?deck=${d.id}">${L('Masada test et','Test on the table')}</a>`:''}${Store.mine(d)&&d.remote?`<button class="btn sm" data-a="share">${L('Paylaşım linki','Share link')}</button>`:''}<button class="btn sm" data-a="export">${L('Listeyi kopyala','Copy list')}</button>${Store.mine(d)?`<button class="btn sm" data-a="rename">${L('Adını değiştir','Rename')}</button>`:''}${a.cmds.some(x=>x.n==='Disa the Restless')?`<a class="btn sm" href="/">${L('Disa oyun paneli','Disa game panel')} →</a>`:''}${Store.mine(d)?`<button class="btn sm ghost danger" data-a="del">${L('Sil','Delete')}</button>`:''}</div>
     </div></div></div>
-  <div class="panels">
+  <div class="panels p3">
     <div class="card"><b>${L('Deste kontrolü','Deck check')}</b>${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}<ul class="checks">${[[a.total===100,L('Kart sayısı: ','Card count: ')+a.total+'/100'],[!a.iss.some(i=>/Tekli|Singleton/.test(i)),L('Tekli kural (her karttan 1)','Singleton rule (1 of each card)')],[!a.iss.some(i=>/renk|color/i.test(i)),L('Komutanın renk kimliği','Commander’s color identity')],[!a.iss.some(i=>/yasaklı|Banned/.test(i)),L('Yasaklı kart yok','No banned cards')],[true,'Game Changer: '+a.gc.length+' · '+a.bracket]].map(([ok,t])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${esc(t)}</li>`).join('')}</ul>
       ${a.gc.length?`<p class="help">Game Changer: ${esc(a.gc.join(', '))}</p>`:''}</div>
     <div class="card"><b>${L('Mana eğrisi','Mana curve')}</b><div class="curve">${a.curve.map((n,i)=>`<div><em>${n||''}</em><i style="height:${n/max*100}%"></i><small>${i===7?'7+':i}</small></div>`).join('')}</div>
       <div class="types">${a.ty.map(t=>`<span class="chip">${esc(t[1])} ${t[2]}</span>`).join('')}</div></div>
+    <div class="card"><b>${L('Kartların görevleri','Card roles')}</b><div class="help" style="font-size:13px">${L('Dokun: o görevdeki kartları göster','Tap: show those cards')}</div>
+      <ul class="rolel">${ROLES.map(([k,tr,en,min])=>{const n=rc[k]||0;const cl=!min?'':n>=min?'g':n>=min*0.7?'y':'r';return `<li data-role="${k}" class="${DF.r===k?'on':''}"><span class="rchip ${k}">${esc(L(tr,en))}</span><b class="${cl}">${n}</b><small>${min?L('öneri ','aim ')+min+'+':''}</small></li>`}).join('')}
+        <li data-role="" class="${!DF.r?'':''}" style="color:var(--mut);font-size:13px">${L('Arazi','Lands')}: <b class="${a.lands>=34&&a.lands<=39?'g':'y'}">${a.lands}</b><small>${L('öneri','aim')} 35-38</small></li></ul></div>
   </div>
-  <div class="bar"><input type="text" id="dq" placeholder="${L('Kart ara (isim, tür, metin)','Search cards (name, type, text)')}" value="${esc(DF.q)}">
+  <div id="cmbs">${combosH(d)}</div>
+  <div class="sh" style="margin:22px 0 10px"><h2 style="font-size:22px;margin:0">${L('Kartlar','Cards')}</h2><div class="vt"><button data-v="list" class="${S.view!=='grid'?'on':''}">☰ ${L('Liste','List')}</button><button data-v="grid" class="${S.view==='grid'?'on':''}">▦ ${L('Görseller','Images')}</button></div></div>
+  <div class="bar" style="margin-top:0"><input type="text" id="dq" placeholder="${L('Kart ara (isim, tür, metin)','Search cards (name, type, text)')}" value="${esc(DF.q)}">
     <select id="ds" style="max-width:180px"><option value="cmc" ${DF.s==='cmc'?'selected':''}>${L('Mana değerine göre','By mana value')}</option><option value="price" ${DF.s==='price'?'selected':''}>${L('Fiyata göre','By price')}</option><option value="name" ${DF.s==='name'?'selected':''}>${L('İsme göre','By name')}</option></select></div>
-  <div class="fl">${Object.entries(lens).map(([k,n])=>`<button data-f="${k}" class="${DF.f===k?'on':''}">${esc(n)}</button>`).join('')}</div>
-  ${groups.map(([n,rs])=>`<div class="grp"><h3>${esc(n)} <small>${rs.reduce((a,x)=>a+x.q,0)}</small></h3><div class="cards">${rs.map(x=>cardH(x,off.has(x.n))).join('')}</div></div>`).join('')}
+  <div class="fl">${Object.entries(lens).map(([k,n])=>`<button data-f="${k}" class="${DF.f===k?'on':''}">${esc(n)}</button>`).join('')}${DF.r?`<button data-role="" class="on">${esc(roleName(DF.r))} ✕</button>`:''}</div>
+  ${S.lang==='tr'&&S.view!=='grid'?`<p class="trnote" id="trn" style="margin-top:10px">${trNote()}</p>`:''}
+  ${groups.map(([n,rs])=>`<div class="grp"><h3>${esc(n)} <small>${rs.reduce((a,x)=>a+x.q,0)}</small></h3>${S.view==='grid'?`<div class="cards">${rs.map(x=>cardH(x,off.has(x.n))).join('')}</div>`:`<div class="crows">${rs.map(x=>rowH(x,off.has(x.n))).join('')}</div>`}</div>`).join('')||`<div class="empty">${L('Bu filtrede kart yok.','No cards for this filter.')}</div>`}
   </div>`}
+/* ---------- roller ---------- */
+const ROLES=[['ramp','Rampa','Ramp',10],['draw','Kart çekme','Card draw',10],['removal','Removal','Removal',8],['wipe','Board wipe','Board wipe',2],['tutor','Tutor','Tutor',0],['protect','Koruma','Protection',0],['recur','Mezarlıktan dönüş','Recursion',0]];
+const roleName=r=>{const x=ROLES.find(y=>y[0]===r);return x?L(x[1],x[2]):r};
+const ROLEC={};
+function roles(k){if(!k)return[];if(ROLEC[k.n]&&ROLEC[k.n].o===k.o)return ROLEC[k.n].r;const o=(k.o||'').toLowerCase(),t=k.t||'';const r=[];const land=/\bLand\b/.test(t)&&!/Creature/.test(t);
+  if(!land&&(/\{t\}[^.\n]*: add \{|add (one|two|three|x) mana|add \{[wubrgc]\}/.test(o)||/search your library for (a|an|up to (two|three)) (basic )?(land|forest|swamp|mountain|plains|island)/.test(o)||/put (a|up to \w+) land cards? from your hand onto the battlefield/.test(o)))r.push('ramp');
+  if(/\bdraws? (a|an|one|two|three|four|five|seven|x|that many) cards?|\bdraw cards equal/.test(o))r.push('draw');
+  const wipe=/(destroy|exile) all (other )?(creatures|nonland permanents|permanents|artifacts|enchantments|nontoken)|(all|each) (other )?creatures? gets? -|deals? (\d+|x) damage to each creature|each (player|opponent) sacrifices (all|\w+ creatures)/.test(o);if(wipe)r.push('wipe');
+  if(!wipe&&/(destroy|exile) (up to (one|two) )?target (creature|artifact|enchantment|planeswalker|permanent|nonland|attacking|tapped|battle|nontoken)|deals? (\d+|x) damage to (any target|target creature|target planeswalker)|target (creature|permanent) gets -\d|return target (nonland )?(creature|permanent) to its owner's hand|target (opponent|player) sacrifices|fights? (target|up to one target)/.test(o))r.push('removal');
+  if(/search your library for (a|an|up to \w+) /.test(o)&&!/search your library for (a|an|up to \w+) (basic )?(land|forest|swamp|mountain|plains|island)/.test(o))r.push('tutor');
+  if(/(gains?|has|have) (hexproof|indestructible|shroud|protection)|(hexproof|indestructible|shroud) until end of turn|counter target spell that targets|phases? out/.test(o))r.push('protect');
+  if(/return [^.]*cards? from your graveyard (to|onto)|from your graveyard (to|onto) the battlefield|put [^.]*from (a|your|all) graveyards? onto the battlefield/.test(o))r.push('recur');
+  ROLEC[k.n]={o:k.o,r};return r}
+/* ---------- Türkçe metin ---------- */
+const TRK=k=>k.n;
+const trNames=k=>[k.n,...k.n.split(' // '),k.n.split(',')[0]];
+function trWant(rows){if(S.lang!=='tr'||!window.EDHTr)return;EDHTr.request(rows.filter(x=>x.k&&x.k.o).map(x=>({key:TRK(x.k),text:x.k.o,names:trNames(x.k)})))}
+const txH=k=>{const v=S.lang==='tr'&&window.EDHTr?EDHTr.get(TRK(k)):null;return `<div class="tx ${S.lang==='tr'&&!v?'pend':''}" data-tx="${esc(TRK(k))}">${manaH(v||k.o)}</div>`};
+const rowH=(x,off)=>{const k=x.k;const rs=roles(k);return `<div class="crow ${off?'off':''}" data-z="${esc(x.n)}">${k.img?`<img loading="lazy" src="${k.sm||k.img}" alt="${esc(x.n)}">`:`<div class="noimg">${esc(x.n)}</div>`}
+  <div style="min-width:0"><div class="ch"><b>${esc(x.n)}</b>${k.c?`<span>${manaH(k.c)}</span>`:''}<span class="ty">${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</span></div>
+  ${rs.length?`<div>${rs.map(r=>`<span class="rchip ${r}">${esc(roleName(r))}</span>`).join('')}</div>`:''}${k.o?txH(k):''}</div>
+  <div class="cp">${x.q>1?`<span>×${x.q}</span>`:''}${k.usd!=null?`<span class="pr">${fU(k.usd)}</span>`:''}${k.gc?'<span class="gc2">GC</span>':''}${off?`<span style="color:var(--red)">${L('renk dışı','off-color')}</span>`:''}</div></div>`};
+/* ---------- kombolar (Commander Spellbook) ---------- */
+const CMB={};
+const FEATW=[['Near-infinite','Neredeyse sonsuz'],['Infinite','Sonsuz'],['Win the game','Oyunu kazanır'],['Draw the game','Oyunu berabere bitirir'],['colorless mana','renksiz mana'],['colored mana','renkli mana'],['mana','mana'],['card draw','kart çekme'],['damage','hasar'],['lifegain','can kazanma'],['lifeloss','can kaybı'],['life loss','can kaybı'],['death triggers','ölüm tetiği'],['ETB','girme tetiği'],['LTB','çıkma tetiği'],['sacrifice outlet','kurban yolu'],['creature tokens','yaratık jetonu'],['tokens','jeton'],['storm count','storm sayısı'],['Lock','Kilit'],['turns','ek tur'],['untap','untap'],['self-mill','kendini mill'],['graveyard','mezarlık']];
+const featTR=f=>S.lang!=='tr'?f:FEATW.reduce((a,[e,t])=>a.replace(new RegExp(e.replace(/[-]/g,'\\-'),'gi'),t),f);
+const sig=d=>d.cmd.join('|')+'#'+d.cards.map(x=>x.n+x.q).join('|');
+async function loadCombos(d){const g=sig(d);if(CMB[d.id]&&CMB[d.id].sig===g)return;CMB[d.id]={sig:g,loading:true};
+  try{const r=await fetch('/api/combos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({commanders:d.cmd,main:d.cards.map(x=>({n:x.n,q:x.q}))})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    CMB[d.id]={sig:g,data:j};const inD=haveSet(d);const miss=[...new Set(j.almost.flatMap(c=>c.uses).filter(n=>!inD(n)))].slice(0,60);if(miss.length)await resolve(miss).catch(()=>{})}
+  catch(e){CMB[d.id]={sig:g,err:String(e.message||e)}}
+  const el=$('cmbs');if(el&&location.hash.includes(d.id))el.innerHTML=combosH(d)}
+const haveSet=d=>{const s=new Set([...d.cmd,...d.cards.map(x=>x.n)].flatMap(n=>[n.toLowerCase(),n.split(' // ')[0].toLowerCase()]));return n=>s.has(n.toLowerCase())||s.has(n.split(' // ')[0].toLowerCase())};
+function comboH(c,miss){const tk='csb:'+c.id;const T=window.EDHTr;const dv=S.lang==='tr'&&T?T.get(tk):null;const pv=S.lang==='tr'&&T?T.get(tk+':p'):null;
+  return `<div class="combo"><div class="pcs">${c.uses.map(n=>{const k=card(n);const m=miss&&miss.includes(n);return `<span data-z="${esc(n)}" class="${m?'miss':''}" title="${esc(n)}">${k&&(k.sm||k.img)?`<img loading="lazy" src="${k.sm||k.img}" alt="${esc(n)}">`:`<i style="font-size:10px">${esc(n)}</i>`}${m?`<em>${L('EKSİK','MISSING')}</em>`:''}</span>`}).join('')}</div>
+   <div class="res">${c.out.slice(0,4).map(f=>esc(featTR(f))).join(' · ')}</div>
+   ${c.req.length?`<div class="need">${L('Ayrıca gerekir: ','Also needs: ')}${esc(c.req.join(', '))}</div>`:''}
+   ${miss&&miss.length?`<div class="add">➕ ${L('Eklenecek kart: ','Card to add: ')}<b>${esc(miss.join(', '))}</b>${miss.map(n=>card(n)&&card(n).usd!=null?` · <span style="color:var(--gold)">${fU(card(n).usd)} ≈ ${fT(card(n).usd)}</span>`:'').join('')}</div>`:''}
+   <details data-cid="${c.id}"><summary>${L('Nasıl çalışır?','How does it work?')}</summary>
+     ${c.pre?`<div class="steps"><b>${L('Hazırlık','Setup')}:</b> <span data-tx="${tk}:p">${esc(pv||c.pre)}</span></div>`:''}
+     <div class="steps" data-tx="${tk}">${esc(dv||c.desc)}</div>${c.mana?`<div class="need">${L('Gereken mana: ','Mana needed: ')}${manaH(c.mana)}</div>`:''}</details></div>`}
+function combosH(d){const st=CMB[d.id];const head=n=>`<div class="sh" style="margin:22px 0 10px"><h2 style="font-size:22px;margin:0">${n}</h2></div>`;
+  if(!st||st.loading)return head(L('Kombolar','Combos'))+`<div class="empty"><span class="load"></span> ${L('Commander Spellbook taranıyor…','Checking Commander Spellbook…')}</div>`;
+  if(st.err)return head(L('Kombolar','Combos'))+`<div class="empty">${L('Kombolar şu an alınamadı.','Could not load combos right now.')} <button class="btn sm" data-a="recombo">${L('Tekrar dene','Retry')}</button></div>`;
+  const inD=haveSet(d);const inc=st.data.included.slice().sort((a,b)=>b.pop-a.pop);
+  const alm=st.data.almost.map(c=>({c,m:c.uses.filter(n=>!inD(n))})).filter(x=>x.m.length===1).sort((a,b)=>b.c.pop-a.c.pop).slice(0,12);
+  return head(L('Destendeki kombolar','Combos in your deck')+` <span class="mut" style="font-family:Inter;font-size:16px">${inc.length}</span>`)
+   +(inc.length?`<div class="combos">${inc.slice(0,30).map(c=>comboH(c)).join('')}</div>`:`<div class="empty">${L('Bu destede kayıtlı bir kombo yok.','No known combos in this deck.')}</div>`)
+   +head(L('1 kart uzaktaki kombolar','Combos one card away')+` <span class="mut" style="font-family:Inter;font-size:16px">${alm.length}</span>`)
+   +`<p class="trnote">${L('Destene tek bir kart ekleyince çalışacak kombolar. En popülerler üstte; yükseltme için fikir verir.','Combos that work if you add a single card. Most popular first: ideas for upgrades.')}</p>`
+   +(alm.length?`<div class="combos">${alm.map(x=>comboH(x.c,x.m)).join('')}</div>`:`<div class="empty">${L('Tek kart uzakta kombo bulunamadı.','No combos one card away.')}</div>`)
+   +`<p class="trnote" style="margin-top:10px">${L('Kombo verisi: Commander Spellbook.','Combo data: Commander Spellbook.')}</p>`}
 const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
 const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm">${esc(x.n)}</div></div>`;
 
@@ -254,7 +316,7 @@ function tables(){return `<div class="w"><section>
    </div></div></section></div>`}
 
 /* ---------- modal ---------- */
-function zoom(n){const k=card(n);if(!k)return;$('mod').innerHTML=`<div>${k.img?`<img src="${k.img}" alt="${esc(k.n)}">`:''}</div><div><button class="btn sm x" data-a="close">✕</button><h3>${esc(k.n)}</h3><div class="help">${manaH(k.c)} · ${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</div><div class="ot">${esc(k.o)}</div>
+function zoom(n){const k=card(n);if(!k)return;$('mod').innerHTML=`<div>${k.img?`<img src="${k.img}" alt="${esc(k.n)}">`:''}</div><div><button class="btn sm x" data-a="close">✕</button><h3>${esc(k.n)}</h3><div class="help">${manaH(k.c)} · ${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</div>${(()=>{const v=S.lang==='tr'&&window.EDHTr?EDHTr.get(TRK(k)):null;if(S.lang==='tr'&&!v&&k.o)setTimeout(()=>trWant([{k}]),0);return `<div class="ot" data-tx="${esc(TRK(k))}">${manaH(v||k.o)}</div>${v?`<details style="font-size:13px;color:var(--mut);margin-bottom:8px"><summary>English</summary><div style="white-space:pre-line;margin-top:4px">${manaH(k.o)}</div></details>`:''}`})()}${roles(k).length?`<div style="margin-bottom:8px">${roles(k).map(r=>`<span class="rchip ${r}">${esc(roleName(r))}</span>`).join('')}</div>`:''}
   <div class="row"><span class="chip gold">${fU(k.usd)}${k.usd!=null?' · '+fT(k.usd):''}</span>${k.gc?'<span class="chip">Game Changer</span>':''}<span class="chip ${k.leg==='banned'?'bad':'ok'}">Commander: ${k.leg==='legal'?L('yasal','legal'):k.leg==='banned'?L('yasaklı','banned'):esc(k.leg)}</span></div></div>`;$('ov').classList.add('on')}
 
 /* ---------- router ---------- */
@@ -266,11 +328,14 @@ function route(){const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split
   $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
   $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
-addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc'};route();scrollTo(0,0)});
-document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
+addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
+document.addEventListener('click',e=>{const rl=e.target.closest('[data-role]');if(rl){DF.r=rl.dataset.role===DF.r?'':rl.dataset.role;route();return}
+  const vb=e.target.closest('.vt [data-v]');if(vb){S.view=vb.dataset.v;saveUI();route();return}
+  if(e.target.closest('summary'))return;
+  const z=e.target.closest('[data-z]');const b=e.target.closest('[data-a],[data-lg],[data-f]');
   if(e.target.id==='ov'){$('ov').classList.remove('on');return}
   if(b){const d=b.dataset;
-    if(d.lg){S.lang=d.lg;saveUI();route();return}
+    if(d.lg){S.lang=d.lg;saveUI();if(d.lg==='tr'&&window.EDHTr)EDHTr.warm();route();return}
     if(d.f){DF.f=d.f;route();return}
     const id=(location.hash.split('/')[2]||'');
     if(d.a==='m-in'){location.hash='#/giris';return}
@@ -282,6 +347,7 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const
     if(d.a==='logout'){const uid=AU.user&&AU.user.id;AU.signOut().then(()=>{LS.set('km-decks-v1',Store.decks().filter(x=>x.owner!==uid));SYNCED=null;location.hash='#/'});return}
     if(d.a==='share'){const u=location.origin+'/app/#/deste/'+id;navigator.clipboard.writeText(u).then(()=>toast(L('Link kopyalandı: herkes görüntüleyebilir','Link copied: anyone can view it')),()=>prompt('Link',u));return}
     if(d.a==='copydeck'){const src=Store.get(id);const nd={id:newId(),created:Date.now(),name:src.name,cmd:[...src.cmd],cards:src.cards.map(x=>({...x}))};Store.save(nd);location.hash='#/deste/'+nd.id;toast(L('Destelerine kopyalandı','Copied to your decks'));return}
+    if(d.a==='recombo'){const dk=Store.get(id)||OTHERS[id];if(dk){delete CMB[dk.id];loadCombos(dk);$('cmbs').innerHTML=combosH(dk)}return}
     if(d.a==='parse')doParse();
     else if(d.a==='savedeck')saveDeck();
     else if(d.a==='demo')demo();
@@ -294,6 +360,10 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-z]');const
 document.addEventListener('input',e=>{if(e.target.id==='dq'){DF.q=e.target.value;const p=e.target.selectionStart;route();const i=$('dq');i.focus();i.setSelectionRange(p,p)}});
 document.addEventListener('change',e=>{if(e.target.id==='ds'){DF.s=e.target.value;route()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
+function trNote(){const T=window.EDHTr;if(!T)return '';return T.stopped==='quota'?L('Bugünkü ücretsiz çeviri sınırı doldu; kalan kartlar yarın çevrilecek. Çevrilen kartlar herkes için saklanıyor.','Today\'s free translation limit is used up; the rest will be translated tomorrow.'):T.left?`<span class="load" style="width:12px;height:12px;border-width:2px"></span> ${L('Kart metinleri Türkçeye çevriliyor','Translating card texts')} · ${L('kalan','left')} ${T.left}`:L('Kart metinleri otomatik çevrilir; her kart bir kez çevrilip herkes için saklanır. Anahtar kelimeler (trample, haste…) İngilizce kalır.','Card texts are machine-translated once and shared.')}
+if(window.EDHTr)EDHTr.on(()=>{document.querySelectorAll('[data-tx]').forEach(el=>{const v=S.lang==='tr'?EDHTr.get(el.dataset.tx):null;if(v){el.innerHTML=el.tagName==='SPAN'||el.classList.contains('steps')?esc(v):manaH(v);el.classList.remove('pend')}});const n=$('trn');if(n)n.innerHTML=trNote()});
+document.addEventListener('toggle',e=>{const dt=e.target;if(!dt.matches||!dt.matches('details[data-cid]')||!dt.open||S.lang!=='tr'||!window.EDHTr)return;const id=+dt.dataset.cid;const dk=Store.get(location.hash.split('/')[2])||OTHERS[location.hash.split('/')[2]];const st=dk&&CMB[dk.id];const c=st&&st.data&&[...st.data.included,...st.data.almost].find(x=>x.id==id);if(!c)return;
+  EDHTr.request([{key:'csb:'+c.id,text:c.desc,names:c.uses},...(c.pre?[{key:'csb:'+c.id+':p',text:c.pre,names:c.uses}]:[])])},true);
 if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RECOVERY')location.hash='#/sifre';route()});
 route();
 }
