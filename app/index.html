@@ -159,24 +159,24 @@ function tileH(d){const a=analyze(d);const c=a.cmds[0];
     <h3>${esc(d.name)}</h3><div class="meta">${pipsH(a.ci)}<span>${esc(a.cmds.map(c=>c.n).join(' + ')||L('Komutan yok','No commander'))}</span></div>
     <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
 
-function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));const t=S.addTab||'link';
-  const tabs=[['link','🔗',L('Linkten al','From a link'),L('Moxfield, Archidekt','Moxfield, Archidekt')],['pre','📦',L('Hazır deste','Precon'),L('Kutudan çıkan deste','Out of the box')],['paste','📋',L('Listeyi yapıştır','Paste a list'),L('Metin listesi','Text list')],['new','✨',L('Sıfırdan kur','Start from scratch'),L('Komutanı seç','Pick a commander')]];
-  const body=t==='link'?`<label for="lk">${L('Deste linki','Deck link')}</label>
-      <div class="row" style="flex-wrap:nowrap"><input type="text" id="lk" placeholder="https://moxfield.com/decks/…  ${L('ya da','or')}  https://archidekt.com/decks/…"><button class="btn pri" data-a="getlink">${L('Getir','Import')}</button></div>
-      <p class="help">${L('Moxfield ya da Archidekt’te desteni aç, tarayıcının adres çubuğundaki linki kopyala ve buraya yapıştır. Destenin “Public” ya da “Unlisted” olması gerekir; “Private” desteler okunamaz.','Open your deck on Moxfield or Archidekt, copy the link from the address bar and paste it here. The deck must be Public or Unlisted.')}</p>`
-   :t==='pre'?`<label for="pq">${L('Hazır deste ara (deste adı, set ya da yıl)','Search precons (deck name, set or year)')}</label><input type="text" id="pq" placeholder="${L('ör. Graveyard Overdrive, Duskmourn, 2025…','e.g. Graveyard Overdrive, Duskmourn, 2025…')}" value="${esc(S.pq||'')}">
-      <div id="plist" class="plist2">${preListH()}</div>`
-   :t==='paste'?`<label for="dn">${L('Deste adı','Deck name')}</label><input type="text" id="dn" placeholder="${L('ör. Disa Goyf','e.g. Disa Goyf')}">
-      <label for="dl" style="margin-top:14px">${L('Kart listesi','Card list')}</label>
-      <textarea id="dl" placeholder="Commander&#10;1 Disa the Restless&#10;&#10;Deck&#10;1 Sol Ring&#10;1 Buried Alive&#10;5 Forest"></textarea>
-      <div class="row" style="margin-top:12px"><button class="btn pri" data-a="parse">${L('Listeyi oku','Read the list')}</button><label class="btn" style="margin:0;cursor:pointer">📄 ${L('Dosyadan yükle (.txt, .csv)','Load from file (.txt, .csv)')}<input type="file" id="dfile" accept=".txt,.csv,.dck,.dec,text/plain,text/csv" hidden></label></div>
-      <p class="help">${L('Her satıra bir kart: <code>1 Sol Ring</code>. Komutanı <code>Commander</code> başlığının altına yaz. Moxfield’da <b>More → Export → Copy for MTGA</b>, Archidekt’te <b>Export → Text</b> ile kopyalanan liste doğrudan çalışır. Set kodları ve foil işaretleri otomatik temizlenir.<br><b>ManaBox:</b> desteyi aç → sağ üstteki üç nokta → <b>Export</b> → dosyayı kaydet ve buradan “Dosyadan yükle” ile seç (ya da metni kopyalayıp yapıştır). TopDecked, Delver Lens gibi uygulamaların .txt ve .csv dışa aktarımları da çalışır.','One card per line: <code>1 Sol Ring</code>. Put the commander under a <code>Commander</code> heading. Exports from Moxfield (Export → Copy for MTGA) and Archidekt (Export → Text) work as they are.')}</p>`
-   :`<label for="cq">${L('Komutanını ara','Search your commander')}</label><input type="text" id="cq" autocomplete="off" placeholder="${L('ör. Disa, Atraxa, Krenko…','e.g. Disa, Atraxa, Krenko…')}">
-      <div id="clist" class="clist"></div>
-      <p class="help">${L('Komutanı seç; boş bir deste açılır. Sonra deste sayfasında kart arayıp ekleyebilir ya da “Yükseltme önerileri” ile Claude’dan kart önerisi alabilirsin.','Pick a commander to open an empty deck, then add cards or ask Claude for suggestions on the deck page.')}</p>`;
+function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));
+  let t=S.addTab||'mox';if(!['mox','arch','mana','arena','pre','list','new'].includes(t))t='mox';
+  const apps=[['mox','Moxfield','🟣'],['arch','Archidekt','🟠'],['mana','ManaBox','📱'],['arena','MTG Arena','🎮'],['pre',L('Kutu destesi','Precon'),'📦'],['list',L('Elimde liste var','I have a list'),'📋'],['new',L('Sıfırdan kur','From scratch'),'✨']];
+  const steps=a=>`<ol class="steps3">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const linkBox=ph=>`<div class="row" style="flex-wrap:nowrap"><input type="text" id="lk" placeholder="${ph}"><button class="btn pri" data-a="getlink">${L('Getir','Import')}</button></div>`;
+  const pasteBox=`<textarea id="dl" placeholder="${L('Listeyi buraya yapıştır','Paste the list here')}"></textarea><input type="hidden" id="dn" value="">
+      <div class="row" style="margin-top:10px"><button class="btn pri" data-a="parse">${L('Oku','Read')}</button><label class="btn" style="margin:0;cursor:pointer">📄 ${L('Dosya seç','Choose file')}<input type="file" id="dfile" accept=".txt,.csv,.dck,.dec,text/plain,text/csv" hidden></label></div>`;
+  const body={
+    mox:steps([L('Desteyi aç','Open the deck'),L('Linki kopyala','Copy the link'),L('Yapıştır → Getir','Paste → Import')])+linkBox('moxfield.com/decks/…'),
+    arch:steps([L('Desteyi aç','Open the deck'),L('Linki kopyala','Copy the link'),L('Yapıştır → Getir','Paste → Import')])+linkBox('archidekt.com/decks/…'),
+    mana:steps([L('⋯ → Export','⋯ → Export'),L('Kopyala','Copy'),L('Yapıştır → Oku','Paste → Read')])+pasteBox,
+    arena:steps([L('Desteyi aç','Open the deck'),L('Dışa aktar','Export'),L('Yapıştır → Oku','Paste → Read')])+pasteBox,
+    pre:`<input type="text" id="pq" placeholder="${L('Deste adı ya da set ara…','Search deck name or set…')}" value="${esc(S.pq||'')}"><div id="plist" class="plist2">${preListH()}</div>`,
+    list:steps([L('Listeyi kopyala','Copy the list'),L('Yapıştır → Oku','Paste → Read')])+pasteBox,
+    new:`<input type="text" id="cq" autocomplete="off" placeholder="${L('Komutanını yaz… (ör. Atraxa)','Type your commander… (e.g. Atraxa)')}"><div id="clist" class="clist"></div>`}[t];
   return `<div class="w"><section>
-  <div class="sh"><h2>${L('Deste ekle','Add a deck')}</h2></div>
-  <div class="addtabs">${tabs.map(([k,i,n,sub])=>`<button data-tab="${k}" class="${t===k?'on':''}"><span class="ic">${i}</span><b>${n}</b><small>${sub}</small></button>`).join('')}</div>
+  <div class="sh"><h2>${L('Desten nerede?','Where is your deck?')}</h2></div>
+  <div class="apps">${apps.map(([k,n,i])=>`<button data-tab="${k}" class="${t===k?'on':''}"><span>${i}</span>${esc(n)}</button>`).join('')}</div>
   <div class="card addbody">${body}</div>
   <div class="res" id="res"></div></section></div>`}
 let PRE=null;
@@ -207,11 +207,11 @@ async function preview(p,name){const names=[...p.cmd,...p.deck.map(x=>x.n)];if(!
    ${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Deste kurallara uygun ✓','Deck is legal ✓')}</p>`}
    <div class="row" style="margin-top:12px"><button class="btn pri big" data-a="savedeck">✓ ${L('Desteyi kaydet','Save deck')}</button></div></div></div>`}
 async function getLink(){const u=($('lk').value||'').trim();if(!u){toast(L('Önce linki yapıştır','Paste a link first'));return}
-  if(!/moxfield\.com\/decks\/|archidekt\.com\/decks\//i.test(u)){$('res').innerHTML=`<div class="card"><b>${L('Bu site desteklenmiyor.','This site is not supported.')}</b><p class="help">${L('Şimdilik Moxfield ve Archidekt linkleri çalışıyor. Diğer sitelerde desteyi metin olarak dışa aktarıp “Listeyi yapıştır” sekmesini kullan.','Moxfield and Archidekt links work for now. From other sites, export the deck as text and use “Paste a list”.')}</p></div>`;return}
+  if(!/moxfield\.com\/decks\/|archidekt\.com\/decks\//i.test(u)){$('res').innerHTML=`<div class="card"><b>${L('Bu link tanınmadı.','Link not recognised.')}</b> ${L('“Elimde liste var” ile yapıştır.','Use “I have a list”.')}</div>`;return}
   $('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Deste getiriliyor…','Fetching the deck…')}</div>`;
   try{const r=await fetch('/api/import?url='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw j;
     if(!(j.cards||[]).length)throw {error:'empty'};preview({cmd:j.commanders||[],deck:j.cards},j.name)}
-  catch(e){const mox=/moxfield/i.test(u);$('res').innerHTML=`<div class="card"><b>${L('Deste okunamadı.','Could not read the deck.')}</b><p class="help">${L('Destenin “Public” ya da “Unlisted” olduğundan emin ol. Olmazsa: ','Make sure the deck is Public or Unlisted. Otherwise: ')}${mox?L('Moxfield’da <b>More → Export → Copy for MTGA</b> de, sonra “Listeyi yapıştır” sekmesine yapıştır.','on Moxfield use More → Export → Copy for MTGA and paste it under “Paste a list”.'):L('Archidekt’te <b>Export → Text</b> de, sonra “Listeyi yapıştır” sekmesine yapıştır.','on Archidekt use Export → Text and paste it under “Paste a list”.')}</p></div>`}}
+  catch(e){$('res').innerHTML=`<div class="card"><b>${L('Okunamadı.','Could not read it.')}</b> ${L('Deste “Private” olabilir; “Public” yap ya da listeyi kopyalayıp “Elimde liste var”a yapıştır.','The deck may be private; make it public or paste the list under “I have a list”.')}</div>`}}
 async function getPre(f){$('res').innerHTML=`<div class="card"><span class="load"></span> ${L('Hazır deste getiriliyor…','Loading the precon…')}</div>`;$('res').scrollIntoView({behavior:'smooth',block:'nearest'});
   try{const r=await fetch('/api/import?precon='+encodeURIComponent(f));const j=await r.json();if(!r.ok)throw j;preview({cmd:j.commanders||[],deck:j.cards},j.name)}
   catch(e){$('res').innerHTML=`<span class="chip bad">${L('Deste getirilemedi, tekrar dene','Could not load the deck, try again')}</span>`}}

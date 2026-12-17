@@ -273,3 +273,11 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .cpick{border:1px solid var(--line);background:var(--pan2);border-radius:12px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-weight:700;font-size:13px}.cpick:hover{border-color:var(--acc)}.cpick img{width:100%;border-radius:5%/3.6%}
 .prevw{display:flex;gap:18px;align-items:flex-start;max-width:860px}.prevw>img{width:160px;border-radius:5%/3.6%;flex:none}
 @media(max-width:640px){.prevw{flex-direction:column}.prevw>img{width:130px}}
+
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.apps button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--pan);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
+.apps button span{font-size:18px}.apps button.on{border-color:var(--acc);background:linear-gradient(160deg,#3a1c0e,#1a231b);box-shadow:0 8px 24px -14px #ec6e33}
+.steps3{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 14px;counter-reset:st}
+.steps3 li{counter-increment:st;display:flex;align-items:center;gap:8px;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}
+.steps3 li::before{content:counter(st);width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.steps3 li+li{position:relative}
