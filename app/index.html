@@ -67,7 +67,7 @@ async function syncDecks(){if(!sb||!AU.user){SYNCED=null;return}
   if(SYNCED===AU.user.id)return;SYNCED=AU.user.id;
   const {data,error}=await sb.from('decks').select('*').eq('owner',AU.user.id).order('updated_at',{ascending:false});if(error){toast(error.message);return}
   const remote=(data||[]).map(fromRow);const local=Store.decks().filter(d=>!d.remote||d.owner!==AU.user.id);
-  const up=[];for(const d of local){if(d.owner&&d.owner!==AU.user.id)continue;const old=d.id;if(!isUUID(d.id))d.id=newId();up.push({...toRow(d)});d.remote=true;d.owner=AU.user.id;if(location.hash==='#/deste/'+old)history.replaceState(null,'','#/deste/'+d.id)}
+  const up=[];for(const d of local){if(d.owner&&d.owner!==AU.user.id)continue;if(!d.owner)d.pub=false;const old=d.id;if(!isUUID(d.id))d.id=newId();up.push({...toRow(d)});d.remote=true;d.owner=AU.user.id;if(location.hash==='#/deste/'+old)history.replaceState(null,'','#/deste/'+d.id)}
   if(up.length){const r=await sb.from('decks').upsert(up);if(r.error)toast(L('Yerel desteler yüklenemedi: ','Local decks could not be uploaded: ')+r.error.message);else toast(up.length+' '+L('deste hesabına taşındı','deck(s) moved to your account'))}
   const all=[...local.filter(d=>d.owner===AU.user.id),...remote.filter(r=>!local.some(l=>l.id===r.id))];
   LS.set('km-decks-v1',all);route()}
