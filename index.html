@@ -47,7 +47,7 @@ section{padding:28px 0}
   <div class="life" aria-label="Can"><button data-l="-5">−5</button><button data-l="-1">−1</button><b id="life">40</b><button data-l="1">+1</button><button data-l="5">+5</button></div>
   <button id="undo">Geri al</button>
  </div>
- <nav class="w nav"><a href="#masa">Masa</a><a href="#oneri">Öneriler</a><a href="#goyf">Goyf</a><a href="#rehber">Rehber</a><a href="#yukselt">Yükseltme</a><span class="tools"><span class="tag" id="taxT">Disa: 5 mana</span><span class="tag" id="dk">Deste: 100</span><a class="tag dvt" id="dv" href="#rehber" hidden></a><span class="seg" id="lang" aria-label="Kart dili"><button data-lg="tr">TR</button><button data-lg="en">EN</button></span></span></nav>
+ <nav class="w nav"><a href="#masa">Masa</a><a href="#oneri">Öneriler</a><a href="#goyf">Goyf</a><a href="#rehber">Rehber</a><a href="#yukselt">Yükseltme</a><span class="tools"><span class="tag" id="taxT">Disa: 5 mana</span><span class="tag" id="dk">Deste: 100</span><button class="tag" id="toEdh" style="cursor:pointer;background:#ec6e33;color:#fff;border-color:#ec6e33;font-weight:700">⇪ EDHPod'a aktar</button><a class="tag dvt" id="dv" href="#rehber" hidden></a><span class="seg" id="lang" aria-label="Kart dili"><button data-lg="tr">TR</button><button data-lg="en">EN</button></span></span></nav>
 </header>
 <div id="moveBar" hidden style="background:#3a2a12;border-bottom:1px solid #6b4e1e;color:#ffe3b0;padding:10px 16px;text-align:center;font-weight:600">Panel yeni adrese taşındı: <b>edhpod.vercel.app</b>. <button id="moveBtn" style="margin-left:8px;background:#ec6e33;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer">İşaretlerimle birlikte yeni adrese geç</button></div>
 <div id="movedBar" hidden style="background:#16301a;border-bottom:1px solid #2f5a33;color:#c9f0c0;padding:10px 16px;text-align:center;font-weight:600">Taşındı ✓ İşaretlerin, desten ve ayarların bu adreste. Bundan sonra bu adresi kullan.</div>
@@ -1033,6 +1033,16 @@ function i18n(){i18nBusy=true;const en=isEN();
   const ti=en?'Disa Goyf game panel':'Disa Goyf oyun paneli';if(document.title!==ti)document.title=ti;
   Promise.resolve().then(()=>{i18nBusy=false})}
 new MutationObserver(()=>{if(!i18nBusy)i18n()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+// EDHPod'a aktar: işaretli desteyi aynı alan adındaki /app/ deste listesine yaz (giriş yapılınca hesaba yüklenir)
+document.getElementById('toEdh').onclick=()=>{
+  const cards=[];C.forEach(c=>{if(!c||c.id===0||!inDeck(c))return;const q=isBasic(c)?qty(c):c.q;if(q>0)cards.push({n:c.n,q})});
+  let ds=[];try{ds=JSON.parse(localStorage.getItem('km-decks-v1')||'[]')}catch(e){}
+  const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
+  let d=S.edh&&ds.find(x=>x.id===S.edh);
+  if(d){Object.assign(d,{cmd:['Disa the Restless'],cards,updated:Date.now(),remote:false})}
+  else{d={id:S.edh||uuid(),name:'Disa – Graveyard Overdrive',cmd:['Disa the Restless'],cards,pub:true,created:Date.now(),updated:Date.now()};ds.unshift(d);S.edh=d.id;save()}
+  localStorage.setItem('km-decks-v1',JSON.stringify(ds));
+  location.href='/app/#/deste/'+d.id};
 render();
 }
 </script>
