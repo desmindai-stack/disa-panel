@@ -2,9 +2,10 @@
 // Motor sırası: Chrome'un yerleşik çevirmeni (masaüstü, sınırsız) → MyMemory (ücretsiz, cihaz başına günlük sınır).
 // Anahtar kelimeler (trample, haste, mill…) ve kartın kendi adı çeviriden korunur, İngilizce kalır.
 (function(){
-  const KW=['double strike','first strike','deathtouch','lifelink','hexproof','indestructible','trample','flying','haste','menace','vigilance','reach','flash','defender','ward','shroud','prowess','cascade','convoke','cycling','equip','kicker','flashback','escape','dredge','myriad','exalted','encore','madness','miracle','changeling','storm','scry','surveil','mill','mills','milled','affinity','annihilator','infect','toxic','undying','persist','delve','emerge','evoke','foretell','connive','discover','blitz','casualty','partner','landfall','morph','megamorph','ninjutsu','unearth','embalm','eternalize','buyback','retrace','jump-start','afterlife','riot','enlist','backup','bargain','craft','offspring','treasure','clue','food','surge','spectacle','plot','saddle','disguise','manifest','crew','fabricate','proliferate','populate','investigate','amass','explore','adapt','monstrosity','bloodrush','channel','suspend','rebound','splice','entwine','replicate','overload','bestow','dash','exploit','outlast','prowl','ripple','ascend'];
+  const KW=['nontoken','tokens','token','double strike','first strike','deathtouch','lifelink','hexproof','indestructible','trample','flying','haste','menace','vigilance','reach','flash','defender','ward','shroud','prowess','cascade','convoke','cycling','equip','kicker','flashback','escape','dredge','myriad','exalted','encore','madness','miracle','changeling','storm','scry','surveil','mill','mills','milled','affinity','annihilator','infect','toxic','undying','persist','delve','emerge','evoke','foretell','connive','discover','blitz','casualty','partner','landfall','morph','megamorph','ninjutsu','unearth','embalm','eternalize','buyback','retrace','jump-start','afterlife','riot','enlist','backup','bargain','craft','offspring','treasure','clue','food','surge','spectacle','plot','saddle','disguise','manifest','crew','fabricate','proliferate','populate','investigate','amass','explore','adapt','monstrosity','bloodrush','channel','suspend','rebound','splice','entwine','replicate','overload','bestow','dash','exploit','outlast','prowl','ripple','ascend'];
   const KRE=new RegExp('\\b('+KW.map(k=>k.replace(/-/g,'\\-')).join('|')+')\\b','gi');
-  const LSK='km-tr-v1';
+  const LSK='km-tr-v2';
+  const TRW={token:'jeton',tokens:'jeton',nontoken:'jeton olmayan',Token:'Jeton',Tokens:'Jeton',Nontoken:'Jeton olmayan'};
   let MEM={};try{MEM=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){}
   let saveT=null;const saveMem=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(MEM))}catch(e){}},400)};
   const T={stopped:'',busy:false,done:0,left:0};const subs=[];let emitT=null;
@@ -16,7 +17,8 @@
     (names||[]).filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{s=s.replace(new RegExp('\\b'+esc(n)+'\\b','g'),m=>{map.push(m);return '{K'+(map.length-1)+'}'})});
     s=s.replace(KRE,m=>{map.push(m.toLowerCase()===m?m:m);return '{K'+(map.length-1)+'}'});
     return [s,map]}
-  const restore=(s,map)=>s.replace(/\{\s*K\s*(\d+)\s*\}/gi,(m,i)=>map[+i]!=null?map[+i]:m);
+  const restore=(s,map)=>s.replace(/\{\s*K\s*(\d+)\s*\}|\bK(\d+)\b/g,(m,i,j)=>{const v=map[+(i||j)];return v==null?m:(TRW[v]||v)}).replace(/fiş(?=\b|ler)/g,'jeton');
+  const plain=l=>!/[A-Za-z]{3,}/.test(l.replace(/\{[^}]*\}/g,''));
   // motorlar
   let chromeTr=null,chromeState='';
   async function chromeReady(gesture){if(chromeTr)return chromeTr;if(!('Translator' in self))return null;
@@ -30,8 +32,8 @@
     if(j.responseStatus==429||/MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(t)){T.stopped='quota';throw new Error('quota')}
     if(j.responseStatus!=200||!t)throw new Error('mm '+j.responseStatus);return t}
   async function translate(text,names){const [p,map]=protect(text,names);const tr=await chromeReady(false);let out;
-    if(tr){out=(await Promise.all(p.split('\n').map(l=>l.trim()?tr.translate(l):l))).join('\n')}
-    else{const parts=[];for(const line of p.split('\n')){if(!line.trim()){parts.push(line);continue}
+    if(tr){out=(await Promise.all(p.split('\n').map(l=>l.trim()&&!plain(l)?tr.translate(l):l))).join('\n')}
+    else{const parts=[];for(const line of p.split('\n')){if(!line.trim()||plain(line)){parts.push(line);continue}
         if(bytes(line)<=480){parts.push(await mm(line))}else{const ss=line.split(/(?<=\.)\s+/);let buf='';const acc=[];for(const s of ss){if(bytes(buf+' '+s)>480&&buf){acc.push(await mm(buf));buf=s}else buf=buf?buf+' '+s:s}if(buf)acc.push(await mm(buf));parts.push(acc.join(' '))}
         await new Promise(r=>setTimeout(r,250))}
       out=parts.join('\n')}
