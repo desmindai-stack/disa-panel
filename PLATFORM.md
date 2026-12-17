@@ -70,4 +70,4 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
-- Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). aicya4o silindi. Silinecek: edhpod.test+up3kl44@gmail.com
+- Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). aicya4o ve up3kl44 de silindi (17.12). Açık test hesabı yok.
