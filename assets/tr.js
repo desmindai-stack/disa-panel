@@ -47,14 +47,14 @@
   function share(key,text){const c=sb();if(!c||!window.EDHAuth.user)return;c.from('card_texts').upsert({name:key,lang:'tr',text,source:'mt'},{onConflict:'name,lang',ignoreDuplicates:true}).then(()=>{})}
   const Q=[];const queued=new Set();
   // items: [{key, text, names}]
-  T.request=async items=>{items=items.filter(x=>x&&x.key&&x.text&&!MEM[x.key]);if(!items.length)return;
+  T.request=async (items,front)=>{items=items.filter(x=>x&&x.key&&x.text&&!MEM[x.key]);if(!items.length)return;
     await prefetch(items.map(x=>x.key));
-    items.filter(x=>!MEM[x.key]&&!queued.has(x.key)).forEach(x=>{queued.add(x.key);Q.push(x)});T.left=Q.length;emit();run()};
+    const add=items.filter(x=>!MEM[x.key]);if(front){add.forEach(x=>{const i=Q.findIndex(y=>y.key===x.key);if(i>=0)Q.splice(i,1)});Q.unshift(...add.filter(x=>!T.inflight||!T.inflight.has(x.key)));add.forEach(x=>queued.add(x.key))}else add.filter(x=>!queued.has(x.key)).forEach(x=>{queued.add(x.key);Q.push(x)});T.left=Q.length;emit();run()};
   let workers=0;
   function run(){while(workers<3&&Q.length&&!T.stopped){workers++;T.busy=true;worker().finally(()=>{workers--;if(!workers){T.busy=false;emit()}})}}
   async function worker(){
-    while(Q.length&&!T.stopped){const x=Q.shift();T.left=Q.length;
-      try{const t=await translate(x.text,x.names);if(t&&t.trim()){MEM[x.key]=t;saveMem();share(x.key,t);T.done++}}catch(e){if(T.stopped)break;await new Promise(r=>setTimeout(r,1500))}
+    while(Q.length&&!T.stopped){const x=Q.shift();T.left=Q.length;if(MEM[x.key])continue;(T.inflight=T.inflight||new Set()).add(x.key);
+      try{const t=await translate(x.text,x.names);if(t&&t.trim()){MEM[x.key]=t;saveMem();share(x.key,t);T.done++}T.inflight.delete(x.key)}catch(e){T.inflight.delete(x.key);if(T.stopped)break;await new Promise(r=>setTimeout(r,1500))}
       emit()}}
   window.EDHTr=T;
 })();
