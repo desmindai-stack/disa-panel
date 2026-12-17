@@ -18,8 +18,8 @@ async function checkLimits(uid){const d=today();const rows=await sbGet(`ai_usage
 async function addUsage(uid,inT,outT){const d=today();const rows=await sbGet(`ai_usage?day=eq.${d}&user_id=eq.${uid}&select=calls,in_tokens,out_tokens`);const m=rows[0]||{calls:0,in_tokens:0,out_tokens:0};
   await sbUpsert('ai_usage',[{user_id:uid,day:d,calls:m.calls+1,in_tokens:m.in_tokens+inT,out_tokens:m.out_tokens+outT}],'user_id,day')}
 const claude=(system,user,maxTok)=>claudeModel(MODEL,system,user,maxTok);
-async function claudeModel(model,system,user,maxTok){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
-    body:JSON.stringify({model,max_tokens:maxTok,system,messages:[{role:'user',content:user}]})});
+async function claudeModel(model,system,user,maxTok,fast){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':AK(),'anthropic-version':'2023-06-01','content-type':'application/json'},
+    body:JSON.stringify({model,max_tokens:maxTok,system,messages:[{role:'user',content:user}],...(fast?{output_config:{effort:'low'},thinking:{type:'between_tools'}}:{})})});
   const j=await r.json();if(!r.ok)throw new Error('claude '+r.status+' '+(j.error&&j.error.message||''));
   const text=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const u=j.usage||{};
   return {text,inT:(u.input_tokens||0)+(u.cache_creation_input_tokens||0),outT:u.output_tokens||0}}
@@ -67,14 +67,16 @@ async function notes(deckId,uid,step){
   const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nKurallara sadık kal: kart metninde yazmayan bir etki uydurma, mana maliyetlerini verilen metinden oku, emin olmadığın etkileşimi yazma. Kısa ve net yaz.';
   let r,notesObj;
   if(step===0){
-    r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)\nHer madde tek cümle olsun.`,4000));
+    r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)\nHer madde tek cümle olsun.`,4000,true));
     notesObj={summary:parseSummary(r.text),cards:{},done:[0],total,complete:total===1,at:new Date().toISOString()};
   }else{
     const b=nonBasic.slice((step-1)*BATCH,step*BATCH);
-    r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki kartların HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz. TAM OLARAK bu biçimi kullan, her kart için:\n### Kart Adı (aynen)\nG: destedeki görevi, 2-5 kelime\nN: ne zaman ve nasıl oynanır, 1 cümle\nK: komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle\nT: dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa "-"\n\nKartlar (ad | mana | tür | güç | metin):\n${b.map(line).join('\n')}`,5000));
-    const add={};let cur=null;for(const raw of r.text.split('\n')){const l=raw.replace(/\*\*/g,'').trim();if(!l)continue;const h=l.match(/^#{2,4}\s*(.+)$/);
-      if(h){const nm=h[1].trim();cur=b.find(x=>x.toLowerCase()===nm.toLowerCase())||b.find(x=>nm.toLowerCase().startsWith(x.toLowerCase().split(' // ')[0]))||nm;add[cur]={g:'',n:'',k:'',t:''};continue}
-      const m=l.match(/^([GNKT])\s*:\s*(.*)$/);if(cur&&m){const v=m[2].trim();add[cur][m[1].toLowerCase()]=v==='-'?'':v}}
+    const ask=list=>retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki ${list.length} kartın HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz. Hiçbir kartı atlama. TAM OLARAK bu biçimi kullan, her kart için:\n### Kart Adı (aynen)\nG: destedeki görevi, 2-5 kelime\nN: ne zaman ve nasıl oynanır, 1 cümle\nK: komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle\nT: dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa "-"\n\nKartlar (ad | mana | tür | güç | metin):\n${list.map(line).join('\n')}`,5000,true));
+    const add={};const parse=(txt,list)=>{let cur=null;for(const raw of txt.split('\n')){const l=raw.replace(/\*\*/g,'').trim();if(!l)continue;const h=l.match(/^#{2,4}\s*(?:\d+[.)]\s*)?(.+)$/);
+      if(h){const nm=h[1].trim();cur=list.find(x=>x.toLowerCase()===nm.toLowerCase())||list.find(x=>nm.toLowerCase().startsWith(x.toLowerCase().split(' // ')[0]))||nm;add[cur]={g:'',n:'',k:'',t:''};continue}
+      const m=l.match(/^([GNKT])\s*:\s*(.*)$/);if(cur&&m){const v=m[2].trim();add[cur][m[1].toLowerCase()]=v==='-'?'':v}}};
+    r=await ask(b);parse(r.text,b);const miss=b.filter(n=>!add[n]);
+    if(miss.length&&miss.length<b.length){try{const r2=await ask(miss);parse(r2.text,miss);r={...r,inT:r.inT+r2.inT,outT:r.outT+r2.outT}}catch(e){}}
     if(!Object.keys(add).length)throw new Error('kart notu çıkmadı');
     notesObj={...ex.notes,cards:{...(ex.notes.cards||{}),...add},done:[...new Set([...(ex.notes.done||[]),step])],total,at:new Date().toISOString()};
     notesObj.complete=notesObj.done.length>=total;
