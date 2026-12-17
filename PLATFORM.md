@@ -44,7 +44,17 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Kombolar: /api/combos (Vercel fonksiyonu → Commander Spellbook find-my-combos?limit=400, kırpılmış yanıt). Katlanır 'Kombolar' bölümü: destedekiler + 1 kart uzaktakiler (en popüler 12, eksik kartın fiyatı). 'Nasıl çalışır?' açılınca adımlar çevrilir.
 - Seçenek: MyMemory 'de' (e-posta) parametresi günlük sınırı 50k karaktere çıkarır; kullanıcıdan e-posta bekleniyor (isteğe bağlı).
 
+## Faz 1d – Yapay zekâ (17.12) ✅
+- /api/ai.js (Vercel, maxDuration 60 – vercel.json). Env: ANTHROPIC_API_KEY, SUPABASE_SECRET_KEY (kullanıcı Vercel'e ekledi). Supabase: deck_notes (okuma: public ya da sahip), ai_usage (RLS kapalı politika = yalnız sunucu).
+- Yalnız giriş yapmış kullanıcı (JWT /auth/v1/user ile doğrulanır). Günlük sınır: kullanıcı 150 çağrı / 1.2M, site 4M 'Haiku çıktı eşdeğeri' (Sonnet ×20). Asıl tavan: Claude Console aylık 5$.
+- translate: Haiku 5.5 (claude-haiku-5-5), zorunlu araç çağrısı (yapılandırılmış çıktı), 20'lik paket, card_texts'e source='ai' yazılır (mt'yi ezer). İstemci: girişliyse önce AI, olmazsa Chrome/MyMemory.
+- notes: Sonnet 5.5 (claude-sonnet-5-5), output_config.effort=low + thinking between_tools (Sonnet 5.5'te forced tool_choice desteklenmiyor → düz metin biçimi, ayrıştırma). Adım 0 = özet (PLAN/ACILIS/MULLIGAN/KAZANMA/ZAYIF/IPUCU), adım i = 15 kart (### ad / G N K T). Eksik kart için ikinci tur. Sıralı istemci döngüsü (yarış olmasın diye), adım ~25-30 sn, deste ~3 dk, maliyet ~0.15-0.20$.
+- Haiku notları kural hatası yapıyordu (Disa maliyeti, Anger) → notlar Sonnet'e geçti.
+
+## Masa efektleri (17.12) ✅
+- /assets/fx.js (EDHFX): canvas parçacık + WAAPI. Masaya giriş (renk halkası, kıvılcım, güç≥5 sarsıntı, komutan altın afiş), mezarlık (gri, duman, kutuya uçuş), sürgün (yanma, kor), ele dönüş, jeton (parıltı), çekme (kütüphaneden dönerek), tap/untap dönüşü, can (+/− sayı, düşük canda kırmızı kenar), tur afişi, d20 zar animasyonu, rakip panelinde yeni kart ve can efekti. ✨ düğmesiyle kapatılır; 'hareketi azalt' tercihine uyar.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
-- Kullanıcı silecek test hesapları: edhpod.test+l4egq, +a42dgs, +b42dgs, +c42dgs @gmail.com
+- Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). Silinecek: edhpod.test+aicya4o@gmail.com
