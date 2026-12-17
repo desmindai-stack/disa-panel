@@ -62,7 +62,12 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Disa notları (17.12)
 - /assets/disa-notes.js: paneldeki DT (183 kart, elle yazılmış TR) + TRE'den İngilizceleri. Komutanı Disa olan destelerde 'Detay: nasıl oynanır' bunlardan gelir (öncelik), yoksa AI notu.
 
+## Faz 1e – Yükseltme önerileri (17.12) ✅
+- /api/ai action 'upgrade' {deckId, focus dengeli|guc|koruma, budgetUSD, count 5|10|20, bracket 2|3|4}. Sonnet 5.5 (low effort): komutan metni + kart metinleri + görev sayıları verilir; count+yedek aday üretir. Sunucu Scryfall ile doğrular: var mı, commander-legal, renk kimliği, destede yok, GC sınırı (b2:0, b3:3), bütçe toplamı. Sonuç deck_notes.notes.up[key] (key=focus|budgetUSD|count|bracket); deste değişince sig ile eskir. vercel.json maxDuration 120 (Hobby'de kabul edildi; 76 sn'lik istek geçti).
+- İstemci: '⬆️ Yükseltme önerileri' kutusu (sahip + giriş), çiftler 🟢/🔴 görselli, Uygula / Hepsini uygula, tek adım Geri al (UNDO), 📋 Paylaşılacak liste (🟢/🔴 + TL). Elle: 'Kart ekle' (Scryfall autocomplete, renk ve tekli kontrol), satırda ✕ (iki dokunuş).
+- İlk sürüm sadece kart adı veriyordu → Maskwood Nexus'u çıkarmayı önerdi; metin + görev sayısı eklenince düzeldi.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
-- Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). Silinecek: edhpod.test+aicya4o@gmail.com
+- Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). aicya4o silindi. Silinecek: edhpod.test+up3kl44@gmail.com
