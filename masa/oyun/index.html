@@ -356,9 +356,10 @@ function startScreen(){if(MP.on)return mpStart();const ds=LS.get('km-decks-v1',[
    <p class="mut" style="font-size:13px;margin:10px 0 0">${L('Botlar: elf, ejderha, zombi, vampir, melek destesiyle oynayan 1–3 rakip.','Bots: 1–3 opponents playing elf, dragon, zombie, vampire or angel decks.')}</p>`:`<p>${L('Önce bir deste ekle.','Add a deck first.')}</p><a class="btn pri" href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a>`}</div></div>`}
 
 /* ---------- menus ---------- */
-function openMenu(x,y,title,items){const m=$('menu');const dl=$('dlg');if(dl.open&&m.parentElement!==dl)dl.appendChild(m);else if(!dl.open&&m.parentElement!==document.body)document.body.appendChild(m);m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
+function menuEl(){let m=document.getElementById('menu');if(!m){m=document.createElement('div');m.id='menu';m.className='menu';document.body.appendChild(m)}return m}
+function openMenu(x,y,title,items){const m=menuEl();const dl=$('dlg');if(dl.open&&m.parentElement!==dl)dl.appendChild(m);else if(!dl.open&&m.parentElement!==document.body)document.body.appendChild(m);m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
   m.classList.add('on');openMenu.pos=[x,y,title];const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';openMenu.items=items}
-const closeMenu=()=>$('menu').classList.remove('on');
+const closeMenu=()=>{const m=menuEl();m.classList.remove('on');if(m.parentElement!==document.body)document.body.appendChild(m)};
 /* kart büyüt + metni oku (kendi ve rakip kartları) */
 const pipH=t=>esc(t).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="pip ${/^[WUBRG]$/.test(x)?x:'C'}">${esc(x)}</span>`);
 let ZN_N=null;
