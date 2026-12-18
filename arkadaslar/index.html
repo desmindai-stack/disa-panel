@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/edhpod.css">
+<style>#main .card{margin-top:14px}#main .errbox{margin-top:12px}#fq{max-width:360px}</style>
 </head>
 <body data-page="friends">
 <header class="top"><div class="w">
@@ -99,9 +100,9 @@ function paint0(){shell();const m=$('main');
     ${ERR?`<div class="errbox" style="display:block">${esc(ERR)}${/friendships/.test(ERR)?' — '+L('Supabase’de 06_friends SQL’i çalıştırılmamış.','Run the 06_friends SQL in Supabase.'):''}</div>`:''}
     ${inc.length?`<div class="card" style="border-color:var(--gold)"><h2 style="font-size:20px;margin:0 0 4px">🔔 ${L('Sana gelen istekler','Requests for you')}</h2><ul class="plist">${inc.map(f=>`<li><span class="av" style="width:30px;height:30px;font-size:13px">${esc(nm(f.from_id)[0].toUpperCase())}</span><b style="flex:1">${esc(nm(f.from_id))}</b><button class="btn sm pri" data-a="add" data-id="${f.from_id}">${L('Kabul et','Accept')}</button><button class="btn sm ghost" data-a="del" data-id="${f.from_id}">${L('Reddet','Decline')}</button></li>`).join('')}</ul></div>`:''}
     <div class="card"><h2 style="font-size:20px;margin:0 0 10px">➕ ${L('Arkadaş ekle','Add a friend')}</h2>
-      <div class="steps3"><div><b>1</b><span>${L('Linkini kopyala','Copy your link')}</span></div><div><b>2</b><span>${L('WhatsApp’tan arkadaşına at','Send it on WhatsApp')}</span></div><div><b>3</b><span>${L('Açınca arkadaş olursunuz','Opening it makes you friends')}</span></div></div>
+      <ol class="steps3"><li>${L('Linkini kopyala','Copy your link')}</li><li>${L('WhatsApp’tan arkadaşına at','Send it on WhatsApp')}</li><li>${L('Açınca arkadaş olursunuz','Opening it makes you friends')}</li></ol>
       <div class="row" style="gap:8px;margin:12px 0 16px;flex-wrap:wrap"><button class="btn pri" data-a="link">🔗 ${L('Arkadaş linkimi kopyala','Copy my friend link')}</button>${navigator.share?`<button class="btn" data-a="sharel">📤 ${L('Paylaş','Share')}</button>`:''}</div>
-      <label>${L('ya da kullanıcı adıyla ara','or search by username')}</label><input id="fq" placeholder="${L('en az 2 harf','at least 2 letters')}" value="${esc(Q)}" autocomplete="off"><div id="res"></div></div>
+      <label>${L('ya da kullanıcı adıyla ara','or search by username')}</label><input type="text" id="fq" placeholder="${L('en az 2 harf','at least 2 letters')}" value="${esc(Q)}" autocomplete="off"><div id="res"></div></div>
     <div class="card"><h2 style="font-size:20px;margin:0">👥 ${L('Arkadaşların','Your friends')} <span class="mut" style="font-family:Inter;font-size:15px">${fr.length?`${fr.length} · ${on} ${L('çevrimiçi','online')}`:''}</span></h2>
       ${MYT?`<div class="mut" style="font-size:14px;margin-top:6px">${L('Masan','Your table')}: <b>${esc(MYT.name)}</b> · ${L('çevrimiçi arkadaşlarını davet edebilirsin.','you can invite online friends.')}</div>`:''}
       ${fr.length?`<ul class="plist">${fr.map(friendLi).join('')}</ul>`:`<div class="empty" style="margin-top:12px">${L('Henüz arkadaşın yok. Linkini at, ilk arkadaşını ekle.','No friends yet. Send your link to add your first friend.')}</div>`}</div>
