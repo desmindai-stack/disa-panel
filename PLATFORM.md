@@ -140,6 +140,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Filtre araziler (18.12) ✅
 - Hata: Mossfire Valley gibi '{1}, {T}: Add {R}{G}' araziler kullanılabilir manaya ve otomatik ödemeye girmiyordu (4 arazide 3 mana). RL.payF (filtrelerle ödeme, poolAdd), potential(fl), filtersOf(); botlar da kullanır. Ayrıca R.pay kaynak nesnelerini bozuyordu (used) → kopyalanıyor. X manalı yetenekler (Selvala) filtre sayılmaz.
 
+## Rakip kutuları + bot kaydı (18.12) ✅
+- fitOpps(): rakip kutusunda kart genişliği (--ocw) kutu yüksekliğine göre; kalıcılar ve arazi satırı üst üste binmez.
+- Bot olay kaydı ödemeyi gösterir: 'Lathliss (4RR: Mountain×4, Sol Ring)'. Test: yalnız 4 Mountain ile Lathliss oynanmıyor, Sol Ring eklenince oynanıyor (kural doğru).
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
