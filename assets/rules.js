@@ -99,6 +99,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/deals? (\d+|X) damage to (any target|target creature|target player|target opponent|each opponent|target creature or planeswalker)/i.exec(s)))out.push({k:'dmg',n:R.num(m[1])||1,to:m[2].toLowerCase()});
   if((m=/each opponent loses (\d+|X) life/i.exec(s)))out.push({k:'drain',n:R.num(m[1])||1});
   if(/you may put a land card from your hand onto the battlefield/i.test(s))out.push({k:'landfromhand',tapped:/tapped/.test(s)});
+  if((m=/return (up to (?:one|two|three) |another )?target ([a-z ]*?)card(?:s)? from your graveyard (to|onto) (your hand|the battlefield)( tapped)?/i.exec(s)))out.push({k:'regrow',n:m[1]&&/two|three/.test(m[1])?R.num(m[1].replace(/up to |another /,'').trim()):1,f:R.searchFilter(m[2]||''),dest:/battlefield/.test(m[4])?(m[5]?'bft':'bf'):'hand',desc:(m[2]||'').trim()||'card'});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.etbText=(oracle,name)=>{const nm=(name||'').split(',')[0];return String(oracle||'').split('\n').filter(l=>new RegExp('^When(ever)? (~|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this [a-z]+) enters','i').test(l.trim())).join('\n')};
