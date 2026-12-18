@@ -210,15 +210,19 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const ZN={lib:L('Kütüphane','Library'),hand:L('El','Hand'),bf:L('Masa','Battlefield'),gy:L('Mezarlık','Graveyard'),ex:L('Sürgün','Exile'),cmd:L('Komuta bölgesi','Command zone')};
 
 /* ---------- state ---------- */
+addEventListener('error',e=>{try{toast('⚠ '+(e.message||'Hata'))}catch(x){}});
 const QS=new URLSearchParams(location.search);const TID=QS.get('t');const GKEY=TID?'km-game-t-'+TID:'km-game-v1';
+function fixCmd(cmd,cards){cmd=(cmd||[]).slice();cards=(cards||[]).map(x=>({...x}));if(cmd.length<=2)return {cmd,cards};const extra=cmd.splice(1);
+  extra.forEach(n=>{const e=cards.find(x=>x.n===n);if(e)e.q=(e.q||1)+1;else cards.push({n,q:1})});return {cmd,cards}}
 const MP={on:!!TID,opp:{},seats:[],names:{},tlog:[],online:{},push(){},log(){},paint(){}};
 let G=LS.get(GKEY,null);
+if(G&&(!G.z||(G.z.cmd.length>2&&!G.z.lib.length)||Object.values(G.z).some(z=>z.some(c=>!c))))G=null;/* bozuk kayıt (eski içe aktarma hatası) → yeni oyun */
 const save=()=>{LS.set(GKEY,G);MP.push()};
 const H=[];const snap=()=>{H.push(JSON.stringify(G));if(H.length>40)H.shift()};
 function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60);MP.log(`${L('Tur','T')}${G.turn}: ${m}`)}
 function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>{for(let i=0;i<x.q;i++)lib.push(inst(x.n))});
   G={deckId:d.id,deckName:d.name,cmdN:d.cmd.slice(),turn:1,life:40,poison:0,tax:0,mull:0,cd:{},z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:d.cmd.map(inst)},log:[]};
-  for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());log(L('Oyun başladı, 7 kart çekildi.','Game started, drew 7.'));save()}
+  for(let i=0;i<7;i++){const c=G.z.lib.shift();if(c)G.z.hand.push(c)}log(L('Oyun başladı, 7 kart çekildi.','Game started, drew 7.'));save()}
 function find(u){for(const k in G.z){const i=G.z[k].findIndex(c=>c.u===u);if(i>=0)return [k,i]}return [null,-1]}
 function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;const fs=FXo.snap(u);snap();const c=G.z[from].splice(i,1)[0];
   if(c.tok&&to!=='bf'){log(`${c.n} ${L('jetonu yok oldu','token ceased to exist')}`);save();render();FXo.moved(fs,from,'void',{});return}
@@ -404,7 +408,7 @@ document.addEventListener('click',e=>{
   else if(a==='draw')draw(1);
   else if(a==='untap'){const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);setTimeout(()=>tp.forEach(u=>FXo.rot(u,90,0)),0);snap();G.z.bf.forEach(c=>c.t=false);log(L('Hepsi çözüldü','Untapped all'));save();render()}
   else if(a==='undo'){if(H.length){G=JSON.parse(H.pop());save();render()}}
-  else if(a==='mull'){snap();G.z.lib.push(...G.z.hand);G.z.hand=[];shuffle(G.z.lib);for(let i=0;i<7;i++)G.z.hand.push(G.z.lib.shift());G.mull++;log(`Mulligan ${G.mull}`);save();render();FXo.drawn(G.z.hand.map(c=>c.u))}
+  else if(a==='mull'){snap();G.z.lib.push(...G.z.hand);G.z.hand=[];shuffle(G.z.lib);for(let i=0;i<7;i++){const c=G.z.lib.shift();if(c)G.z.hand.push(c)}G.mull++;log(`Mulligan ${G.mull}`);save();render();FXo.drawn(G.z.hand.map(c=>c.u))}
   else if(a==='reset'){if(b.dataset.ok){G=null;LS.set(GKEY,null);MP.push();render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
   else if(a==='token'){const n=prompt(L('Jeton adı (ör. Tarmogoyf, Treasure, 1/1 Böcek)','Token name (e.g. Tarmogoyf, Treasure, 1/1 Insect)'),'Tarmogoyf');if(!n)return;const pt=prompt(L('Güç/dayanıklılık (boş bırakılabilir)','Power/toughness (optional)'),n==='Tarmogoyf'?'*/1+*':'');snap();const nu=uid();G.z.bf.push({u:nu,n,tok:true,pt:pt||''});log(n+' '+L('jetonu yaratıldı','token created'));save();render();FXo.token(nu,card(n)?colsOf(n):null)}
   else if(a==='dice'){const r=Math.floor(Math.random()*20)+1,s=Math.floor(Math.random()*6)+1,coin=Math.random()<.5?L('Yazı','Tails'):L('Tura','Heads');log(`${L('Zar','Dice')}: d20=${r}, d6=${s}, ${coin}`);save();render();if(FXo.enabled!==false&&window.EDHFX)FXo.dice({d20:r,sub:`d6: ${s} · ${coin}`});else toast(`d20: ${r} · d6: ${s} · ${coin}`)}
@@ -456,7 +460,7 @@ async function loadTable(){const sb=MP.sb;
   const miss=MP.seats.map(s=>s.user_id).filter(id=>!MP.names[id]);
   if(miss.length){const p=await sb.from('profiles').select('id,username').in('id',miss);(p.data||[]).forEach(x=>MP.names[x.id]=x.username)}
   if(MP.me.deck_id&&(!MP.deck||MP.deck.id!==MP.me.deck_id)){const d=await sb.from('decks').select('id,name,commanders,cards').eq('id',MP.me.deck_id).maybeSingle();
-    MP.deck=d.data?{id:d.data.id,name:d.data.name,cmd:d.data.commanders||[],cards:d.data.cards||[]}:null}
+    MP.deck=d.data?{id:d.data.id,name:d.data.name,...fixCmd(d.data.commanders,d.data.cards)}:null}
   if(!MP.deck){const r=await sb.from('decks').select('id,name').eq('owner',MP.uid).order('updated_at',{ascending:false});MP.decks=r.data||[]}
   if(G&&MP.deck&&G.deckId!==MP.deck.id)G=null;
   MP.err='';MP.ready=true;connect();render();

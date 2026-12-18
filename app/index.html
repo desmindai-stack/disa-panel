@@ -55,7 +55,9 @@ const AU=window.EDHAuth;const sb=AU&&AU.sb;
 const isUUID=s=>/^[0-9a-f-]{36}$/i.test(s||'');
 const newId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const toRow=d=>({id:d.id,name:d.name,commanders:d.cmd,cards:d.cards,is_public:d.pub===true});
-const fromRow=r=>({id:r.id,name:r.name,cmd:r.commanders||[],cards:r.cards||[],pub:r.is_public,owner:r.owner,remote:true,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at)});
+function fixCmd(cmd,cards){cmd=(cmd||[]).slice();cards=(cards||[]).map(x=>({...x}));if(cmd.length<=2)return {cmd,cards};const extra=cmd.splice(1);
+  extra.forEach(n=>{const e=cards.find(x=>x.n===n);if(e)e.q=(e.q||1)+1;else cards.push({n,q:1})});return {cmd,cards}}
+const fromRow=r=>({id:r.id,name:r.name,...fixCmd(r.commanders,r.cards),pub:r.is_public,owner:r.owner,remote:true,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at)});
 const OTHERS={};
 const Store={
   decks(){return LS.get('km-decks-v1',[])},
@@ -100,7 +102,7 @@ function csvToList(t){const rows=csvRows(t);if(rows.length<2)return null;const h
     if(/side|maybe|token|considering/.test(b))continue;if(/commander/.test(b))out.cmd.push(n);else out.deck.push({n,q})}
   return out}
 function parseList(txt){if(/^[^\n]*(name|card name)[^\n]*[,;\t]/i.test(txt)){const c=csvToList(txt);if(c&&(c.cmd.length||c.deck.length))return c}let sec='deck';const cmd=[],deck=[];
-  for(let raw of txt.split(/\r?\n/)){let l=raw.trim();if(!l)continue;
+  for(let raw of txt.split(/\r?\n/)){let l=raw.trim();if(!l){if(sec==='cmd'&&cmd.length)sec='deck';continue}
     const h=l.replace(/^\/\/\s*/,'').replace(/[:]$/,'').toLowerCase();
     if(/^(commander|commanders|komutan)$/.test(h)){sec='cmd';continue}
     if(/^(deck|main|mainboard|deste|companion)$/.test(h)){sec='deck';continue}
@@ -111,7 +113,8 @@ function parseList(txt){if(/^[^\n]*(name|card name)[^\n]*[,;\t]/i.test(txt)){con
     n=n.replace(/\s+\*[A-Z]+\*\s*$/,'').replace(/\s+\([A-Za-z0-9]{2,6}\)\s*[\w-]*\s*$/,'').replace(/\s+\[[^\]]+\]\s*[\w-]*$/,'').replace(/\s+#.*$/,'').trim();
     if(/\*CMDR\*|\(commander\)/i.test(l)){cmd.push(n.replace(/\s*\*CMDR\*/i,'').trim());continue}
     (sec==='cmd'?cmd:deck).push({n,q})}
-  return {cmd:cmd.map(x=>typeof x==='string'?x:x.n),deck}}
+  const cn=cmd.map(x=>typeof x==='string'?x:x.n);if(cn.length>2){cn.splice(1).forEach(n=>deck.push({n,q:1}))}
+  return {cmd:cn,deck}}
 
 /* ---------- deck analysis ---------- */
 const COL='WUBRG';
