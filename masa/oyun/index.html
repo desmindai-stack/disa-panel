@@ -607,7 +607,8 @@ function srcsOf(bf,turnRef,ci){return bf.filter(c=>!c.t&&!c.tok).map(c=>{const t
 const mySrcs=()=>srcsOf(G.z.bf,G.turn,cmdCI());
 const availN=()=>RL.potential(G.pool,mySrcs());
 function costFor(c,zone,alt){const k=card(c.n);let cost=RL.parseCost(alt!=null?alt:(k&&k.c)||'');if(zone==='cmd')cost=RL.addGeneric(cost,G.tax*2);return cost}
-const planFor=(cost,exclude)=>RL.pay(cost,G.pool,mySrcs().filter(s=>s.u!==exclude));
+const demand=()=>{const d={};G.z.hand.concat(G.z.cmd).forEach(c=>{const k=card(c.n);if(!k||!k.c)return;const x=RL.parseCost(k.c);['W','U','B','R','G'].forEach(ch=>{if(x[ch])d[ch]=(d[ch]||0)+x[ch]});x.hyb.forEach(h=>h.forEach(ch=>{if(/[WUBRG]/.test(ch))d[ch]=(d[ch]||0)+.5}))});return d};
+const planFor=(cost,exclude)=>RL.pay(cost,G.pool,mySrcs().filter(s=>s.u!==exclude),demand());
 function applyPlan(p){const tapped=[];p.taps.forEach(t=>{const c=G.z.bf.find(x=>x.u===t.u);if(c){c.t=true;tapped.push(c.u)}});for(const k in p.use)G.pool[k]-=p.use[k];for(const k in p.left)G.pool[k]+=p.left[k];if(p.life)G.life-=p.life;
   setTimeout(()=>tapped.forEach(u=>FXo.rot(u,0,90)),30)}
 const pipsH=s=>[...String(s)].map(ch=>/[WUBRGC]/.test(ch)?`<span class="pip ${ch}">${ch}</span>`:/\d/.test(ch)?`<span class="pip C">${ch}</span>`:esc(ch)).join('');

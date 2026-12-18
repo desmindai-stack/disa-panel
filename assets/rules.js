@@ -49,7 +49,7 @@ R.entersTapped=(name,oracle,ctx)=>{oracle=oracle||'';const nm=(name||'').split('
 /* ---- ödeme planı ----
    cost: parseCost (x çözülmüş, generic'e eklenmiş); pool:{W..C}; srcs:[{u,opts:[...],life}] (tap'siz kaynaklar)
    dönüş: {ok, taps:[{u,prod}], use:{W..C} (havuzdan), left:{W..C} (fazla üretilen → havuza), life, need:'2BG'} */
-R.pay=(cost,pool,srcs)=>{pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});const P=Object.assign({},pool);const use={W:0,U:0,B:0,R:0,G:0,C:0},left={W:0,U:0,B:0,R:0,G:0,C:0};
+R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});const P=Object.assign({},pool);const use={W:0,U:0,B:0,R:0,G:0,C:0},left={W:0,U:0,B:0,R:0,G:0,C:0};
   const free=srcs.slice().sort((a,b)=>a.opts.length-b.opts.length);const taps=[];let life=0;
   const take=k=>{if(left[k]>0){left[k]--;return true}if(P[k]>0){P[k]--;use[k]++;return true}return false};
   const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.find(x=>x.includes(k));if(!o)return;const sc=s.opts.length*10+o.length+(s.life?50:0);if(sc<bs){bs=sc;best=i}});
@@ -60,7 +60,9 @@ R.pay=(cost,pool,srcs)=>{pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});
   for(const h of cost.hyb){let done=false;for(const k of h){if(k==='2')continue;if(take(k)||tapFor(k)){done=true;break}}if(!done&&h.includes('2')){if(payGen(2))done=true}if(!done)return {ok:false,need:R.costStr(cost)}}
   for(const k of cost.phy){if(!(take(k)||tapFor(k)))life+=2}
   function anyUnit(){for(const k of ['C',...COLORS]){if(left[k]>0){left[k]--;return true}}for(const k of ['C',...COLORS]){if(P[k]>0){P[k]--;use[k]++;return true}}
-    let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.slice().sort((a,b)=>b.length-a.length)[0];const sc=(o.includes('C')?0:10)+s.opts.length+(s.life?50:0)-o.length*3;if(sc<bs){bs=sc;best=i}});
+    const sup={};free.forEach(s=>{if(s.used)return;new Set(s.opts.join('').split('')).forEach(ch=>sup[ch]=(sup[ch]||0)+1)});
+    let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.slice().sort((a,b)=>b.length-a.length)[0];const cols=[...new Set(s.opts.join('').split(''))].filter(ch=>ch!=='C');
+      const scar=cols.reduce((a,ch)=>a+10/(sup[ch]||1)+(dem[ch]||0)*4,0);const sc=(o.includes('C')&&!cols.length?0:5)+scar+s.opts.length*2+(s.life?50:0)-o.length*3;if(sc<bs){bs=sc;best=i}});
     if(best<0)return false;const s=free[best];s.used=true;const o=s.opts.slice().sort((a,b)=>b.length-a.length)[0];taps.push({u:s.u,prod:o});life+=s.life||0;[...o].forEach(ch=>left[ch]++);
     for(const k of ['C',...COLORS])if(left[k]>0){left[k]--;break}return true}
   function payGen(n){for(let i=0;i<n;i++)if(!anyUnit())return false;return true}
