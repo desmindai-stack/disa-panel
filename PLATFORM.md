@@ -104,6 +104,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - /app/#/kod: A) yenileme linki gönder, B) yöneticiden gelen kodla şifre değiştir (verifyOtp type recovery + updateUser). Süresi dolmuş link (#error_code=otp_expired) bu sayfaya uyarıyla düşer.
 - /api/admin (yalnız Darkt id 061dc686-…): action recovery → admin/generate_link'ten email_otp; e-posta göndermez. Hesabım sayfasında '🔑 Oyuncuya şifre yenileme kodu' kutusu, WhatsApp mesajı kopyalanır. (Kod üretme yalnız Darkt hesabıyla denenebilir; 403 kontrolü test edildi.)
 
+## Hata: tüm kartlar komutan (18.12) ✅
+- Orhan'ın Tom Bombadil destesi 100 komutan + 0 kartla kaydedilmişti (metin listesinde 'Commander' başlığından sonra boş satır, 'Deck' başlığı yok). Sonuç: kütüphane 0, ele 7 boş kart → masa çizimi çöktü (spinner'da donma), rakip tarafta 100 kart altın çerçeveli göründü.
+- Düzeltme: parseList boş satırda komutan bölümünü bitirir, >2 komutan desteye taşınır; fixCmd() app (fromRow) ve masa (MP.deck) okurken düzeltir; bozuk oyun kaydı (cmd>2 ve kütüphane 0 ya da boş kart) yüklenince sıfırlanır; masada JS hatası toast olarak görünür.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
