@@ -222,6 +222,9 @@ dialog.zoomd{max-width:820px}
 .bch button.on{border-color:var(--acc);background:#3a2214;color:#fff}.bch button:disabled{opacity:.35;cursor:not-allowed}
 
 @media(min-width:900px){.ingame .opp .oc{width:var(--ocw,48px)}.ingame .opp .obf{flex:1 1 auto;min-height:0;overflow:auto;align-content:flex-start;align-items:flex-start}.ingame .opp .olands{flex:none;margin-top:4px}.ingame .oc.ol2{width:var(--ocw,44px)}}
+
+.c.attc{margin-left:calc(var(--cw,72px)*-.62);z-index:0;transform:translateY(12%) scale(.92);filter:brightness(.85)}.c.attc:hover{z-index:3;filter:none}
+.lane .cs .c:not(.attc){z-index:1}
 @media(max-width:640px){.zc{grid-template-columns:1fr}.zc img{max-width:280px;margin:0 auto}}
 .start .card{padding:22px}
 @media(max-width:900px){
@@ -302,14 +305,14 @@ function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(
 
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
-function cH(c,zone){const k=card(c.n);const src=c.tok?(c.img||''):img(c.n);
-  const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
+function cH(c,zone){const k=card(c.n);const src=c.tok?(c.img||''):img(c.n);const isAtt=zone==='bf'&&c.att&&G&&G.z.bf.some(x=>x.u===c.att);
+  const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''} ${isAtt?'attc':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
 const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
 const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
 function starVal(n){const k=card(n);const o=(k&&k.o)||((card('Tarmogoyf')||{}).o)||'card types among cards in all graveyards';const gy=gyAll();
   if(/creature cards in (all graveyards|your graveyard)/i.test(o))return gy.filter(c=>/Creature/.test((card(c.n)||{}).t||'')).length;
   const ts=new Set();gy.forEach(c=>{const t=(card(c.n)||{}).t||'';TYPES.forEach(x=>{if(t.includes(x))ts.add(x==='Tribal'?'Kindred':x)})});return ts.size}
-const ptShow=c=>{const k=card(c.n);const s=(c.st||[]).includes('face')?'2/2':c.tok?c.pt:k&&k.pt;if(!s||!/\//.test(s))return '';if(!c.ct&&!s.includes('*')&&!c.tmp&&!anthem(c).some(Boolean))return '';return ptv(c,0)+'/'+ptv(c,1)};
+const ptShow=c=>{const k=card(c.n);const s=(c.st||[]).includes('face')?'2/2':c.tok?c.pt:k&&k.pt;if(!s||!/\//.test(s))return '';const ab=attachedBonus(c);if(!c.ct&&!s.includes('*')&&!c.tmp&&!anthem(c).some(Boolean)&&!ab.p&&!ab.t)return '';return ptv(c,0)+'/'+ptv(c,1)};
 const ptMod=(pt,n)=>{const [p,t]=pt.split('/');return isNaN(+p)?pt:`${+p+n}/${+t+n}`};
 const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLand\b/.test(t)&&!/Creature/.test(t)?'land':/Creature/.test(t)?'cre':'oth'};
 function render(){document.documentElement.lang=UI.lang;{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px')}
@@ -317,7 +320,8 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
   if(!G||(MP.on&&!MP.ready)){document.body.classList.remove('ingame');startScreen();try{paintTrig()}catch(e){}return}
   document.body.classList.add('ingame');if(!G.cmdN)G.cmdN=G.z.cmd.map(c=>c.n).concat(MP.deck?MP.deck.cmd:[]);const BT=G.bots&&G.bots.length;const alive=BT?G.bots.filter(b=>!b.dead).length:0;
-  ensureRules();const rows={cre:[],oth:[],land:[]};G.z.bf.forEach(c=>rows[row(c)].push(c));
+  ensureRules();const rows={cre:[],oth:[],land:[]};const attOn=c=>c.att&&G.z.bf.some(x=>x.u===c.att&&row(x)==='cre');
+  G.z.bf.forEach(c=>{if(attOn(c))return;rows[row(c)].push(c);if(row(c)==='cre')G.z.bf.filter(a=>a.att===c.u).forEach(a=>{a._att=1;rows.cre.push(a)})});
   const cm=G.z.cmd[0];const ph=PHN();const mt=myTurn();const opps=(G.bots||[]).filter(b=>!b.dead).length+(MP.on?Object.values(MP.opp).filter(p=>p.on).length:0);
   const pi=PH.indexOf(G.phase);const nxt=pi>=0&&pi<PH.length-1?ph[PH[pi+1]]:'';
   const phaseH=G.phase==='mull'?`<span class="chip gold">✋ ${L('Mulligan aşaması','Mulligan')}</span>`:G.phase==='wait'||(!mt&&MP.on)?`<span class="chip">⏳ ${L('Sıra','Turn')}: ${esc(actName())}</span>`:BUSY?`<span class="chip">🤖 ${L('Botlar oynuyor…','Bots playing…')}</span>`:
@@ -402,6 +406,9 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
       if(/commander's color identity/i.test(o)){const ci=cmdCI();const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
       if(opts.length){if(sk)M.push(['-x',L('Bu tur girdi: mana için tap’lenemez','Summoning sick: can’t tap for mana'),'off']);else opts.slice(0,6).forEach(op=>M.push([`tapm:${op}`,`💧 Tap → +${op}`]))}}
     if(!c.t&&!M.some(m=>m[0]&&m[0].startsWith('tapm')))(cre||/Artifact/.test(t)?M:X).push(['tap',L('Tap et','Tap')]);if(c.t)X.push(['tap',L('Çöz (untap, kart etkisiyle)','Untap (card effect)')]);
+    const eq=/\bEquipment\b/.test(t)&&altCost(o,'Equip');if(eq!==false&&eq!=null){const host=c.att&&G.z.bf.find(x=>x.u===c.att);if(host)M.push(['-x',`🔗 ${L('Takılı','Attached to')}: ${host.n}`,'off']);
+      if(!myTurn()||!isMain())M.push(['-x',`⚔ Equip ${eq}: ${L('yalnız kendi ana evrende','main phase only')}`,'off']);else{const p=planFor(RL.parseCost(eq));M.push(p.ok?['equip',`⚔ Equip · ${p.need}${host?' ('+L('başka yaratığa','to another creature')+')':''}`]:['-x',`⚔ Equip: ${L('mana yetmiyor','not enough mana')} (${p.need})`,'off'])}}
+    if(/\bAura\b/.test(t)&&!c.att)M.push(['auraon','🔗 '+L('Hangi yaratığa takılı? Seç','Choose enchanted creature')]);
     if(!c.tok)RL.activated(o,c.n).forEach((ab,k)=>M.push([`act:${k}`,`⚡ ${ab.cost}: ${ab.body.length>46?ab.body.slice(0,44)+'…':ab.body}`]));
     if(c.tok){const tb=TOKAB[c.n.split(' ')[0]];if(tb)M.push(['tokab','⚡ '+tb.txt])}
     if(cre)M.push(['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')]);else if(pw)M.push(['c+',L('Sadakat +1','Loyalty +1')],['c-',L('Sadakat −1','Loyalty −1')]);else if(/counter/i.test(o))M.push(['c+',L('Sayaç ekle','Add counter')]);else X.push(['c+',L('Sayaç ekle','Add counter')]);
@@ -441,6 +448,8 @@ function ruleAction(a,u,c,z){
   if(a==='castex'||a==='freeex'){castCard(u,{free:a==='freeex'});return true}
   if(a.startsWith('tapm:')){const op=a.slice(5);snap();c.t=true;[...op].forEach(ch=>G.pool[ch]=(G.pool[ch]||0)+1);const ab=RL.manaAbilities(KT(c.n),KO(c.n)).find(x=>x.opts.includes(op));if(ab&&ab.life)G.life-=ab.life;log(`${c.n}: +${op}`);save();render();FXo.rot(u,0,90);return true}
   if(a.startsWith('act:')){activate(u,+a.slice(4));return true}
+  if(a==='equip'||a==='auraon'){(async()=>{const list=a==='equip'?G.z.bf.filter(x=>isCre(x)&&x.u!==c.att).map(x=>({owner:'me',c:x,who:L('Sen','You')})):targetsFor('creature').filter(t=>!t.remote);const r=await pickTarget(a==='equip'?`⚔ Equip · ${c.n}`:`🔗 ${c.n}`,list);if(!r||!r.t)return;
+    if(a==='equip'){const p=planFor(RL.parseCost(altCost(KO(c.n),'Equip')));if(!p.ok)return toast(L('Mana yetmiyor','Not enough mana'));snap();applyPlan(p)}else snap();c.att=r.t.c.u;log(`🔗 ${c.n} → ${r.t.c.n}`);save();render()})();return true}
   if(a==='cyc'){const cy=/(\w*)cycling ((?:\{[^}]+\})+)/i.exec(KO(c.n));const p=planFor(RL.parseCost(cy[2]));if(!p.ok)return true;snap();applyPlan(p);move(u,'gy');
     if(cy[1]&&!/^$/.test(cy[1])){const ty=cy[1].toLowerCase()==='basic land'||/basic/i.test(cy[0])?'basic land':cy[1];runEffects([{k:'search',n:1,f:RL.searchFilter(ty==='land'?'land':ty),dest:'hand',desc:ty}],c)}else draw(1);return true}
   if(a==='foretell'){const p=planFor(RL.parseCost('{2}'));if(!p.ok)return true;snap();applyPlan(p);c.fore=true;move(u,'ex');log(`🔮 ${L('Foretell: bir kart sürgüne','Foretell: a card exiled')}`);return true}
@@ -682,6 +691,7 @@ async function onEnter(c,from){if(c.tok)return;const t=KT(c.n),o=KO(c.n);
   if(et==='ask'){const r=await choose(c.n,L('Shockland: 2 can ödersen tap’siz girer.','Shockland: pay 2 life to enter untapped.'),[['pay',L('2 can öde → tap’siz','Pay 2 life → untapped')],['tap',L('Tap’li girsin','Enter tapped')]]);et=r!=='pay';if(!et){G.life-=2;log(`${c.n}: 2 ${L('can ödendi','life paid')}`)}}
   if(et===true){c.t=true;log(`${c.n} ${L('tap’li girdi','entered tapped')}`)}save();render();
   await legendRule(c);if(isLandT(t))fire('landfall',{c});else fire('etbo',{c});
+  if(/\bAura\b/.test(t)&&/^Enchant creature/im.test(o)&&!c.att){const list=targetsFor('creature').filter(x=>!x.remote);const r=await pickTarget(`🔗 ${c.n}: ${L('hangi yaratığa?','enchant which creature?')}`,list);if(r&&r.t){c.att=r.t.c.u;log(`🔗 ${c.n} → ${r.t.c.n}`);save();render()}}
   const etb=RL.etbText(o,c.n);if(etb)await runEffects(RL.effects(etb,c.n),c)}
 const oppCount=()=>MP.on?Math.max(1,MP.seats.length-1):(G.bots||[]).filter(b=>!b.dead).length||1;
 /* --- seçim pencereleri (Promise) --- */
@@ -811,7 +821,8 @@ const KWS=['Flying','Haste','Trample','Lifelink','Deathtouch','Indestructible','
 const STS={ind:['🛡','Indestructible'],hex:['👻','Hexproof'],noblock:['🚫',L('Bloklayamaz','Can’t block')],nountap:['🔒',L('Untap’te çözülmez','Doesn’t untap')],stun:['😵','Stun'],goad:['🎯','Goad'],face:['🂠',L('Yüzü kapalı (2/2)','Face down (2/2)')],phase:['⏸',L('Phase out','Phased out')]};
 const KWI={Flying:'🪽',Haste:'💨',Trample:'🦶',Lifelink:'❤',Deathtouch:'☠',Indestructible:'🛡',Hexproof:'👻',Menace:'😈',Vigilance:'👁','First strike':'⚡','Double strike':'⚡⚡',Reach:'🕸',Shroud:'🌫',Defender:'🧱'};
 function marksH(c,small){const out=[];(c.st||[]).forEach(s=>STS[s]&&out.push(`<i title="${esc(STS[s][1])}">${STS[s][0]}</i>`));
-  [...new Set([...(c.tkw||[]),...(c.kw2||[])])].forEach(k=>out.push(`<i title="${esc(k)}${(c.tkw||[]).includes(k)?' ('+L('bu tur','this turn')+')':''}">${KWI[k]||'✦'}</i>`));
+  const abn=attachedBonus(c);if(abn.by.length)out.push(`<i title="${esc(abn.by.join(', '))}">🛡️‍🔗</i>`.replace('🛡️‍🔗','⚔'));
+  [...new Set([...(c.tkw||[]),...(c.kw2||[]),...abn.kws])].forEach(k=>out.push(`<i title="${esc(k)}${(c.tkw||[]).includes(k)?' ('+L('bu tur','this turn')+')':''}">${KWI[k]||'✦'}</i>`));
   Object.entries(c.cts||{}).forEach(([k,v])=>v&&out.push(`<i class="cnt" title="${esc(k)}">${esc(k.slice(0,6))} ${v}</i>`));
   if(c.tmp&&(c.tmp[0]||c.tmp[1]))out.push(`<i class="cnt" title="${L('bu tur','this turn')}">${c.tmp[0]>=0?'+':''}${c.tmp[0]}/${c.tmp[1]>=0?'+':''}${c.tmp[1]}</i>`);
   if(c.att)out.push(`<i title="${L('Takılı','Attached')}">🔗</i>`);
@@ -935,8 +946,11 @@ const botDraw=(b,n)=>{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(!c){b.life
 const cmcOf=n=>{const k=card(n);if(!k)return 3;if(typeof k.cmc==='number')return k.cmc;let v=0;(k.c||'').split(' // ')[0].replace(/\{([^}]+)\}/g,(m,x)=>{v+=/^\d+$/.test(x)?+x:/^X$/.test(x)?0:1});return v};
 const isCre=c=>c.tok?/\//.test(c.pt||''):/Creature/.test(KT(c.n));
 const ptv=(c,i)=>{const tm=c.tmp?c.tmp[i]||0:0;if((c.st||[]).includes('face'))return 2+(c.ct||0)+tm;const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
-  if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}return v+(c.ct||0)+tm+anthem(c)[i]};
+  if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}const ab=attachedBonus(c);return v+(c.ct||0)+tm+anthem(c)[i]+(i?ab.t:ab.p)};
 const pw_=c=>Math.max(0,ptv(c,0)),tg_=c=>Math.max(1,ptv(c,1));
+function attachedBonus(c){const out={p:0,t:0,kws:[],by:[]};if(!G)return out;let bf=G.z.bf.includes(c)?G.z.bf:null;if(!bf){const b=(G.bots||[]).find(x=>x.z.bf.includes(c));if(b)bf=b.z.bf}if(!bf)return out;
+  bf.forEach(s=>{if(s.att!==c.u||s.tok)return;out.by.push(s.n);String(KO(s.n)).split('\n').forEach(l=>{let m;if((m=/(?:Equipped|Enchanted) creature gets ([+-]\d+)\/([+-]\d+)/i.exec(l))){out.p+=+m[1];out.t+=+m[2]}
+    if((m=/(?:Equipped|Enchanted) creature (?:gets [^.]*? and )?(?:has|gains) ([^.(]+)/i.exec(l)))KWS.forEach(k=>{if(new RegExp('\\b'+k+'\\b','i').test(m[1]))out.kws.push(k)})})});return out}
 const PLUR={Elves:'Elf',Wolves:'Wolf',Dwarves:'Dwarf',Werewolves:'Werewolf'};
 function anthem(c){if(!G||c.tok&&!/\//.test(c.pt||''))return [0,0];let bf=null;if(G.z.bf.includes(c))bf=G.z.bf;else{const b=(G.bots||[]).find(x=>x.z.bf.includes(c));if(b)bf=b.z.bf}if(!bf)return [0,0];
   const ty=c.tok?('Creature — '+c.n):KT(c.n);if(!/Creature/.test(ty))return [0,0];let p=0,t=0;
@@ -944,7 +958,7 @@ function anthem(c){if(!G||c.tok&&!/\//.test(c.pt||''))return [0,0];let bf=null;i
     o.split('\n').forEach(l=>{if(/until end of turn|^\(|:/.test(l))return;const re=/(Other )?(?:([A-Z][a-z]+(?: [A-Z][a-z]+)?) )?(creatures|[A-Z][a-z]+s|Elves|Wolves|Dwarves) you control get \+(\d+)\/\+(\d+)/g;let m;
       while((m=re.exec(l))){if(m[1]&&s===c)continue;let sub=m[3]==='creatures'?m[2]:(PLUR[m[3]]||m[3].replace(/s$/,''));if(sub&&/^(Other|Each|All)$/.test(sub))sub=null;if(sub&&!new RegExp('\\b'+sub+'\\b').test(ty))continue;p+=+m[4];t+=+m[5]}})}
   return [p,t]}
-const kw=(c,w)=>!c.tok&&!(c.st||[]).includes('face')&&new RegExp('\\b'+w+'\\b','i').test(KO(c.n).split('\n').slice(0,3).join(' '))||(c.kw||'').includes(w)||(c.tkw||[]).includes(w)||(c.kw2||[]).includes(w)||(w==='Indestructible'&&(c.st||[]).includes('ind'))||(w==='Hexproof'&&(c.st||[]).includes('hex'));
+const kw=(c,w)=>attachedBonus(c).kws.includes(w)||!c.tok&&!(c.st||[]).includes('face')&&new RegExp('\\b'+w+'\\b','i').test(KO(c.n).split('\n').slice(0,3).join(' '))||(c.kw||'').includes(w)||(c.tkw||[]).includes(w)||(c.kw2||[]).includes(w)||(w==='Indestructible'&&(c.st||[]).includes('ind'))||(w==='Hexproof'&&(c.st||[]).includes('hex'));
 const sick=(c,turn)=>c.s===turn&&!kw(c,'Haste');
 function manaOf(b){return b.z.bf.filter(c=>!c.t).reduce((a,c)=>{const t=KT(c.n),o=KO(c.n);if(c.tok)return a;if(isLandT(t)&&!/Creature/.test(t))return a+1;if(/\{T\}: Add/.test(o)&&!(/Creature/.test(t)&&sick(c,b.turn)))return a+(/Add \{C\}\{C\}/.test(o)?2:1);return a},0)}
 function tapMana(b,v){for(const c of b.z.bf){if(v<=0)break;if(c.t||c.tok)continue;const t=KT(c.n),o=KO(c.n);if(isLandT(t)&&!/Creature/.test(t)){c.t=true;v--}else if(/\{T\}: Add/.test(o)&&!(/Creature/.test(t)&&sick(c,b.turn))){c.t=true;v-=/Add \{C\}\{C\}/.test(o)?2:1}}}
