@@ -399,7 +399,7 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
     if(!c.t&&!c.tok){const sk=cre&&c.s===G.turn&&!kw(c,'Haste');const ab=RL.manaAbilities(t,o);let opts=[...new Set(ab.flatMap(a=>a.opts))];
       if(/commander's color identity/i.test(o)){const ci=cmdCI();const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
       if(opts.length){if(sk)M.push(['-x',L('Bu tur girdi: mana için tap’lenemez','Summoning sick: can’t tap for mana'),'off']);else opts.slice(0,6).forEach(op=>M.push([`tapm:${op}`,`💧 Tap → +${op}`]))}}
-    if(!c.t&&!M.some(m=>m[0]&&m[0].startsWith('tapm')))M.push(['tap',L('Tap et','Tap')]);if(c.t)X.push(['tap',L('Çöz (untap, kart etkisiyle)','Untap (card effect)')]);
+    if(!c.t&&!M.some(m=>m[0]&&m[0].startsWith('tapm')))(cre||/Artifact/.test(t)?M:X).push(['tap',L('Tap et','Tap')]);if(c.t)X.push(['tap',L('Çöz (untap, kart etkisiyle)','Untap (card effect)')]);
     if(!c.tok)RL.activated(o,c.n).forEach((ab,k)=>M.push([`act:${k}`,`⚡ ${ab.cost}: ${ab.body.length>46?ab.body.slice(0,44)+'…':ab.body}`]));
     if(c.tok){const tb=TOKAB[c.n.split(' ')[0]];if(tb)M.push(['tokab','⚡ '+tb.txt])}
     if(cre)M.push(['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')]);else if(pw)M.push(['c+',L('Sadakat +1','Loyalty +1')],['c-',L('Sadakat −1','Loyalty −1')]);else if(/counter/i.test(o))M.push(['c+',L('Sayaç ekle','Add counter')]);else X.push(['c+',L('Sayaç ekle','Add counter')]);
