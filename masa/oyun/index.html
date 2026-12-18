@@ -201,6 +201,21 @@ dialog.zoomd{max-width:820px}
 .tri img{width:40px;border-radius:4px;cursor:zoom-in;flex:none}.tri b{font-size:13px}.trl{font-size:12px;color:#d8d0b8;margin-top:3px;line-height:1.35}
 .kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px;max-height:55vh;overflow:auto}.kwr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 @media(max-width:899px){#trigp{left:8px;right:8px;width:auto;bottom:150px;max-height:40vh}}
+
+.tipbox{position:fixed;z-index:80;max-width:300px;background:#1d2a1e;border:1px solid var(--gold);color:var(--ink);font:500 13px/1.45 Inter;border-radius:10px;padding:8px 10px;box-shadow:0 12px 30px -8px #000;display:none;pointer-events:none}
+.tipbox small{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.btn.on{border-color:var(--gold);color:var(--gold)}.voiceb.on{background:#1d3a24;border-color:var(--grn);color:#bff0c8}
+.olands{display:flex;flex-wrap:nowrap;gap:4px;margin-top:6px;overflow-x:auto;scrollbar-width:none}.oc.ol2{width:clamp(30px,4vh,44px)}.oc.ol2.tapped{transform:none;opacity:.55}
+.otp{position:absolute;left:-3px;bottom:-4px;background:#000c;color:#ccc;border-radius:999px;font:800 9px Inter;padding:1px 3px}
+@media(min-width:900px){
+ .ingame .gbar{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}
+ .ingame #opps{height:clamp(150px,25vh,250px)!important}
+ .ingame .oc{width:clamp(42px,6.2vh,72px)}
+ .ingame .hand .c{width:clamp(74px,12.5vh,124px)}
+ .ingame .side{width:auto}
+ .ingame .lanes{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:899px){.ingame .olands{display:flex}.ingame .oc.ol2{width:24px}}
 @media(max-width:640px){.zc{grid-template-columns:1fr}.zc img{max-width:280px;margin:0 auto}}
 .start .card{padding:22px}
 @media(max-width:900px){
@@ -281,7 +296,7 @@ function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(
 
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
-function cH(c,zone){const k=card(c.n);const src=c.tok?'':img(c.n);
+function cH(c,zone){const k=card(c.n);const src=c.tok?(c.img||''):img(c.n);
   const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
 const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
 const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
@@ -300,36 +315,36 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   const cm=G.z.cmd[0];const ph=PHN();const mt=myTurn();const opps=(G.bots||[]).filter(b=>!b.dead).length+(MP.on?Object.values(MP.opp).filter(p=>p.on).length:0);
   const pi=PH.indexOf(G.phase);const nxt=pi>=0&&pi<PH.length-1?ph[PH[pi+1]]:'';
   const phaseH=G.phase==='mull'?`<span class="chip gold">✋ ${L('Mulligan aşaması','Mulligan')}</span>`:G.phase==='wait'||(!mt&&MP.on)?`<span class="chip">⏳ ${L('Sıra','Turn')}: ${esc(actName())}</span>`:BUSY?`<span class="chip">🤖 ${L('Botlar oynuyor…','Bots playing…')}</span>`:
-    `<div class="phs">${PH.map(k=>`<span class="${k===G.phase?'on':PH.indexOf(k)<pi?'done':''}">${ph[k]}</span>`).join('')}</div>${nxt?`<button class="btn sm" data-a="next">▸ ${esc(nxt)}</button>`:''}<button class="btn sm pri" data-a="endmy">${L('Turu bitir','End turn')} ▸▸</button>${G.phase==='cb'&&opps?`<button class="btn sm danger2" data-a="attack">⚔ ${L('Saldır','Attack')}</button>`:''}`;
+    `<div class="phs" data-tip="${esc(TIPS().phs)}">${PH.map(k=>`<span class="${k===G.phase?'on':PH.indexOf(k)<pi?'done':''}">${ph[k]}</span>`).join('')}</div>${nxt?`<button class="btn sm" data-a="next" data-tip="${esc(TIPS().next)}">▸ ${esc(nxt)}</button>`:''}<button class="btn sm pri" data-a="endmy" data-tip="${esc(TIPS().endmy)}">${L('Turu bitir','End turn')} ▸▸</button>${G.phase==='cb'&&opps?`<button class="btn sm danger2" data-a="attack" data-tip="${esc(TIPS().attack)}">⚔ ${L('Saldır','Attack')}</button>`:''}`;
   const poolH=['W','U','B','R','G','C'].filter(k=>G.pool[k]).map(k=>`<span class="pip ${k}">${k}</span>`.repeat(G.pool[k])).join('');
   const top=z=>{const c=G.z[z][G.z[z].length-1];return c?(c.tok||!img(c.n)?`<div class="fb">${esc(c.n)}</div>`:`<img src="${img(c.n)}" alt="${esc(c.n)}">`):''};
   const lg=(MP.on?MP.tlog:G.log);
   $('app').innerHTML=`<div class="gw">
-   <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm ${MP.t.voice_code?'pri':''}" data-a="voice" title="${L('Sesli sohbet (Holycord)','Voice chat (Holycord)')}">🎙️ ${L('Ses','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span>
+   <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span>
      ${phaseH}
-     <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" title="${L('Rakiplere: dur, cevap vereceğim','Tell opponents to wait')}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice">${L('Zar','Dice')}</button><button class="btn sm" data-a="manual" title="${L('Elle düzeltme','Manual fixes')}">⋯</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
+     <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" data-tip="${esc(TIPS().hold)}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token" data-tip="${esc(TIPS().token)}">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice" data-tip="${esc(TIPS().dice)}">${L('Zar','Dice')}</button><button class="btn sm" data-a="logall" data-tip="${esc(TIPS().log)}">📜</button><button class="btn sm" data-a="manual" data-tip="${esc(TIPS().manual)}">⋯</button><button class="btn sm ${UI.tips==='off'?'':'on'}" data-a="tips" title="${L('Yardım ipuçlarını aç/kapat','Toggle help tips')}">❓</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
    <div id="opps"></div>
    <div class="layout">
     <aside class="side">
-     <div class="box life2"><div class="lrow"><span class="v" id="lifeV">${G.life}</span><div class="b"><button data-l="-5">−5</button><button data-l="-1">−1</button><button data-l="1">+1</button><button data-l="5">+5</button></div></div>
+     <div class="box life2" data-tip="${esc(TIPS().life)}"><div class="lrow"><span class="v" id="lifeV">${G.life}</span><div class="b"><button data-l="-5">−5</button><button data-l="-1">−1</button><button data-l="1">+1</button><button data-l="5">+5</button></div></div>
        <div class="mrow"><span>☠ <b>${G.poison}</b> <button data-pz="-1">−</button><button data-pz="1">+</button></span><span>${L('Vergi','Tax')} <b>+${G.tax*2}</b> <button data-tx="-1">−</button><button data-tx="1">+</button></span></div></div>
-     <div class="box cmdz">${cm?`<img src="${img(cm.n)}" alt="${esc(cm.n)}" data-u="${cm.u}" data-zone="cmd" class="c">`:''}<div style="min-width:0"><b style="font-size:13px">${ZN.cmd}</b><div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cm?esc(cm.n):L('Komutan masada','Commander out')}</div></div></div>
-     <div class="box manab"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap"><b style="font-size:13px">💧 ${L('Mana havuzu','Mana pool')}</b><span class="mut" style="font-size:12px">${L('kullanılabilir','available')} <b style="color:var(--gold)">${availN()}</b></span></div>
+     <div class="box cmdz" data-tip="${esc(TIPS().cmd)}">${cm?`<img src="${img(cm.n)}" alt="${esc(cm.n)}" data-u="${cm.u}" data-zone="cmd" class="c">`:''}<div style="min-width:0"><b style="font-size:13px">${ZN.cmd}</b><div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${cm?esc(cm.n):L('Komutan masada','Commander out')}</div></div></div>
+     <div class="box manab" data-tip="${esc(TIPS().mana)}"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap"><b style="font-size:13px">💧 ${L('Mana havuzu','Mana pool')}</b><span class="mut" style="font-size:12px">${L('kullanılabilir','available')} <b style="color:var(--gold)">${availN()}</b></span></div>
        <div class="pool">${poolH||`<span class="mut" style="font-size:12px" title="${L('Araziye dokun ya da kart oynarken kendiliğinden ödenir','Tap a land, or it is paid automatically')}">${L('boş','empty')}</span>`}${poolH?`<button class="lnk" data-a="poolclr">${L('boşalt','clear')}</button>`:''}</div></div>
      ${MP.on||G.bots&&G.bots.length?`<div class="box" id="cdbox"></div>`:''}
-     <div class="box logb" data-a="logall" title="${L('Tüm olaylar','All events')}"><b style="font-size:12px">${MP.on?L('Masa olayları','Table log'):L('Olaylar','Log')} ▸</b><ol class="log" id="logl">${lg.slice(0,4).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
+     <div class="box logb" data-a="logall" data-tip="${esc(TIPS().log)}"><ol class="log" id="logl">${lg.slice(0,3).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
     </aside>
     <main class="board">
-     <div class="lanes">${[['cre',L('Yaratıklar','Creatures')],['oth',L('Artifact · Enchantment · Planeswalker','Artifacts · Enchantments · Planeswalkers')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane" data-drop="bf"><h3>${n} · ${rows[k].length}</h3><div class="cs">${rows[k].map(c=>cH(c,'bf')).join('')||`<span class="empty-row">${k==='land'?L('Elindeki araziye dokun → “Araziyi oyna”','Tap a land in hand → “Play land”'):L('Elindeki karta dokun → “Oyna”','Tap a card in hand → “Cast”')}</span>`}</div></section>`).join('')}</div>
+     <div class="lanes">${[['cre',L('Yaratıklar','Creatures')],['oth',L('Artifact · Enchantment · Planeswalker','Artifacts · Enchantments · Planeswalkers')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane" data-drop="bf"><h3 data-tip="${esc(TIPS().lane)}">${n} · ${rows[k].length}</h3><div class="cs">${rows[k].map(c=>cH(c,'bf')).join('')||`<span class="empty-row">${k==='land'?L('Elindeki araziye dokun → “Araziyi oyna”','Tap a land in hand → “Play land”'):L('Elindeki karta dokun → “Oyna”','Tap a card in hand → “Cast”')}</span>`}</div></section>`).join('')}</div>
      <div class="piles">
-      <div class="pile" data-zv="lib" data-drop="lib"><div class="pc back"><span>${G.z.lib.length}</span></div><small>${ZN.lib}</small></div>
-      <div class="pile" data-zv="gy" data-drop="gy"><div class="pc">${top('gy')}<span>${G.z.gy.length}</span></div><small>${ZN.gy}</small></div>
-      <div class="pile" data-zv="ex" data-drop="ex"><div class="pc">${top('ex')}<span>${G.z.ex.length}</span></div><small>${ZN.ex}</small></div>
+      <div class="pile" data-zv="lib" data-drop="lib" data-tip="${esc(TIPS().lib)}"><div class="pc back"><span>${G.z.lib.length}</span></div><small>${ZN.lib}</small></div>
+      <div class="pile" data-zv="gy" data-drop="gy" data-tip="${esc(TIPS().gy)}"><div class="pc">${top('gy')}<span>${G.z.gy.length}</span></div><small>${ZN.gy}</small></div>
+      <div class="pile" data-zv="ex" data-drop="ex" data-tip="${esc(TIPS().ex)}"><div class="pc">${top('ex')}<span>${G.z.ex.length}</span></div><small>${ZN.ex}</small></div>
      </div>
     </main>
    </div></div>
-   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.phase==='mull'?(G.mullB?` <span class="chip gold" style="text-transform:none;letter-spacing:0">${L(`Kütüphanenin altına koyulacak: ${G.mullB} kart — karta dokun`,`Put ${G.mullB} card(s) on the bottom — tap a card`)}</span>`:` <span class="mullbar"><span>${G.mull?L(`Mulligan ${G.mull} · tutarsan ${Math.max(0,G.mull-1)} kart alta`,`Mulligan ${G.mull} · keeping puts ${Math.max(0,G.mull-1)} on the bottom`):L('Başlangıç elin (ilk mulligan bedava)','Opening hand (first mulligan is free)')}</span><button class="btn sm pri" data-a="keep">✋ ${L('Elimi tut','Keep')}</button><button class="btn sm" data-a="mullg">🔄 Mulligan</button></span>`):G.z.hand.length>7&&G.phase==='end'?` <span class="chip">${L('7’ye kadar at','Discard to 7')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;paintOpps();fitHand();paintTrig();setTimeout(sba,0)}
-function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-30;l.style.setProperty('--cw',Math.max(40,Math.min(96,h/1.394))+'px')});
+   <div class="hand" data-drop="hand"><div class="in"><h3 data-tip="${esc(TIPS().hand)}">${ZN.hand} · ${G.z.hand.length}${G.phase==='mull'?(G.mullB?` <span class="chip gold" style="text-transform:none;letter-spacing:0">${L(`Kütüphanenin altına koyulacak: ${G.mullB} kart — karta dokun`,`Put ${G.mullB} card(s) on the bottom — tap a card`)}</span>`:` <span class="mullbar"><span>${G.mull?L(`Mulligan ${G.mull} · tutarsan ${Math.max(0,G.mull-1)} kart alta`,`Mulligan ${G.mull} · keeping puts ${Math.max(0,G.mull-1)} on the bottom`):L('Başlangıç elin (ilk mulligan bedava)','Opening hand (first mulligan is free)')}</span><button class="btn sm pri" data-a="keep">✋ ${L('Elimi tut','Keep')}</button><button class="btn sm" data-a="mullg">🔄 Mulligan</button></span>`):G.z.hand.length>7&&G.phase==='end'?` <span class="chip">${L('7’ye kadar at','Discard to 7')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;paintOpps();fitHand();paintTrig();setTimeout(sba,0)}
+function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-30;l.style.setProperty('--cw',Math.max(44,Math.min(120,h/1.394))+'px')});
   const cs=document.querySelector('.hand .cs');if(!cs)return;const cards=[...cs.children];if(!cards.length)return;const w=cards[0].offsetWidth;const av=cs.clientWidth;const n=cards.length;
   const gap=n>1?Math.min(6,(av-w*n)/(n-1)):0;cards.forEach((c,i)=>c.style.marginLeft=i?gap+'px':'0')}
 addEventListener('resize',()=>fitHand());
@@ -341,7 +356,7 @@ function startScreen(){if(MP.on)return mpStart();const ds=LS.get('km-decks-v1',[
    <p class="mut" style="font-size:13px;margin:10px 0 0">${L('Botlar: elf, ejderha, zombi, vampir, melek destesiyle oynayan 1–3 rakip.','Bots: 1–3 opponents playing elf, dragon, zombie, vampire or angel decks.')}</p>`:`<p>${L('Önce bir deste ekle.','Add a deck first.')}</p><a class="btn pri" href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a>`}</div></div>`}
 
 /* ---------- menus ---------- */
-function openMenu(x,y,title,items){const m=$('menu');m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
+function openMenu(x,y,title,items){const m=$('menu');const dl=$('dlg');if(dl.open&&m.parentElement!==dl)dl.appendChild(m);else if(!dl.open&&m.parentElement!==document.body)document.body.appendChild(m);m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
   m.classList.add('on');openMenu.pos=[x,y,title];const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';openMenu.items=items}
 const closeMenu=()=>$('menu').classList.remove('on');
 /* kart büyüt + metni oku (kendi ve rakip kartları) */
@@ -384,9 +399,9 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
     if(c.tok){const tb=TOKAB[c.n.split(' ')[0]];if(tb)M.push(['tokab','⚡ '+tb.txt])}
     if(cre)M.push(['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')]);else if(pw)M.push(['c+',L('Sadakat +1','Loyalty +1')],['c-',L('Sadakat −1','Loyalty −1')]);else if(/counter/i.test(o))M.push(['c+',L('Sayaç ekle','Add counter')]);else X.push(['c+',L('Sayaç ekle','Add counter')]);
     if(c.ct&&!pw)M.push(['c-',L('Sayaç çıkar','Remove counter')]);
-    if(cmdr)X.push(['cmdback','👑 '+L('Komuta bölgesine (öldü / sürgün)','To command zone (died / exiled)')]);
-    if(c.tok)X.push(['del',L('Jetonu kaldır (öldü / kurban / sürgün)','Remove token (died / sacrificed / exiled)')]);
-    else X.push(mv('gy',cre?L('Öldü / kurban → mezarlık','Dies / sacrificed → graveyard'):L('Yok edildi / kurban → mezarlık','Destroyed / sacrificed → graveyard')),mv('ex',L('Sürgün et','Exile')),mv('hand',L('Ele geri (bounce)','Return to hand')));
+    if(cmdr)M.push(['cmdback','👑 '+L('Komuta bölgesine (öldü / sürgün)','To command zone (died / exiled)')]);
+    if(c.tok)M.push(['del',L('Jetonu kaldır (öldü / kurban / sürgün)','Remove token (died / sacrificed / exiled)')]);
+    else M.push('-',['-x',L('Rakip ya da kart etkisiyle:','By an opponent or card effect:'),'off'],mv('gy','☠ '+(cre?L('Öldü / kurban → mezarlık','Dies / sacrificed → graveyard'):L('Yok edildi / kurban → mezarlık','Destroyed / sacrificed → graveyard'))),mv('ex','⛔ '+L('Sürgün et','Exile')),mv('hand','↩ '+L('Ele geri (bounce)','Return to hand')));
     X.push(mv('lib',L('Kütüphanenin üstüne','Top of library')),['bot',L('Kütüphanenin altına','Bottom of library')],['copy',L('Jeton kopyası yarat','Create a token copy')]);
   }else if(z==='gy'){
     if(cmdr)M.push(['cmdback','👑 '+L('Komuta bölgesine','To command zone')]);
@@ -481,6 +496,7 @@ document.addEventListener('click',e=>{
   else if(a==='turn'){const hb=handSet();const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);snap();G.turn++;G.z.bf.forEach(c=>c.t=false);const c=G.z.lib.shift();if(c)G.z.hand.push(c);G.mull=0;log(L('Yeni tur: hepsi çözüldü, 1 kart çekildi','New turn: untapped, drew 1'));save();render();FXo.banner(L('Tur ','Turn ')+G.turn,L('Untap · Bakım · Kart çek','Untap · Upkeep · Draw'));tp.forEach(u=>FXo.rot(u,90,0));setTimeout(()=>FXo.drawn(newHand(hb)),500)}
   else if(a==='draw')draw(1);
   else if(a==='next')nextPhase();
+  else if(a==='tips'){UI.tips=UI.tips==='off'?'on':'off';LS.set('km-ui-v1',UI);if(TIPEL)TIPEL.style.display='none';render();toast(UI.tips==='off'?L('Yardım ipuçları kapalı','Help tips off'):L('Yardım ipuçları açık: düğmelerin üstünde bekle','Help tips on: hover over buttons'))}
   else if(a==='hold'){const txt=prompt(L('Kısa not (isteğe bağlı): ör. “Counterspell atacağım”','Short note (optional)'),'')||'';MP.ch&&MP.ch.send({type:'broadcast',event:'hold',payload:{from:myName(),txt}});toast(L('Rakiplere “dur” gönderildi','Sent “wait” to opponents'))}
   else if(a==='endmy')endMyTurn();
   else if(a==='keep')doKeep();
@@ -492,7 +508,7 @@ document.addEventListener('click',e=>{
   else if(a==='undo'){if(H.length){G=JSON.parse(H.pop());save();render()}}
   else if(a==='mull'){snap();G.z.lib.push(...G.z.hand);G.z.hand=[];shuffle(G.z.lib);for(let i=0;i<7;i++){const c=G.z.lib.shift();if(c)G.z.hand.push(c)}G.mull++;log(`Mulligan ${G.mull}`);save();render();FXo.drawn(G.z.hand.map(c=>c.u))}
   else if(a==='reset'){if(b.dataset.ok){G=null;LS.set(GKEY,null);MP.push();render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
-  else if(a==='token'){const n=prompt(L('Jeton adı (ör. Tarmogoyf, Treasure, 1/1 Böcek)','Token name (e.g. Tarmogoyf, Treasure, 1/1 Insect)'),'Tarmogoyf');if(!n)return;const pt=prompt(L('Güç/dayanıklılık (boş bırakılabilir)','Power/toughness (optional)'),n==='Tarmogoyf'?'*/1+*':'');snap();const nu=uid();G.z.bf.push({u:nu,n,tok:true,pt:pt||''});log(n+' '+L('jetonu yaratıldı','token created'));save();render();FXo.token(nu,card(n)?colsOf(n):null)}
+  else if(a==='token')tokenDlg();
   else if(a==='dice'){const r=Math.floor(Math.random()*20)+1,s=Math.floor(Math.random()*6)+1,coin=Math.random()<.5?L('Yazı','Tails'):L('Tura','Heads');log(`${L('Zar','Dice')}: d20=${r}, d6=${s}, ${coin}`);save();render();if(FXo.enabled!==false&&window.EDHFX)FXo.dice({d20:r,sub:`d6: ${s} · ${coin}`});else toast(`d20: ${r} · d6: ${s} · ${coin}`)}
   else if(a==='fx'){UI.fx=UI.fx==='off'?'on':'off';LS.set('km-ui-v1',UI);if(window.EDHFX)EDHFX.enabled=UI.fx!=='off';render();toast(UI.fx==='off'?L('Efektler kapalı','Effects off'):L('Efektler açık','Effects on'))}
   else if(a==='vclose'){$('dlg').close();$('dlg').classList.remove('zoomd');ZN_N=null}
@@ -502,7 +518,7 @@ document.addEventListener('click',e=>{
   else if(a==='voice'&&MP.t){navigator.clipboard&&navigator.clipboard.writeText(MP.t.voice_code).catch(()=>{});toast(L('Oda kodu kopyalandı. Açılan Holycord penceresinde kodu yapıştır, Join room de.','Room code copied, paste it in Holycord.'));(innerWidth>=900?window.open('https://app.holycord.com/','holycord','popup,width=430,height=780,left='+(screen.availWidth-450)+',top=40'):window.open('https://app.holycord.com/','_blank'))}});
 document.addEventListener('input',e=>{if(e.target.id==='vq'&&viewer.cur){const q=e.target.value,p=e.target.selectionStart;viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,q);const i=$('vq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 /* hover preview (desktop) */
-document.addEventListener('mouseover',e=>{const p=$('prev');const o=e.target.closest('.oc[data-n],.lchip[data-n]');if(o&&innerWidth>=900){const src=img(o.dataset.n,true);if(src){p.querySelector('img').src=src;p.style.display='block'}return}const c=e.target.closest('.c[data-u]');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const src=img(G.z[z][i].n,true);if(!src||G.z[z][i].tok){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
+document.addEventListener('mouseover',e=>{const p=$('prev');const o=e.target.closest('.oc[data-n],.lchip[data-n]');if(o&&innerWidth>=900){const src=img(o.dataset.n,true);if(src){p.querySelector('img').src=src;p.style.display='block'}return}const c=e.target.closest('.c[data-u]');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const it=G.z[z][i];const src=it.tok?it.img:img(it.n,true);if(!src){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
 document.addEventListener('mouseout',e=>{if(e.target.closest('.c[data-u],.oc,.lchip'))$('prev').style.display='none'});
 /* drag & drop (desktop) */
 let dragU=null;
@@ -552,7 +568,7 @@ async function loadTable(){const sb=MP.sb;
   if(G)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));else if(MP.deck)fillImages([...MP.deck.cmd,...MP.deck.cards.map(x=>x.n)])}
 function pub(){const b={u:MP.uid,name:myName(),seat:MP.me&&MP.me.seat,ts:Date.now()};if(!G)return b;
   return Object.assign(b,{on:1,act:MP.act,tn:MP.tn,deck:G.deckName,life:G.life,poison:G.poison,tax:G.tax,turn:G.turn,cd:G.cd||{},cmd:G.z.cmd.map(c=>c.n),
-    bf:G.z.bf.map(c=>{const o={u:c.u,n:(c.st||[]).includes('face')?L('Yüzü kapalı kart','Face-down card'):c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''};['st','note','tkw','kw2','cts','tmp','att'].forEach(k=>{if(c[k]&&(!Array.isArray(c[k])||c[k].length))o[k]=c[k]});return o}),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
+    bf:G.z.bf.map(c=>{const o={u:c.u,n:(c.st||[]).includes('face')?L('Yüzü kapalı kart','Face-down card'):c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''};['st','note','tkw','kw2','cts','tmp','att','img'].forEach(k=>{if(c[k]&&(!Array.isArray(c[k])||c[k].length))o[k]=c[k]});return o}),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
 function connect(){if(MP.ch)return;const sb=MP.sb;
   const ch=sb.channel('table:'+TID,{config:{broadcast:{self:false},presence:{key:MP.uid}}});MP.ch=ch;
   const rl=()=>{clearTimeout(MP.rt);MP.rt=setTimeout(loadTable,400)};
@@ -573,7 +589,7 @@ function connect(){if(MP.ch)return;const sb=MP.sb;
 MP.push=function(force){if(!MP.ch||!MP.ready)return;clearTimeout(MP.pt);MP.pt=setTimeout(()=>MP.ch.send({type:'broadcast',event:'state',payload:pub()}),force?0:120)};
 function addLog(name,m){MP.tlog.unshift(`${name} · ${m}`);MP.tlog=MP.tlog.slice(0,80);const l=$('logl');if(l)l.innerHTML=MP.tlog.slice(0,25).map(x=>`<li>${esc(x)}</li>`).join('')}
 MP.log=function(m){if(!MP.on)return;addLog(myName(),m);if(MP.ch)MP.ch.send({type:'broadcast',event:'log',payload:{name:myName(),m}})};
-const ocH=(c,cls='')=>{const src=c.tok?'':img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" ${c.u?`data-ou="${c.u}"`:''} data-n="${esc(c.n)}" title="${esc(c.n)}${c.note?' — '+esc(c.note):''}">${(c.st||[]).includes('face')?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="oct">${c.ct>0?'+':''}${c.ct}</span>`:''}${marksH(c,true)}</div>`};
+const ocH=(c,cls='')=>{const src=c.tok?(c.img||''):img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" ${c.u?`data-ou="${c.u}"`:''} data-n="${esc(c.n)}" title="${esc(c.n)}${c.note?' — '+esc(c.note):''}">${(c.st||[]).includes('face')?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="oct">${c.ct>0?'+':''}${c.ct}</span>`:''}${marksH(c,true)}</div>`};
 function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
   if(!p||!p.on)return `<div class="opp"><div class="oh"><span class="dot ${o.online?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${o.online?L('hazırlanıyor…','getting ready…'):L('bağlı değil','not connected')}</span></div></div>`;
   const mine=(p.cd||{})[myKey]||0;const dead=p.dead||p.life<=0||p.poison>=10||Object.values(p.cd||{}).some(v=>v>=21);
@@ -583,7 +599,7 @@ function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
       <div class="onm"><b>${o.bot?esc(o.icon)+' ':`<span class="dot ${o.online?'':'off'}"></span> `}${esc(nm)}</b><span class="dk">${esc(p.deck||'')}</span></div><span class="ol">${dead?'☠':'♥ '+p.life}</span></div>
       <div class="ost"><span title="${L('El','Hand')}">✋ ${p.nh}</span><span title="${L('Kütüphane','Library')}">📚 ${p.nl}</span><button data-ogy="${id}" data-z="gy">⚰ ${p.gy.length}</button><button data-ogy="${id}" data-z="ex">⛔ ${p.ex.length}</button>${p.poison?`<span>☠ ${p.poison}</span>`:''}${mine?`<span>⚔ ${L('komutanın','your cmdr')}: ${mine}</span>`:''}${o.active?`<b style="color:var(--acc)">${L('oynuyor…','playing…')}</b>`:''}${dead?`<b style="color:var(--red)">${L('elendi','out')}</b>`:''}</div>
       <div class="obf">${p.cmd.map(n=>ocH({n},'cm')).join('')}${nonland.map(c=>ocH(c)).join('')}</div>
-      ${Object.keys(lands).length?`<div class="olands">${Object.entries(lands).map(([n,k])=>`<span class="lchip" data-n="${esc(n)}">${esc(n.replace(/^(Snow-Covered )/,''))} ×${k.q}${k.t?` (${k.t} tap)`:''}</span>`).join('')}</div>`:''}</div>`}
+      ${Object.keys(lands).length?`<div class="olands">${Object.entries(lands).map(([n,k])=>`<div class="oc ol2 ${k.t===k.q?'tapped':''}" data-n="${esc(n)}" title="${esc(n)} ×${k.q}${k.t?' · '+k.t+' tap':''}">${img(n)?`<img src="${img(n)}" alt="${esc(n)}" loading="lazy">`:`<div class="fb">${esc(n)}</div>`}${k.q>1?`<span class="oct">×${k.q}</span>`:''}${k.t&&k.t<k.q?`<span class="otp">${k.t}T</span>`:''}</div>`).join('')}</div>`:''}</div>`}
 function oppList(){if(MP.on){if(!MP.ready)return [];return MP.seats.filter(s=>s.user_id!==MP.uid).map(s=>({id:s.user_id,p:MP.opp[s.user_id],o:{name:MP.names[s.user_id]||(MP.opp[s.user_id]||{}).name||'…',online:!!MP.online[s.user_id],myKey:MP.uid}}))}
   return (G&&G.bots||[]).map(b=>({id:b.id,p:botPub(b),o:{name:b.name,bot:1,icon:b.icon,online:1,myKey:'me',active:ACTIVE===b.id}}))}
 function paintOpps(){const box=$('opps');if(!box||!G)return;const PREV=MP.prev||(MP.prev={});const list=oppList();
@@ -596,7 +612,7 @@ function paintOpps(){const box=$('opps');if(!box||!G)return;const PREV=MP.prev||
     if(pv&&panel){let k=0;p.bf.filter(c=>c.u&&!pv.us.has(c.u)).forEach(c=>{if(k>=3)return;const el=panel.querySelector(`[data-ou="${c.u}"]`);if(el){k++;FXo.oppIn(el,c.tok?FXo.cols(['G','W']):colsOf(c.n))}else if(MP.on){const lc=[...panel.querySelectorAll('.lchip')].find(x=>x.dataset.n===c.n);if(lc){k++;FXo.oppIn(lc,colsOf(c.n))}}});
       if(pv.life!==p.life)FXo.oppLife(panel,panel.querySelector('.ol'),p.life-pv.life)}
     PREV[id]={us:new Set(p.bf.map(c=>c.u)),life:p.life}});
-  const cb=$('cdbox');if(cb){cb.innerHTML=`<b style="font-size:13px">${L('Sana komutan hasarı','Commander damage to you')}</b>`+(list.length?list.map(({id,o})=>{const v=(G.cd||{})[id]||0;return `<div class="cdrow"><span>${esc(o.name)}</span><span style="display:flex;gap:4px;align-items:center"><button data-cd="${id}" data-dv="-1">−</button><b class="${v>=15?'hi':''}" style="min-width:22px;text-align:center">${v}</b><button data-cd="${id}" data-dv="1">+</button></span></div>`}).join(''):`<div class="mut" style="font-size:13px">${L('Rakip bekleniyor','Waiting for opponents')}</div>`)}}
+  const cb=$('cdbox');if(cb){cb.setAttribute('data-tip',TIPS().cd);cb.innerHTML=`<b style="font-size:12px">⚔ ${L('Sana komutan hasarı','Commander damage to you')}</b>`+(list.length?list.map(({id,o})=>{const v=(G.cd||{})[id]||0;return `<div class="cdrow"><span>${esc(o.name)}</span><span style="display:flex;gap:4px;align-items:center"><button data-cd="${id}" data-dv="-1">−</button><b class="${v>=15?'hi':''}" style="min-width:22px;text-align:center">${v}</b><button data-cd="${id}" data-dv="1">+</button></span></div>`}).join(''):`<div class="mut" style="font-size:13px">${L('Rakip bekleniyor','Waiting for opponents')}</div>`)}}
 MP.paint=paintOpps;
 function mpClick(e){
   const oc=e.target.closest('.oc[data-n],.lchip[data-n],.c[data-n]:not([data-u])');if(oc){zoomCard(oc.dataset.n);return true}
@@ -699,7 +715,8 @@ async function runEffects(list,src){const sn=src&&src.n||'';for(const e of list)
   else if(e.k==='mill')mill(e.n);
   else if(e.k==='gain'){G.life+=e.n;log(`+${e.n} ${L('can','life')} (${sn})`);save();render()}
   else if(e.k==='shuffle'){shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save()}
-  else if(e.k==='token'){const n=e.n===null?1:e.n;for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i)}log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
+  else if(e.k==='token'){const n=e.n===null?1:e.n;for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i)}
+    tokImg(e.name).then(ti=>{if(!ti)return;G.z.bf.filter(x=>x.tok&&x.n===e.name&&!x.img).forEach(x=>x.img=ti.sm||ti.img);save();render()});log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
   else if(e.k==='scry'||e.k==='surveil'){const top=G.z.lib.slice(0,e.n);if(!top.length)continue;const r=await orderTop(`${e.k==='scry'?'Scry':'Surveil'} ${e.n} · ${sn}`,top,e.k);
     const keep=[],away=[];top.forEach((c,i)=>(r[i]==='top'?keep:away).push(c));G.z.lib.splice(0,top.length);G.z.lib.unshift(...keep);if(e.k==='scry')G.z.lib.push(...away);else G.z.gy.push(...away);
     log(`${e.k==='scry'?'Scry':'Surveil'} ${e.n}: ${keep.length} ${L('üstte','on top')}, ${away.length} ${e.k==='scry'?L('altta','bottom'):L('mezarlıkta','to graveyard')}`);save();render()}
@@ -718,6 +735,10 @@ async function runEffects(list,src){const sn=src&&src.n||'';for(const e of list)
     if(/each opponent/.test(e.to)){playersList(false).forEach(p=>dmgPlayer(p.id,e.n,sn));save();render();continue}
     const r=await pickTarget(`${sn}: ${e.n} ${L('hasar','damage')}`,cre,pl);if(!r)continue;if(r.p)dmgPlayer(r.p.id,e.n,sn);
     else if(r.t){if(r.t.remote){MP.ch&&MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.t.owner,cu:r.t.c.u,how:'dmg',n:e.n,from:myName(),src:sn}})}else if(e.n>=tg_(r.t.c))removePerm(r.t.owner,r.t.c,'gy',sn);else log(`${sn} → ${r.t.c.n}: ${e.n} ${L('hasar (ölmedi)','damage (survived)')}`)}save();render()}
+  else if(e.k==='oppdisc'){let foes=playersList(false);if(/target/.test(e.who)){const r=await pickTarget(`${sn}: ${e.n} ${L('kart attır','discard')}`,[],foes);if(!r||!r.p)continue;foes=[r.p]}
+    let cnt=0;for(const p of foes){const b=(G.bots||[]).find(x=>x.id===p.id);if(b){for(let i=0;i<e.n&&b.z.hand.length;i++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);b.z.gy.push(...b.z.hand.splice(k,1));cnt++}log(`${b.icon} ${b.name}: ${e.n} ${L('kart attı','discarded')}`)}
+      else if(MP.ch){MP.ch.send({type:'broadcast',event:'fx',payload:{to:p.id,how:'discard',n:e.n,from:myName(),src:sn}});cnt+=e.n}}
+    if(e.self)await cleanupN(e.n,sn);if(e.drawEach&&cnt)draw(cnt);save();render()}
   else if(e.k==='drain'){playersList(false).forEach(p=>dmgPlayer(p.id,e.n,sn));save();render()}
  }catch(err){console.error(err)}}}
 /* aktif yetenek */
@@ -757,6 +778,7 @@ const actName=()=>{if(!MP.on)return '';const s=MP.seats.find(x=>x.seat===MP.act)
 /* gelen etkiler (rakipten) */
 function applyFx(p){if(!G||!p)return;if(p.to!==MP.uid&&!(p.to==='*'&&p.except!==MP.uid))return;
   if(p.how==='life'){snap();G.life-=p.n;log(`${p.from}: ${p.src||''} → ${p.n} ${L('hasar sana','damage to you')}`);save();render();FXo.life($('lifeV'),-p.n,G.life);toast(`${p.from}: ${p.src||''} → -${p.n} ${L('can','life')}`);return}
+  if(p.how==='discard'){toast(`${p.from}: ${p.src} → ${p.n} ${L('kart atmalısın','card(s) to discard')}`);cleanupN(p.n,`${p.from} · ${p.src}`);return}
   if(p.how==='wipe'){const ts=targetsFor(p.what).filter(t=>t.owner==='me');ts.forEach(t=>removePerm('me',t.c,p.dest||'gy',p.src));toast(`${p.from}: ${p.src} → ${ts.length} ${L('kalıcın gitti','of your permanents removed')}`);return}
   const c=G.z.bf.find(x=>x.u===p.cu);if(!c)return;
   if(p.how==='dmg'){if(p.n>=tg_(c)){removePerm('me',c,'gy',p.src);toast(`${p.from}: ${p.src} → ${c.n} ${L('öldü','died')}`)}else{log(`${p.from}: ${p.src} → ${c.n} ${p.n} ${L('hasar','damage')}`);save()}return}
@@ -836,11 +858,55 @@ async function trigApply(t){const e=trigEffects(t);G.trig=(G.trig||[]).filter(x=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const a=b.dataset.tr;if(a==='all'){G.trig=[];save();paintTrig();return}const t=(G.trig||[]).find(x=>x.id===b.dataset.id);if(!t)return;if(a==='go')trigApply(t);else{G.trig=G.trig.filter(x=>x.id!==t.id);save();paintTrig()}return}
   const z=e.target.closest('#trigp [data-zn]');if(z)zoomCard(z.dataset.zn)});
 /* tur sonu: el 7 */
+async function cleanupN(n,src){const r=await pickCards(`${src||''}: ${n} ${L('kart at','discard')}`,L('Elinden atacağın kartları seç.','Choose the cards to discard.'),G.z.hand.slice(),{max:n,min:Math.min(n,G.z.hand.length),btn:L('At','Discard')});r.forEach(c=>move(c.u,'gy'))}
 async function cleanupHand(){const over=G.z.hand.length-7;if(over<=0)return;const r=await pickCards(L(`Tur sonu: ${over} kart at`,`End of turn: discard ${over}`),L('Elinde en fazla 7 kart kalabilir. Kart etkisiyle sınırsız elin varsa “Geç” de.','Maximum hand size is 7. Skip if a card gives you no maximum hand size.'),G.z.hand.slice(),{max:over,min:0,btn:L('At','Discard')});
   r.forEach(c=>move(c.u,'gy'))}
 function endOfTurnClear(){G.z.bf.forEach(c=>{delete c.tmp;delete c.tkw});}
 /* çok oyunculu: Dur! */
 function holdPaint(p){let el=$('holdb');if(!el){el=document.createElement('div');el.id='holdb';document.body.appendChild(el)}el.innerHTML=`<div class="invbar" style="top:120px;border-color:var(--gold);background:#2a240c">✋ <b>${esc(p.from)}</b> ${L('dur diyor: cevap vermek istiyor','says wait: wants to respond')}${p.txt?' · '+esc(p.txt):''}<button class="btn sm ghost" onclick="this.closest('#holdb').innerHTML=''">✕</button></div>`;clearTimeout(holdPaint.t);holdPaint.t=setTimeout(()=>el.innerHTML='',20000)}
+
+
+
+/* ---------- yardım ipuçları ---------- */
+const TIPS=()=>({phs:L('Turun evreleri. Arazi ve büyü hızındaki kartlar yalnız Ana evrede oynanır; savaş evresinde saldırırsın.','Turn phases. Lands and sorcery-speed cards only in a main phase; attack in combat.'),
+  next:L('Sonraki evreye geç. Geçerken mana havuzu boşalır.','Go to the next phase. The mana pool empties.'),endmy:L('Turunu bitirir: 7’den fazla kartın varsa attırır, “bu tur” etkileri siler, sırayı sonraki oyuncuya verir.','Ends your turn: discard to 7, clear until-end-of-turn effects, pass the turn.'),
+  attack:L('Saldıracak yaratıklarını ve hedef oyuncuyu seç. Rakip blokçularını seçer, hasar iki tarafta işlenir.','Choose attackers and a target player. The opponent chooses blockers.'),voice:L('Holycord sesli sohbeti. Masa sahibi oda kodunu bir kez girer, diğerleri tek dokunuşla katılır.','Holycord voice. The host enters the room code once; others join with one tap.'),
+  hold:L('Rakiplerin ekranına “dur, cevap vereceğim” uyarısı gönderir (instant atmadan önce).','Sends “wait, I want to respond” to opponents.'),token:L('Görselli jeton yarat: adını ara, resmine dokun.','Create a token with art: search and tap an image.'),dice:L('d20, d6 ve yazı-tura atar.','Rolls d20, d6 and a coin.'),
+  log:L('Masadaki bütün olayları gösterir.','Shows all table events.'),manual:L('Elle düzeltmeler: kart çek, hepsini çöz, mana ekle, sırayı al.','Manual fixes: draw, untap all, add mana, take the turn.'),
+  life:L('Canın. ± ile değiştir. Zehir 10 ya da can 0 olunca elenirsin. Vergi: komutanı her yeniden oynayışında +2.','Your life. Poison 10 or life 0 = out. Tax: +2 each time you recast your commander.'),
+  cmd:L('Komuta bölgesi. Komutana dokun → “Komutanı oyna” (vergiyle birlikte ödenir).','Command zone. Tap your commander → “Cast commander” (tax included).'),
+  mana:L('Mana havuzu. Araziye dokunup tap’lersen mana buraya gelir. Kart oynarken önce havuzdan, sonra arazilerden kendiliğinden ödenir.','Mana pool. Tapped mana goes here; spells pay from the pool first, then lands automatically.'),
+  cd:L('Bir rakibin komutanından toplam 21 hasar alırsan elenirsin. Saldırılarda kendiliğinden sayılır.','21 damage from a single commander knocks you out. Counted automatically in combat.'),
+  lib:L('Kütüphane. Dokun: kart çek, üstteki kartlara bak, ara, mill, karıştır.','Library. Tap: draw, look at top, search, mill, shuffle.'),gy:L('Mezarlık. Dokun: kartları gör; flashback, escape, unearth gibi seçenekler kartın menüsünde.','Graveyard. Tap to view; flashback/escape/unearth are in the card menu.'),
+  ex:L('Sürgün bölgesi. Foretell ve sürgünden oynanabilen kartlar burada.','Exile. Foretold cards and cards you may play from exile.'),
+  lane:L('Masadaki kartların. Karta dokun: mana için tap, yetenek ⚡, işaret/not 🏷, öldü/sürgün/ele geri.','Your battlefield. Tap a card: mana, abilities ⚡, marks 🏷, dies/exile/bounce.'),
+  hand:L('Elin. Karta dokun → Oyna. Mana yetmiyorsa ya da zamanı değilse sebebi yazar.','Your hand. Tap a card → Cast. If you can’t, the reason is shown.')});
+let TIPEL=null,TIPT=null;
+document.addEventListener('mouseover',e=>{if(UI.tips==='off'||innerWidth<900)return;const t=e.target.closest('[data-tip]');if(!t){if(TIPEL)TIPEL.style.display='none';return}
+  if(!TIPEL){TIPEL=document.createElement('div');TIPEL.className='tipbox';document.body.appendChild(TIPEL)}clearTimeout(TIPT);TIPT=setTimeout(()=>{TIPEL.innerHTML=`${esc(t.dataset.tip)}<small>${L('❓ ile kapat','Turn off with ❓')}</small>`;const r=t.getBoundingClientRect();TIPEL.style.display='block';
+    const w=TIPEL.offsetWidth,h=TIPEL.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left));let y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;TIPEL.style.left=x+'px';TIPEL.style.top=y+'px'},450)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]')&&TIPEL){clearTimeout(TIPT);TIPEL.style.display='none'}});
+
+/* ---------- jeton görselleri ---------- */
+const TOKIMG=LS.get('km-tokimg-v1',{});
+async function tokSearch(q){const r=await fetch('https://api.scryfall.com/cards/search?q='+encodeURIComponent('t:token '+q)+'&unique=art&order=released&dir=desc').then(r=>r.json()).catch(()=>({}));
+  return (r.data||[]).slice(0,40).map(k=>{const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};return {n:k.name,pt:k.power!=null?k.power+'/'+k.toughness:(f.power!=null?f.power+'/'+f.toughness:''),img:iu.normal||'',sm:iu.small||'',t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||''}}).filter(x=>x.img)}
+async function tokImg(name){const key=name;if(TOKIMG[key]!==undefined)return TOKIMG[key];const pt=(/(\d+\/\d+)$/.exec(name)||[])[1];const base=name.replace(/\s+\d+\/\d+$/,'').trim();
+  let res=await tokSearch(`!"${base}"`);if(!res.length)res=await tokSearch(`"${base.split(' ').slice(-1)[0]}"`);const hit=res.find(x=>!pt||x.pt===pt)||res[0]||null;TOKIMG[key]=hit?{img:hit.img,sm:hit.sm}:null;LS.set('km-tokimg-v1',TOKIMG);return TOKIMG[key]}
+const tokKw=o=>KWS.filter(k=>new RegExp('\\b'+k+'\\b','i').test(String(o||'').split('\n')[0]));
+function addTokens(t,n){snap();const us=[];for(let i=0;i<Math.max(1,Math.min(n,30));i++){const nu=uid();us.push(nu);G.z.bf.push({u:nu,n:t.n,tok:true,pt:/Creature/.test(t.t||'Creature')?(t.pt||''):'',img:t.sm||t.img||'',kw2:tokKw(t.o),s:G.turn})}
+  log(`${n}× ${t.n} ${L('jetonu yaratıldı','token(s) created')}`);save();render();us.forEach((u,i)=>setTimeout(()=>FXo.token(u,null),60*i))}
+async function tokenDlg(){const d=$('dlg');d.classList.remove('zoomd');let res=[];
+  d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0;font-size:22px">${L('Jeton yarat','Create token')}</h2><button class="btn sm" data-a="vclose">✕</button></div>
+   <div class="row" style="gap:8px;flex-wrap:nowrap"><input type="text" id="tkq" value="Tarmogoyf" placeholder="${L('Jeton adı: Treasure, Zombie, Elf Warrior…','Token name: Treasure, Zombie…')}"><input type="number" id="tkn" value="1" min="1" max="30" style="width:80px"><button class="btn" id="tkgo">${L('Ara','Search')}</button></div>
+   <p class="help" style="margin:8px 0">${L('Görsele dokun: o jetondan seçtiğin sayıda yaratılır. Bulamazsan altta adla elle yarat.','Tap an image to create that many tokens. Or create one by name below.')}</p>
+   <div class="pickg" id="tkres"><span class="load"></span></div>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:nowrap"><input type="text" id="tkpt" placeholder="${L('Güç/dayanıklılık (ör. 2/2) — boş: yaratık değil','P/T (e.g. 2/2) — empty: noncreature')}"><button class="btn" id="tkman">${L('Görselsiz yarat','Create without image')}</button></div>`;
+  if(!d.open)d.showModal();
+  const run=async()=>{$('tkres').innerHTML='<span class="load"></span>';res=await tokSearch($('tkq').value.trim()||'Treasure');$('tkres').innerHTML=res.map((t,i)=>`<button class="pk tg" data-tk="${i}"><div class="c"><img src="${t.sm||t.img}" alt=""></div><small>${esc(t.n)}${t.pt?' '+esc(t.pt):''}</small></button>`).join('')||`<p class="mut">${L('Bulunamadı.','Nothing found.')}</p>`;
+    $('tkres').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const t=res[+b.dataset.tk];d.close();addTokens(t,+$('tkn').value||1)})};
+  $('tkgo').onclick=run;$('tkq').onkeydown=e=>{if(e.key==='Enter')run()};
+  $('tkman').onclick=()=>{const n=$('tkq').value.trim();if(!n)return;d.close();const pt=$('tkpt').value.trim();addTokens({n,pt,t:pt?'Creature':'Token',o:''},+$('tkn').value||1)};run()}
 
 /* ---------- botlar ---------- */
 const BOTDEF=[{k:'elf',f:'ElvenEmpire_KHC',tr:'Elfler',en:'Elves',ic:'🧝'},{k:'dragon',f:'ReignOfDragons_FDC',tr:'Ejderhalar',en:'Dragons',ic:'🐉'},{k:'zombie',f:'UndeadUnleashed_MIC',tr:'Zombiler',en:'Zombies',ic:'🧟'},{k:'vampire',f:'VampiricBloodline_VOC',tr:'Vampirler',en:'Vampires',ic:'🧛'},{k:'angel',f:'CallingAllAngels_FDC',tr:'Melekler',en:'Angels',ic:'👼'}];

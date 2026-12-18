@@ -88,7 +88,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/shuffle/i.test(s)&&!out.some(x=>x.k==='search'))out.push({k:'shuffle'});
   if((m=/\bscry (\d+|X)/i.exec(s)))out.push({k:'scry',n:R.num(m[1])||1});
   if((m=/\bsurveil (\d+|X)/i.exec(s)))out.push({k:'surveil',n:R.num(m[1])||1});
-  if((m=/(?:^|[.,] |then |and )(?:you )?draws? (a|an|one|two|three|four|five|X|\d+) cards?/i.exec(s))&&!/each (player|opponent) draws/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
+  if((m=/(each other player|each opponent|target opponent|target player|each player) discards (a|an|one|two|three|\d+) cards?/i.exec(s)))out.push({k:'oppdisc',n:R.num(m[2])||1,who:m[1].toLowerCase(),drawEach:/draw a card for each card discarded/i.test(s),self:/each player/i.test(m[1])});
+  if((m=/(?:^|[.,] |then |and )(?:you )?draws? (a|an|one|two|three|four|five|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each card discarded/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
