@@ -115,6 +115,13 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Düzen: üstte evre çubuğu, solda can/komutan/mana havuzu/olaylar (kaydırmasız), ortada 3 şerit, sağda kütüphane/mezarlık/sürgün yığınları.
 - Test: 2 test hesabıyla (mpagv3c, mpbgv3c) sıra, saldırı/blok, komutan hasarı, rakibe yok etme etkisi denendi.
 
+## Masa yardımcıları (18.12) ✅
+- Kart menüsü '🏷 İşaret / not koy ▸': +1/+1, −1/−1, isimli sayaç (c.cts), bu tur P/T (c.tmp), özellik ver bu tur/kalıcı (c.tkw/c.kw2), durumlar (c.st: ind, hex, noblock, nountap, stun, goad, face, phase), aura/equipment takma (c.att), not (c.note). Rakiplere pub ile gider, mini kartlarda görünür.
+- Kurallar işaretleri kullanır: kw() işaretleri sayar; indestructible yok edilmez (killCard/removePerm), hexproof/shroud/phase hedef listesinde yok, nountap/stun untap'ta, tur sonu tmp/tkw silinir, face-down 2/2.
+- sba(): dayanıklılık ≤0 ölür, takılı olduğu kart giden aura mezarlığa; legendRule() girişte seçtirir.
+- Tetik hatırlatıcıları (fire/TRG): upkeep, draw, combat, end, attack, combatdmg, landfall, dies, cast, etbo, gyput (Lhurgoyf gibi alt tür süzgeci). Sağda kart; anlaşılan etkide ▶ Uygula (Disa: mezarlıktaki Lhurgoyf → masa test edildi).
+- Tur sonu 7 kart atma penceresi; çok oyunculu '✋ Dur' yayını (hold).
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
