@@ -129,7 +129,16 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Masadaki kartta Öldü/Sürgün/Ele geri ana menüde ('Rakip ya da kart etkisiyle').
 - Yardım ipuçları: data-tip + ❓ aç/kapat (UI.tips). Üst çubuk satıra sarılır, 🎙️ Sesli sohbet düğmesi belirgin (kod varsa yeşil). Rakip arazileri küçük resim (×sayı, tap sayısı). Kartlar büyüdü, sol panel sığar, olaylar 📜.
 
+## Tarama turu (18.12 gece) ✅
+- combatCalc(): first strike / double strike iki adım, çoklu blokçu (hasar sırayla öldürücü kadar dağıtılır), trample fazlası, deathtouch (1 yeter), lifelink iki taraf; resolveCombat (bot/ben) ve onAttack (MP) bunu kullanır. Test: 6 senaryo doğru.
+- Blok penceresi: her saldıranın altında blokçu düğmeleri, çoklu seçim, menace için en az 2 kontrolü. Botlar menace'ı yalnız 2 blokçuyla ve büyük saldırana karşı bloklar.
+- anthem(): 'Creatures/Other X creatures/Elves you control get +N/+N' masadaki P/T'ye eklenir (Glorious Anthem + Elvish Archdruid testi doğru).
+- Planeswalker: girişte sadakat (Scryfall loyalty, gerekirse /cards/named), 0'da mezarlık (c.pwi). fillImages çift yüzlü kartın ön yüz metnini ve loyalty'yi alır.
+- ⋯ → 👁 Elimi rakiplere göster (MP 'reveal'). Planeswalker/enchantment menüsünde 'Tap et' Diğer'e.
+- Bütün sayfalar hatasız, yatay taşma yok. Test kancası: window.__edh (combatCalc, anthem, ptv, kw, G).
+
 ## Bekleyenler
+- Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
 - Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). aicya4o ve up3kl44 de silindi (17.12). Açık test hesabı yok.
