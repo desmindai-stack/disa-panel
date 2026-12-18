@@ -153,6 +153,9 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - runEffects() ilk etkileşimde (hedef seçimi, mezarlıktan seçme) vazgeçilirse {cancelled:true}; activate() (sadakat dahil) ve castCard() (büyüler) oyunu önceki hâline döndürür: sadakat/mana/kart geri, tekrar seçilebilir. Hedef penceresinde '✕ İptal'.
 - Mezarlık yığınında '🌀 N tür' rozeti (gyTypes); goyf kartlarında güç/dayanıklılık büyük altın rozet (pt big).
 
+## Oyun sonu (18.12) ✅
+- overState(): botlu oyunda ben elendim / bütün botlar elendi; çok oyunculuda ben elendim (tek kalan kazanan adıyla) / bütün rakipler elendi (can 0, zehir 10, 21 komutan hasarı). Bitince myTurn() ve timing() kapalı, üst çubukta '🏁 sonuç + Yeni oyun (+ Lobiye dön)', bir kez sonuç penceresi (G.overSeen). Elenen MP oyuncusunun sırası kendiliğinden geçer.
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
