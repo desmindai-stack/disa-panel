@@ -87,7 +87,7 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - disa-notes.js'e DISA_PLANS (A Bütçe 20, C Sınırsız 20, K Koruma 3, G Güç ve kombo 10, B Sınırsız tam 54; satır: cat, add, cut, alt(🟡), why, usd, shop) + DISA_PLANS_EN eklendi (panelin PA/PC/PK/PX/PB/PLS ve TRE'sinden).
 - Komutanı Disa olan destede '⬆️ Yükseltme önerileri' kutusunun başında '📋 Disa panelindeki planların': sıra C → K → G → A → B (kullanıcının alım sırası: Sınırsız 20 → Koruma → Güç ve kombo). Satır durumu desteye göre: ✓ uygulandı / zaten destede / çıkarılacak kart yoksa DISA_NOTES r=1 zayıf karttan yedek. Uygula, 🟡 Ucuzunu uygula, Hepsini uygula, Geri al, 📋 liste (🟢/🔴/🟡 + TL + dükkan notu).
 
-## Arkadaşlar (18.12) — kod canlıda, SQL 06 kullanıcıda bekliyor
+## Arkadaşlar (18.12) ✅ SQL 06 çalıştı, canlı test geçti (istek, kabul, RLS, çevrimiçi, davet, ?kod, ?ekle, çıkar). Test hesapları: fra4wwvb, frb4wwvb, frc4wwvb (kullanıcı silecek)
 - SQL: sql/06_friends.sql → friendships(from_id,to_id,status pending|accepted) RLS select/delete iki taraf; add_friend(target) RPC (ters istek varsa kabul eder); realtime.
 - /arkadaslar/: arkadaş linki (?ekle=<uid>, girişsizse giriş sonrası geri döner), kullanıcı adı arama, gelen/giden istekler, arkadaş listesi (çevrimiçi durumu, Davet et, Masasına katıl, herkese açık desteleri, çıkar).
 - /assets/presence.js (EDHPres): Destelerim + Arkadaşlar sayfalarında 'lobby' presence {name,page}; davet çubuğu → /masa/?kod=; menüde bekleyen istek rozeti. Masalar/oyun sayfaları kendi kanalını açar (EDHPRES_NOCH).
