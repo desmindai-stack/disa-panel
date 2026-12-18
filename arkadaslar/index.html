@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arkadaşlar · EDHPod</title>
+<meta property="og:title" content="EDHPod · Arkadaş isteği"><meta property="og:description" content="EDHPod'da arkadaş ol, birlikte Commander oynayalım."><meta property="og:image" content="https://edhpod.vercel.app/assets/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/edhpod.css">
+</head>
+<body data-page="friends">
+<header class="top"><div class="w">
+  <a class="brand" href="/"><i></i>EDHPod</a>
+  <nav class="nav" id="nav">
+    <a href="/app/" data-k="decks">Destelerim</a>
+    <a href="/app/#/yeni" data-k="add">Deste ekle</a>
+    <a href="/masa/" data-k="tables">Masalar</a>
+    <a href="/arkadaslar/" class="on" data-k="friends">Arkadaşlar</a>
+  </nav>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="user" id="user"></div>
+</div></header>
+<main id="main"><div class="w"><div class="empty" style="margin-top:30px">…</div></div></main>
+<footer><div class="w" id="foot"></div></footer>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/presence.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>S.lang==='en'?b:a;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+const AU=window.EDHAuth;const sb=AU&&AU.sb;const PR=window.EDHPres||{online:{},on(){},send(){return Promise.reject()}};
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const me=()=>AU&&AU.user&&AU.user.id;
+let FR=[],NAMES={},MYT=null,DECKS={},OPEN=null,Q='',RES=null,LOADED=false,ERR='',RM=null,ADDED=null;
+const link=()=>location.origin+'/arkadaslar/?ekle='+me();
+
+function shell(){$('foot').innerHTML=`<span>EDHPod · ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site.')}</span>`;
+  document.querySelectorAll('#nav a').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(a.firstChild)a.firstChild.textContent=t});
+  if(PR.badge)PR.badge();
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
+  $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="/app/#/giris" data-keep>${L('Giriş','Sign in')}</a>`}
+
+// ---- veri
+async function load(){if(!sb||!me()){LOADED=true;paint();return}
+  const r=await sb.from('friendships').select('from_id,to_id,status,created_at');
+  if(r.error){ERR=r.error.message;LOADED=true;paint();return}ERR='';FR=r.data||[];
+  const ids=[...new Set(FR.flatMap(f=>[f.from_id,f.to_id]))].filter(id=>id!==me()&&!NAMES[id]);
+  if(ids.length){const p=await sb.from('profiles').select('id,username').in('id',ids);(p.data||[]).forEach(x=>NAMES[x.id]=x.username)}
+  const s=await sb.from('table_seats').select('table_id').eq('user_id',me()).limit(1);
+  MYT=null;if(s.data&&s.data[0]){const t=await sb.from('game_tables').select('id,code,name,max_players,visibility,status,table_seats(user_id)').eq('id',s.data[0].table_id).maybeSingle();if(t.data&&t.data.status!=='done')MYT=t.data}
+  LOADED=true;paint()}
+const other=f=>f.from_id===me()?f.to_id:f.from_id;
+const nm=id=>NAMES[id]||(PR.online[id]&&PR.online[id].name)||'…';
+function where(p){if(!p)return L('çevrimdışı','offline');if(p.table)return L('masada: ','at table: ')+(p.tname||p.table);
+  return {decks:L('destelerine bakıyor','looking at decks'),friends:L('arkadaşlar sayfasında','on friends page')}[p.page]||L('lobide','in lobby')}
+
+async function addFriend(id){try{const r=await sb.rpc('add_friend',{target:id});if(r.error)throw r.error;
+    toast(r.data==='accepted'?L('Artık arkadaşsınız 🎉','You are now friends 🎉'):L('İstek gönderildi','Request sent'));await load();if(PR.refresh)PR.refresh();return r.data}
+  catch(e){const m=String(e.message||e);toast(/self/.test(m)?L('Bu senin linkin 🙂','That is your own link 🙂'):/notfound/.test(m)?L('Kullanıcı bulunamadı.','User not found.'):m)}}
+async function removeFr(id){const r=await sb.from('friendships').delete().or(`and(from_id.eq.${me()},to_id.eq.${id}),and(from_id.eq.${id},to_id.eq.${me()})`);if(r.error)return toast(r.error.message);RM=null;await load();if(PR.refresh)PR.refresh()}
+let st=null;function search(q){Q=q;clearTimeout(st);if(q.trim().length<2){RES=null;paintRes();return}
+  st=setTimeout(async()=>{const r=await sb.from('profiles').select('id,username').ilike('username',q.trim().replace(/[%_]/g,'')+'%').neq('id',me()).limit(8);RES=r.data||[];paintRes()},250)}
+function relOf(id){const f=FR.find(f=>other(f)===id);if(!f)return '';if(f.status==='accepted')return 'friend';return f.from_id===me()?'out':'in'}
+function paintRes(){const box=$('res');if(!box)return;if(!RES){box.innerHTML='';return}
+  box.innerHTML=RES.length?`<ul class="plist">${RES.map(p=>{const r=relOf(p.id);return `<li><span class="av" style="width:30px;height:30px;font-size:13px">${esc(p.username[0].toUpperCase())}</span><b style="flex:1">${esc(p.username)}</b>${r==='friend'?`<span class="chip ok">✓ ${L('arkadaşın','friend')}</span>`:r==='out'?`<span class="chip">${L('istek gitti','request sent')}</span>`:r==='in'?`<button class="btn sm pri" data-a="add" data-id="${p.id}">${L('Kabul et','Accept')}</button>`:`<button class="btn sm pri" data-a="add" data-id="${p.id}">➕ ${L('İstek gönder','Send request')}</button>`}</li>`}).join('')}</ul>`:`<div class="mut" style="padding:10px 0">${L('Bu adla oyuncu yok.','No player with that name.')}</div>`}
+
+function friendLi(id){const p=PR.online[id];const canInv=MYT&&(MYT.table_seats||[]).length<MYT.max_players&&p&&p.table!==MYT.code&&PR.ch;
+  const ds=DECKS[id];
+  return `<li style="flex-wrap:wrap"><span class="dot ${p?(p.table?'busy':''):'off'}"></span><span class="av" style="width:34px;height:34px;font-size:14px">${esc(nm(id)[0].toUpperCase())}</span>
+    <div style="flex:1;min-width:140px"><b>${esc(nm(id))}</b><div class="mut" style="font-size:13px">${p&&p.deck?esc(p.deck)+' · ':''}${esc(where(p))}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+      ${p&&p.table&&(!MYT||MYT.code!==p.table)?`<a class="btn sm pri" href="/masa/?kod=${encodeURIComponent(p.table)}">${L('Masasına katıl','Join table')}</a>`:''}
+      ${p?`<button class="btn sm" data-a="inv" data-id="${id}" ${canInv?'':'disabled'} title="${MYT?'':L('Davet için önce Masalar’da masa kur','Host a table first to invite')}">✉️ ${L('Davet et','Invite')}</button>`:''}
+      <button class="btn sm ghost" data-a="decks" data-id="${id}">🃏 ${L('Desteleri','Decks')}</button>
+      <button class="btn sm ghost" data-a="rm" data-id="${id}" title="${L('Arkadaşlıktan çıkar','Remove friend')}">${RM===id?L('Emin misin? Çıkar','Sure? Remove'):'✕'}</button></div>
+    ${OPEN===id?`<div style="flex-basis:100%;padding:8px 0 0 54px">${!ds?`<span class="mut">…</span>`:ds.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${ds.map(d=>`<a class="chip gold" href="/app/#/deste/${d.id}">${esc(d.name)}</a>`).join('')}</div>`:`<span class="mut" style="font-size:14px">${L('Herkese açık destesi yok.','No public decks.')}</span>`}</div>`:''}</li>`}
+
+function paint(){const fa=document.activeElement,foc=fa&&fa.id==='fq'?[fa.selectionStart,fa.selectionEnd]:null;paint0();if(foc){const q=$('fq');if(q){q.focus();q.setSelectionRange(foc[0],foc[1])}}}
+function paint0(){shell();const m=$('main');
+  if(!sb){m.innerHTML=`<div class="w"><div class="empty" style="margin-top:30px">${L('Bağlantı kurulamadı.','Could not connect.')}</div></div>`;return}
+  if(AU.ready&&!me()){m.innerHTML=`<div class="w" style="max-width:640px"><div class="card" style="margin-top:30px;text-align:center"><h1 style="font-size:28px;margin:0 0 10px">${L('Arkadaşlar','Friends')}</h1>
+    <p class="mut">${ADDED?L('Arkadaş isteğini göndermek için giriş yap ya da hesap aç.','Sign in or create an account to send the friend request.'):L('Arkadaşlarını görmek için giriş yap.','Sign in to see your friends.')}</p>
+    <div class="row" style="justify-content:center;gap:8px;margin-top:14px"><a class="btn pri" href="/app/#/kayit" data-keep>${L('Hesap aç','Sign up')}</a><a class="btn" href="/app/#/giris" data-keep>${L('Giriş yap','Sign in')}</a></div></div></div>`;return}
+  if(!LOADED){m.innerHTML=`<div class="w"><div class="empty" style="margin-top:30px">…</div></div>`;return}
+  const fr=FR.filter(f=>f.status==='accepted').map(other).sort((a,b)=>(!!PR.online[b]-!!PR.online[a])||nm(a).localeCompare(nm(b)));
+  const inc=FR.filter(f=>f.status==='pending'&&f.to_id===me());const out=FR.filter(f=>f.status==='pending'&&f.from_id===me());
+  const on=fr.filter(id=>PR.online[id]).length;
+  m.innerHTML=`<div class="w" style="max-width:860px">
+    <div class="sh" style="margin-top:24px"><h1 style="font-size:32px;margin:0">${L('Arkadaşlar','Friends')}</h1></div>
+    ${ERR?`<div class="errbox" style="display:block">${esc(ERR)}${/friendships/.test(ERR)?' — '+L('Supabase’de 06_friends SQL’i çalıştırılmamış.','Run the 06_friends SQL in Supabase.'):''}</div>`:''}
+    ${inc.length?`<div class="card" style="border-color:var(--gold)"><h2 style="font-size:20px;margin:0 0 4px">🔔 ${L('Sana gelen istekler','Requests for you')}</h2><ul class="plist">${inc.map(f=>`<li><span class="av" style="width:30px;height:30px;font-size:13px">${esc(nm(f.from_id)[0].toUpperCase())}</span><b style="flex:1">${esc(nm(f.from_id))}</b><button class="btn sm pri" data-a="add" data-id="${f.from_id}">${L('Kabul et','Accept')}</button><button class="btn sm ghost" data-a="del" data-id="${f.from_id}">${L('Reddet','Decline')}</button></li>`).join('')}</ul></div>`:''}
+    <div class="card"><h2 style="font-size:20px;margin:0 0 10px">➕ ${L('Arkadaş ekle','Add a friend')}</h2>
+      <div class="steps3"><div><b>1</b><span>${L('Linkini kopyala','Copy your link')}</span></div><div><b>2</b><span>${L('WhatsApp’tan arkadaşına at','Send it on WhatsApp')}</span></div><div><b>3</b><span>${L('Açınca arkadaş olursunuz','Opening it makes you friends')}</span></div></div>
+      <div class="row" style="gap:8px;margin:12px 0 16px;flex-wrap:wrap"><button class="btn pri" data-a="link">🔗 ${L('Arkadaş linkimi kopyala','Copy my friend link')}</button>${navigator.share?`<button class="btn" data-a="sharel">📤 ${L('Paylaş','Share')}</button>`:''}</div>
+      <label>${L('ya da kullanıcı adıyla ara','or search by username')}</label><input id="fq" placeholder="${L('en az 2 harf','at least 2 letters')}" value="${esc(Q)}" autocomplete="off"><div id="res"></div></div>
+    <div class="card"><h2 style="font-size:20px;margin:0">👥 ${L('Arkadaşların','Your friends')} <span class="mut" style="font-family:Inter;font-size:15px">${fr.length?`${fr.length} · ${on} ${L('çevrimiçi','online')}`:''}</span></h2>
+      ${MYT?`<div class="mut" style="font-size:14px;margin-top:6px">${L('Masan','Your table')}: <b>${esc(MYT.name)}</b> · ${L('çevrimiçi arkadaşlarını davet edebilirsin.','you can invite online friends.')}</div>`:''}
+      ${fr.length?`<ul class="plist">${fr.map(friendLi).join('')}</ul>`:`<div class="empty" style="margin-top:12px">${L('Henüz arkadaşın yok. Linkini at, ilk arkadaşını ekle.','No friends yet. Send your link to add your first friend.')}</div>`}</div>
+    ${out.length?`<div class="card"><h2 style="font-size:18px;margin:0 0 4px">⏳ ${L('Gönderdiğin istekler','Sent requests')}</h2><ul class="plist">${out.map(f=>`<li><span class="av" style="width:30px;height:30px;font-size:13px">${esc(nm(f.to_id)[0].toUpperCase())}</span><b style="flex:1">${esc(nm(f.to_id))}</b><span class="chip">${L('bekliyor','pending')}</span><button class="btn sm ghost" data-a="del" data-id="${f.to_id}">${L('İptal','Cancel')}</button></li>`).join('')}</ul></div>`:''}
+  </div>`;paintRes()}
+
+document.addEventListener('click',async e=>{const k=e.target.closest('[data-keep]');if(k){try{sessionStorage.setItem('edhpod-next',location.pathname+location.search)}catch(x){}}
+  const lg=e.target.closest('[data-lg]');if(lg){S.lang=lg.dataset.lg;LS.set('km-ui-v1',Object.assign(LS.get('km-ui-v1',{}),{lang:S.lang}));return paint()}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='add')return addFriend(id);
+  if(a==='del')return removeFr(id);
+  if(a==='rm'){if(RM===id)return removeFr(id);RM=id;paint();setTimeout(()=>{if(RM===id){RM=null;paint()}},4000);return}
+  if(a==='link'){const t=link();return navigator.clipboard.writeText(t).then(()=>toast(L('Link kopyalandı, WhatsApp’a yapıştır','Link copied, paste it on WhatsApp')),()=>prompt(L('Arkadaş linkin','Your friend link'),t))}
+  if(a==='sharel'){return navigator.share({title:'EDHPod',text:L(`${AU.name()} seni EDHPod’da arkadaş olarak eklemek istiyor`,`${AU.name()} wants to add you on EDHPod`),url:link()}).catch(()=>{})}
+  if(a==='decks'){if(OPEN===id){OPEN=null;return paint()}OPEN=id;paint();if(!DECKS[id]){const r=await sb.from('decks').select('id,name').eq('owner',id).eq('is_public',true).order('updated_at',{ascending:false});DECKS[id]=r.data||[];paint()}return}
+  if(a==='inv'){if(!MYT)return;try{await PR.send({to:id,from:AU.name(),code:MYT.code,tname:MYT.name,vis:MYT.visibility});toast(L('Davet gönderildi: ','Invite sent: ')+nm(id))}catch(x){toast(L('Davet gönderilemedi','Could not send invite'))}}});
+document.addEventListener('input',e=>{if(e.target.id==='fq')search(e.target.value)});
+
+// ?ekle=<id> arkadaş linki
+const ek=new URLSearchParams(location.search).get('ekle');if(ek&&UUID.test(ek))ADDED=ek;
+let done=false;
+if(AU)AU.on(async A=>{if(!A.ready)return;if(me()&&ADDED&&!done){done=true;history.replaceState(null,'','/arkadaslar/');
+    if(ADDED!==me()){const p=await sb.from('profiles').select('id,username').eq('id',ADDED).maybeSingle();if(p.data)NAMES[p.data.id]=p.data.username}
+    await addFriend(ADDED);ADDED=null}
+  else{LOADED=false;paint();await load()}});
+let pt=null;PR.on(()=>{clearTimeout(pt);pt=setTimeout(()=>{if(LOADED)paint()},150)});
+if(sb)sb.channel('frpage').on('postgres_changes',{event:'*',schema:'public',table:'friendships'},()=>load()).subscribe();
+paint();
+}
+</script>
+</body>
+</html>

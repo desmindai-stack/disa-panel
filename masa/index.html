@@ -17,6 +17,7 @@
     <a href="/app/" data-k="decks">Destelerim</a>
     <a href="/app/#/yeni" data-k="add">Deste ekle</a>
     <a href="/masa/" class="on" data-k="tables">Masalar</a>
+    <a href="/arkadaslar/" data-k="friends">Arkadaşlar</a>
   </nav>
   <span class="sp"></span>
   <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
@@ -30,6 +31,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
+<script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -40,7 +42,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const AU=window.EDHAuth||{ready:true,on:f=>f({})};const sb=AU.sb;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VOICE_URL='https://app.holycord.com/';
-let F='all',TABLES=[],NAMES={},ONLINE={},DECKS=[],LOADED=false,ERR='',CH=null,DB=null,INVITE=null,SHELL='';
+let FRS={},F='all',TABLES=[],NAMES={},ONLINE={},DECKS=[],LOADED=false,ERR='',CH=null,DB=null,INVITE=null,SHELL='';
 const NEW={players:4,vis:'open'};
 const me=()=>AU.user&&AU.user.id;
 const seatsOf=t=>(t.table_seats||[]).slice().sort((a,b)=>a.seat-b.seat);
@@ -49,7 +51,7 @@ const mySeat=t=>t&&seatsOf(t).find(s=>s.user_id===me());
 const nm=id=>NAMES[id]||(ONLINE[id]&&ONLINE[id].name)||'…';
 const deckName=id=>{const d=DECKS.find(x=>x.id===id);return d?d.name:''};
 const visIcon=v=>v==='pass'?'🔒':v==='invite'?'✉️':'';
-function loginLink(){try{sessionStorage.setItem('edhpod-next','/masa/')}catch(e){}location.href='/app/#/giris'}
+function loginLink(){try{sessionStorage.setItem('edhpod-next',location.pathname+location.search)}catch(e){}location.href='/app/#/giris'}
 function errText(e){const m=String(e&&e.message||e);
   if(/notfound/.test(m))return L('Bu kodla açık bir masa yok.','No open table with that code.');
   if(/password/.test(m))return L('Şifre yanlış.','Wrong password.');
@@ -65,6 +67,8 @@ async function load(){if(!sb){ERR=L('Bağlantı kurulamadı.','Could not connect
   if(ids.length){const r=await sb.from('profiles').select('id,username').in('id',ids);(r.data||[]).forEach(p=>NAMES[p.id]=p.username)}
   LOADED=true;paint();track()}
 let tmr=null;const later=()=>{clearTimeout(tmr);tmr=setTimeout(load,350)};
+async function loadFr(){FRS={};if(!sb||!me())return;const r=await sb.from('friendships').select('from_id,to_id,status');(r.data||[]).forEach(f=>{const o=f.from_id===me()?f.to_id:f.from_id;FRS[o]=f.status==='accepted'?'friend':f.from_id===me()?'out':'in'})}
+const pWhere=p=>p.table?L('masada: ','at table: ')+esc(p.tname||p.table):({decks:L('destelerine bakıyor','looking at decks'),friends:L('arkadaşlar sayfasında','on friends page')}[p.page]||L('lobide','in lobby'));
 async function loadDecks(){if(!sb||!me()){DECKS=[];return}
   const r=await sb.from('decks').select('id,name,commanders').eq('owner',me()).order('updated_at',{ascending:false});DECKS=r.data||[]}
 function watchDb(){if(!sb||DB)return;
@@ -84,7 +88,7 @@ function track(force){if(!CH||!me())return;const t=myTable();const s=mySeat(t);
 // ---- çizim
 function header(){document.documentElement.lang=S.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
-  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables')}[a.dataset.k]);
+  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
   $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<button class="btn sm" data-a="login">${L('Giriş','Sign in')}</button>`;
   $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.')}
 function shell(){const key=S.lang+'|'+!!me();if(SHELL===key)return;SHELL=key;
@@ -126,12 +130,13 @@ function paint(){header();shell();const mt=myTable();
         <button class="btn sm" data-a="sit" data-id="${t.id}" ${full?'disabled':''}>${full?L('Dolu','Full'):L('Otur','Sit')}</button></div></div>`}).join('')
     ||`<div class="empty">${others.length?L('Bu filtrede masa yok.','No tables for this filter.'):L('Şu an açık masa yok. İlk masayı sen kur!','No open tables right now. Host the first one!')}</div>`;
   // çevrimiçi
-  const ol=Object.entries(ONLINE).filter(([k])=>k!==me());const canInv=mt&&seatsOf(mt).length<mt.max_players;
+  const ol=Object.entries(ONLINE).filter(([k])=>k!==me()).sort((a,b)=>((FRS[b[0]]==='friend')-(FRS[a[0]]==='friend'))||String(a[1].name).localeCompare(String(b[1].name)));const canInv=mt&&seatsOf(mt).length<mt.max_players;
   $('ocount').textContent=me()?ol.length+1:'';
   const mp=ONLINE[me()]||{name:AU.name()};
-  const meLi=`<li class="me"><span class="dot ${mp.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((mp.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(mp.name)}</b> <span class="chip" style="font-size:11px">${L('sen','you')}</span><div class="mut" style="font-size:13px">${mp.deck?esc(mp.deck)+' · ':''}${mp.table?L('masada: ','at table: ')+esc(mp.tname||mp.table):L('lobide','in lobby')}</div></div></li>`;
+  const meLi=`<li class="me"><span class="dot ${mp.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((mp.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(mp.name)}</b> <span class="chip" style="font-size:11px">${L('sen','you')}</span><div class="mut" style="font-size:13px">${mp.deck?esc(mp.deck)+' · ':''}${pWhere(mp)}</div></div></li>`;
   $('online').innerHTML=!me()?`<div class="empty">${L('Giriş yapınca kimlerin çevrimiçi olduğunu görürsün.','Sign in to see who is online.')}</div>`:
-    `<ul class="plist">${meLi}${ol.map(([id,p])=>`<li><span class="dot ${p.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((p.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut" style="font-size:13px">${p.deck?esc(p.deck)+' · ':''}${p.table?L('masada: ','at table: ')+esc(p.tname||p.table):L('lobide','in lobby')}</div></div>
+    `<ul class="plist">${meLi}${ol.map(([id,p])=>`<li><span class="dot ${p.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((p.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b>${FRS[id]==='friend'?` <span class="chip ok" style="font-size:11px">${L('arkadaş','friend')}</span>`:''}<div class="mut" style="font-size:13px">${p.deck?esc(p.deck)+' · ':''}${pWhere(p)}</div></div>
+      ${FRS[id]==='friend'?'':FRS[id]==='out'?`<span class="mut" style="font-size:12px">${L('istek gitti','sent')}</span>`:`<button class="btn sm ghost" data-a="addfr" data-id="${id}" title="${L('Arkadaş ekle','Add friend')}">${FRS[id]==='in'?L('Kabul et','Accept'):'➕'}</button>`}
       <button class="btn sm" data-a="invite" data-id="${id}" ${canInv&&!(mt&&p.table===mt.code)?'':'disabled'} title="${canInv?'':L('Davet için önce masa kur','Host a table to invite')}">${L('Davet et','Invite')}</button></li>`).join('')}</ul>${ol.length?'':`<div class="empty" style="margin-top:8px">${L('Şu an lobide senden başka kimse yok.','Nobody else is in the lobby right now.')}</div>`}`;
   track()}
 function paintInvite(){const p=INVITE;$('inv').innerHTML=p?`<div class="invbar">✉️ <span><b>${esc(p.from)}</b> ${L('seni','invites you to')} <b>${esc(p.tname)}</b> ${L('masasına çağırıyor','')}</span><button class="btn sm pri" data-a="accept">${L('Otur','Sit')}</button><button class="btn sm ghost" data-a="dismiss">✕</button></div>`:''}
@@ -193,13 +198,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[
     if(r.error)return toast(r.error.message);toast(a==='close'?L('Masa kapatıldı.','Table closed.'):L('Masadan kalktın.','You left the table.'));return load()}
   if(a==='savevc'){const t=myTable();const v=$('vc').value.trim().replace(/\s/g,'');const r=await sb.from('game_tables').update({voice_code:v||null}).eq('id',t.id);if(r.error)return toast(r.error.message);toast(L('Ses kodu kaydedildi.','Voice code saved.'));return load()}
   if(a==='invite'){const t=myTable();if(!t||!CH)return;await CH.send({type:'broadcast',event:'invite',payload:{to:d.id,from:AU.name(),code:t.code,tname:t.name,vis:t.visibility}});return toast(L('Davet gönderildi: ','Invite sent: ')+(ONLINE[d.id]&&ONLINE[d.id].name||''))}
+  if(a==='addfr'){const r=await sb.rpc('add_friend',{target:d.id});if(r.error)return toast(r.error.message);toast(r.data==='accepted'?L('Artık arkadaşsınız 🎉','You are now friends 🎉'):L('Arkadaşlık isteği gönderildi','Friend request sent'));await loadFr();return paint()}
   if(a==='accept'){const p=INVITE;if(!p)return;if(myTable())return toast(L('Zaten bir masadasın. Önce kalk.','You are already at a table. Leave it first.'));return sitDlg({code:p.code,name:p.tname,vis:p.vis==='pass'?'pass':'open'})}
   if(a==='dismiss'){INVITE=null;paintInvite()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code'){e.preventDefault();document.querySelector('[data-a="code"]').click()}});
 setInterval(()=>{if(document.visibilityState==='visible')load()},45000);
 paint();
-AU.on(async()=>{SHELL='';await loadDecks();presence();watchDb();load()});
+let KOD=new URLSearchParams(location.search).get('kod');
+AU.on(async()=>{SHELL='';await Promise.all([loadDecks(),loadFr()]);presence();watchDb();await load();
+  if(KOD&&AU.ready){const k=KOD;if(!me())return loginLink();KOD=null;history.replaceState(null,'','/masa/');const t=TABLES.find(x=>x.code===k);
+    if(myTable()){if(myTable().code!==k)toast(L('Zaten bir masadasın. Önce kalk.','You are already at a table. Leave it first.'))}else sitDlg({code:k,name:t&&t.name,vis:t?t.visibility:'invite'})}});
 }
 </script>
 </body>
