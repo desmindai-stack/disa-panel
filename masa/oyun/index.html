@@ -256,7 +256,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
     </main>
    </div></div>
    <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.mull?` <span class="chip" style="text-transform:none;letter-spacing:0">${L('Mulligan','Mulligan')} ${G.mull}: ${L('elinden','put')} ${G.mull} ${L('kartı kütüphanenin altına koy','card(s) on the bottom')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;paintOpps();fitHand()}
-function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-22;l.style.setProperty('--cw',Math.max(40,Math.min(96,h/1.394))+'px')});
+function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-30;l.style.setProperty('--cw',Math.max(40,Math.min(96,h/1.394))+'px')});
   const cs=document.querySelector('.hand .cs');if(!cs)return;const cards=[...cs.children];if(!cards.length)return;const w=cards[0].offsetWidth;const av=cs.clientWidth;const n=cards.length;
   const gap=n>1?Math.min(6,(av-w*n)/(n-1)):0;cards.forEach((c,i)=>c.style.marginLeft=i?gap+'px':'0')}
 addEventListener('resize',()=>fitHand());
