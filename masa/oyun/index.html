@@ -649,7 +649,7 @@ function srcsOf(bf,turnRef,ci){return bf.filter(c=>!c.t&&!c.tok).map(c=>{const t
   if(ci&&/commander's color identity/i.test(o)){const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
   return {u:c.u,opts,life:Math.min(...ab.map(a=>a.life))}}).filter(Boolean)}
 const mySrcs=()=>srcsOf(G.z.bf,G.turn,cmdCI());
-function filtersOf(bf,turnRef){const out=[];bf.forEach(c=>{if(c.t||c.tok)return;const t=KT(c.n);if(/Creature/.test(t)&&c.s===turnRef&&!kw(c,'Haste'))return;RL.activated(KO(c.n),c.n).forEach(ab=>{if(ab.add&&ab.tap&&ab.mana&&!ab.sac&&!/X/.test(ab.mana))out.push({u:c.u,out:ab.add,inc:ab.mana})})});return out.filter((f,i,a)=>a.findIndex(x=>x.u===f.u)===i)}
+function filtersOf(bf,turnRef){const out=[];bf.forEach(c=>{if(c.t||c.tok)return;const t=KT(c.n);if(/Creature/.test(t)&&c.s===turnRef&&!kw(c,'Haste'))return;RL.activated(KO(c.n),c.n).forEach(ab=>{if(ab.add&&ab.add.length&&ab.tap&&ab.mana&&!ab.sac&&!/X/.test(ab.mana)&&!/\bX\b/.test(ab.body))out.push({u:c.u,out:ab.add,inc:ab.mana})})});return out.filter((f,i,a)=>a.findIndex(x=>x.u===f.u)===i)}
 const myFilters=()=>filtersOf(G.z.bf,G.turn);
 const availN=()=>RL.potential(G.pool,mySrcs().filter(s=>!myFilters().some(f=>f.u===s.u)),myFilters());
 function costFor(c,zone,alt){const k=card(c.n);let cost=RL.parseCost(alt!=null?alt:(k&&k.c)||'');if(zone==='cmd')cost=RL.addGeneric(cost,G.tax*2);return cost}
