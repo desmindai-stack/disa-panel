@@ -144,6 +144,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - fitOpps(): rakip kutusunda kart genişliği (--ocw) kutu yüksekliğine göre; kalıcılar ve arazi satırı üst üste binmez.
 - Bot olay kaydı ödemeyi gösterir: 'Lathliss (4RR: Mountain×4, Sol Ring)'. Test: yalnız 4 Mountain ile Lathliss oynanmıyor, Sol Ring eklenince oynanıyor (kural doğru).
 
+## Equip / aura (18.12) ✅
+- Equipment menüsünde '⚔ Equip · bedel' (ana evre, mana öder) → yaratık seç → c.att. Aura girince 'Enchant creature' ise yaratık seçtirir; aurada '🔗 Hangi yaratığa takılı?' de var.
+- attachedBonus(): 'Equipped/Enchanted creature gets +X/+Y' ve 'has/gains <keyword>' yaratığa eklenir (kw(), ptv()); yaratıkta ⚔ + özellik ikonları; ekipman yaratığın yanında arkasında durur. Test: Lightning Greaves → Disa: haste + shroud.
+- Tetik düzeltmesi: 'creature enters/dies' tetikleri yalnız yaratıkta (Selvala artifact için çıkıyordu).
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
