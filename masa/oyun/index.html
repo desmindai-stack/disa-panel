@@ -188,6 +188,19 @@ dialog.zoomd{max-width:820px}
 .seg.sm button{font-size:12px;padding:4px 8px}
 @media(min-width:900px){.ingame .side{display:flex;flex-direction:column;overflow:hidden}.ingame .board{overflow:hidden}.ingame .lanes .lane{overflow:auto}}
 @media(max-width:899px){.board{grid-template-columns:1fr}.piles{flex-direction:row;width:auto;height:120px}.pc{max-height:96px}.lanes{grid-template-rows:none}.phs span{padding:4px 6px;font-size:11px}}
+
+.c .mk{position:absolute;left:2px;top:2px;display:flex;flex-wrap:wrap;gap:2px;max-width:calc(100% - 4px);pointer-events:none}
+.c .mk i,.oc .mk i{font-style:normal;font-size:12px;line-height:1;background:#000c;border-radius:5px;padding:2px 3px;color:#fff}.c .mk i.cnt,.oc .mk i.cnt{font:800 9px Inter;padding:3px 4px;color:var(--gold)}
+.c .note{position:absolute;left:3px;right:3px;bottom:20%;background:#f7e27acc;color:#222;font:700 10px/1.2 Inter;border-radius:4px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.c.phased{opacity:.35}.c .fb.back,.oc .fb.back{background:radial-gradient(circle,#3a2a12,#0d0906);color:var(--gold);font-weight:900}
+.oc{position:relative}.oc .mk{position:absolute;left:1px;top:1px;display:flex;flex-wrap:wrap;gap:1px}.oc .mk i{font-size:9px;padding:1px 2px}.oc .note{position:absolute;right:-2px;top:-4px;font-size:10px}
+.oct{position:absolute;right:-4px;bottom:-4px;background:var(--acc);color:#fff;border-radius:999px;font:800 9px Inter;padding:1px 4px}
+#trigp{position:fixed;right:12px;bottom:170px;z-index:35;width:300px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+#trigp:empty{display:none}.trh{display:flex;align-items:center;gap:8px;background:#141b15f2;border:1px solid var(--gold);border-radius:12px;padding:6px 10px}
+.tri{background:#141b15f7;border:1px solid #3a4a3c;border-left:3px solid var(--gold);border-radius:12px;padding:8px 10px;box-shadow:0 10px 30px -10px #000;animation:pop .25s ease-out}
+.tri img{width:40px;border-radius:4px;cursor:zoom-in;flex:none}.tri b{font-size:13px}.trl{font-size:12px;color:#d8d0b8;margin-top:3px;line-height:1.35}
+.kwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px;max-height:55vh;overflow:auto}.kwr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+@media(max-width:899px){#trigp{left:8px;right:8px;width:auto;bottom:150px;max-height:40vh}}
 @media(max-width:640px){.zc{grid-template-columns:1fr}.zc img{max-width:280px;margin:0 auto}}
 .start .card{padding:22px}
 @media(max-width:900px){
@@ -256,31 +269,32 @@ function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>
 function find(u){for(const k in G.z){const i=G.z[k].findIndex(c=>c.u===u);if(i>=0)return [k,i]}return [null,-1]}
 function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;const fs=FXo.snap(u);snap();const c=G.z[from].splice(i,1)[0];
   if(c.tok&&to!=='bf'){log(`${c.n} ${L('jetonu yok oldu','token ceased to exist')}`);save();render();FXo.moved(fs,from,'void',{});return}
-  if(to!=='bf'){c.t=false;c.ct=0}else if(from!=='bf')c.s=G.turn;
+  const wasCre=from==='bf'&&isCre(c);if(to!=='bf'){c.t=false;c.ct=0;if(from==='bf')clearMarks(c)}else if(from!=='bf')c.s=G.turn;
   if(opt.bottom)G.z[to].push(c);else if(to==='lib')G.z[to].unshift(c);else G.z[to].push(c);
   if(from==='cmd'&&to==='bf'){G.tax++;}
   log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render();
   if(to==='bf'&&from!=='bf'&&!opt.noEtb&&window.EDHR)setTimeout(()=>onEnter(c,from),0);
+  if(window.EDHR&&to==='gy'){if(wasCre)fire('dies',{c});if(from!=='bf')fire('gyput',{c})}
   FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
 function draw(n=1){const hb=handSet();snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.hand.push(c);k++}log(`${k} ${L('kart çekildi','card(s) drawn')}`);save();render();FXo.drawn(newHand(hb))}
-function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.gy.push(c);k++}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
+function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.gy.push(c);k++;if(window.EDHR)setTimeout(()=>fire('gyput',{c}),0)}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
 
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
 function cH(c,zone){const k=card(c.n);const src=c.tok?'':img(c.n);
-  return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}</div>`}
+  const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
 const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
 const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
 function starVal(n){const k=card(n);const o=(k&&k.o)||((card('Tarmogoyf')||{}).o)||'card types among cards in all graveyards';const gy=gyAll();
   if(/creature cards in (all graveyards|your graveyard)/i.test(o))return gy.filter(c=>/Creature/.test((card(c.n)||{}).t||'')).length;
   const ts=new Set();gy.forEach(c=>{const t=(card(c.n)||{}).t||'';TYPES.forEach(x=>{if(t.includes(x))ts.add(x==='Tribal'?'Kindred':x)})});return ts.size}
-const ptShow=c=>{const k=card(c.n);const s=c.tok?c.pt:k&&k.pt;if(!s||!/\//.test(s))return '';if(!c.ct&&!s.includes('*'))return '';return pw_(c)+'/'+tg_(c)};
+const ptShow=c=>{const k=card(c.n);const s=(c.st||[]).includes('face')?'2/2':c.tok?c.pt:k&&k.pt;if(!s||!/\//.test(s))return '';if(!c.ct&&!s.includes('*')&&!c.tmp)return '';return ptv(c,0)+'/'+ptv(c,1)};
 const ptMod=(pt,n)=>{const [p,t]=pt.split('/');return isNaN(+p)?pt:`${+p+n}/${+t+n}`};
 const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLand\b/.test(t)&&!/Creature/.test(t)?'land':/Creature/.test(t)?'cre':'oth'};
 function render(){document.documentElement.lang=UI.lang;{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px')}
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
   document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
-  if(!G||(MP.on&&!MP.ready)){document.body.classList.remove('ingame');startScreen();return}
+  if(!G||(MP.on&&!MP.ready)){document.body.classList.remove('ingame');startScreen();try{paintTrig()}catch(e){}return}
   document.body.classList.add('ingame');if(!G.cmdN)G.cmdN=G.z.cmd.map(c=>c.n).concat(MP.deck?MP.deck.cmd:[]);const BT=G.bots&&G.bots.length;const alive=BT?G.bots.filter(b=>!b.dead).length:0;
   ensureRules();const rows={cre:[],oth:[],land:[]};G.z.bf.forEach(c=>rows[row(c)].push(c));
   const cm=G.z.cmd[0];const ph=PHN();const mt=myTurn();const opps=(G.bots||[]).filter(b=>!b.dead).length+(MP.on?Object.values(MP.opp).filter(p=>p.on).length:0);
@@ -293,7 +307,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   $('app').innerHTML=`<div class="gw">
    <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t&&MP.t.voice_code?`<button class="btn sm" data-a="voice">🎙️</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span>
      ${phaseH}
-     <span class="sp"></span><button class="btn sm" data-a="token">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice">${L('Zar','Dice')}</button><button class="btn sm" data-a="manual" title="${L('Elle düzeltme','Manual fixes')}">⋯</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
+     <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" title="${L('Rakiplere: dur, cevap vereceğim','Tell opponents to wait')}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice">${L('Zar','Dice')}</button><button class="btn sm" data-a="manual" title="${L('Elle düzeltme','Manual fixes')}">⋯</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
    <div id="opps"></div>
    <div class="layout">
     <aside class="side">
@@ -314,7 +328,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
      </div>
     </main>
    </div></div>
-   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.phase==='mull'?(G.mullB?` <span class="chip gold" style="text-transform:none;letter-spacing:0">${L(`Kütüphanenin altına koyulacak: ${G.mullB} kart — karta dokun`,`Put ${G.mullB} card(s) on the bottom — tap a card`)}</span>`:` <span class="mullbar"><span>${G.mull?L(`Mulligan ${G.mull} · tutarsan ${Math.max(0,G.mull-1)} kart alta`,`Mulligan ${G.mull} · keeping puts ${Math.max(0,G.mull-1)} on the bottom`):L('Başlangıç elin (ilk mulligan bedava)','Opening hand (first mulligan is free)')}</span><button class="btn sm pri" data-a="keep">✋ ${L('Elimi tut','Keep')}</button><button class="btn sm" data-a="mullg">🔄 Mulligan</button></span>`):G.z.hand.length>7&&G.phase==='end'?` <span class="chip">${L('7’ye kadar at','Discard to 7')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;paintOpps();fitHand()}
+   <div class="hand" data-drop="hand"><div class="in"><h3>${ZN.hand} · ${G.z.hand.length}${G.phase==='mull'?(G.mullB?` <span class="chip gold" style="text-transform:none;letter-spacing:0">${L(`Kütüphanenin altına koyulacak: ${G.mullB} kart — karta dokun`,`Put ${G.mullB} card(s) on the bottom — tap a card`)}</span>`:` <span class="mullbar"><span>${G.mull?L(`Mulligan ${G.mull} · tutarsan ${Math.max(0,G.mull-1)} kart alta`,`Mulligan ${G.mull} · keeping puts ${Math.max(0,G.mull-1)} on the bottom`):L('Başlangıç elin (ilk mulligan bedava)','Opening hand (first mulligan is free)')}</span><button class="btn sm pri" data-a="keep">✋ ${L('Elimi tut','Keep')}</button><button class="btn sm" data-a="mullg">🔄 Mulligan</button></span>`):G.z.hand.length>7&&G.phase==='end'?` <span class="chip">${L('7’ye kadar at','Discard to 7')}</span>`:''}</h3><div class="cs">${G.z.hand.map(c=>cH(c,'hand')).join('')}</div></div></div>`;paintOpps();fitHand();paintTrig();setTimeout(sba,0)}
 function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-30;l.style.setProperty('--cw',Math.max(40,Math.min(96,h/1.394))+'px')});
   const cs=document.querySelector('.hand .cs');if(!cs)return;const cards=[...cs.children];if(!cards.length)return;const w=cards[0].offsetWidth;const av=cs.clientWidth;const n=cards.length;
   const gap=n>1?Math.min(6,(av-w*n)/(n-1)):0;cards.forEach((c,i)=>c.style.marginLeft=i?gap+'px':'0')}
@@ -390,6 +404,7 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
   }else if(z==='lib'){
     M.push(mv('hand',L('Ele al','To hand')));if(perm)M.push(['free',L('Masaya koy','Put onto battlefield')]);M.push(mv('gy',L('Mezarlığa','To graveyard')),['bot',L('Kütüphanenin altına','Bottom of library')]);
   }
+  if(z==='bf')M.push('-',['mark','🏷 '+L('İşaret / not koy ▸','Marks / note ▸')]);
   if(!c.tok)M.unshift(['zoom','🔍 '+L('Büyüt / oku','Zoom / read')],'-');
   if(X.length)M.push('-',['more',L('Diğer (başka kart etkisiyle) ▸','Other (via another card) ▸')]);
   openMenu.extra=X;openMenu(x,y,c.n,M)}
@@ -425,6 +440,8 @@ const refreshViewer=()=>{if($('dlg').open&&viewer.cur)viewer(viewer.cur.zone,vie
 document.addEventListener('click',e=>{
   const mi=e.target.closest('[data-mi]');
   if(mi){const a=mi.dataset.mi,ctx=openMenu.ctx||{};closeMenu();
+    if(ctx.mk){markAction(ctx.mk,a);return}
+    if(a==='mark'){const [x,y]=openMenu.pos;markMenu(ctx.u,x,y);return}
     if(ctx.man){if(a==='m-draw')draw(1);else if(a==='m-untap'){snap();G.z.bf.forEach(c=>c.t=false);log(L('Hepsi çözüldü (elle)','Untapped all (manual)'));save();render()}else if(a.startsWith('m-add')){snap();G.pool[a.slice(5)]++;save();render()}else if(a==='m-clr'){G.pool=EMPTY();save();render()}else if(a==='m-take'){MP.tn=(MP.tn||1)+1;MP.act=mySeat();MP.ch&&MP.ch.send({type:'broadcast',event:'turn',payload:{act:MP.act,tn:MP.tn}});checkMyTurn()}else if(a==='m-life'){}return}
     if(ctx.lib){if(a==='d1')draw(1);else if(a==='dx'){const n=+prompt(L('Kaç kart?','How many?'),'2');if(n>0)draw(n)}else if(a==='look'){const n=+prompt(L('Kaç karta bakılsın?','Look at how many?'),'3');if(n>0){viewer.n=n;viewer('look',G.z.lib.slice(0,n),L(`Üstteki ${n} kart`,`Top ${n} cards`))}}else if(a==='millx'){const n=+prompt(L('Kaç kart mill edilsin?','Mill how many?'),'3');if(n>0)mill(n)}else if(a==='search')viewer('search',G.z.lib,L('Kütüphane','Library'));else if(a==='shuf'){snap();shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save();render();toast(L('Karıştırıldı','Shuffled'))}return}
     const u=ctx.u;const [z,i]=find(u);if(!z)return;const c=G.z[z][i];
@@ -464,6 +481,7 @@ document.addEventListener('click',e=>{
   else if(a==='turn'){const hb=handSet();const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);snap();G.turn++;G.z.bf.forEach(c=>c.t=false);const c=G.z.lib.shift();if(c)G.z.hand.push(c);G.mull=0;log(L('Yeni tur: hepsi çözüldü, 1 kart çekildi','New turn: untapped, drew 1'));save();render();FXo.banner(L('Tur ','Turn ')+G.turn,L('Untap · Bakım · Kart çek','Untap · Upkeep · Draw'));tp.forEach(u=>FXo.rot(u,90,0));setTimeout(()=>FXo.drawn(newHand(hb)),500)}
   else if(a==='draw')draw(1);
   else if(a==='next')nextPhase();
+  else if(a==='hold'){const txt=prompt(L('Kısa not (isteğe bağlı): ör. “Counterspell atacağım”','Short note (optional)'),'')||'';MP.ch&&MP.ch.send({type:'broadcast',event:'hold',payload:{from:myName(),txt}});toast(L('Rakiplere “dur” gönderildi','Sent “wait” to opponents'))}
   else if(a==='endmy')endMyTurn();
   else if(a==='keep')doKeep();
   else if(a==='mullg')doMull();
@@ -531,12 +549,13 @@ async function loadTable(){const sb=MP.sb;
   if(G)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));else if(MP.deck)fillImages([...MP.deck.cmd,...MP.deck.cards.map(x=>x.n)])}
 function pub(){const b={u:MP.uid,name:myName(),seat:MP.me&&MP.me.seat,ts:Date.now()};if(!G)return b;
   return Object.assign(b,{on:1,act:MP.act,tn:MP.tn,deck:G.deckName,life:G.life,poison:G.poison,tax:G.tax,turn:G.turn,cd:G.cd||{},cmd:G.z.cmd.map(c=>c.n),
-    bf:G.z.bf.map(c=>({u:c.u,n:c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''})),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
+    bf:G.z.bf.map(c=>{const o={u:c.u,n:(c.st||[]).includes('face')?L('Yüzü kapalı kart','Face-down card'):c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''};['st','note','tkw','kw2','cts','tmp','att'].forEach(k=>{if(c[k]&&(!Array.isArray(c[k])||c[k].length))o[k]=c[k]});return o}),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
 function connect(){if(MP.ch)return;const sb=MP.sb;
   const ch=sb.channel('table:'+TID,{config:{broadcast:{self:false},presence:{key:MP.uid}}});MP.ch=ch;
   const rl=()=>{clearTimeout(MP.rt);MP.rt=setTimeout(loadTable,400)};
   ch.on('broadcast',{event:'turn'},({payload:p})=>{if(p)adoptTurn(p.act,p.tn)})
     .on('broadcast',{event:'fx'},({payload:p})=>applyFx(p))
+    .on('broadcast',{event:'hold'},({payload:p})=>{if(p)holdPaint(p)})
     .on('broadcast',{event:'atk'},({payload:p})=>{if(p&&p.to===MP.uid)onAttack(p)})
     .on('broadcast',{event:'atkres'},({payload:p})=>{if(p&&p.to===MP.uid)onAtkRes(p)})
     .on('broadcast',{event:'state'},({payload:p})=>{if(!p||p.u===MP.uid)return;MP.opp[p.u]=p;if(p.tn)adoptTurn(p.act,p.tn);MP.paint();if(p.on)fillImages([...p.cmd,...p.bf.filter(c=>!c.tok).map(c=>c.n),...p.gy.slice(-6)])})
@@ -551,7 +570,7 @@ function connect(){if(MP.ch)return;const sb=MP.sb;
 MP.push=function(force){if(!MP.ch||!MP.ready)return;clearTimeout(MP.pt);MP.pt=setTimeout(()=>MP.ch.send({type:'broadcast',event:'state',payload:pub()}),force?0:120)};
 function addLog(name,m){MP.tlog.unshift(`${name} · ${m}`);MP.tlog=MP.tlog.slice(0,80);const l=$('logl');if(l)l.innerHTML=MP.tlog.slice(0,25).map(x=>`<li>${esc(x)}</li>`).join('')}
 MP.log=function(m){if(!MP.on)return;addLog(myName(),m);if(MP.ch)MP.ch.send({type:'broadcast',event:'log',payload:{name:myName(),m}})};
-const ocH=(c,cls='')=>{const src=c.tok?'':img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" ${c.u?`data-ou="${c.u}"`:''} data-n="${esc(c.n)}" title="${esc(c.n)}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}</div>`};
+const ocH=(c,cls='')=>{const src=c.tok?'':img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" ${c.u?`data-ou="${c.u}"`:''} data-n="${esc(c.n)}" title="${esc(c.n)}${c.note?' — '+esc(c.note):''}">${(c.st||[]).includes('face')?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="oct">${c.ct>0?'+':''}${c.ct}</span>`:''}${marksH(c,true)}</div>`};
 function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
   if(!p||!p.on)return `<div class="opp"><div class="oh"><span class="dot ${o.online?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${o.online?L('hazırlanıyor…','getting ready…'):L('bağlı değil','not connected')}</span></div></div>`;
   const mine=(p.cd||{})[myKey]||0;const dead=p.dead||p.life<=0||p.poison>=10||Object.values(p.cd||{}).some(v=>v>=21);
@@ -620,7 +639,7 @@ async function castCard(u,o={}){const [z,i]=find(u);if(!z)return;const c=G.z[z][
   if(!o.free){let cost=costFor(c,z,o.alt);if(cost.x){const x=Math.max(0,parseInt(prompt(L('X kaç olsun?','Value of X?'),'1'))||0);cost=RL.addGeneric(cost,x*cost.x);cost.x=0;c.xv=x}
     const p=planFor(cost);if(!p.ok){toast(L('Mana yetmiyor: gereken ','Not enough mana: need ')+p.need);return false}snap();applyPlan(p);
     if(p.taps.length||poolN()!==0||p.life)log(`${c.n}: ${L('ödendi','paid')} ${p.need}${p.life?` (+${p.life} ${L('can','life')})`:''}`)}
-  if(isLandT(t)&&!/Instant|Sorcery/.test(t)&&!o.free)G.landT=G.turn;
+  if(isLandT(t)&&!/Instant|Sorcery/.test(t)&&!o.free)G.landT=G.turn;else if(!isLandT(t))fire('cast',{c});
   const to=o.to||(isPerm(t)?'bf':'gy');
   if(to==='bf'){move(u,'bf',{cast:1});return true}
   move(u,to);log(`✨ ${c.n} ${L('oynandı','cast')}`);save();await runEffects(RL.effects(KO(c.n),c.n),c);return true}
@@ -629,6 +648,7 @@ async function onEnter(c,from){if(c.tok)return;const t=KT(c.n),o=KO(c.n);const l
   let et=RL.entersTapped(c.n,o,{lands,opps:oppCount(),revealOk:/reveal/i.test(o)&&G.z.hand.some(h=>{const m=/reveal an? ([A-Z][a-z]+) or an? ([A-Z][a-z]+)/.exec(o)||/reveal an? ([A-Z][a-z]+)/.exec(o);return m&&[m[1],m[2]].filter(Boolean).some(x=>KT(h.n).includes(x))})});
   if(et==='ask'){const r=await choose(c.n,L('Shockland: 2 can ödersen tap’siz girer.','Shockland: pay 2 life to enter untapped.'),[['pay',L('2 can öde → tap’siz','Pay 2 life → untapped')],['tap',L('Tap’li girsin','Enter tapped')]]);et=r!=='pay';if(!et){G.life-=2;log(`${c.n}: 2 ${L('can ödendi','life paid')}`)}}
   if(et===true){c.t=true;log(`${c.n} ${L('tap’li girdi','entered tapped')}`)}save();render();
+  await legendRule(c);if(isLandT(t))fire('landfall',{c});else fire('etbo',{c});
   const etb=RL.etbText(o,c.n);if(etb)await runEffects(RL.effects(etb,c.n),c)}
 const oppCount=()=>MP.on?Math.max(1,MP.seats.length-1):(G.bots||[]).filter(b=>!b.dead).length||1;
 /* --- seçim pencereleri (Promise) --- */
@@ -652,9 +672,10 @@ function orderTop(title,cards,mode){/* mode scry: üst/alt, surveil: üst/mezarl
 function targetsFor(what,incPlayers){const T=[];const ok=x=>{const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);const w=what||'';
     if(/nonland permanent/.test(w))return !/\bLand\b/.test(t);if(/creature or planeswalker/.test(w))return /Creature|Planeswalker/.test(t);if(/artifact or enchantment/.test(w))return /Artifact|Enchantment/.test(t);if(/artifact or creature/.test(w))return /Artifact|Creature/.test(t);
     if(/permanent/.test(w))return true;const m=/(creature|artifact|enchantment|planeswalker|land)/.exec(w);return m?new RegExp(m[1],'i').test(t):true};
-  G.z.bf.forEach(c=>{if(ok(c))T.push({owner:'me',c,who:L('Sen','You')})});
-  (G.bots||[]).filter(b=>!b.dead).forEach(b=>b.z.bf.forEach(c=>{if(ok(c))T.push({owner:b.id,c,who:b.icon+' '+b.name})}));
-  if(MP.on)Object.values(MP.opp).forEach(p=>{if(!p.on)return;(p.bf||[]).forEach(c=>{if(ok(c))T.push({owner:p.u,c,who:MP.names[p.u]||p.name,remote:1})})});
+  const ph=c=>(c.st||[]).includes('phase');const foeOk=c=>!ph(c)&&!kw(c,'Hexproof')&&!kw(c,'Shroud');
+  G.z.bf.forEach(c=>{if(ok(c)&&!ph(c)&&!kw(c,'Shroud'))T.push({owner:'me',c,who:L('Sen','You')})});
+  (G.bots||[]).filter(b=>!b.dead).forEach(b=>b.z.bf.forEach(c=>{if(ok(c)&&foeOk(c))T.push({owner:b.id,c,who:b.icon+' '+b.name})}));
+  if(MP.on)Object.values(MP.opp).forEach(p=>{if(!p.on)return;(p.bf||[]).forEach(c=>{if(ok(c)&&foeOk(c))T.push({owner:p.u,c,who:MP.names[p.u]||p.name,remote:1})})});
   return T}
 function pickTarget(title,list,players){return dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">🎯 ${esc(title)}</h2>
   ${players&&players.length?`<p class="help" style="margin:0 0 6px">${L('Oyuncu','Player')}</p><div class="fl" style="margin-bottom:10px">${players.map((p,i)=>`<button data-pl="${i}">${esc(p.label)}</button>`).join('')}</div>`:''}
@@ -663,7 +684,8 @@ function pickTarget(title,list,players){return dlgOpen(`<h2 style="margin:0 0 6p
   (d,done)=>{d.querySelectorAll('[data-ti]').forEach(b=>b.onclick=()=>done({t:list[+b.dataset.ti]}));d.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>done({p:players[+b.dataset.pl]}));d.querySelector('[data-ch="skip"]').onclick=()=>done(null)})}
 const playersList=(self)=>[...(self?[{id:'me',label:L('Sen','You')}]:[]),...(G.bots||[]).filter(b=>!b.dead).map(b=>({id:b.id,label:b.icon+' '+b.name+' ♥'+b.life,bot:1})),...(MP.on?Object.values(MP.opp).filter(p=>p.on).map(p=>({id:p.u,label:(MP.names[p.u]||p.name)+' ♥'+p.life,remote:1})):[])];
 /* bir kalıcıyı yerinden et: owner me|botId|remote uid */
-function removePerm(owner,c,how,src){if(owner==='me'){const cm=isCmdr(c.n);if(c.tok&&how!=='hand'){const i=G.z.bf.indexOf(c);if(i>=0)G.z.bf.splice(i,1);log(`${c.n} ${L('yok oldu','is gone')}`);save();render();return}move(c.u,cm&&how!=='hand'?'cmd':how);return}
+function removePerm(owner,c,how,src,force){if(how==='gy'&&!force&&!c.remote&&kw(c,'Indestructible')){log(`🛡 ${c.n}: indestructible — ${L('yok edilmedi','not destroyed')}`);toast(`🛡 ${c.n}: indestructible`);return}
+  if(owner==='me'){const cm=isCmdr(c.n);if(c.tok&&how!=='hand'){const i=G.z.bf.indexOf(c);if(i>=0)G.z.bf.splice(i,1);log(`${c.n} ${L('yok oldu','is gone')}`);save();render();return}move(c.u,cm&&how!=='hand'?'cmd':how);return}
   const b=(G.bots||[]).find(x=>x.id===owner);if(b){if(how==='hand'){const i=b.z.bf.indexOf(c);if(i>=0){b.z.bf.splice(i,1);if(!c.tok){c.t=false;b.z.hand.push(c)}}}else killCard(owner,c,how);log(`${src||''} → ${c.n} (${b.icon} ${b.name})`);save();render();return}
   if(MP.ch){MP.ch.send({type:'broadcast',event:'fx',payload:{to:owner,cu:c.u,how,from:myName(),src}});log(`${src||''} → ${c.n} (${MP.names[owner]||''})`);save()}}
 function dmgPlayer(id,n,src){if(id==='me'){G.life-=n;FXo.life($('lifeV'),-n,G.life)}else{const b=(G.bots||[]).find(x=>x.id===id);if(b)b.life-=n;else if(MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:id,how:'life',n,from:myName(),src}})}
@@ -707,12 +729,12 @@ async function activate(u,idx){const c=G.z.bf.find(x=>x.u===u);if(!c)return;cons
   if(ab.add&&ab.add.length){const op=ab.add.length>1?await choose(c.n,L('Hangi mana?','Which mana?'),ab.add.map(o=>[o,'+'+o])):ab.add[0];[...op].forEach(ch=>G.pool[ch]++);log(`${c.n}: +${op}`);save();render();return}
   await runEffects(RL.effects(ab.body,c.n),c)}
 /* evreler ve tur */
-function nextPhase(){const i=PH.indexOf(G.phase);if(i<0)return;if(i>=PH.length-1){endMyTurn();return}snap();G.phase=PH[i+1];if(poolN())log(L('Mana havuzu boşaldı','Mana pool emptied'));G.pool=EMPTY();save();render()}
-function startTurn(first){const hb=handSet();const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);G.turn=(G.turn||0)+1;G.pool=EMPTY();G.z.bf.forEach(c=>c.t=false);
+function nextPhase(){const i=PH.indexOf(G.phase);if(i<0)return;if(i>=PH.length-1){endMyTurn();return}snap();G.phase=PH[i+1];if(poolN())log(L('Mana havuzu boşaldı','Mana pool emptied'));G.pool=EMPTY();save();render();if(G.phase==='cb')fire('combat');if(G.phase==='end')fire('end')}
+function startTurn(first){const hb=handSet();const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);G.turn=(G.turn||0)+1;G.pool=EMPTY();G.z.bf.forEach(c=>{const st=c.st||[];if(st.includes('nountap'))return;if(st.includes('stun')&&c.t){c.st=st.filter(x=>x!=='stun');return}c.t=false});
   const skip=first&&oppCount()===1;let drew=0;if(!skip){const c=G.z.lib.shift();if(c){G.z.hand.push(c);drew=1}}G.phase='m1';G.mull=0;
   log(`${L('Senin turun','Your turn')} ${G.turn}: untap${drew?', '+L('1 kart çekildi','drew 1'):skip?', '+L('ilk tur kart çekilmez','no draw on first turn'):''}`);save();render();
-  FXo.banner(L('Senin turun','Your turn')+' · '+G.turn,L('Untap · Bakım · Kart çek','Untap · Upkeep · Draw'));tp.forEach(u=>FXo.rot(u,90,0));setTimeout(()=>FXo.drawn(newHand(hb)),500)}
-function endMyTurn(){if(G.z.hand.length>7)toast(L(`Elinde ${G.z.hand.length} kart var: tur sonunda 7'ye kadar at.`,`You have ${G.z.hand.length} cards: discard down to 7.`));G.pool=EMPTY();
+  FXo.banner(L('Senin turun','Your turn')+' · '+G.turn,L('Untap · Bakım · Kart çek','Untap · Upkeep · Draw'));tp.forEach(u=>FXo.rot(u,90,0));setTimeout(()=>FXo.drawn(newHand(hb)),500);fire('upkeep');fire('draw')}
+async function endMyTurn(){await cleanupHand();endOfTurnClear();if(G.z.hand.length>7)toast(L(`Elinde ${G.z.hand.length} kart var: tur sonunda 7'ye kadar at.`,`You have ${G.z.hand.length} cards: discard down to 7.`));G.pool=EMPTY();
   if(G.bots&&G.bots.some(b=>!b.dead)){G.phase='end';endTurn();return}
   if(MP.on){passTurn();return}snap();startTurn(false)}
 /* mulligan (London; Commander'da ilk mulligan bedava) */
@@ -747,9 +769,75 @@ async function onAttack(p){if(!G||p.to!==MP.uid)return;const plan={aid:p.from,an
     if((a.c.kw||[]).includes('Lifelink'))gain+=dealt}
   snap();G.life-=toMe;G.cd=G.cd||{};for(const k in cmdD)G.cd[k]=(G.cd[k]||0)+cmdD[k];log(`⚔ ${p.fname} → ${L('sen','you')}: ${toMe} ${L('hasar','damage')}${lines.length?' · '+lines.join(', '):''}`);save();render();if(toMe)FXo.life($('lifeV'),-toMe,G.life);
   MP.ch.send({type:'broadcast',event:'atkres',payload:{to:p.from,dead,gain,dmg:toMe,from:myName()}})}
-function onAtkRes(p){if(!G||p.to!==MP.uid)return;snap();p.dead.forEach(u=>{const c=G.z.bf.find(x=>x.u===u);if(c)removePerm('me',c,'gy','⚔')});if(p.gain)G.life+=p.gain;log(`⚔ ${p.from}: ${p.dmg} ${L('hasar aldı','took damage')}${p.dead.length?', '+p.dead.length+' '+L('saldıranın öldü','attacker(s) died'):''}`);save();render()}
+function onAtkRes(p){if(!G||p.to!==MP.uid)return;snap();p.dead.forEach(u=>{const c=G.z.bf.find(x=>x.u===u);if(c)removePerm('me',c,'gy','⚔')});if(p.gain)G.life+=p.gain;if(p.dmg>0)fire('combatdmg');log(`⚔ ${p.from}: ${p.dmg} ${L('hasar aldı','took damage')}${p.dead.length?', '+p.dead.length+' '+L('saldıranın öldü','attacker(s) died'):''}`);save();render()}
 /* jeton yetenekleri */
 const TOKAB={Treasure:{mana:'',sac:1,any:1,txt:L('Kurban et → 1 renkli mana','Sacrifice → 1 mana of any color')},Clue:{mana:'{2}',sac:1,txt:'{2}, '+L('kurban et → 1 kart çek','sacrifice → draw a card'),eff:[{k:'draw',n:1}]},Food:{mana:'{2}',tap:1,sac:1,txt:'{2}, {T}, '+L('kurban et → 3 can','sacrifice → gain 3 life'),eff:[{k:'gain',n:3}]}};
+
+/* ---------- yardımcı işaretler, tetik hatırlatıcıları ---------- */
+const KWS=['Flying','Haste','Trample','Lifelink','Deathtouch','Indestructible','Hexproof','Menace','Vigilance','First strike','Double strike','Reach','Shroud','Defender'];
+const STS={ind:['🛡','Indestructible'],hex:['👻','Hexproof'],noblock:['🚫',L('Bloklayamaz','Can’t block')],nountap:['🔒',L('Untap’te çözülmez','Doesn’t untap')],stun:['😵','Stun'],goad:['🎯','Goad'],face:['🂠',L('Yüzü kapalı (2/2)','Face down (2/2)')],phase:['⏸',L('Phase out','Phased out')]};
+const KWI={Flying:'🪽',Haste:'💨',Trample:'🦶',Lifelink:'❤',Deathtouch:'☠',Indestructible:'🛡',Hexproof:'👻',Menace:'😈',Vigilance:'👁','First strike':'⚡','Double strike':'⚡⚡',Reach:'🕸',Shroud:'🌫',Defender:'🧱'};
+function marksH(c,small){const out=[];(c.st||[]).forEach(s=>STS[s]&&out.push(`<i title="${esc(STS[s][1])}">${STS[s][0]}</i>`));
+  [...new Set([...(c.tkw||[]),...(c.kw2||[])])].forEach(k=>out.push(`<i title="${esc(k)}${(c.tkw||[]).includes(k)?' ('+L('bu tur','this turn')+')':''}">${KWI[k]||'✦'}</i>`));
+  Object.entries(c.cts||{}).forEach(([k,v])=>v&&out.push(`<i class="cnt" title="${esc(k)}">${esc(k.slice(0,6))} ${v}</i>`));
+  if(c.tmp&&(c.tmp[0]||c.tmp[1]))out.push(`<i class="cnt" title="${L('bu tur','this turn')}">${c.tmp[0]>=0?'+':''}${c.tmp[0]}/${c.tmp[1]>=0?'+':''}${c.tmp[1]}</i>`);
+  if(c.att)out.push(`<i title="${L('Takılı','Attached')}">🔗</i>`);
+  return (out.length?`<span class="mk">${out.join('')}</span>`:'')+(c.note?`<span class="note" title="${esc(c.note)}">📝${small?'':' '+esc(c.note.slice(0,28))}</span>`:'')}
+function clearMarks(c){['tmp','tkw','kw2','st','note','att','cts','lt'].forEach(k=>delete c[k])}
+function markMenu(u,x,y){const c=G.z.bf.find(q=>q.u===u);if(!c)return;openMenu.ctx={mk:u};const has=s=>(c.st||[]).includes(s);
+  openMenu(x,y,'🏷 '+c.n,[['mk:p1','+1/+1 '+L('sayaç','counter')],['mk:m1','−1/−1 '+L('sayaç','counter')],['mk:cnt',L('İsimli sayaç (charge, oil, shield…)','Named counter (charge, oil, shield…)')],['mk:tmp',L('Bu tur güç/dayanıklılık (+2/+2, −3/−3)','Until end of turn P/T (+2/+2)')],['mk:kw',L('Özellik ver (flying, haste, indestructible…)','Grant keywords (flying, haste…)')],'-',
+    ...Object.entries(STS).map(([k,v])=>[`mk:st:${k}`,`${has(k)?'✓ ':''}${v[0]} ${v[1]}`]),'-',['mk:att',c.att?L('🔗 Takılı olduğu yerden çıkar','🔗 Unattach'):L('🔗 Bir yaratığa tak (aura / equipment)','🔗 Attach to a creature')],['mk:note',c.note?L('📝 Notu değiştir','📝 Edit note'):L('📝 Not yaz','📝 Write a note')],['mk:clr',L('İşaretleri temizle','Clear marks')]])}
+async function markAction(u,a){const c=G.z.bf.find(q=>q.u===u);if(!c)return;
+  if(a==='mk:p1'){snap();c.ct=(c.ct||0)+1}
+  else if(a==='mk:m1'){snap();c.ct=(c.ct||0)-1}
+  else if(a==='mk:cnt'){const n=prompt(L('Sayaç adı (ör. charge, oil, shield, lore)','Counter name (charge, oil, shield, lore)'),'charge');if(!n)return;const v=parseInt(prompt(L('Kaç tane? (eksi yazarak azalt)','How many? (negative to remove)'),'1'))||0;snap();c.cts=c.cts||{};c.cts[n]=Math.max(0,(c.cts[n]||0)+v);if(!c.cts[n])delete c.cts[n]}
+  else if(a==='mk:tmp'){const v=prompt(L('Bu tur için güç/dayanıklılık değişimi (ör. +2/+2 ya da -3/-3)','P/T change until end of turn (e.g. +2/+2)'),'+2/+2');if(!v)return;const m=/([+-]?\d+)\s*\/\s*([+-]?\d+)/.exec(v);if(!m)return;snap();c.tmp=[(c.tmp?c.tmp[0]:0)+ +m[1],(c.tmp?c.tmp[1]:0)+ +m[2]]}
+  else if(a==='mk:kw'){const r=await dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">${L('Özellik ver','Grant keywords')} · ${esc(c.n)}</h2><p class="help" style="margin:0 0 10px">${L('Bu tur: tur sonunda silinir. Kalıcı: kart masada kaldıkça (aura, equipment, lord etkisi).','This turn: removed at end of turn. Permanent: while it stays (aura, equipment, lord).')}</p>
+      <div class="kwg">${KWS.map(k=>`<div class="kwr"><span>${KWI[k]||''} ${k}</span><div class="seg sm" data-k="${k}"><button data-v="" class="${!(c.tkw||[]).includes(k)&&!(c.kw2||[]).includes(k)?'on':''}">—</button><button data-v="t" class="${(c.tkw||[]).includes(k)?'on':''}">${L('Bu tur','Turn')}</button><button data-v="p" class="${(c.kw2||[]).includes(k)?'on':''}">${L('Kalıcı','Perm.')}</button></div></div>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" data-ch="ok">${L('Tamam','OK')}</button></div>`,
+    (d,done)=>{d.querySelectorAll('.seg [data-v]').forEach(b=>b.onclick=()=>b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)));d.querySelector('[data-ch="ok"]').onclick=()=>done([...d.querySelectorAll('.seg')].map(s=>[s.dataset.k,s.querySelector('.on').dataset.v]))});
+    snap();c.tkw=r.filter(x=>x[1]==='t').map(x=>x[0]);c.kw2=r.filter(x=>x[1]==='p').map(x=>x[0])}
+  else if(a.startsWith('mk:st:')){const k=a.slice(6);snap();c.st=c.st||[];c.st=c.st.includes(k)?c.st.filter(x=>x!==k):[...c.st,k]}
+  else if(a==='mk:att'){if(c.att){snap();delete c.att}else{const list=G.z.bf.filter(x=>x!==c&&isCre(x)).map(x=>({owner:'me',c:x,who:L('Sen','You')}));const r=await pickTarget(L('Nereye takılsın?','Attach to?'),list);if(!r||!r.t)return;snap();c.att=r.t.c.u;log(`🔗 ${c.n} → ${r.t.c.n}`)}}
+  else if(a==='mk:note'){const v=prompt(L('Not (rakipler de görür). Silmek için boş bırak.','Note (opponents see it). Leave empty to remove.'),c.note||'');if(v===null)return;snap();c.note=v.trim()||undefined;if(!c.note)delete c.note}
+  else if(a==='mk:clr'){snap();clearMarks(c)}
+  save();render();sba()}
+/* durum tabanlı eylemler (kendi masam) */
+let SBA=false;function sba(){if(SBA||!G)return;SBA=true;try{
+  G.z.bf.filter(c=>isCre(c)&&!(c.st||[]).includes('phase')&&ptv(c,1)<=0).forEach(c=>{log(`✝ ${c.n}: ${L('dayanıklılık 0','toughness 0')}`);if(c.tok){G.z.bf.splice(G.z.bf.indexOf(c),1)}else move(c.u,isCmdr(c.n)?'cmd':'gy',{force:1})});
+  if(G.z.bf.some(c=>c.att&&!G.z.bf.some(x=>x.u===c.att))){G.z.bf.filter(c=>c.att&&!G.z.bf.some(x=>x.u===c.att)).forEach(c=>{if(/Aura/.test(KT(c.n))){log(`${c.n}: ${L('takılı olduğu kart gitti → mezarlık','attached card left → graveyard')}`);move(c.u,'gy',{force:1})}else delete c.att});save();render()}
+ }finally{SBA=false}}
+async function legendRule(c){if(c.tok||!/Legendary/.test(KT(c.n)))return;const same=G.z.bf.filter(x=>x.n===c.n&&!x.tok);if(same.length<2)return;
+  const r=await pickCards(L('Legend rule','Legend rule'),L('Aynı isimde iki legendary olamaz: hangisi kalsın?','Two legendaries with the same name: which one stays?'),same,{max:1,min:1,btn:L('Bunu tut','Keep this')});const keep=r[0]||same[same.length-1];same.filter(x=>x!==keep).forEach(x=>move(x.u,isCmdr(x.n)?'cmd':'gy',{force:1}))}
+/* tetikler */
+const TRG={upkeep:/At the beginning of (your|each) upkeep/i,draw:/At the beginning of (your|each) draw step/i,combat:/At the beginning of (combat on your turn|each combat)/i,end:/At the beginning of (your|each|the) end step/i,
+  attack:/Whenever (~|[^.]*creatures? you control) attacks?|Whenever you attack/i,combatdmg:/deals? combat damage to (a player|an opponent|one or more players)/i,landfall:/Landfall|Whenever a land( you control)? enters/i,
+  dies:/Whenever (~|another [a-z ]*creature[a-z ]*|a [a-z ]*creature[a-z ]*|one or more [a-z ]*creatures[a-z ]*) (you control )?dies|When ~ dies/i,cast:/Whenever you cast/i,etbo:/Whenever (another|a|one or more) (nontoken )?(creature|permanent)s?( you control)? enters?/i,
+  gyput:/(is|are) put into (your|a) graveyard from anywhere|Whenever one or more [a-z ]*cards? (are|is) put into your graveyard/i};
+const TRN=()=>({upkeep:L('Bakım (upkeep)','Upkeep'),draw:L('Kart çekme','Draw step'),combat:L('Savaş başı','Beginning of combat'),end:L('Tur sonu','End step'),attack:L('Saldırınca','On attack'),combatdmg:L('Savaş hasarı verince','On combat damage'),landfall:'Landfall',dies:L('Ölünce','On death'),cast:L('Kart oynayınca','On cast'),etbo:L('Başka kart girince','Another enters'),gyput:L('Mezarlığa düşünce','Put into graveyard')});
+function fire(ev,ctx){if(!G)return;const lines=[];const scan=(c,self)=>{if(c.tok||(c.st||[]).includes('face'))return;const nm=c.n.split(',')[0];String(KO(c.n)).split('\n').forEach(l=>{const s=l.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~');
+    if(!TRG[ev].test(s))return;if(ev==='dies'&&/When ~ dies/i.test(s)&&!self)return;if(ev==='dies'&&self&&!/~/.test(s))return;
+    if((ev==='gyput'||ev==='etbo'||ev==='dies')&&ctx&&ctx.c){const m=/Whenever an? ([A-Z][a-z]+) (permanent )?card/.exec(s);if(m&&!new RegExp('\\b'+m[1]+'\\b').test(KT(ctx.c.n)))return;if(ev==='etbo'&&/another/.test(s)&&ctx.c===c)return}
+    if(ev==='landfall'&&!/^(Landfall|Whenever a land)/i.test(s.replace(/^[^—]*—\s*/,''))&&!/Landfall/.test(s))return;
+    lines.push({id:uid(),u:c.u,n:c.n,line:l,ev,cu:ctx&&ctx.c&&ctx.c.u,cn:ctx&&ctx.c&&ctx.c.n})})};
+  G.z.bf.forEach(c=>scan(c,false));if(ev==='dies'&&ctx&&ctx.c)scan(ctx.c,true);if(ev==='gyput'&&G.z.cmd.length===0){}
+  if(!lines.length)return;G.trig=(G.trig||[]).concat(lines).slice(-12);save();paintTrig()}
+function paintTrig(){let el=$('trigp');if(!el){el=document.createElement('div');el.id='trigp';document.body.appendChild(el)}const T=(G&&G.trig)||[];const tn=TRN();
+  el.innerHTML=T.length&&document.body.classList.contains('ingame')?`<div class="trh"><b>🔔 ${L('Tetikler','Triggers')} · ${T.length}</b><button class="lnk" data-tr="all">${L('hepsini kapat','dismiss all')}</button></div>`+T.slice().reverse().map(t=>{const eff=trigEffects(t);
+    return `<div class="tri"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start">${img(t.n)?`<img src="${img(t.n)}" alt="" data-zn="${esc(t.n)}">`:''}<div style="min-width:0"><b>${esc(t.n)}</b> <span class="chip" style="font-size:10px;padding:1px 6px">${tn[t.ev]}</span>${t.cn&&t.cn!==t.n?`<div class="mut" style="font-size:11px">→ ${esc(t.cn)}</div>`:''}<div class="trl">${pipH(t.line)}</div></div></div>
+      <div class="row" style="gap:6px;justify-content:flex-end;margin-top:6px">${eff?`<button class="btn sm pri" data-tr="go" data-id="${t.id}">▶ ${L('Uygula','Apply')}</button>`:''}<button class="btn sm" data-tr="ok" data-id="${t.id}">✓ ${eff?L('Geç','Skip'):L('Tamam (elle yaptım)','Done (handled)')}</button></div></div>`}).join(''):'';}
+function trigEffects(t){const body=t.line.replace(/^[^,]*?(,|:)\s*/,'');if(t.cu&&/put (it|that card) onto the battlefield/i.test(t.line))return 'putbf';if(t.cu&&/return (it|that card) to (your|its owner's) hand/i.test(t.line))return 'tohand';const e=RL.effects(body,t.n);return e.length?e:null}
+async function trigApply(t){const e=trigEffects(t);G.trig=(G.trig||[]).filter(x=>x.id!==t.id);save();paintTrig();if(!e)return;
+  if(e==='putbf'||e==='tohand'){const [z]=find(t.cu);if(z&&z!=='bf'){move(t.cu,e==='putbf'?'bf':'hand');log(`🔔 ${t.n} → ${t.cn}`)}return}
+  log(`🔔 ${t.n}`);await runEffects(e,{n:t.n})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const a=b.dataset.tr;if(a==='all'){G.trig=[];save();paintTrig();return}const t=(G.trig||[]).find(x=>x.id===b.dataset.id);if(!t)return;if(a==='go')trigApply(t);else{G.trig=G.trig.filter(x=>x.id!==t.id);save();paintTrig()}return}
+  const z=e.target.closest('#trigp [data-zn]');if(z)zoomCard(z.dataset.zn)});
+/* tur sonu: el 7 */
+async function cleanupHand(){const over=G.z.hand.length-7;if(over<=0)return;const r=await pickCards(L(`Tur sonu: ${over} kart at`,`End of turn: discard ${over}`),L('Elinde en fazla 7 kart kalabilir. Kart etkisiyle sınırsız elin varsa “Geç” de.','Maximum hand size is 7. Skip if a card gives you no maximum hand size.'),G.z.hand.slice(),{max:over,min:0,btn:L('At','Discard')});
+  r.forEach(c=>move(c.u,'gy'))}
+function endOfTurnClear(){G.z.bf.forEach(c=>{delete c.tmp;delete c.tkw});}
+/* çok oyunculu: Dur! */
+function holdPaint(p){let el=$('holdb');if(!el){el=document.createElement('div');el.id='holdb';document.body.appendChild(el)}el.innerHTML=`<div class="invbar" style="top:120px;border-color:var(--gold);background:#2a240c">✋ <b>${esc(p.from)}</b> ${L('dur diyor: cevap vermek istiyor','says wait: wants to respond')}${p.txt?' · '+esc(p.txt):''}<button class="btn sm ghost" onclick="this.closest('#holdb').innerHTML=''">✕</button></div>`;clearTimeout(holdPaint.t);holdPaint.t=setTimeout(()=>el.innerHTML='',20000)}
 
 /* ---------- botlar ---------- */
 const BOTDEF=[{k:'elf',f:'ElvenEmpire_KHC',tr:'Elfler',en:'Elves',ic:'🧝'},{k:'dragon',f:'ReignOfDragons_FDC',tr:'Ejderhalar',en:'Dragons',ic:'🐉'},{k:'zombie',f:'UndeadUnleashed_MIC',tr:'Zombiler',en:'Zombies',ic:'🧟'},{k:'vampire',f:'VampiricBloodline_VOC',tr:'Vampirler',en:'Vampires',ic:'🧛'},{k:'angel',f:'CallingAllAngels_FDC',tr:'Melekler',en:'Angels',ic:'👼'}];
@@ -768,10 +856,10 @@ async function addBots(keys){const ds=BOTDEF.filter(d=>keys.includes(d.k)).slice
 const botDraw=(b,n)=>{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(!c){b.life=0;break}b.z.hand.push(c)}};
 const cmcOf=n=>{const k=card(n);if(!k)return 3;if(typeof k.cmc==='number')return k.cmc;let v=0;(k.c||'').split(' // ')[0].replace(/\{([^}]+)\}/g,(m,x)=>{v+=/^\d+$/.test(x)?+x:/^X$/.test(x)?0:1});return v};
 const isCre=c=>c.tok?/\//.test(c.pt||''):/Creature/.test(KT(c.n));
-const ptv=(c,i)=>{const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
-  if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}return v+(c.ct||0)};
+const ptv=(c,i)=>{const tm=c.tmp?c.tmp[i]||0:0;if((c.st||[]).includes('face'))return 2+(c.ct||0)+tm;const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
+  if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}return v+(c.ct||0)+tm};
 const pw_=c=>Math.max(0,ptv(c,0)),tg_=c=>Math.max(1,ptv(c,1));
-const kw=(c,w)=>!c.tok&&new RegExp('\\b'+w+'\\b','i').test(KO(c.n).split('\n').slice(0,3).join(' '))||(c.kw||'').includes(w);
+const kw=(c,w)=>!c.tok&&!(c.st||[]).includes('face')&&new RegExp('\\b'+w+'\\b','i').test(KO(c.n).split('\n').slice(0,3).join(' '))||(c.kw||'').includes(w)||(c.tkw||[]).includes(w)||(c.kw2||[]).includes(w)||(w==='Indestructible'&&(c.st||[]).includes('ind'))||(w==='Hexproof'&&(c.st||[]).includes('hex'));
 const sick=(c,turn)=>c.s===turn&&!kw(c,'Haste');
 function manaOf(b){return b.z.bf.filter(c=>!c.t).reduce((a,c)=>{const t=KT(c.n),o=KO(c.n);if(c.tok)return a;if(isLandT(t)&&!/Creature/.test(t))return a+1;if(/\{T\}: Add/.test(o)&&!(/Creature/.test(t)&&sick(c,b.turn)))return a+(/Add \{C\}\{C\}/.test(o)?2:1);return a},0)}
 function tapMana(b,v){for(const c of b.z.bf){if(v<=0)break;if(c.t||c.tok)continue;const t=KT(c.n),o=KO(c.n);if(isLandT(t)&&!/Creature/.test(t)){c.t=true;v--}else if(/\{T\}: Add/.test(o)&&!(/Creature/.test(t)&&sick(c,b.turn))){c.t=true;v-=/Add \{C\}\{C\}/.test(o)?2:1}}}
@@ -780,7 +868,7 @@ const players=()=>[{id:'me',name:L('Sen','You'),life:()=>G.life,bf:()=>G.z.bf,al
 const meDead=()=>G.life<=0||G.poison>=10||Object.values(G.cd||{}).some(v=>v>=21);
 const bfOf=id=>id==='me'?G.z.bf:G.bots.find(b=>b.id===id).z.bf;
 const nameOf=id=>id==='me'?L('Sen','You'):(x=>x?x.icon+' '+x.name:'?')(G.bots.find(b=>b.id===id));
-function killCard(owner,c,how){const bf=bfOf(owner);const i=bf.indexOf(c);if(i<0)return;bf.splice(i,1);
+function killCard(owner,c,how,force){if(!force&&how!=='ex'&&how!=='hand'&&kw(c,'Indestructible')){log(`🛡 ${c.n}: indestructible`);return}const bf=bfOf(owner);const i=bf.indexOf(c);if(i<0)return;bf.splice(i,1);
   if(c.tok)return;const cmdr=owner==='me'?isCmdr(c.n):(G.bots.find(b=>b.id===owner).cmdN||[]).includes(c.n);c.t=false;c.ct=0;
   const z=owner==='me'?G.z:G.bots.find(b=>b.id===owner).z;(cmdr?z.cmd:how==='ex'?z.ex:z.gy).push(c)}
 function hurt(id,n,src,isCmd){if(n<=0)return;if(id==='me'){G.life-=n;if(isCmd){G.cd=G.cd||{};G.cd[src]=(G.cd[src]||0)+n}}else{const b=G.bots.find(x=>x.id===id);b.life-=n;if(isCmd)b.cd[src]=(b.cd[src]||0)+n}}
@@ -887,8 +975,8 @@ function attackDlg(){const mine=G.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,G.turn)
 function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input:checked')].map(x=>x.value);const tg=(d.querySelector('#atgt .on')||{}).dataset;if(!us.length||!tg)return;d.close();
   snap();const atk=us.map(u=>G.z.bf.find(c=>c.u===u)).filter(Boolean).map(c=>{if(!kw(c,'Vigilance'))c.t=true;return {c}});const b=(G.bots||[]).find(x=>x.id===tg.tg);
   if(!b){const kws=['Flying','Trample','Deathtouch','Lifelink','Menace','Reach','Vigilance'];MP.ch&&MP.ch.send({type:'broadcast',event:'atk',payload:{to:tg.tg,from:MP.uid,fname:myName(),atk:atk.map(a=>({u:a.c.u,n:a.c.n,tok:a.c.tok?1:0,pt:a.c.pt||'',ct:a.c.ct||0,p:pw_(a.c),tg:tg_(a.c),kw:kws.filter(w=>kw(a.c,w)),cmd:isCmdr(a.c.n)}))}});
-    log(`⚔ ${L('Saldırı','Attack')} → ${MP.names[tg.tg]||''}: ${atk.map(a=>a.c.n).join(', ')}`);save();render();toast(L('Saldırı gönderildi, rakip blok seçiyor…','Attack sent, opponent is choosing blockers…'));return}
-  autoBlock(b.id,atk,b.life);const dmg=resolveCombat('me',b.id,atk);checkDead();save();render();toast(`⚔ ${b.icon} ${b.name}: ${dmg} ${L('hasar','damage')}${atk.some(a=>a.blk)?' · '+L('blok yedin','blocked'):''}`)}
+    log(`⚔ ${L('Saldırı','Attack')} → ${MP.names[tg.tg]||''}: ${atk.map(a=>a.c.n).join(', ')}`);save();render();fire('attack');toast(L('Saldırı gönderildi, rakip blok seçiyor…','Attack sent, opponent is choosing blockers…'));return}
+  fire('attack');autoBlock(b.id,atk,b.life);const dmg=resolveCombat('me',b.id,atk);if(dmg>0)fire('combatdmg');checkDead();save();render();toast(`⚔ ${b.icon} ${b.name}: ${dmg} ${L('hasar','damage')}${atk.some(a=>a.blk)?' · '+L('blok yedin','blocked'):''}`)}
 function botDlg(){const d=$('dlg');const n=3-(G&&G.bots||[]).filter(b=>!b.dead).length;
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">🤖 ${L('Bot ekle','Add bots')}</h2><button class="btn sm" data-a="vclose">✕</button></div>
    <p class="help" style="margin:0 0 10px">${L(`En çok ${n} bot seç. Her biri hazır bir Commander destesiyle oynar: arazi koyar, kart oynar, saldırır, bloklar.`,`Pick up to ${n} bots. Each plays a ready-made Commander deck: lands, spells, attacks, blocks.`)}</p>
