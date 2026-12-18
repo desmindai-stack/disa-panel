@@ -100,11 +100,15 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.etbText=(oracle,name)=>{const nm=(name||'').split(',')[0];return String(oracle||'').split('\n').filter(l=>new RegExp('^When(ever)? (~|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this [a-z]+) enters','i').test(l.trim())).join('\n')};
-R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach((l,i)=>{l=l.trim();const m=/^([^:"]{1,80}):\s*(.+)$/.exec(l);if(!m)return;const cost=m[1],body=m[2];
+R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach((l,i)=>{l=l.trim();if(l.startsWith('('))return;
+  const lm=/^([+−-]\d+|0|[+−-]X):\s*(.+)$/.exec(l);if(lm){out.push({i,cost:lm[1],body:lm[2],loy:parseInt(lm[1].replace('−','-'))||0,tap:false,sac:false,mana:'',life:0,sorcery:true});return}
+  const m=/^([^:"]{1,80}):\s*(.+)$/.exec(l);if(!m)return;const cost=m[1],body=m[2];
   if(/^(Equip|Cycling|Flashback|Escape|Unearth|Embalm|Eternalize|Ward|Boast|Ninjutsu|Disturb|Kicker|Buyback|Foretell|Channel)\b/i.test(cost))return;
   if(/^\{T\}(, Pay \d+ life)?$/i.test(cost)&&/^Add /i.test(body))return;
   if(!/\{T\}|\{Q\}|Sacrifice|\{\d+\}|\{[WUBRGC]\}|Pay \d+ life|Discard|Exile/i.test(cost))return;
-  out.push({i,cost,body,tap:/\{T\}/.test(cost),sac:new RegExp('Sacrifice (~|'+(name||'').split(',')[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this)','i').test(cost),mana:(cost.match(/\{(\d+|[WUBRGC]|[WUBRG]\/[WUBRGP])\}/g)||[]).filter(x=>x!=='{T}').join(''),life:(/Pay (\d+) life/i.exec(cost)||[])[1]|0})});return out};
+  out.push({i,cost,body,tap:/\{T\}/.test(cost),sac:new RegExp('Sacrifice (~|'+(name||'').split(',')[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this)','i').test(cost),mana:(cost.match(/\{(\d+|X|[WUBRGC]|[WUBRG]\/[WUBRGP])\}/g)||[]).filter(x=>x!=='{T}').join(''),life:(/Pay (\d+) life/i.exec(cost)||[])[1]|0,
+    sorcery:/Activate only as a sorcery/i.test(body),add:/^Add /i.test(body)?R.addOpts(body):null})});return out};
+R.addOpts=body=>{const m=/Add (.+?)\./i.exec(body);if(!m)return null;if(/any color/i.test(m[1]))return COLORS.slice();return m[1].split(/\s+or\s+|,\s*(?:or\s+)?/i).map(p=>(p.match(/\{([WUBRGC])\}/g)||[]).map(x=>x[1]).join('')).filter(Boolean)};
 R.speed=(type,oracle)=>/\bInstant\b/.test(type||'')||/\bFlash\b/.test((oracle||'').split('\n')[0]||'')?'instant':'sorcery';
 
 if(typeof module!=='undefined')module.exports=R;else root.EDHR=R;

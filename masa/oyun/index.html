@@ -694,10 +694,14 @@ async function runEffects(list,src){const sn=src&&src.n||'';for(const e of list)
  }catch(err){console.error(err)}}}
 /* aktif yetenek */
 async function activate(u,idx){const c=G.z.bf.find(x=>x.u===u);if(!c)return;const ab=RL.activated(KO(c.n),c.n)[idx];if(!ab)return;
+  if(ab.loy!=null){if(!myTurn()||!isMain())return toast(L('Sadakat yetenekleri yalnız kendi ana evrende','Loyalty abilities only in your main phase'));if(c.lt===G.turn)return toast(L('Bu planeswalker bu tur zaten kullanıldı','Already activated this turn'));
+    snap();c.lt=G.turn;c.ct=(c.ct||0)+ab.loy;log(`⚡ ${c.n} ${ab.cost}`);save();render();if(c.ct<=0&&ab.loy<0){move(c.u,isCmdr(c.n)?'cmd':'gy')}await runEffects(RL.effects(ab.body,c.n),c);return}
+  if(ab.sorcery&&(!myTurn()||!isMain()))return toast(L('Yalnız ana evrede (büyü hızı)','Sorcery speed only'));
   if(ab.tap){if(c.t)return toast(L('Kart zaten tap’li','Already tapped'));if(/Creature/.test(KT(c.n))&&c.s===G.turn&&!kw(c,'Haste'))return toast(L('Bu tur girdi (summoning sickness)','Summoning sick'))}
-  if(ab.mana){const p=planFor(RL.parseCost(ab.mana),ab.tap?c.u:null);if(!p.ok)return toast(L('Mana yetmiyor: gereken ','Not enough mana: need ')+p.need);snap();applyPlan(p)}else snap();
+  if(ab.mana){let cost=RL.parseCost(ab.mana);if(cost.x){const x=Math.max(0,parseInt(prompt(L('X kaç olsun?','Value of X?'),'1'))||0);cost=RL.addGeneric(cost,x*cost.x);cost.x=0}const p=planFor(cost,ab.tap?c.u:null);if(!p.ok)return toast(L('Mana yetmiyor: gereken ','Not enough mana: need ')+p.need);snap();applyPlan(p)}else snap();
   if(ab.life)G.life-=ab.life;if(ab.tap){c.t=true;FXo.rot(c.u,0,90)}log(`⚡ ${c.n}: ${ab.cost}`);
   if(ab.sac){const cm=isCmdr(c.n);move(c.u,cm?'cmd':'gy')}else{save();render()}
+  if(ab.add&&ab.add.length){const op=ab.add.length>1?await choose(c.n,L('Hangi mana?','Which mana?'),ab.add.map(o=>[o,'+'+o])):ab.add[0];[...op].forEach(ch=>G.pool[ch]++);log(`${c.n}: +${op}`);save();render();return}
   await runEffects(RL.effects(ab.body,c.n),c)}
 /* evreler ve tur */
 function nextPhase(){const i=PH.indexOf(G.phase);if(i<0)return;if(i>=PH.length-1){endMyTurn();return}snap();G.phase=PH[i+1];if(poolN())log(L('Mana havuzu boşaldı','Mana pool emptied'));G.pool=EMPTY();save();render()}
