@@ -549,7 +549,7 @@ function resolveCombat(aid,did,atk){const lines=[];let toD=0,cmdD=0;
 function canBlock(bl,a){if(bl.t||!isCre(bl))return false;if(kw(a,'Flying')&&!kw(bl,'Flying')&&!kw(bl,'Reach'))return false;if(kw(a,'Menace'))return false;if(kw(a,"can't be blocked"))return false;return true}
 function autoBlock(did,atk,life){const pool=bfOf(did).filter(c=>isCre(c)&&!c.t);const used=new Set();const inc=atk.reduce((s,a)=>s+pw_(a.c),0);
   atk.slice().sort((x,y)=>pw_(y.c)-pw_(x.c)).forEach(a=>{const ok=pool.filter(b=>!used.has(b)&&canBlock(b,a.c));
-    let pick=ok.find(b=>tg_(b)>pw_(a.c)&&pw_(b)>=tg_(a.c))||ok.find(b=>tg_(b)>pw_(a.c)&&!kw(a.c,'Deathtouch'));
+    let pick=kw(a.c,'Deathtouch')?null:ok.find(b=>tg_(b)>pw_(a.c)&&pw_(b)>=tg_(a.c))||ok.find(b=>tg_(b)>pw_(a.c)&&!kw(a.c,'Deathtouch'));
     if(!pick&&inc>=life)pick=ok.sort((x,y)=>pw_(x)-pw_(y))[0];if(pick){used.add(pick);a.blk=[pick]}})}
 /* bot ana evre */
 function spellScore(b,c){const t=KT(c.n),o=KO(c.n);const v=cmcOf(c.n);const foes=players().filter(p=>p.id!==b.id&&p.alive());
