@@ -99,6 +99,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Goyf P/T: '*' içeren kartlar mezarlıklardaki kart türü sayısıyla hesaplanır (Lhurgoyf: yaratık kartı sayısı); masada P/T rozeti.
 - Botlar (solo test masası): BOTDEF elf ElvenEmpire_KHC, ejderha ReignOfDragons_FDC, zombi UndeadUnleashed_MIC, vampir VampiricBloodline_VOC, melek CallingAllAngels_FDC; en çok 3. G.bots[] (z, life, tax, cd, turn, dead). Bot turu: untap, çek, arazi, mana=arazi+{T}: Add, puanla kart oyna (komutan 3. turdan sonra), basit etkiler (wipe, hedefli yok etme/sürgün, X hasar, kart çek, can, jeton yaratma, temel arazi arama), saldırı hedefi en zayıf oyuncu, bot-bot otomatik blok, sana saldırınca blok penceresi. Anahtar kelimeler: flying/reach, trample, deathtouch, lifelink, menace(bloklanamaz), vigilance, haste, defender. ⚔ Saldır penceresi + Turu bitir ▸. Eleme/kazanma afişi.
 
+## Şifre yenileme (18.12)
+- Supabase varsayılan SMTP + Haziran 2026 sonrası ücretsiz proje: e-posta şablonu düzenlenemiyor → e-postada yalnız link var (tek kullanımlık; yeni e-posta eskisini bozar; iletilen/taranan linkler bozulabilir).
+- /app/#/kod: A) yenileme linki gönder, B) yöneticiden gelen kodla şifre değiştir (verifyOtp type recovery + updateUser). Süresi dolmuş link (#error_code=otp_expired) bu sayfaya uyarıyla düşer.
+- /api/admin (yalnız Darkt id 061dc686-…): action recovery → admin/generate_link'ten email_otp; e-posta göndermez. Hesabım sayfasında '🔑 Oyuncuya şifre yenileme kodu' kutusu, WhatsApp mesajı kopyalanır. (Kod üretme yalnız Darkt hesabıyla denenebilir; 403 kontrolü test edildi.)
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
