@@ -288,3 +288,4 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .plist li.me{background:rgba(212,175,55,.08);border-radius:10px}
 .nav a{position:relative}.nbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--acc);color:#fff;font:700 11px/1 Inter,sans-serif;vertical-align:2px}
 @media(max-width:640px){.nav a{font-size:13px;padding:8px 4px;text-align:center}.nbadge{margin-left:3px}}
+.box2{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
