@@ -216,7 +216,13 @@ function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
 function cH(c,zone){const k=card(c.n);const src=c.tok?'':img(c.n);
-  return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${k&&k.pt&&/Creature/.test(k.t)&&c.ct?`<span class="pt">${ptMod(k.pt,c.ct)}</span>`:''}</div>`}
+  return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt">${ptShow(c)}</span>`:''}</div>`}
+const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
+const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
+function starVal(n){const k=card(n);const o=(k&&k.o)||((card('Tarmogoyf')||{}).o)||'card types among cards in all graveyards';const gy=gyAll();
+  if(/creature cards in (all graveyards|your graveyard)/i.test(o))return gy.filter(c=>/Creature/.test((card(c.n)||{}).t||'')).length;
+  const ts=new Set();gy.forEach(c=>{const t=(card(c.n)||{}).t||'';TYPES.forEach(x=>{if(t.includes(x))ts.add(x==='Tribal'?'Kindred':x)})});return ts.size}
+const ptShow=c=>{const k=card(c.n);const s=c.tok?c.pt:k&&k.pt;if(!s||!/\//.test(s))return '';if(!c.ct&&!s.includes('*'))return '';return pw_(c)+'/'+tg_(c)};
 const ptMod=(pt,n)=>{const [p,t]=pt.split('/');return isNaN(+p)?pt:`${+p+n}/${+t+n}`};
 const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLand\b/.test(t)&&!/Creature/.test(t)?'land':/Creature/.test(t)?'cre':'oth'};
 function render(){document.documentElement.lang=UI.lang;{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px')}
@@ -510,7 +516,8 @@ async function addBots(keys){const ds=BOTDEF.filter(d=>keys.includes(d.k)).slice
 const botDraw=(b,n)=>{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(!c){b.life=0;break}b.z.hand.push(c)}};
 const cmcOf=n=>{const k=card(n);if(!k)return 3;if(typeof k.cmc==='number')return k.cmc;let v=0;(k.c||'').split(' // ')[0].replace(/\{([^}]+)\}/g,(m,x)=>{v+=/^\d+$/.test(x)?+x:/^X$/.test(x)?0:1});return v};
 const isCre=c=>c.tok?/\//.test(c.pt||''):/Creature/.test(KT(c.n));
-const ptv=(c,i)=>{const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const v=parseInt(s.split('/')[i]);return (isNaN(v)?(i?1:0):v)+(c.ct||0)};
+const ptv=(c,i)=>{const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
+  if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}return v+(c.ct||0)};
 const pw_=c=>Math.max(0,ptv(c,0)),tg_=c=>Math.max(1,ptv(c,1));
 const kw=(c,w)=>!c.tok&&new RegExp('\\b'+w+'\\b','i').test(KO(c.n).split('\n').slice(0,3).join(' '))||(c.kw||'').includes(w);
 const sick=(c,turn)=>c.s===turn&&!kw(c,'Haste');
