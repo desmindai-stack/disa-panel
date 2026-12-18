@@ -108,6 +108,13 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Orhan'ın Tom Bombadil destesi 100 komutan + 0 kartla kaydedilmişti (metin listesinde 'Commander' başlığından sonra boş satır, 'Deck' başlığı yok). Sonuç: kütüphane 0, ele 7 boş kart → masa çizimi çöktü (spinner'da donma), rakip tarafta 100 kart altın çerçeveli göründü.
 - Düzeltme: parseList boş satırda komutan bölümünü bitirir, >2 komutan desteye taşınır; fixCmd() app (fromRow) ve masa (MP.deck) okurken düzeltir; bozuk oyun kaydı (cmd>2 ve kütüphane 0 ya da boş kart) yüklenince sıfırlanır; masada JS hatası toast olarak görünür.
 
+## Oyun kuralları (18.12) ✅
+- /assets/rules.js (EDHR, Node testleri /tmp/rt.js): parseCost (X, hibrit, phyrexian), manaAbilities (oracle '{T}: Add', tip satırından temel arazi), entersTapped (tap'li, check/fast/slow land, shock 'ask'), pay (renk kıtlığı + eldeki kartların renk ihtiyacına göre otomatik ödeme), effects (ara+karıştır, scry, surveil, çek, mill, can, jeton, hedefli yok et/sürgün/ele, wipe, hasar, drain, elden arazi, mezarlıktan geri), etbText, activated (+sadakat, filtre arazi 'Add'), speed.
+- Masa: G.pool, G.phase (mull/beg/m1/cb/m2/end/wait), G.kept, G.mullB, G.landT. Arazi turda 1 + ana evre; büyü hızı/instant-flash; mana yetmezse oynanamaz (Diğer ▸ altında 'kuralı yok say'); vergi; X sorulur; tap'li girme; ETB etkileri; aktif yetenekler ⚡; jeton yetenekleri (Treasure/Clue/Food); oyun başı London mulligan (ilk bedava).
+- Çok oyunculu: sıra (MP.act koltuk, MP.tn), 'turn' yayını, 'fx' (rakibin kalıcısına etki, hasar, wipe), 'atk'/'atkres' (saldırı → rakipte blok penceresi → sonuç). ⋯ menüsünde elle düzeltme + 'Sırayı bana al'.
+- Düzen: üstte evre çubuğu, solda can/komutan/mana havuzu/olaylar (kaydırmasız), ortada 3 şerit, sağda kütüphane/mezarlık/sürgün yığınları.
+- Test: 2 test hesabıyla (mpagv3c, mpbgv3c) sıra, saldırı/blok, komutan hasarı, rakibe yok etme etkisi denendi.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
