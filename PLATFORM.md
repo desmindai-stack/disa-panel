@@ -122,6 +122,13 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Tetik hatırlatıcıları (fire/TRG): upkeep, draw, combat, end, attack, combatdmg, landfall, dies, cast, etbo, gyput (Lhurgoyf gibi alt tür süzgeci). Sağda kart; anlaşılan etkide ▶ Uygula (Disa: mezarlıktaki Lhurgoyf → masa test edildi).
 - Tur sonu 7 kart atma penceresi; çok oyunculu '✋ Dur' yayını (hold).
 
+## Masa düzeltmeleri (18.12 akşam) ✅
+- Görselli jeton: tokenDlg (Scryfall t:token araması, sayı), etkilerden gelen jetonlara tokImg() ile otomatik görsel (km-tokimg-v1); jeton görseli rakibe pub.img ile gider.
+- 'oppdisc' etkisi: each other player/opponent/target discards N (+ 'draw a card for each card discarded'); botlar en ucuz kartı atar, MP'de fx 'discard' → rakipte seçme penceresi.
+- Menü modal pencerenin içinde açılır (kütüphane aramasında kart menüsü çalışır); menuEl() kaybolursa yeniden yaratır.
+- Masadaki kartta Öldü/Sürgün/Ele geri ana menüde ('Rakip ya da kart etkisiyle').
+- Yardım ipuçları: data-tip + ❓ aç/kapat (UI.tips). Üst çubuk satıra sarılır, 🎙️ Sesli sohbet düğmesi belirgin (kod varsa yeşil). Rakip arazileri küçük resim (×sayı, tap sayısı). Kartlar büyüdü, sol panel sığar, olaylar 📜.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
