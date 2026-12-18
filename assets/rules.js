@@ -50,7 +50,7 @@ R.entersTapped=(name,oracle,ctx)=>{oracle=oracle||'';const nm=(name||'').split('
    cost: parseCost (x çözülmüş, generic'e eklenmiş); pool:{W..C}; srcs:[{u,opts:[...],life}] (tap'siz kaynaklar)
    dönüş: {ok, taps:[{u,prod}], use:{W..C} (havuzdan), left:{W..C} (fazla üretilen → havuza), life, need:'2BG'} */
 R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});const P=Object.assign({},pool);const use={W:0,U:0,B:0,R:0,G:0,C:0},left={W:0,U:0,B:0,R:0,G:0,C:0};
-  const free=srcs.slice().sort((a,b)=>a.opts.length-b.opts.length);const taps=[];let life=0;
+  const free=srcs.map(x=>Object.assign({},x)).sort((a,b)=>a.opts.length-b.opts.length);const taps=[];let life=0;
   const take=k=>{if(left[k]>0){left[k]--;return true}if(P[k]>0){P[k]--;use[k]++;return true}return false};
   const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.find(x=>x.includes(k));if(!o)return;const sc=s.opts.length*10+o.length+(s.life?50:0);if(sc<bs){bs=sc;best=i}});
     if(best<0)return false;const s=free[best];s.used=true;const o=s.opts.find(x=>x.includes(k));taps.push({u:s.u,prod:o});life+=s.life||0;
@@ -68,7 +68,16 @@ R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0
   function payGen(n){for(let i=0;i<n;i++)if(!anyUnit())return false;return true}
   if(!payGen(cost.generic))return {ok:false,need:R.costStr(cost)};
   return {ok:true,taps,use,left,life,need:R.costStr(cost)}};
-R.potential=(pool,srcs)=>{let n=COLORS.concat('C').reduce((a,k)=>a+((pool||{})[k]||0),0);srcs.forEach(s=>{n+=Math.max(...s.opts.map(o=>o.length))});return n};
+/* filtre arazileri: fl=[{u,out:['RG'],inc:'{1}'}] — {1},{T}: Add {R}{G} gibi; önce düz ödeme, olmazsa filtre(ler)le */
+R.payF=(cost,pool,srcs,dem,fl)=>{let p=R.pay(cost,pool,srcs,dem);if(p.ok||!fl||!fl.length)return p;
+  const base=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});
+  for(let k=1;k<=Math.min(fl.length,3);k++){const use=fl.slice(0,k);const combos=use.reduce((acc,f)=>acc.flatMap(c=>f.out.map(o=>c.concat([[f,o]]))),[[]]);
+    for(const cb of combos){const P=Object.assign({},base);let c2=cost;const add={W:0,U:0,B:0,R:0,G:0,C:0};
+      cb.forEach(([f,o])=>{[...o].forEach(ch=>{P[ch]++;add[ch]++});const ic=R.parseCost(f.inc);c2=Object.assign({},c2,{generic:c2.generic+ic.generic,hyb:c2.hyb.concat(ic.hyb),phy:c2.phy.slice()});COLORS.concat('C').forEach(x=>{if(ic[x])c2=Object.assign({},c2,{[x]:(c2[x]||0)+ic[x]})})});
+      const q=R.pay(c2,P,srcs.filter(s=>!cb.some(([f])=>f.u===s.u)),dem);if(q.ok){q.taps=q.taps.concat(cb.map(([f,o])=>({u:f.u,prod:o,filter:1})));q.poolAdd=add;q.need=R.costStr(cost);return q}}}
+  return p};
+R.potential=(pool,srcs,fl)=>{const base=R.potential0(pool,srcs);return base+Math.min((fl||[]).length,Math.max(0,base))};
+R.potential0=(pool,srcs)=>{let n=COLORS.concat('C').reduce((a,k)=>a+((pool||{})[k]||0),0);srcs.forEach(s=>{n+=Math.max(...s.opts.map(o=>o.length))});return n};
 
 /* ---- kart etkileri ---- */
 const DEST=s=>/onto the battlefield tapped/i.test(s)?'bft':/onto the battlefield/i.test(s)?'bf':/into your hand/i.test(s)?'hand':/on top of your library|on top of it/i.test(s)?'top':/into your graveyard/i.test(s)?'gy':'hand';

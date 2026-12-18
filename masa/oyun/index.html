@@ -649,11 +649,13 @@ function srcsOf(bf,turnRef,ci){return bf.filter(c=>!c.t&&!c.tok).map(c=>{const t
   if(ci&&/commander's color identity/i.test(o)){const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
   return {u:c.u,opts,life:Math.min(...ab.map(a=>a.life))}}).filter(Boolean)}
 const mySrcs=()=>srcsOf(G.z.bf,G.turn,cmdCI());
-const availN=()=>RL.potential(G.pool,mySrcs());
+function filtersOf(bf,turnRef){const out=[];bf.forEach(c=>{if(c.t||c.tok)return;const t=KT(c.n);if(/Creature/.test(t)&&c.s===turnRef&&!kw(c,'Haste'))return;RL.activated(KO(c.n),c.n).forEach(ab=>{if(ab.add&&ab.tap&&ab.mana&&!ab.sac&&!/X/.test(ab.mana))out.push({u:c.u,out:ab.add,inc:ab.mana})})});return out.filter((f,i,a)=>a.findIndex(x=>x.u===f.u)===i)}
+const myFilters=()=>filtersOf(G.z.bf,G.turn);
+const availN=()=>RL.potential(G.pool,mySrcs().filter(s=>!myFilters().some(f=>f.u===s.u)),myFilters());
 function costFor(c,zone,alt){const k=card(c.n);let cost=RL.parseCost(alt!=null?alt:(k&&k.c)||'');if(zone==='cmd')cost=RL.addGeneric(cost,G.tax*2);return cost}
 const demand=()=>{const d={};G.z.hand.concat(G.z.cmd).forEach(c=>{const k=card(c.n);if(!k||!k.c)return;const x=RL.parseCost(k.c);['W','U','B','R','G'].forEach(ch=>{if(x[ch])d[ch]=(d[ch]||0)+x[ch]});x.hyb.forEach(h=>h.forEach(ch=>{if(/[WUBRG]/.test(ch))d[ch]=(d[ch]||0)+.5}))});return d};
-const planFor=(cost,exclude)=>RL.pay(cost,G.pool,mySrcs().filter(s=>s.u!==exclude),demand());
-function applyPlan(p){const tapped=[];p.taps.forEach(t=>{const c=G.z.bf.find(x=>x.u===t.u);if(c){c.t=true;tapped.push(c.u)}});for(const k in p.use)G.pool[k]-=p.use[k];for(const k in p.left)G.pool[k]+=p.left[k];if(p.life)G.life-=p.life;
+const planFor=(cost,exclude)=>RL.payF(cost,G.pool,mySrcs().filter(s=>s.u!==exclude),demand(),myFilters().filter(f=>f.u!==exclude));
+function applyPlan(p){const tapped=[];if(p.poolAdd)for(const k in p.poolAdd)G.pool[k]+=p.poolAdd[k];p.taps.forEach(t=>{const c=G.z.bf.find(x=>x.u===t.u);if(c){c.t=true;tapped.push(c.u)}});for(const k in p.use)G.pool[k]-=p.use[k];for(const k in p.left)G.pool[k]+=p.left[k];if(p.life)G.life-=p.life;
   setTimeout(()=>tapped.forEach(u=>FXo.rot(u,0,90)),30)}
 const pipsH=s=>[...String(s)].map(ch=>/[WUBRGC]/.test(ch)?`<span class="pip ${ch}">${ch}</span>`:/\d/.test(ch)?`<span class="pip C">${ch}</span>`:esc(ch)).join('');
 function timing(c,zone){const t=c.tok?'Creature':KT(c.n),o=KO(c.n);if(G.phase==='mull')return L('Önce elini tut','Keep your hand first');
@@ -1016,8 +1018,9 @@ function botLand(b){const hand=b.z.hand.filter(c=>isLandT(KT(c.n))&&!/Instant|So
 function botCost(b,c,cmd){const k=card(c.n);let cost=RL.parseCost(k&&k.c||'');if(cmd)cost=RL.addGeneric(cost,b.tax*2);if(cost.x){const pot=RL.potential({},srcsOf(b.z.bf,b.turn,botCI(b)));const x=Math.max(1,pot-RL.mv(k&&k.c||'')-b.tax*2*(cmd?1:0));cost=RL.addGeneric(cost,x*cost.x);cost.x=0}return cost}
 function botMain(b){botLand(b);const cast=[];const ci=botCI(b);
   for(let g=0;g<12;g++){const opts=[];const srcs=srcsOf(b.z.bf,b.turn,ci);
-    if(b.turn>=3)b.z.cmd.forEach(c=>{const p=RL.pay(botCost(b,c,1),{},srcs);if(p.ok)opts.push({c,p,cmd:1,sc:200+cmcOf(c.n)})});
-    b.z.hand.forEach(c=>{if(isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)))return;const p=RL.pay(botCost(b,c),{},srcs);if(!p.ok)return;const sc=spellScore(b,c);if(sc>0)opts.push({c,p,sc:sc+Math.random()*4})});
+    const fl=filtersOf(b.z.bf,b.turn);const ss=srcs.filter(s=>!fl.some(f=>f.u===s.u));
+    if(b.turn>=3)b.z.cmd.forEach(c=>{const p=RL.payF(botCost(b,c,1),{},ss,{},fl);if(p.ok)opts.push({c,p,cmd:1,sc:200+cmcOf(c.n)})});
+    b.z.hand.forEach(c=>{if(isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)))return;const p=RL.payF(botCost(b,c),{},ss,{},fl);if(!p.ok)return;const sc=spellScore(b,c);if(sc>0)opts.push({c,p,sc:sc+Math.random()*4})});
     if(!opts.length)break;opts.sort((x,y)=>y.sc-x.sc);const o=opts[0];o.p.taps.forEach(t=>{const x=b.z.bf.find(q=>q.u===t.u);if(x)x.t=true});if(o.p.life)b.life-=o.p.life;
     if(o.cmd){b.z.cmd.splice(b.z.cmd.indexOf(o.c),1);o.c.s=b.turn;b.z.bf.push(o.c);b.tax++;cast.push('👑 '+o.c.n);tokensFrom(b,/When .* enters/i.test(KO(o.c.n))?KO(o.c.n):'',b.id);continue}
     b.z.hand.splice(b.z.hand.indexOf(o.c),1);cast.push(o.c.n);
