@@ -285,3 +285,4 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 /* logo: 40 madalyonu */
 .brand i{background:url(/assets/logo-128.png) center/cover no-repeat!important;border-radius:50%!important;width:38px!important;height:38px!important;box-shadow:0 0 18px #f1c56c55!important}
 .dplan{margin-top:12px}.dplan .fl button{font-size:13px}
+.plist li.me{background:rgba(212,175,55,.08);border-radius:10px}

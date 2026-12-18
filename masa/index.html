@@ -127,11 +127,12 @@ function paint(){header();shell();const mt=myTable();
     ||`<div class="empty">${others.length?L('Bu filtrede masa yok.','No tables for this filter.'):L('Şu an açık masa yok. İlk masayı sen kur!','No open tables right now. Host the first one!')}</div>`;
   // çevrimiçi
   const ol=Object.entries(ONLINE).filter(([k])=>k!==me());const canInv=mt&&seatsOf(mt).length<mt.max_players;
-  $('ocount').textContent=me()?ol.length:'';
+  $('ocount').textContent=me()?ol.length+1:'';
+  const mp=ONLINE[me()]||{name:AU.name()};
+  const meLi=`<li class="me"><span class="dot ${mp.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((mp.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(mp.name)}</b> <span class="chip" style="font-size:11px">${L('sen','you')}</span><div class="mut" style="font-size:13px">${mp.deck?esc(mp.deck)+' · ':''}${mp.table?L('masada: ','at table: ')+esc(mp.tname||mp.table):L('lobide','in lobby')}</div></div></li>`;
   $('online').innerHTML=!me()?`<div class="empty">${L('Giriş yapınca kimlerin çevrimiçi olduğunu görürsün.','Sign in to see who is online.')}</div>`:
-    ol.length?`<ul class="plist">${ol.map(([id,p])=>`<li><span class="dot ${p.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((p.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut" style="font-size:13px">${p.deck?esc(p.deck)+' · ':''}${p.table?L('masada: ','at table: ')+esc(p.tname||p.table):L('lobide','in lobby')}</div></div>
-      <button class="btn sm" data-a="invite" data-id="${id}" ${canInv&&!(mt&&p.table===mt.code)?'':'disabled'} title="${canInv?'':L('Davet için önce masa kur','Host a table to invite')}">${L('Davet et','Invite')}</button></li>`).join('')}</ul>`
-    :`<div class="empty">${L('Şu an lobide senden başka kimse yok.','Nobody else is in the lobby right now.')}</div>`;
+    `<ul class="plist">${meLi}${ol.map(([id,p])=>`<li><span class="dot ${p.table?'busy':''}"></span><span class="av" style="width:30px;height:30px;font-size:13px">${esc((p.name||'?')[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="mut" style="font-size:13px">${p.deck?esc(p.deck)+' · ':''}${p.table?L('masada: ','at table: ')+esc(p.tname||p.table):L('lobide','in lobby')}</div></div>
+      <button class="btn sm" data-a="invite" data-id="${id}" ${canInv&&!(mt&&p.table===mt.code)?'':'disabled'} title="${canInv?'':L('Davet için önce masa kur','Host a table to invite')}">${L('Davet et','Invite')}</button></li>`).join('')}</ul>${ol.length?'':`<div class="empty" style="margin-top:8px">${L('Şu an lobide senden başka kimse yok.','Nobody else is in the lobby right now.')}</div>`}`;
   track()}
 function paintInvite(){const p=INVITE;$('inv').innerHTML=p?`<div class="invbar">✉️ <span><b>${esc(p.from)}</b> ${L('seni','invites you to')} <b>${esc(p.tname)}</b> ${L('masasına çağırıyor','')}</span><button class="btn sm pri" data-a="accept">${L('Otur','Sit')}</button><button class="btn sm ghost" data-a="dismiss">✕</button></div>`:''}
 
