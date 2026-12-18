@@ -93,6 +93,12 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - /assets/presence.js (EDHPres): Destelerim + Arkadaşlar sayfalarında 'lobby' presence {name,page}; davet çubuğu → /masa/?kod=; menüde bekleyen istek rozeti. Masalar/oyun sayfaları kendi kanalını açar (EDHPRES_NOCH).
 - Masalar: çevrimiçi listede kendin (sen), arkadaşlar üstte + 'arkadaş' etiketi, ➕ istek, sayfa durumu; ?kod=CODE masaya oturma penceresi açar.
 
+## Masa: kurallar + Arena düzeni + botlar (18.12) ✅
+- Kart menüsü kart türü/bölge/oracle metnine göre: arazi turda 1 (G.landT), anlık/büyü → mezarlık, sayaç yalnız yaratık/planeswalker/metninde counter geçen kart, komuta bölgesi yalnız komutan (G.cmdN), cycling/landcycling/foretell/flashback/escape/unearth/embalm düğmeleri; nadir hareketler 'Diğer (başka kart etkisiyle) ▸' altında. Masaya giren kartta c.s=G.turn (summoning sickness).
+- Düzen (≥900px): #app tam ekran flex; üstte tek satır çubuk, rakipler kare kutular (avatar=komutan art, can, el/kütüphane/mezarlık/sürgün, kartlar, arazi çipleri), ortada yan panel + 3 şerit (kart boyu şerit yüksekliğine göre --cw), altta el tek sıra üst üste. Mobil: rakipler 3 sütun küçük kutu, el tek sıra.
+- Goyf P/T: '*' içeren kartlar mezarlıklardaki kart türü sayısıyla hesaplanır (Lhurgoyf: yaratık kartı sayısı); masada P/T rozeti.
+- Botlar (solo test masası): BOTDEF elf ElvenEmpire_KHC, ejderha ReignOfDragons_FDC, zombi UndeadUnleashed_MIC, vampir VampiricBloodline_VOC, melek CallingAllAngels_FDC; en çok 3. G.bots[] (z, life, tax, cd, turn, dead). Bot turu: untap, çek, arazi, mana=arazi+{T}: Add, puanla kart oyna (komutan 3. turdan sonra), basit etkiler (wipe, hedefli yok etme/sürgün, X hasar, kart çek, can, jeton yaratma, temel arazi arama), saldırı hedefi en zayıf oyuncu, bot-bot otomatik blok, sana saldırınca blok penceresi. Anahtar kelimeler: flying/reach, trample, deathtouch, lifelink, menace(bloklanamaz), vigilance, haste, defender. ⚔ Saldır penceresi + Turu bitir ▸. Eleme/kazanma afişi.
+
 ## Bekleyenler
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
