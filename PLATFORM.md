@@ -149,6 +149,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - attachedBonus(): 'Equipped/Enchanted creature gets +X/+Y' ve 'has/gains <keyword>' yaratığa eklenir (kw(), ptv()); yaratıkta ⚔ + özellik ikonları; ekipman yaratığın yanında arkasında durur. Test: Lightning Greaves → Disa: haste + shroud.
 - Tetik düzeltmesi: 'creature enters/dies' tetikleri yalnız yaratıkta (Selvala artifact için çıkıyordu).
 
+## İptal + goyf rozeti (18.12) ✅
+- runEffects() ilk etkileşimde (hedef seçimi, mezarlıktan seçme) vazgeçilirse {cancelled:true}; activate() (sadakat dahil) ve castCard() (büyüler) oyunu önceki hâline döndürür: sadakat/mana/kart geri, tekrar seçilebilir. Hedef penceresinde '✕ İptal'.
+- Mezarlık yığınında '🌀 N tür' rozeti (gyTypes); goyf kartlarında güç/dayanıklılık büyük altın rozet (pt big).
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
