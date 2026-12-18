@@ -137,6 +137,9 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - ⋯ → 👁 Elimi rakiplere göster (MP 'reveal'). Planeswalker/enchantment menüsünde 'Tap et' Diğer'e.
 - Bütün sayfalar hatasız, yatay taşma yok. Test kancası: window.__edh (combatCalc, anthem, ptv, kw, G).
 
+## Filtre araziler (18.12) ✅
+- Hata: Mossfire Valley gibi '{1}, {T}: Add {R}{G}' araziler kullanılabilir manaya ve otomatik ödemeye girmiyordu (4 arazide 3 mana). RL.payF (filtrelerle ödeme, poolAdd), potential(fl), filtersOf(); botlar da kullanır. Ayrıca R.pay kaynak nesnelerini bozuyordu (used) → kopyalanıyor. X manalı yetenekler (Selvala) filtre sayılmaz.
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
