@@ -261,6 +261,7 @@ dialog.zoomd{max-width:820px}
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script src="/assets/rules.js?v=r3"></script>
 <script src="/assets/fx.js"></script>
+<script src="/assets/sound.js?v=s1"></script>
 <script src="/assets/tr.js"></script>
 <script>
 {
@@ -303,7 +304,7 @@ function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;const fs=FXo.s
   log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render();
   if(to==='bf'&&from!=='bf'&&!opt.noEtb&&window.EDHR)setTimeout(()=>onEnter(c,from),0);
   if(window.EDHR&&to==='gy'){if(wasCre)fire('dies',{c});if(from!=='bf')fire('gyput',{c})}
-  FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
+  FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),land:!c.tok&&/\bLand\b/.test(KT(c.n)),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
 function draw(n=1){const hb=handSet();snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.hand.push(c);k++}log(`${k} ${L('kart çekildi','card(s) drawn')}`);save();render();FXo.drawn(newHand(hb))}
 function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.gy.push(c);k++;if(window.EDHR)setTimeout(()=>fire('gyput',{c}),0)}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
 
@@ -340,7 +341,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   $('app').innerHTML=`<div class="gw">
    <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span>
      ${phaseH}
-     <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" data-tip="${esc(TIPS().hold)}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token" data-tip="${esc(TIPS().token)}">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice" data-tip="${esc(TIPS().dice)}">${L('Zar','Dice')}</button><button class="btn sm" data-a="logall" data-tip="${esc(TIPS().log)}">📜</button><button class="btn sm" data-a="manual" data-tip="${esc(TIPS().manual)}">⋯</button><button class="btn sm ${UI.tips==='off'?'':'on'}" data-a="tips" title="${L('Yardım ipuçlarını aç/kapat','Toggle help tips')}">❓</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
+     <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" data-tip="${esc(TIPS().hold)}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token" data-tip="${esc(TIPS().token)}">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice" data-tip="${esc(TIPS().dice)}">${L('Zar','Dice')}</button><button class="btn sm" data-a="logall" data-tip="${esc(TIPS().log)}">📜</button><button class="btn sm" data-a="manual" data-tip="${esc(TIPS().manual)}">⋯</button><button class="btn sm ${UI.tips==='off'?'':'on'}" data-a="tips" title="${L('Yardım ipuçlarını aç/kapat','Toggle help tips')}">❓</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm" data-a="snd" title="${L('Ses ve müzik','Sound & music')}">${window.SND&&(SND.settings.music||SND.settings.sfx)?'🔊':'🔇'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
    <div id="opps"></div>
    <div class="layout">
     <aside class="side">
@@ -539,6 +540,7 @@ document.addEventListener('click',e=>{
   else if(a==='reset'){if(b.dataset.ok){G=null;LS.set(GKEY,null);MP.push();render()}else{b.dataset.ok=1;b.textContent=L('Emin misin? Tekrar dokun','Sure? Tap again')}}
   else if(a==='token')tokenDlg();
   else if(a==='dice'){const r=Math.floor(Math.random()*20)+1,s=Math.floor(Math.random()*6)+1,coin=Math.random()<.5?L('Yazı','Tails'):L('Tura','Heads');log(`${L('Zar','Dice')}: d20=${r}, d6=${s}, ${coin}`);save();render();if(FXo.enabled!==false&&window.EDHFX)FXo.dice({d20:r,sub:`d6: ${s} · ${coin}`});else toast(`d20: ${r} · d6: ${s} · ${coin}`)}
+  else if(a==='snd'){sndDlg()}
   else if(a==='fx'){UI.fx=UI.fx==='off'?'on':'off';LS.set('km-ui-v1',UI);if(window.EDHFX)EDHFX.enabled=UI.fx!=='off';render();toast(UI.fx==='off'?L('Efektler kapalı','Effects off'):L('Efektler açık','Effects on'))}
   else if(a==='vclose'){$('dlg').close();$('dlg').classList.remove('zoomd');ZN_N=null}
   else if(a==='voice'&&MP.t&&!MP.t.voice_code){const host=MP.t.host===MP.uid;
@@ -906,7 +908,7 @@ function applyFx(p){if(!G||!p)return;if(p.to!==MP.uid&&!(p.to==='*'&&p.except!==
   if(p.how==='dmg'){if(p.n>=tg_(c)){removePerm('me',c,'gy',p.src);toast(`${p.from}: ${p.src} → ${c.n} ${L('öldü','died')}`)}else{log(`${p.from}: ${p.src} → ${c.n} ${p.n} ${L('hasar','damage')}`);save()}return}
   removePerm('me',c,p.how,p.src);toast(`${p.from}: ${p.src} → ${c.n} ${p.how==='ex'?L('sürgün edildi','exiled'):p.how==='hand'?L('eline döndü','returned to hand'):L('yok edildi','destroyed')}`)}
 /* çok oyunculu savaş */
-async function onAttack(p){if(!G||p.to!==MP.uid)return;const plan={aid:p.from,aname:p.fname,atk:p.atk.map(a=>({c:a}))};await blockDlg(plan);
+async function onAttack(p){if(!G||p.to!==MP.uid)return;window.SND&&SND.play('alarm');const plan={aid:p.from,aname:p.fname,atk:p.atk.map(a=>({c:a}))};await blockDlg(plan);
   const r=combatCalc(plan.atk,c=>!!c.cmd);const dead=[];plan.atk.forEach(a=>{if(r.dead.has(a.c))dead.push(a.c.u);(a.blk||[]).forEach(b=>{if(r.dead.has(b))removePerm('me',b,'gy','⚔')})});
   snap();G.life-=r.toD;G.life+=r.gainD;G.cd=G.cd||{};if(r.cmd)G.cd[p.from]=(G.cd[p.from]||0)+r.cmd;log(`⚔ ${p.fname} → ${L('sen','you')}: ${r.toD} ${L('hasar','damage')}${r.lines.length?' · '+r.lines.join(' · '):''}`);save();render();if(r.toD)FXo.life($('lifeV'),-r.toD,G.life);
   MP.ch.send({type:'broadcast',event:'atkres',payload:{to:p.from,dead,gain:r.gainA,dmg:r.toD,from:myName()}})}
@@ -1172,7 +1174,7 @@ function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z
     plan.atk.forEach((a,i)=>{const bl=(sel[i]||[]).map(u=>G.z.bf.find(x=>x.u===u)).filter(Boolean);if(bl.length)a.blk=bl});d.oncancel=null;d.close();res()}})}
 async function botTurn(b){ACTIVE=b.id;b.turn++;b.z.bf.forEach(c=>c.t=false);if(b.turn>1||G.bots.indexOf(b)>0)botDraw(b,1);render();await sleep(650);
   botMain(b);checkDead();render();await sleep(900);if(b.dead||meDead()&&!G.bots.some(x=>!x.dead&&x!==b))return;
-  const plan=botAttackPlan(b);if(plan){render();await sleep(400);
+  const plan=botAttackPlan(b);if(plan){window.SND&&SND.play('alarm');render();await sleep(400);
     if(plan.did==='me'){await blockDlg(plan)}else{const d=G.bots.find(x=>x.id===plan.did);autoBlock(plan.did,plan.atk,d.life)}
     const before=plan.did==='me'?G.life:0;resolveCombat(plan.aid,plan.did,plan.atk);if(plan.did==='me'&&G.life<before)FXo.life($('lifeV'),G.life-before,G.life);checkDead();render();await sleep(800)}
   if(b.z.hand.length>7){b.z.gy.push(...b.z.hand.splice(7))}}
@@ -1190,7 +1192,17 @@ function attackDlg(){const mine=G.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,G.turn)
    <label style="margin-top:12px">${L('Hedef','Target')}</label><div class="fl" id="atgt">${foes.map((b,i)=>`<button data-tg="${b.id}" class="${i===0?'on':''}">${esc(b.icon+' '+b.name)} · ♥ ${b.life}</button>`).join('')}</div>
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="atkgo">⚔ ${L('Saldır','Attack')}</button></div>`
    :`<p>${L('Saldırabilecek yaratığın yok (tap’li ya da bu tur girdi).','No creature can attack (tapped or entered this turn).')}</p>`}`;d.classList.remove('zoomd');if(!d.open)d.showModal()}
-function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input:checked')].map(x=>x.value);const tg=(d.querySelector('#atgt .on')||{}).dataset;if(!us.length||!tg)return;d.close();
+function sndDlg(){if(!window.SND)return;const d=$('dlg');const st=SND.settings;d.classList.remove('zoomd');
+  d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px;background:none;border:0;padding:0;min-height:0"><h2 style="margin:0;font-size:22px">🔊 ${L('Ses ve müzik','Sound & music')}</h2><button class="btn sm" data-a="vclose">✕</button></div>
+   <label class="row" style="gap:10px;background:none;border:0;padding:6px 0;min-height:0;cursor:pointer"><input type="checkbox" id="sMu" ${st.music?'checked':''}> 🎵 ${L('Arka plan müziği','Background music')}</label>
+   <input type="range" id="sMv" min="0" max="1" step="0.05" value="${st.mv}" style="width:100%">
+   <label class="row" style="gap:10px;background:none;border:0;padding:6px 0;min-height:0;margin-top:8px;cursor:pointer"><input type="checkbox" id="sFx" ${st.sfx?'checked':''}> 🥁 ${L('Oyun sesleri (kart çekme, saldırı, hasar…)','Game sounds (draw, attack, damage…)')}</label>
+   <input type="range" id="sSv" min="0" max="1" step="0.05" value="${st.sv}" style="width:100%">
+   <p class="help" style="margin:10px 0 0">${L('Müzik ve sesler tarayıcıda üretilir, dosya indirilmez. Ayar bu cihazda saklanır.','Music and sounds are generated in the browser. Saved on this device.')}</p>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;background:none;border:0;padding:0;min-height:0"><button class="btn sm" id="sTest">▶ ${L('Dene','Test')}</button></div>`;
+  if(!d.open)d.showModal();const upd=()=>{SND.set({music:$('sMu').checked,sfx:$('sFx').checked,mv:+$('sMv').value,sv:+$('sSv').value});const b=document.querySelector('[data-a="snd"]');if(b)b.textContent=$('sMu').checked||$('sFx').checked?'🔊':'🔇'};
+  ['sMu','sFx'].forEach(k=>$(k).onchange=upd);['sMv','sSv'].forEach(k=>$(k).oninput=upd);$('sTest').onclick=()=>{upd();SND.test()}}
+function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input:checked')].map(x=>x.value);const tg=(d.querySelector('#atgt .on')||{}).dataset;if(!us.length||!tg)return;d.close();window.SND&&SND.play('attack');
   snap();const atk=us.map(u=>G.z.bf.find(c=>c.u===u)).filter(Boolean).map(c=>{if(!kw(c,'Vigilance'))c.t=true;return {c}});const b=(G.bots||[]).find(x=>x.id===tg.tg);
   if(!b){const kws=KWS;MP.ch&&MP.ch.send({type:'broadcast',event:'atk',payload:{to:tg.tg,from:MP.uid,fname:myName(),atk:atk.map(a=>({u:a.c.u,n:a.c.n,tok:a.c.tok?1:0,pt:a.c.pt||'',ct:a.c.ct||0,p:pw_(a.c),tg:tg_(a.c),kw:kws.filter(w=>kw(a.c,w)),cmd:isCmdr(a.c.n),img:a.c.img||''}))}});
     log(`⚔ ${L('Saldırı','Attack')} → ${MP.names[tg.tg]||''}: ${atk.map(a=>a.c.n).join(', ')}`);save();render();fire('attack');toast(L('Saldırı gönderildi, rakip blok seçiyor…','Attack sent, opponent is choosing blockers…'));return}

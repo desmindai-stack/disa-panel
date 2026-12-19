@@ -174,3 +174,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
 - Ses: Holycord. Arkadaştan deep link / iframe / API cevabı bekleniyor; şimdilik kopyala+aç.
 - Test hesapları: l4egq/a42dgs/b42dgs/c42dgs silindi (17.12). aicya4o ve up3kl44 de silindi (17.12). Açık test hesabı yok.
+
+## Ses ve müzik (19.12)
+- assets/sound.js: Web Audio ile kodla üretilen müzik (Re minör pad + bas + çan; saldırıdan sonra 3 ölçü davul katmanı) ve efektler. Dosya yok, telif yok (resmi MTG müziği kullanılmadı).
+- EDHFX çağrılarına sarılır: drawn/moved/rot/token/life/oppLife/banner/dice/oppIn. Saldırı: doAttack 'attack', onAttack + bot saldırısı 'alarm'.
+- Masa üst çubuğunda 🔊 düğmesi: müzik/ses aç-kapa + iki ses seviyesi, localStorage km-snd-v1. Varsayılan: müzik açık (kısık), sesler açık. Ses ilk tıklamada başlar (tarayıcı kuralı); sekme gizlenince durur.
