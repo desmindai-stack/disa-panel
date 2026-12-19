@@ -781,6 +781,8 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
     let cnt=0;for(const p of foes){const b=(G.bots||[]).find(x=>x.id===p.id);if(b){for(let i=0;i<e.n&&b.z.hand.length;i++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);b.z.gy.push(...b.z.hand.splice(k,1));cnt++}log(`${b.icon} ${b.name}: ${e.n} ${L('kart attı','discarded')}`)}
       else if(MP.ch){MP.ch.send({type:'broadcast',event:'fx',payload:{to:p.id,how:'discard',n:e.n,from:myName(),src:sn}});cnt+=e.n}}
     if(e.self)await cleanupN(e.n,sn);if(e.drawEach&&cnt)draw(cnt);save();render()}
+  else if(e.k==='randgy'){if(!G.z.gy.length){log(`${sn}: ${L('mezarlık boş','graveyard empty')}`);continue}const c=G.z.gy[Math.floor(Math.random()*G.z.gy.length)];const cre=/Creature/.test(KT(c.n));
+    toast(`🎲 ${sn}: ${c.n} → ${cre&&e.creBf?L('masaya','battlefield'):L('ele','hand')}`);log(`🎲 ${sn}: ${L('rastgele','random')} ${c.n}`);move(c.u,cre&&e.creBf?'bf':'hand')}
   else if(e.k==='drain'){playersList(false).forEach(p=>dmgPlayer(p.id,e.n,sn));save();render()}
  applied=true}catch(err){console.error(err)}}return {cancelled:false}}
 /* aktif yetenek */

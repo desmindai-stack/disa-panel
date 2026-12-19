@@ -4,7 +4,7 @@
 const R={};
 const COLORS=['W','U','B','R','G'];
 const BASIC={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};
-const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13};
 R.num=w=>w==null?1:/^\d+$/.test(w)?+w:(NUMW[String(w).toLowerCase()]||null);
 const front=s=>String(s||'').split(' // ')[0];
 
@@ -98,8 +98,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/\bscry (\d+|X)/i.exec(s)))out.push({k:'scry',n:R.num(m[1])||1});
   if((m=/\bsurveil (\d+|X)/i.exec(s)))out.push({k:'surveil',n:R.num(m[1])||1});
   if((m=/(each other player|each opponent|target opponent|target player|each player) discards (a|an|one|two|three|\d+) cards?/i.exec(s)))out.push({k:'oppdisc',n:R.num(m[2])||1,who:m[1].toLowerCase(),drawEach:/draw a card for each card discarded/i.test(s),self:/each player/i.test(m[1])});
-  if((m=/(?:^|[.,] |then |and )(?:you )?draws? (a|an|one|two|three|four|five|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each card discarded/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
-  if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
+  if((m=/(?:^|[.,] |then |and )(?:you )?draws? (a|an|one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each card discarded/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
+  if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
     out.push({k:'token',n:R.num(m[1])||1,tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
@@ -108,6 +108,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/(destroy|exile) all ([a-z ]+?)(?:\.|,| you don't control)/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
   if((m=/deals? (\d+|X) damage to (any target|target creature|target player|target opponent|each opponent|target creature or planeswalker)/i.exec(s)))out.push({k:'dmg',n:R.num(m[1])||1,to:m[2].toLowerCase()});
   if((m=/each opponent loses (\d+|X) life/i.exec(s)))out.push({k:'drain',n:R.num(m[1])||1});
+  if(/choose a card at random in your graveyard/i.test(s))out.push({k:'randgy',creBf:/If it's a creature card, put it onto the battlefield/i.test(s)});
   if(/you may put a land card from your hand onto the battlefield/i.test(s))out.push({k:'landfromhand',tapped:/tapped/.test(s)});
   if((m=/return (up to (?:one|two|three) |another )?target ([a-z ]*?)card(?:s)? from your graveyard (to|onto) (your hand|the battlefield)( tapped)?/i.exec(s)))out.push({k:'regrow',n:m[1]&&/two|three/.test(m[1])?R.num(m[1].replace(/up to |another /,'').trim()):1,f:R.searchFilter(m[2]||''),dest:/battlefield/.test(m[4])?(m[5]?'bft':'bf'):'hand',desc:(m[2]||'').trim()||'card'});
   return out};
