@@ -102,7 +102,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
-    out.push({k:'token',n:/^X$/.test(m[1])?'X':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
+    const fe=/tokens? for each ([^.]+)/i.exec(s.slice(m.index,m.index+m[0].length+80));out.push({k:'token',...(fe&&/^(a|an|one)$/i.test(m[1])?{each:fe[1].trim()}:{}),n:/^X$/.test(m[1])?'X':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
   if((m=/(destroy|exile) (?:up to one )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
   const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
@@ -135,7 +135,7 @@ R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.find
   const modes=[];for(let j=i+1;j<lines.length;j++){const l=lines[j].trim();if(!l.startsWith('•'))break;modes.push(l.replace(/^•\s*/,''))}if(!modes.length)return null;return {n,exact:!/up to|one or more|any number/.test(w),modes,head}};
 R.addCost=(oracle)=>{const m=/As an additional cost to cast this spell, (sacrifice (an?|one|two) ([a-z ]+?)|discard (an?|one|two) ?([a-z ]*?)cards?|pay (\d+|X) life|exile ([a-z ]+? from your graveyard))(,| or|\.)/i.exec(oracle||'');if(!m)return null;
   if(m[2])return {k:'sac',n:R.num(m[2])||1,what:m[3].trim()};if(m[4])return {k:'discard',n:R.num(m[4])||1,what:(m[5]||'').trim()};if(m[6])return {k:'life',n:m[6]==='X'?'X':(R.num(m[6])||0)};return {k:'other',txt:m[1]}};
-R.etbText=(oracle,name)=>{const nm=(name||'').split(',')[0];return String(oracle||'').split('\n').filter(l=>new RegExp('^When(ever)? (~|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this [a-z]+) enters','i').test(l.trim())).join('\n')};
+R.etbText=(oracle,name)=>{const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const nm=esc((name||'').split(',')[0])+'|'+esc((name||'').split(' // ')[0]);return String(oracle||'').split('\n').map(l=>l.trim().replace(/^[A-Z][A-Za-z' -]{2,30} — (?=When)/,'')).filter(l=>new RegExp('^When(ever)? (~|'+nm+'|this [a-z]+) enters','i').test(l)).join('\n')};
 R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach((l,i)=>{l=l.trim();if(l.startsWith('('))return;
   const lm=/^([+−-]\d+|0|[+−-]X):\s*(.+)$/.exec(l);if(lm){out.push({i,cost:lm[1],body:lm[2],loy:parseInt(lm[1].replace('−','-'))||0,tap:false,sac:false,mana:'',life:0,sorcery:true});return}
   const m=/^([^:"]{1,80}):\s*(.+)$/.exec(l);if(!m)return;const cost=m[1],body=m[2];
@@ -143,7 +143,7 @@ R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach(
   if(/^\{T\}(, Pay \d+ life)?$/i.test(cost)&&/^Add /i.test(body))return;
   if(!/\{T\}|\{Q\}|Sacrifice|\{\d+\}|\{[WUBRGC]\}|Pay \d+ life|Discard|Exile/i.test(cost))return;
   out.push({i,cost,body,tap:/\{T\}/.test(cost),sac:new RegExp('Sacrifice (~|'+(name||'').split(',')[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this)','i').test(cost),mana:(cost.match(/\{(\d+|X|[WUBRGC]|[WUBRG]\/[WUBRGP])\}/g)||[]).filter(x=>x!=='{T}').join(''),life:(/Pay (\d+) life/i.exec(cost)||[])[1]|0,
-    sorcery:/Activate only as a sorcery/i.test(body),add:/^Add /i.test(body)?R.addOpts(body):null})});return out};
+    sacOther:(/Sacrifice (another|an?|one|two|three) ([a-zA-Z ]+?)(?:,|$)/i.exec(cost)||[]).slice(1).join('|')||null,sorcery:/Activate only as a sorcery/i.test(body),add:/^Add /i.test(body)?R.addOpts(body):null})});return out};
 R.addOpts=body=>{const m=/Add (.+?)\./i.exec(body);if(!m)return null;if(/any color/i.test(m[1]))return COLORS.slice();return m[1].split(/\s+or\s+|,\s*(?:or\s+)?/i).map(p=>(p.match(/\{([WUBRGC])\}/g)||[]).map(x=>x[1]).join('')).filter(Boolean)};
 R.speed=(type,oracle)=>/\bInstant\b/.test(type||'')||/\bFlash\b/.test((oracle||'').split('\n')[0]||'')?'instant':'sorcery';
 

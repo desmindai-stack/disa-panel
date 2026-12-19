@@ -260,7 +260,7 @@ dialog.zoomd{max-width:820px}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r5"></script>
+<script src="/assets/rules.js?v=r6"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
@@ -812,7 +812,7 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
   else if(e.k==='mill')mill(e.n);
   else if(e.k==='gain'){G.life+=e.n;log(`+${e.n} ${L('can','life')} (${sn})`);save();render()}
   else if(e.k==='shuffle'){shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save()}
-  else if(e.k==='token'){const n=e.n==='X'?((src&&src.xv)||parseInt(prompt(L(`${sn}: kaç ${e.name} jetonu? (X)`,`${sn}: how many ${e.name} tokens? (X)`),'1'))||0):e.n===null?1:e.n;for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i)}
+  else if(e.k==='token'){const n=e.each?countEach(e.each,sn,e.name):e.n==='X'?((src&&src.xv)||parseInt(prompt(L(`${sn}: kaç ${e.name} jetonu? (X)`,`${sn}: how many ${e.name} tokens? (X)`),'1'))||0):e.n===null?1:e.n;for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i)}
     tokImg(e.name).then(ti=>{if(!ti)return;G.z.bf.filter(x=>x.tok&&x.n===e.name).forEach(x=>tokFix(x,ti));save();render()});log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
   else if(e.k==='scry'||e.k==='surveil'){const top=G.z.lib.slice(0,e.n);if(!top.length)continue;const r=await orderTop(`${e.k==='scry'?'Scry':'Surveil'} ${e.n} · ${sn}`,top,e.k);
     const keep=[],away=[];top.forEach((c,i)=>(r[i]==='top'?keep:away).push(c));G.z.lib.splice(0,top.length);G.z.lib.unshift(...keep);if(e.k==='scry')G.z.lib.push(...away);else G.z.gy.push(...away);
@@ -874,6 +874,12 @@ async function activate(u,idx){const c=G.z.bf.find(x=>x.u===u);if(!c)return;cons
   if(ab.sorcery&&(!myTurn()||!isMain()))return toast(L('Yalnız ana evrede (büyü hızı)','Sorcery speed only'));
   if(ab.tap){if(c.t)return toast(L('Kart zaten tap’li','Already tapped'));if(/Creature/.test(KT(c.n))&&c.s===G.turn&&!kw(c,'Haste'))return toast(L('Bu tur girdi (summoning sickness)','Summoning sick'))}
   const before=JSON.stringify(G);if(ab.mana){let cost=RL.parseCost(ab.mana);if(cost.x){const x=Math.max(0,parseInt(prompt(L('X kaç olsun?','Value of X?'),'1'))||0);cost=RL.addGeneric(cost,x*cost.x);cost.x=0}const p=planFor(cost,ab.tap?c.u:null);if(!p.ok)return toast(L('Mana yetmiyor: gereken ','Not enough mana: need ')+p.need);snap();applyPlan(p)}else snap();
+  if(ab.sacOther){const [w,what]=ab.sacOther.split('|');const another=/another/i.test(w);const need=/two/i.test(w)?2:/three/i.test(w)?3:1;const wt=(what||'').toLowerCase();
+    const okT=x=>wt.includes('permanent')?true:wt.includes('creature')?isCre(x):new RegExp(wt.replace(/s$/,''),'i').test(x.tok?x.n:KT(x.n));
+    const picked=[];for(let k=0;k<need;k++){const pool=G.z.bf.filter(x=>(!another||x.u!==c.u)&&okT(x)&&!picked.includes(x)).map(x=>({owner:'me',c:x,who:L('Sen','You')}));
+      if(!pool.length){G=JSON.parse(before);H.pop();save();render();return toast(L(`Kurban edecek uygun kalıcın yok (${what}).`,`Nothing to sacrifice (${what}).`))}
+      const r=await pickTarget(`${c.n}: ${L('kurban et','sacrifice')} · ${what}${need>1?` (${k+1}/${need})`:''}`,pool);if(!r||!r.t){G=JSON.parse(before);H.pop();save();render();return toast(L('İptal edildi: bedel geri verildi.','Cancelled: cost refunded.'))}picked.push(r.t.c)}
+    picked.forEach(x=>{log(`${c.n}: ${x.n} ${L('kurban edildi','sacrificed')}`);move(x.u,isCmdr(x.n)?'cmd':'gy')})}
   if(ab.life)G.life-=ab.life;if(ab.tap){c.t=true;FXo.rot(c.u,0,90)}log(`⚡ ${c.n}: ${ab.cost}`);
   if(ab.sac){const cm=isCmdr(c.n);move(c.u,cm?'cmd':'gy')}else{save();render()}
   if(ab.add&&ab.add.length){const op=ab.add.length>1?await choose(c.n,L('Hangi mana?','Which mana?'),ab.add.map(o=>[o,'+'+o])):ab.add[0];[...op].forEach(ch=>G.pool[ch]++);log(`${c.n}: +${op}`);save();render();return}
@@ -977,6 +983,12 @@ function paintTrig(){let el=$('trigp');if(!el){el=document.createElement('div');
   el.innerHTML=T.length&&document.body.classList.contains('ingame')?`<div class="trh"><b>🔔 ${L('Tetikler','Triggers')} · ${T.length}</b><button class="lnk" data-tr="all">${L('hepsini kapat','dismiss all')}</button></div>`+T.slice().reverse().map(t=>{const eff=trigEffects(t);
     return `<div class="tri"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start">${img(t.n)?`<img src="${img(t.n)}" alt="" data-zn="${esc(t.n)}">`:''}<div style="min-width:0"><b>${esc(t.n)}</b> <span class="chip" style="font-size:10px;padding:1px 6px">${tn[t.ev]}</span>${t.cn&&t.cn!==t.n?`<div class="mut" style="font-size:11px">→ ${esc(t.cn)}</div>`:''}<div class="trl">${pipH(t.line)}</div></div></div>
       <div class="row" style="gap:6px;justify-content:flex-end;margin-top:6px">${eff?`<button class="btn sm pri" data-tr="go" data-id="${t.id}">▶ ${L('Uygula','Apply')}</button>`:''}<button class="btn sm" data-tr="ok" data-id="${t.id}">✓ ${eff?L('Geç','Skip'):L('Tamam (elle yaptım)','Done (handled)')}</button></div></div>`}).join(''):'';}
+function countEach(ph,sn,nm){const p=ph.toLowerCase();let n=null;const tyOf=w=>new RegExp('\\b'+w+'\\b','i');
+  let m;if((m=/^(?:(\w+) )?cards? in your graveyard/.exec(p)))n=G.z.gy.filter(c=>!m[1]||tyOf(m[1]).test(KT(c.n))).length;
+  else if((m=/^(other )?(\w+?)s? you control/.exec(p)))n=G.z.bf.filter(c=>(m[2]==='creature'?isCre(c):m[2]==='permanent'?true:tyOf(m[2]).test(c.tok?(c.n+' '+(c.pt?'Creature':'')):KT(c.n)))&&!(m[1]&&c.n===sn)).length;
+  else if(/^cards? in your hand/.test(p))n=G.z.hand.length;else if(/^opponent/.test(p))n=oppCount();
+  if(n==null){n=parseInt(prompt(L(`${sn}: kaç tane? (her biri için: ${ph})`,`${sn}: how many? (for each ${ph})`),'1'))||0}
+  log(`${sn}: ${n} × ${nm} (${L('her biri için','for each')} ${ph})`);return n}
 function trigEffects(t){const body=t.line.replace(/^[^,]*?(,|:)\s*/,'');if(t.cu&&/put (it|that card) onto the battlefield/i.test(t.line))return 'putbf';if(t.cu&&/return (it|that card) to (your|its owner's) hand/i.test(t.line))return 'tohand';const e=RL.effects(body,t.n);return e.length?e:null}
 async function trigApply(t){const e=trigEffects(t);G.trig=(G.trig||[]).filter(x=>x.id!==t.id);save();paintTrig();if(!e)return;
   if(e==='putbf'||e==='tohand'){const [z]=find(t.cu);if(z&&z!=='bf'){move(t.cu,e==='putbf'?'bf':'hand');log(`🔔 ${t.n} → ${t.cn}`)}return}
