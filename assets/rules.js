@@ -102,7 +102,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
-    out.push({k:'token',n:R.num(m[1])||1,tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
+    out.push({k:'token',n:/^X$/.test(m[1])?'X':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
   if((m=/(destroy|exile) (?:up to one )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
   const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
