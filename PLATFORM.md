@@ -156,6 +156,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Oyun sonu (18.12) ✅
 - overState(): botlu oyunda ben elendim / bütün botlar elendi; çok oyunculuda ben elendim (tek kalan kazanan adıyla) / bütün rakipler elendi (can 0, zehir 10, 21 komutan hasarı). Bitince myTurn() ve timing() kapalı, üst çubukta '🏁 sonuç + Yeni oyun (+ Lobiye dön)', bir kez sonuç penceresi (G.overSeen). Elenen MP oyuncusunun sırası kendiliğinden geçer.
 
+## Kart kuralları araştırması + paket (19.12) ✅
+- Araştırma: EDHREC sırasıyla ilk 1.050 Commander kartı + 6 deste (253 kart) = 2.459 yetenek satırı. İşlenen satır %65 → %72,8; işlenmeyen 642 → 462 (geri kalan uzun kuyruk: can't be countered, +1/+1 çarpanları, mezarlıktan arazi oynama, kopyalar, saldırı vergisi…).
+- rules.js: modal (Choose one/two…), addCost (kurban/kart at/can), effects: addmana, counter, returnland, pump, teamkw (iki dizilim), selfloss, exilegy, regrow any, dig (üstten bak-seç-kalan alt/mezarlık), untapself; 10+ sayılar.
+- Masa: costReduce (renk/tür/alt tür/instant-sorcery/seçilen tür; botlar da), extraLands (G.landN), noMaxHand, staticKw ('creatures you control have'), seçilen tür/renk anthem, untap'lenmeyen artifact, 'enters with N +1/+1', yaratık türü/renk seçimi (c.ctype/c.ccolor, notta görünür), starVal el/arazi/yaratık/artifact/mezarlık sayısı, prowess, cascade, 'can't block', MP counter (fx counter → rakipte son kart mezarlığa sorusu) ve exilegy.
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).

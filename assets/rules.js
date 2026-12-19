@@ -115,6 +115,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/target creature( you control)? gets ([+-]\d+)\/([+-]\d+) until end of turn/i.exec(s)))out.push({k:'pump',p:+m[2],t:+m[3],mine:!!m[1]});
   if((m=/(creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?) until end of turn/i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
   else if((m=/creatures you control get \+(\d+)\/\+(\d+) until end of turn/i.exec(s)))out.push({k:'teamkw',kws:'',p:+m[1],t:+m[2]});
+  else if((m=/until end of turn, (creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?)\./i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
   if((m=/(?:you|target player) (?:draws? [a-z0-9]+ cards? and )?loses? (\d+|X|one|two|three|four|five) life/i.exec(s))&&!/each opponent loses/i.test(s))out.push({k:'selfloss',n:R.num(m[1])||1});
   if((m=/exile (target player's|each opponent's|all|target opponent's) graveyards?/i.exec(s)))out.push({k:'exilegy',all:/each opponent|all/i.test(m[1])});
   if((m=/put target ([a-z ]*?)card from a graveyard onto the battlefield/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'bf',desc:(m[1]||'').trim()||'card',any:true});
