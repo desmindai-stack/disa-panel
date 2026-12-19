@@ -758,7 +758,7 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
   else if(e.k==='gain'){G.life+=e.n;log(`+${e.n} ${L('can','life')} (${sn})`);save();render()}
   else if(e.k==='shuffle'){shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save()}
   else if(e.k==='token'){const n=e.n===null?1:e.n;for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i)}
-    tokImg(e.name).then(ti=>{if(!ti)return;G.z.bf.filter(x=>x.tok&&x.n===e.name&&!x.img).forEach(x=>x.img=ti.sm||ti.img);save();render()});log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
+    tokImg(e.name).then(ti=>{if(!ti)return;G.z.bf.filter(x=>x.tok&&x.n===e.name).forEach(x=>tokFix(x,ti));save();render()});log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
   else if(e.k==='scry'||e.k==='surveil'){const top=G.z.lib.slice(0,e.n);if(!top.length)continue;const r=await orderTop(`${e.k==='scry'?'Scry':'Surveil'} ${e.n} · ${sn}`,top,e.k);
     const keep=[],away=[];top.forEach((c,i)=>(r[i]==='top'?keep:away).push(c));G.z.lib.splice(0,top.length);G.z.lib.unshift(...keep);if(e.k==='scry')G.z.lib.push(...away);else G.z.gy.push(...away);
     log(`${e.k==='scry'?'Scry':'Surveil'} ${e.n}: ${keep.length} ${L('üstte','on top')}, ${away.length} ${e.k==='scry'?L('altta','bottom'):L('mezarlıkta','to graveyard')}`);save();render()}
@@ -933,8 +933,11 @@ document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]')&&TIPE
 const TOKIMG=LS.get('km-tokimg-v1',{});
 async function tokSearch(q){const r=await fetch('https://api.scryfall.com/cards/search?q='+encodeURIComponent('t:token '+q)+'&unique=art&order=released&dir=desc').then(r=>r.json()).catch(()=>({}));
   return (r.data||[]).slice(0,40).map(k=>{const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};return {n:k.name,pt:k.power!=null?k.power+'/'+k.toughness:(f.power!=null?f.power+'/'+f.toughness:''),img:iu.normal||'',sm:iu.small||'',t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||''}}).filter(x=>x.img)}
-async function tokImg(name){const key=name;if(TOKIMG[key]!==undefined)return TOKIMG[key];const pt=(/(\d+\/\d+)$/.exec(name)||[])[1];const base=name.replace(/\s+\d+\/\d+$/,'').trim();
-  let res=await tokSearch(`!"${base}"`);if(!res.length)res=await tokSearch(`"${base.split(' ').slice(-1)[0]}"`);const hit=res.find(x=>!pt||x.pt===pt)||res[0]||null;TOKIMG[key]=hit?{img:hit.img,sm:hit.sm}:null;LS.set('km-tokimg-v1',TOKIMG);return TOKIMG[key]}
+async function tokImg(name){const key=name;if(TOKIMG[key]!==undefined&&(TOKIMG[key]===null||TOKIMG[key].t!==undefined))return TOKIMG[key];const pt=(/(\d+\/\d+)$/.exec(name)||[])[1];const base=name.replace(/\s+\d+\/\d+$/,'').trim();
+  let res=await tokSearch(`!"${base}"`);if(!res.length)res=await tokSearch(`"${base.split(' ').slice(-1)[0]}"`);const hit=res.find(x=>!pt||x.pt===pt)||res[0]||null;TOKIMG[key]=hit?{img:hit.img,sm:hit.sm,pt:hit.pt,t:hit.t,o:hit.o}:null;LS.set('km-tokimg-v1',TOKIMG);return TOKIMG[key]}
+function tokFix(x,ti){if(!ti)return;if(!x.img)x.img=ti.sm||ti.img;if(!x.pt&&/Creature/.test(ti.t||'')&&ti.pt)x.pt=ti.pt;if(!x.kw2||!x.kw2.length){const k=tokKw(ti.o);if(k.length)x.kw2=k}x.tfix=1}
+async function repairTokens(){if(!G)return;const bad=G.z.bf.filter(x=>x.tok&&!x.tfix&&(!x.img||!x.pt)&&!/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold|Incubator|Junk|Shard)\b/.test(x.n));if(!bad.length)return;
+  for(const n of [...new Set(bad.map(x=>x.n))]){const ti=await tokImg(n);bad.filter(x=>x.n===n).forEach(x=>{tokFix(x,ti);x.tfix=1})}save();render()}
 const tokKw=o=>KWS.filter(k=>new RegExp('\\b'+k+'\\b','i').test(String(o||'').split('\n')[0]));
 function addTokens(t,n){snap();const us=[];for(let i=0;i<Math.max(1,Math.min(n,30));i++){const nu=uid();us.push(nu);G.z.bf.push({u:nu,n:t.n,tok:true,pt:/Creature/.test(t.t||'Creature')?(t.pt||''):'',img:t.sm||t.img||'',kw2:tokKw(t.o),s:G.turn})}
   log(`${n}× ${t.n} ${L('jetonu yaratıldı','token(s) created')}`);save();render();us.forEach((u,i)=>setTimeout(()=>FXo.token(u,null),60*i))}
@@ -1130,6 +1133,7 @@ function botClick(e){const bk=e.target.closest('[data-bk]');if(bk){const k=bk.da
   if(a==='atkgo'){doAttack();return true}
   return false}
 addEventListener('resize',()=>{paintOpps();fitOpps()});
+setTimeout(()=>{try{repairTokens()}catch(e){}},1500);
 window.__edh={combatCalc,anthem,ptv,kw,botMain,get G(){return G}};
 render();
 if(MP.on)initMP();
