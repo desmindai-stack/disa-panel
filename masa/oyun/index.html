@@ -260,7 +260,7 @@ dialog.zoomd{max-width:820px}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r3"></script>
+<script src="/assets/rules.js?v=r4"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
@@ -781,11 +781,15 @@ function orderTop(title,cards,mode){/* mode scry: üst/alt, surveil: üst/mezarl
    (d,done)=>{d.querySelectorAll('.seg [data-v]').forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
      d.querySelector('[data-ch="ok"]').onclick=()=>done([...d.querySelectorAll('.seg')].map(s=>s.querySelector('.on').dataset.v))})}
 /* hedefler: [{owner,c,label}] */
-function targetsFor(what,incPlayers){const T=[];const ok=x=>{const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);const w=what||'';
+function targetsFor(what,incPlayers,noHex){const T=[];const ok=x=>{const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);let w=what||'';
+    const full=t+' '+(x.tok?(x.n||'')+' '+(x.tl||''):'')+' '+(x.ctype||'');const nons=[...w.matchAll(/\bnon-?([A-Za-z]+)\b/g)].map(m=>m[1]).filter(v=>!/^land$/i.test(v)||!/nonland permanent/.test(w));
+    for(const v of nons){if(/^token$/i.test(v)){if(x.tok)return false}else if(new RegExp('\\b'+v+'s?\\b','i').test(full))return false}
+    w=w.replace(/\bnon-?(?!land permanent)[A-Za-z]+\b/g,'');const tys=[...new Set((w.match(/creature|artifact|enchantment|planeswalker|land|battle/gi)||[]).map(v=>v.toLowerCase()))];
+    if(tys.length>1&&!/nonland permanent/.test(w))return tys.some(y=>new RegExp(y,'i').test(t));
     if(/nonland permanent/.test(w))return !/\bLand\b/.test(t);if(/creature or planeswalker/.test(w))return /Creature|Planeswalker/.test(t);if(/artifact or enchantment/.test(w))return /Artifact|Enchantment/.test(t);if(/artifact or creature/.test(w))return /Artifact|Creature/.test(t);
     if(/permanent/.test(w))return true;const m=/(creature|artifact|enchantment|planeswalker|land)/.exec(w);return m?new RegExp(m[1],'i').test(t):true};
-  const ph=c=>(c.st||[]).includes('phase');const foeOk=c=>!ph(c)&&!kw(c,'Hexproof')&&!kw(c,'Shroud');
-  G.z.bf.forEach(c=>{if(ok(c)&&!ph(c)&&!kw(c,'Shroud'))T.push({owner:'me',c,who:L('Sen','You')})});
+  const ph=c=>(c.st||[]).includes('phase');const foeOk=c=>!ph(c)&&(noHex||(!kw(c,'Hexproof')&&!kw(c,'Shroud')));
+  G.z.bf.forEach(c=>{if(ok(c)&&!ph(c)&&(noHex||!kw(c,'Shroud')))T.push({owner:'me',c,who:L('Sen','You')})});
   (G.bots||[]).filter(b=>!b.dead).forEach(b=>b.z.bf.forEach(c=>{if(ok(c)&&foeOk(c))T.push({owner:b.id,c,who:b.icon+' '+b.name})}));
   if(MP.on)Object.values(MP.opp).forEach(p=>{if(!p.on)return;(p.bf||[]).forEach(c=>{if(ok(c)&&foeOk(c))T.push({owner:p.u,c,who:MP.names[p.u]||p.name,remote:1})})});
   return T}
@@ -822,7 +826,7 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
     pick.forEach(c=>{let i=G.z.gy.indexOf(c);if(i<0){const b=(G.bots||[]).find(x=>x.z.gy.includes(c));if(b){b.z.gy.splice(b.z.gy.indexOf(c),1);c.u=uid();G.z.gy.push(c);i=G.z.gy.length-1}else return}G.z.gy.splice(i,1);if(e.dest==='hand')G.z.hand.push(c);else{c.s=G.turn;c.t=e.dest==='bft';G.z.bf.push(c);setTimeout(()=>onEnter(c,'gy'),0)}});if(pick.length)log(`♻ ${sn}: ${pick.map(c=>c.n).join(', ')}`);save();render()}
   else if(e.k==='landfromhand'){const pool=G.z.hand.filter(c=>isLandT(KT(c.n)));const pick=await pickCards(sn,L('Elinden masaya bir arazi koyabilirsin.','You may put a land from your hand onto the battlefield.'),pool,{max:1});pick.forEach(c=>{const i=G.z.hand.indexOf(c);G.z.hand.splice(i,1);c.s=G.turn;c.t=!!e.tapped;G.z.bf.push(c)});save();render()}
   else if(e.k==='remove'){const r=await pickTarget(`${sn}: ${e.how==='ex'?L('sürgün et','exile'):e.how==='hand'?L('ele geri','bounce'):L('yok et','destroy')} · ${e.what}`,targetsFor(e.what));if(!(r&&r.t)){if(!applied)return CANCEL;continue}removePerm(r.t.owner,r.t.c,e.how,sn)}
-  else if(e.k==='wipe'){const all=targetsFor(e.what).filter(t=>!(e.notMine&&t.owner==='me'));const ok=await choose(sn,L(`${all.length} kalıcı etkilenecek (${e.what}).`,`${all.length} permanents affected (${e.what}).`),[['go',L('Uygula','Apply')],['no',L('Vazgeç','Cancel')]]);
+  else if(e.k==='wipe'){const all=targetsFor(e.what,false,true).filter(t=>!(e.notMine&&t.owner==='me'));const ok=await choose(sn,L(`${all.length} kalıcı etkilenecek (${e.what}).`,`${all.length} permanents affected (${e.what}).`),[['go',L('Uygula','Apply')],['no',L('Vazgeç','Cancel')]]);
     if(ok==='go'){all.filter(t=>!t.remote).forEach(t=>removePerm(t.owner,t.c,e.how,sn));if(MP.on&&MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:'*',how:'wipe',what:e.what,dest:e.how,from:myName(),src:sn,except:MP.uid}})}}
   else if(e.k==='dmg'){const cre=/creature|any target|planeswalker/.test(e.to)?targetsFor(/any target/.test(e.to)?'creature or planeswalker':e.to.replace('target ','')):[];const pl=/any target|player|opponent/.test(e.to)?playersList(!/opponent/.test(e.to)):[];
     if(/each opponent/.test(e.to)){playersList(false).forEach(p=>dmgPlayer(p.id,e.n,sn));save();render();continue}

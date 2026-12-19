@@ -105,7 +105,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
     out.push({k:'token',n:R.num(m[1])||1,tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
   if((m=/(destroy|exile) (?:up to one )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
-  if((m=/(destroy|exile) all ([a-z ]+?)(?:\.|,| you don't control)/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
+  const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
+  if(lm)out.push({k:'wipe',how:/exile/i.test(lm[1])?'ex':'gy',what:lm[2],notMine:/you don't control/i.test(s)});else if((m=/(destroy|exile) all ((?:non-?[A-Za-z]+,? )*[a-z ]*?(?:creatures|permanents|artifacts|enchantments|planeswalkers|lands|tokens|[a-z ]+?))(?:\.|,| you don't control| with | that )/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
   if((m=/deals? (\d+|X) damage to (any target|target creature|target player|target opponent|each opponent|target creature or planeswalker)/i.exec(s)))out.push({k:'dmg',n:R.num(m[1])||1,to:m[2].toLowerCase()});
   if((m=/each opponent loses (\d+|X) life/i.exec(s)))out.push({k:'drain',n:R.num(m[1])||1});
   if((m=/(?:^|\. )Add ((?:\{[WUBRGC]\})+)(?: or ((?:\{[WUBRGC]\})+))?\./.exec(s))&&!/^[^.]*\{T\}[^.]*:/.test(s))out.push({k:'addmana',opts:[m[1],m[2]].filter(Boolean).map(x=>x.replace(/[{}]/g,''))});
