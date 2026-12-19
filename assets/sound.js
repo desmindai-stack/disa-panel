@@ -16,8 +16,8 @@
     const sr=ctx.createGain();sr.gain.value=.25;sfx.connect(sr);sr.connect(revIn);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     apply();document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()})}
-  function apply(){if(!ctx)return;const t=ctx.currentTime;mus.gain.setTargetAtTime(S.music?S.mv*.22:0,t,.4);sfx.gain.setTargetAtTime(S.sfx?S.sv*.55:0,t,.05);
-    if(S.music&&!timer){nextBar=ctx.currentTime+.2;timer=setInterval(sched,250)}}
+  function apply(){if(!ctx)return;const t=ctx.currentTime;mus.gain.setTargetAtTime(S.synth?S.mv*.22:0,t,.4);sfx.gain.setTargetAtTime(S.sfx?S.sv*.55:0,t,.05);
+    if(S.synth&&!timer){nextBar=ctx.currentTime+.2;timer=setInterval(sched,250)}}
   const unlock=()=>{init();if(ctx&&ctx.state!=='running')ctx.resume();};
   ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true}));
 
@@ -38,7 +38,7 @@
   // ---- müzik: Re minör, ağır tempolu, pad + bas + seyrek çan; saldırı sonrası davul katmanı
   const PROG=[[50,53,57],[46,50,53],[53,57,60],[48,52,55],[43,46,50],[46,50,53],[50,53,57],[45,49,52]];
   const SCALE=[62,65,67,69,72,74,77];const BAR=4.8;
-  function sched(){if(!ctx||!S.music)return;if(ctx.state!=='running')return;while(nextBar<ctx.currentTime+1.2){playBar(nextBar);nextBar+=BAR;bar++}}
+  function sched(){if(!ctx||!S.synth)return;if(ctx.state!=='running')return;while(nextBar<ctx.currentTime+1.2){playBar(nextBar);nextBar+=BAR;bar++}}
   function playBar(t){const ch=PROG[bar%PROG.length];
     ch.forEach((m,i)=>{osc('sawtooth',hz(m),t,BAR+1.2,.05,mus,{a:1.6,sus:1,r:1.6,lp:700+180*Math.sin(bar/3),det:i*6-6});osc('triangle',hz(m+12),t,BAR+1.2,.03,mus,{a:2,sus:1,r:1.8})});
     osc('sine',hz(ch[0]-12),t,BAR+.6,.16,mus,{a:.8,sus:1,r:1.2});
@@ -75,7 +75,7 @@
   function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;const f=FX[k];if(!f)return;if(thr(k,k==='tap'||k==='token'?90:60))return;try{f(arg)}catch(e){window.SND.err=k+': '+e.message}}
 
   window.SND={play,err:'',get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
-    set(o){Object.assign(S,o);saveS();if(ctx)apply();else if(o.music||o.sfx)unlock()},
+    set(o){Object.assign(S,o);saveS();if(ctx)apply();else if(o.sfx)unlock()},
     test(){unlock();setTimeout(()=>play('cast'),60)}};
 
   // ---- görsel efekt çağrılarına bağlan (fx.js'den sonra yüklenir)
