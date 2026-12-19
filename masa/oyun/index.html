@@ -978,9 +978,15 @@ function fire(ev,ctx){if(!G)return;const lines=[];const scan=(c,self)=>{if(c.tok
     if(ev==='landfall'&&!/^(Landfall|Whenever a land)/i.test(s.replace(/^[^—]*—\s*/,''))&&!/Landfall/.test(s))return;
     lines.push({id:uid(),u:c.u,n:c.n,line:l,ev,cu:ctx&&ctx.c&&ctx.c.u,cn:ctx&&ctx.c&&ctx.c.n})})};
   G.z.bf.forEach(c=>scan(c,false));if(ev==='dies'&&ctx&&ctx.c)scan(ctx.c,true);if(ev==='gyput'&&G.z.cmd.length===0){}
-  if(!lines.length)return;G.trig=(G.trig||[]).concat(lines).slice(-12);save();paintTrig()}
+  if(!lines.length)return;const auto=UI.autotrig==='off'?[]:lines.filter(trigAuto),man=lines.filter(t=>!auto.includes(t));
+  if(man.length){G.trig=(G.trig||[]).concat(man).slice(-12);save();paintTrig()}
+  auto.forEach((t,i)=>setTimeout(()=>{log(`🔔⚙ ${L('Otomatik','Auto')}: ${t.n}`);trigApply(t)},120*(i+1)))}
+/* CR 603.5: "may" içermeyen tetikler zorunludur. Seçim gerektirmeyenleri otomatik çöz; hedef/seçim isteyenler kutuda kalır. */
+const AUTOK=new Set(['draw','gain','mill','token','drain','selfloss','randgy','teamkw','addmana']);
+function trigAuto(t){const l=t.line.replace(/choose a card at random/i,'');if(/\bmay\b|\bunless\b|, if |\bchoose\b|\btarget\b|\bpay\b/i.test(l))return false;const e=trigEffects(t);if(e==='putbf'||e==='tohand')return true;
+  return Array.isArray(e)&&e.length>0&&e.every(x=>(AUTOK.has(x.k)||(x.k==='dmg'&&/each opponent/i.test(x.to||'')))&&!(x.k==='token'&&x.n==='X'&&!x.each))}
 function paintTrig(){let el=$('trigp');if(!el){el=document.createElement('div');el.id='trigp';document.body.appendChild(el)}const T=(G&&G.trig)||[];const tn=TRN();
-  el.innerHTML=T.length&&document.body.classList.contains('ingame')?`<div class="trh"><b>🔔 ${L('Tetikler','Triggers')} · ${T.length}</b><button class="lnk" data-tr="all">${L('hepsini kapat','dismiss all')}</button></div>`+T.slice().reverse().map(t=>{const eff=trigEffects(t);
+  el.innerHTML=T.length&&document.body.classList.contains('ingame')?`<div class="trh"><b>🔔 ${L('Tetikler','Triggers')} · ${T.length}</b><button class="lnk" data-tr="auto" title="${L('Seçim gerektirmeyen zorunlu tetikler (ör. Disa: Lhurgoyf masaya döner) kendiliğinden uygulanır.','Mandatory triggers with no choices resolve automatically.')}">⚙ ${L('otomatik','auto')}: ${UI.autotrig==='off'?L('kapalı','off'):L('açık','on')}</button><button class="lnk" data-tr="all">${L('hepsini kapat','dismiss all')}</button></div>`+T.slice().reverse().map(t=>{const eff=trigEffects(t);
     return `<div class="tri"><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start">${img(t.n)?`<img src="${img(t.n)}" alt="" data-zn="${esc(t.n)}">`:''}<div style="min-width:0"><b>${esc(t.n)}</b> <span class="chip" style="font-size:10px;padding:1px 6px">${tn[t.ev]}</span>${t.cn&&t.cn!==t.n?`<div class="mut" style="font-size:11px">→ ${esc(t.cn)}</div>`:''}<div class="trl">${pipH(t.line)}</div></div></div>
       <div class="row" style="gap:6px;justify-content:flex-end;margin-top:6px">${eff?`<button class="btn sm pri" data-tr="go" data-id="${t.id}">▶ ${L('Uygula','Apply')}</button>`:''}<button class="btn sm" data-tr="ok" data-id="${t.id}">✓ ${eff?L('Geç','Skip'):L('Tamam (elle yaptım)','Done (handled)')}</button></div></div>`}).join(''):'';}
 function countEach(ph,sn,nm){const p=ph.toLowerCase();let n=null;const tyOf=w=>new RegExp('\\b'+w+'\\b','i');
@@ -993,7 +999,7 @@ function trigEffects(t){const body=t.line.replace(/^[^,]*?(,|:)\s*/,'');if(t.cu&
 async function trigApply(t){const e=trigEffects(t);G.trig=(G.trig||[]).filter(x=>x.id!==t.id);save();paintTrig();if(!e)return;
   if(e==='putbf'||e==='tohand'){const [z]=find(t.cu);if(z&&z!=='bf'){move(t.cu,e==='putbf'?'bf':'hand');log(`🔔 ${t.n} → ${t.cn}`)}return}
   log(`🔔 ${t.n}`);await runEffects(e,{n:t.n})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const a=b.dataset.tr;if(a==='all'){G.trig=[];save();paintTrig();return}const t=(G.trig||[]).find(x=>x.id===b.dataset.id);if(!t)return;if(a==='go')trigApply(t);else{G.trig=G.trig.filter(x=>x.id!==t.id);save();paintTrig()}return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const a=b.dataset.tr;if(a==='all'){G.trig=[];save();paintTrig();return}if(a==='auto'){UI.autotrig=UI.autotrig==='off'?'on':'off';LS.set('km-ui-v1',UI);paintTrig();toast(UI.autotrig==='off'?L('Otomatik tetikler kapalı','Auto triggers off'):L('Otomatik tetikler açık','Auto triggers on'));return}const t=(G.trig||[]).find(x=>x.id===b.dataset.id);if(!t)return;if(a==='go')trigApply(t);else{G.trig=G.trig.filter(x=>x.id!==t.id);save();paintTrig()}return}
   const z=e.target.closest('#trigp [data-zn]');if(z)zoomCard(z.dataset.zn)});
 /* tur sonu: el 7 */
 async function cleanupN(n,src){const r=await pickCards(`${src||''}: ${n} ${L('kart at','discard')}`,L('Elinden atacağın kartları seç.','Choose the cards to discard.'),G.z.hand.slice(),{max:n,min:Math.min(n,G.z.hand.length),btn:L('At','Discard')});r.forEach(c=>move(c.u,'gy'))}

@@ -181,3 +181,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Masa üst çubuğunda 🔊 düğmesi: müzik/ses aç-kapa + iki ses seviyesi, localStorage km-snd-v1. Varsayılan: müzik açık (kısık), sesler açık. Ses ilk tıklamada başlar (tarayıcı kuralı); sekme gizlenince durur.
 - (19.12 akşam) Müzik değişti: assets/music.js — resmi Magic: The Gathering YouTube kanalındaki 4 albüm, YouTube IFrame API (youtube-nocookie) ile sol altta 200×200 görünür mini oynatıcı (sürüklenir, ⏮⏯⏭, ses). Albümler: SNC Official Soundtrack (4bqCz5wd_T0), NEO Official Soundtrack playlist (PL3rP64NRtmbhJrSFVKxb_59X8mgmcbavK), Aetherdrift Lo-Fi (oEEmESAFOto), Edge of Eternities Cosmic Synthwave (rXxR7j3Q5TA). 'mix' = albüm bitince sıradakine geçer. Ayar km-mus-v1. Kodla üretilen müzik kapalı (sound.js S.synth=false), efektler aynı.
 - (19.12 gece) Oyun sesleri kayıtlı seslere geçti: assets/sfx/*.mp3 (34 dosya, ~500 KB), kaynak "SFX Kit by Wyzowl" CC0 (npm @fastmotion/sfx). sound.js SFX haritası: kart kayması/dokunma, büyü = whoosh+parıltı, yaratık = darbe+davul, komutan/kazanma = sting, saldırı = davul+metal, ölüm = dağılma+bas düşüşü, hasar = darbe/slam/gök gürültüsü. Örnek yüklenmezse eski sentez sesi yedek.
+
+## Kural güncellemesi aşama 1–2 (20.12)
+- Aşama 1: docs/RULES.md — Comprehensive Rules (2026-11-06) bölümleri (103/104/506–511/603/608/613/614/704/903, 702 listesi) özetlendi + masadaki durum ✅/⚠️/❌.
+- Aşama 2 (başladı): CR 603.5'e göre zorunlu ve seçimsiz tetikler otomatik (fire → trigAuto → trigApply). UI.autotrig ile kapatılır.
+- Aşama 2 sıradakiler (öncelik): 704.5b boş kütüphane kaybı · savaş dışı hasarın yaratıkta birikmesi (704.5g) · 903.9 komutanı komuta bölgesine alma seçimi · Ward/Protection · Kicker/MDFC/Adventure · −1/−1 sayaç · yığın/cevap.
