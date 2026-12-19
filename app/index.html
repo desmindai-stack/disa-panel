@@ -364,7 +364,7 @@ function notesH(d){const st=NOTES[d.id];const mine=Store.mine(d);
     ${can?`<button class="btn pri" data-a="genotes">✨ ${L('Detay oluştur','Generate details')}</button>`:AU&&AU.user?`<p class="mut" style="font-size:14px">${mine?L('Deste hesabına kaydediliyor, birazdan dene.','Saving the deck to your account; try again shortly.'):L('Detayları desteyi ekleyen kişi oluşturabilir.','Only the deck owner can generate details.')}</p>`:`<a class="btn" href="#/giris">${L('Detay için giriş yap','Sign in for details')}</a>`}</div>`}
 function paintNotes(d){const el=$('nbox');if(el&&location.hash.includes(d.id))el.innerHTML=notesH(d)}
 const isDisa=d=>d&&(d.cmd||[]).includes('Disa the Restless');
-function needDisa(d){if(!isDisa(d)||window.DISA_NOTES||needDisa.busy)return;needDisa.busy=1;const sc=document.createElement('script');sc.src='/assets/disa-notes.js';sc.onload=()=>{if(location.hash.includes(d.id))route()};document.head.appendChild(sc)}
+function needDisa(d){if(!isDisa(d)||window.DISA_NOTES||needDisa.busy)return;needDisa.busy=1;const sc=document.createElement('script');sc.src='/assets/disa-notes.js?v=e1';sc.onload=()=>{if(location.hash.includes(d.id))route()};document.head.appendChild(sc)}
 const curH=n=>{const t=window.DISA_NOTES&&(DISA_NOTES[n]||DISA_NOTES[n.split(' // ')[0]]);if(!t)return '';const T2=v=>S.lang==='en'&&window.DISA_NOTES_EN&&DISA_NOTES_EN[v]||v;const sec=(h,v,cl)=>v?`<p class="${cl||''}"><b>${h}:</b> ${manaH(T2(v))}</p>`:'';
   return `<details class="det"><summary>${L('Detay: nasıl oynanır','Detail: how to play')}</summary><p style="color:var(--gold);font-weight:700">${L('Disa uyumu','Disa synergy')}: ${'●'.repeat(t.r)}${'○'.repeat(3-t.r)} ${(S.lang==='en'?['','weak','good','very strong']:['','zayıf','iyi','çok güçlü'])[t.r]||''}</p>${sec(L('Nasıl ve ne zaman oynanır','How and when to play'),t.k)}${sec(L('Disa ile uyumu','Synergy with Disa'),t.d)}${sec(L('Birlikte iyi','Good together'),t.c)}${sec(L('Dikkat','Watch out'),t.x,'trap')}<p class="mut" style="font-size:12px">${L('Disa paneli notu','From the Disa panel')}</p></details>`};
 const detH=(d,n)=>{if(isDisa(d)){const c=curH(n);if(c)return c}const x=noteOf(d,n);if(!x)return '';return `<details class="det"><summary>${L('Detay','Detail')}</summary>${x.g?`<span class="rchip" style="background:#3a2a12;color:var(--gold);border-color:#5a4220">${esc(x.g)}</span>`:''}${x.n?`<p><b>${L('Nasıl oynanır','How to play')}:</b> ${esc(x.n)}</p>`:''}${x.k?`<p><b>${L('Uyum','Synergy')}:</b> ${esc(x.k)}</p>`:''}${x.t?`<p class="trap"><b>${L('Dikkat','Watch out')}:</b> ${esc(x.t)}</p>`:''}</details>`};
@@ -374,7 +374,7 @@ const upKey=()=>{const b=S.up.budget?Math.round(S.up.budget/RATE.r):0;return {ke
 const upData=d=>{const st=NOTES[d.id];return st&&st.notes&&st.notes.up&&st.notes.up[upKey().key]};
 const hasCard=(d,n)=>d.cmd.includes(n)||d.cards.some(x=>x.n===n||x.n.split(' // ')[0]===n.split(' // ')[0]);
 /* Disa paneli planları (elle hazırlanmış) */
-const DPORD=['C','K','G','A','B'];let DPRES=null;
+const DPORD=['C','K','G','E','A','B'];let DPRES=null;
 const DT2=v=>S.lang==='en'&&window.DISA_PLANS_EN&&DISA_PLANS_EN[v]||v;
 function dplanRows(d,key){const P=window.DISA_PLANS&&DISA_PLANS[key];if(!P)return [];const has=n=>n&&hasCard(d,n);
   const ref=new Set();Object.values(DISA_PLANS).forEach(p=>p.rows.forEach(r=>[r.add,r.cut,r.alt].forEach(n=>n&&ref.add(n))));
