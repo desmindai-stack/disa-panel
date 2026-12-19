@@ -161,6 +161,14 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - rules.js: modal (Choose one/two…), addCost (kurban/kart at/can), effects: addmana, counter, returnland, pump, teamkw (iki dizilim), selfloss, exilegy, regrow any, dig (üstten bak-seç-kalan alt/mezarlık), untapself; 10+ sayılar.
 - Masa: costReduce (renk/tür/alt tür/instant-sorcery/seçilen tür; botlar da), extraLands (G.landN), noMaxHand, staticKw ('creatures you control have'), seçilen tür/renk anthem, untap'lenmeyen artifact, 'enters with N +1/+1', yaratık türü/renk seçimi (c.ctype/c.ccolor, notta görünür), starVal el/arazi/yaratık/artifact/mezarlık sayısı, prowess, cascade, 'can't block', MP counter (fx counter → rakipte son kart mezarlığa sorusu) ve exilegy.
 
+## Kalan kural eksikleri (19.12 notu, kullanıcı 'not al' dedi)
+- Stack / rakibin turunda instant ile cevap; 'can't be countered' (counter yardımcısında 'Hayır' seçeneği var).
+- +1/+1 sayaç ve jeton çoğaltıcılar (Hardened Scales, Doubling Season, Mondrak).
+- Mezarlıktan arazi oynama (Ramunap Excavator, Crucible), kopya yaratıklar (Spark Double, Phyrexian Metamorph).
+- Saldırı vergisi (Propaganda, Ghostly Prison), hasar ikiye katlama, can kazancı ikiye katlama.
+- Rakibin sürekli etkisi benim yaratıklarıma (ör. rakibin Plague Engineer'ı) otomatik işlemiyor; 🏷 −1/−1 ile elle.
+- Kicker / adventure / MDFC arka yüz, bedel indirimi 'for each' türleri.
+
 ## Bekleyenler
 - Stack / rakibin turunda instant ile cevap; bedel indirimleri; kicker/adventure/MDFC; ManaBox linki (kullanıcı örnek verecek); masa sahibi ayrılınca sahipliği devretme.
 - Supabase: zvrwrcwriutjtvifltua, publishable key alındı (17.12). mailer_autoconfirm=false → 'Confirm email' kapatılmalı (varsayılan SMTP limiti düşük).
