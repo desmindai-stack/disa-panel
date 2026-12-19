@@ -227,6 +227,7 @@ dialog.zoomd{max-width:820px}
 .lane .cs .c:not(.attc){z-index:1}
 .gyt{font:800 11px Inter;color:var(--gold);background:#2a2410;border:1px solid #f1c56c55;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .c .pt.big{font-size:15px;padding:2px 7px;background:var(--gold);color:#1a1205;box-shadow:0 0 0 2px #000a,0 0 14px #f1c56caa;bottom:6px;right:6px}
+.cmdchip{border:1px solid #f1c56c66;background:#2a2410;color:var(--gold);border-radius:999px;font:700 11px Inter;padding:1px 8px;cursor:zoom-in}
 @media(max-width:640px){.zc{grid-template-columns:1fr}.zc img{max-width:280px;margin:0 auto}}
 .start .card{padding:22px}
 @media(max-width:900px){
@@ -591,7 +592,7 @@ async function loadTable(){const sb=MP.sb;
   MP.err='';MP.ready=true;if(G&&G.tn&&!MP.tn){MP.tn=G.tn;MP.act=G.act}connect();render();if(G)checkMyTurn();
   if(G)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));else if(MP.deck)fillImages([...MP.deck.cmd,...MP.deck.cards.map(x=>x.n)])}
 function pub(){const b={u:MP.uid,name:myName(),seat:MP.me&&MP.me.seat,ts:Date.now()};if(!G)return b;
-  return Object.assign(b,{on:1,act:MP.act,tn:MP.tn,deck:G.deckName,life:G.life,poison:G.poison,tax:G.tax,turn:G.turn,cd:G.cd||{},cmd:G.z.cmd.map(c=>c.n),
+  return Object.assign(b,{on:1,act:MP.act,tn:MP.tn,deck:G.deckName,life:G.life,poison:G.poison,tax:G.tax,turn:G.turn,cd:G.cd||{},cmd:G.z.cmd.map(c=>c.n),cmdN:G.cmdN||[],
     bf:G.z.bf.map(c=>{const o={u:c.u,n:(c.st||[]).includes('face')?L('Yüzü kapalı kart','Face-down card'):c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''};['st','note','tkw','kw2','cts','tmp','att','img'].forEach(k=>{if(c[k]&&(!Array.isArray(c[k])||c[k].length))o[k]=c[k]});return o}),gy:G.z.gy.map(c=>c.n),ex:G.z.ex.map(c=>c.n),nl:G.z.lib.length,nh:G.z.hand.length})}
 function connect(){if(MP.ch)return;const sb=MP.sb;
   const ch=sb.channel('table:'+TID,{config:{broadcast:{self:false},presence:{key:MP.uid}}});MP.ch=ch;
@@ -615,6 +616,7 @@ MP.push=function(force){if(!MP.ch||!MP.ready)return;clearTimeout(MP.pt);MP.pt=se
 function addLog(name,m){MP.tlog.unshift(`${name} · ${m}`);MP.tlog=MP.tlog.slice(0,80);const l=$('logl');if(l)l.innerHTML=MP.tlog.slice(0,25).map(x=>`<li>${esc(x)}</li>`).join('')}
 MP.log=function(m){if(!MP.on)return;addLog(myName(),m);if(MP.ch)MP.ch.send({type:'broadcast',event:'log',payload:{name:myName(),m}})};
 const ocH=(c,cls='')=>{const src=c.tok?(c.img||''):img(c.n);return `<div class="oc ${c.t?'tapped':''} ${cls}" ${c.u?`data-ou="${c.u}"`:''} data-n="${esc(c.n)}" title="${esc(c.n)}${c.note?' — '+esc(c.note):''}">${(c.st||[]).includes('face')?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="oct">${c.ct>0?'+':''}${c.ct}</span>`:''}${marksH(c,true)}</div>`};
+const cmdNames=p=>p.cmdN||[];
 function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
   if(!p||!p.on)return `<div class="opp"><div class="oh"><span class="dot ${o.online?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${o.online?L('hazırlanıyor…','getting ready…'):L('bağlı değil','not connected')}</span></div></div>`;
   const mine=(p.cd||{})[myKey]||0;const dead=p.dead||p.life<=0||p.poison>=10||Object.values(p.cd||{}).some(v=>v>=21);
@@ -622,8 +624,8 @@ function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
   const cm=p.cmd[0]||p.cmdN&&p.cmdN[0];const ck=cm&&card(cm);const av=ck&&(ck.art||ck.sm);
   return `<div class="opp ${dead?'dead':''} ${o.active?'active':''}" data-pu="${id}"><div class="oh">${av?`<span class="oav" style="background-image:url('${av}')"></span>`:`<span class="oav l">${esc((nm||'?')[0])}</span>`}
       <div class="onm"><b>${o.bot?esc(o.icon)+' ':`<span class="dot ${o.online?'':'off'}"></span> `}${esc(nm)}</b><span class="dk">${esc(p.deck||'')}</span></div><span class="ol">${dead?'☠':'♥ '+p.life}</span></div>
-      <div class="ost"><span title="${L('El','Hand')}">✋ ${p.nh}</span><span title="${L('Kütüphane','Library')}">📚 ${p.nl}</span><button data-ogy="${id}" data-z="gy">⚰ ${p.gy.length}</button><button data-ogy="${id}" data-z="ex">⛔ ${p.ex.length}</button>${p.poison?`<span>☠ ${p.poison}</span>`:''}${mine?`<span>⚔ ${L('komutanın','your cmdr')}: ${mine}</span>`:''}${o.active?`<b style="color:var(--acc)">${L('oynuyor…','playing…')}</b>`:''}${dead?`<b style="color:var(--red)">${L('elendi','out')}</b>`:''}</div>
-      <div class="obf">${p.cmd.map(n=>ocH({n},'cm')).join('')}${nonland.map(c=>ocH(c)).join('')}</div>
+      <div class="ost">${p.cmd.length?p.cmd.map(n=>`<button class="cmdchip" data-n="${esc(n)}" title="${L('Komutan komuta bölgesinde (henüz oynanmadı)','Commander is in the command zone (not cast yet)')}">👑 ${L('komuta bölgesinde','in command zone')}${p.tax?` · ${L('vergi','tax')} +${p.tax*2}`:''}</button>`).join(''):''}<span title="${L('El','Hand')}">✋ ${p.nh}</span><span title="${L('Kütüphane','Library')}">📚 ${p.nl}</span><button data-ogy="${id}" data-z="gy">⚰ ${p.gy.length}</button><button data-ogy="${id}" data-z="ex">⛔ ${p.ex.length}</button>${p.poison?`<span>☠ ${p.poison}</span>`:''}${mine?`<span>⚔ ${L('komutanın','your cmdr')}: ${mine}</span>`:''}${o.active?`<b style="color:var(--acc)">${L('oynuyor…','playing…')}</b>`:''}${dead?`<b style="color:var(--red)">${L('elendi','out')}</b>`:''}</div>
+      <div class="obf">${nonland.map(c=>ocH(c,(p.cmdN||[]).includes(c.n)||(cmdNames(p)).includes(c.n)?'cm':'')).join('')||`<span class="mut" style="font-size:12px">${L('Masada kalıcı yok','No permanents yet')}</span>`}</div>
       ${Object.keys(lands).length?`<div class="olands">${Object.entries(lands).map(([n,k])=>`<div class="oc ol2 ${k.t===k.q?'tapped':''}" data-n="${esc(n)}" title="${esc(n)} ×${k.q}${k.t?' · '+k.t+' tap':''}">${img(n)?`<img src="${img(n)}" alt="${esc(n)}" loading="lazy">`:`<div class="fb">${esc(n)}</div>`}${k.q>1?`<span class="oct">×${k.q}</span>`:''}${k.t&&k.t<k.q?`<span class="otp">${k.t}T</span>`:''}</div>`).join('')}</div>`:''}</div>`}
 function oppList(){if(MP.on){if(!MP.ready)return [];return MP.seats.filter(s=>s.user_id!==MP.uid).map(s=>({id:s.user_id,p:MP.opp[s.user_id],o:{name:MP.names[s.user_id]||(MP.opp[s.user_id]||{}).name||'…',online:!!MP.online[s.user_id],myKey:MP.uid}}))}
   return (G&&G.bots||[]).map(b=>({id:b.id,p:botPub(b),o:{name:b.name,bot:1,icon:b.icon,online:1,myKey:'me',active:ACTIVE===b.id}}))}
@@ -642,7 +644,7 @@ function paintOpps(){const box=$('opps');if(!box||!G)return;setTimeout(fitOpps,0
   const cb=$('cdbox');if(cb){cb.setAttribute('data-tip',TIPS().cd);cb.innerHTML=`<b style="font-size:12px">⚔ ${L('Sana komutan hasarı','Commander damage to you')}</b>`+(list.length?list.map(({id,o})=>{const v=(G.cd||{})[id]||0;return `<div class="cdrow"><span>${esc(o.name)}</span><span style="display:flex;gap:4px;align-items:center"><button data-cd="${id}" data-dv="-1">−</button><b class="${v>=15?'hi':''}" style="min-width:22px;text-align:center">${v}</b><button data-cd="${id}" data-dv="1">+</button></span></div>`}).join(''):`<div class="mut" style="font-size:13px">${L('Rakip bekleniyor','Waiting for opponents')}</div>`)}}
 MP.paint=paintOpps;
 function mpClick(e){
-  const oc=e.target.closest('.oc[data-n],.lchip[data-n],.c[data-n]:not([data-u])');if(oc){zoomCard(oc.dataset.n);return true}
+  const oc=e.target.closest('.oc[data-n],.lchip[data-n],.cmdchip[data-n],.c[data-n]:not([data-u])');if(oc){zoomCard(oc.dataset.n);return true}
   const og=e.target.closest('[data-ogy]');if(og){const id=og.dataset.ogy;const bb=G&&G.bots&&G.bots.find(b=>b.id===id);const p=bb?botPub(bb):MP.opp[id];if(!p)return true;const z=og.dataset.z;const list=p[z]||[];const d=$('dlg');
     d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0;font-size:22px">${esc(bb?bb.name:MP.names[p.u]||p.name)} · ${z==='gy'?L('Mezarlık','Graveyard'):L('Sürgün','Exile')} · ${list.length}</h2><button class="btn sm" data-a="vclose">✕</button></div><div class="grid">${list.slice().reverse().map(n=>`<div class="c" style="width:auto" data-n="${esc(n)}">${img(n)?`<img src="${img(n)}" alt="${esc(n)}" loading="lazy">`:`<div class="fb">${esc(n)}</div>`}</div>`).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
     fillImages(list);if(!d.open)d.showModal();return true}
