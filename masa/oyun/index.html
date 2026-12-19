@@ -259,7 +259,7 @@ dialog.zoomd{max-width:820px}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r2"></script>
+<script src="/assets/rules.js?v=r3"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/tr.js"></script>
 <script>
@@ -560,7 +560,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* missing images: fetch from Scryfall once */
 const IMGQ=new Set();async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
   try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
-    for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||'',loy:k.loyalty||f.loyalty||'',ci:k.color_identity||[],img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
+    for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||'',loy:k.loyalty||f.loyalty||'',ci:k.color_identity||[],lay:k.layout||'',f:(k.card_faces||[]).map(x=>({n:x.name,c:x.mana_cost||'',t:x.type_line||'',o:x.oracle_text||''})),img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
     LS.set('km-cards-v1',CARDS);render()}catch(e){}}
 if(G&&!MP.on)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));
 /* ---------- çok oyunculu ---------- */
@@ -709,23 +709,31 @@ function timing(c,zone){const t=c.tok?'Creature':KT(c.n),o=KO(c.n);if(G.phase===
   if(RL.speed(t,o)==='instant')return '';if(!myTurn())return L('Sıra sende değil (yalnız instant / flash)','Not your turn (instants / flash only)');if(!isMain())return L('Yalnız ana evrede oynanır (büyü hızı)','Main phase only (sorcery speed)');return ''}
 /* oyna: bedel öde, yere koy, etkileri uygula */
 async function castCard(u,o={}){const [z,i]=find(u);if(!z)return;const c=G.z[z][i];const t=KT(c.n);const before=JSON.stringify(G);
-  let modes=null;const md=!isPerm(t)?RL.modal(KO(c.n)):null;if(md){modes=await pickModes(c.n,md);if(!modes)return false}
-  const ac=!o.free&&!isPerm(t)||(!o.free&&RL.addCost(KO(c.n)))?RL.addCost(KO(c.n)):null;let acDone=null;if(ac){acDone=await payAddCost(c,ac);if(!acDone)return false}
-  if(!o.free){let cost=costFor(c,z,o.alt);if(cost.x){const x=Math.max(0,parseInt(prompt(L('X kaç olsun?','Value of X?'),'1'))||0);cost=RL.addGeneric(cost,x*cost.x);cost.x=0;c.xv=x}
+  let half=null;if(/ \/\/ /.test(c.n)&&!o.free){const fs=await splitFaces(c.n);if(fs){half=await pickHalf(c.n,fs);if(!half)return false}}
+  const OT=half?half.o:KO(c.n);
+  let modes=null;const md=!isPerm(t)?RL.modal(OT):null;if(md){modes=await pickModes(c.n,md);if(!modes)return false}
+  const ac=!o.free&&!isPerm(t)||(!o.free&&RL.addCost(OT))?RL.addCost(OT):null;let acDone=null;if(ac){acDone=await payAddCost(c,ac);if(!acDone)return false}
+  if(!o.free){let cost=costFor(c,z,o.alt!=null?o.alt:half?half.c:null);if(cost.x){const x=Math.max(0,parseInt(prompt(L('X kaç olsun?','Value of X?'),'1'))||0);cost=RL.addGeneric(cost,x*cost.x);cost.x=0;c.xv=x}
     const p=planFor(cost);if(!p.ok){toast(L('Mana yetmiyor: gereken ','Not enough mana: need ')+p.need);return false}snap();applyPlan(p);
     if(p.taps.length||poolN()!==0||p.life)log(`${c.n}: ${L('ödendi','paid')} ${p.need}${p.life?` (+${p.life} ${L('can','life')})`:''}`)}
   if(isLandT(t)&&!/Instant|Sorcery/.test(t)&&!o.free){G.landN=G.landT===G.turn?(G.landN||1)+1:1;G.landT=G.turn}else if(!isLandT(t)){fire('cast',{c});G.lastCast={u:c.u,n:c.n,at:Date.now()};prowess(c);cascade(c)}
   const to=o.to||(isPerm(t)?'bf':'gy');
   if(to==='bf'){if(acDone)acDone();move(u,'bf',{cast:1});return true}
   if(acDone)acDone();
-  move(u,to);log(`✨ ${c.n} ${L('oynandı','cast')}`);save();const effText=modes?modes.join('\n'):KO(c.n).split('\n').filter(l=>!/^As an additional cost/i.test(l)).join('\n');const res=await runEffects(RL.effects(effText,c.n),{n:c.n,act:1});
+  move(u,to);log(`✨ ${half?half.n:c.n} ${L('oynandı','cast')}`);save();const effText=modes?modes.join('\n'):OT.split('\n').filter(l=>!/^As an additional cost/i.test(l)).join('\n');const res=await runEffects(RL.effects(effText,half?half.n:c.n),{n:half?half.n:c.n,act:1,xv:c.xv});
   if(res&&res.cancelled){G=JSON.parse(before);H.length=Math.max(0,H.length-2);save();render();toast(L(`İptal edildi: ${c.n} eline döndü, mana geri verildi.`,`Cancelled: ${c.n} returned to hand, mana refunded.`));return false}return true}
+async function splitFaces(n){let k=card(n);if(k&&!k.f){try{const r=await fetch('https://api.scryfall.com/cards/named?exact='+encodeURIComponent(n.split(' // ')[0])).then(r=>r.json());k.lay=r.layout||'';k.f=(r.card_faces||[]).map(x=>({n:x.name,c:x.mana_cost||'',t:x.type_line||'',o:x.oracle_text||''}))}catch(e){return null}}
+  return k&&k.lay==='split'&&k.f&&k.f.length===2?k.f:null}
+function pickHalf(name,fs){return dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">${esc(name)}</h2><p class="help" style="margin:0 0 10px">${L('Hangi yarısını oynuyorsun?','Which half do you cast?')}</p>
+   <div class="modes">${fs.map((f,i)=>`<button class="mode" data-hf="${i}" style="text-align:left;cursor:pointer"><span><b>${esc(f.n)}</b> ${pipH(f.c)}<br>${pipH(f.o)}</span></button>`).join('')}</div>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-ch="skip">✕ ${L('İptal','Cancel')}</button></div>`,
+  (d,done)=>{d.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>done(fs[+b.dataset.hf]));d.querySelector('[data-ch="skip"]').onclick=()=>done(null)})}
 function pickModes(name,md){return dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">${esc(name)}</h2><p class="help" style="margin:0 0 10px">${esc(md.head)} · ${md.exact?L(`${md.n} seçenek seç`,`choose ${md.n}`):L('istediğin kadar seç','choose any')}</p>
    <div class="modes">${md.modes.map((m,i)=>`<label class="mode"><input type="checkbox" value="${i}"><span>${pipH(m)}</span></label>`).join('')}</div><p class="help" id="mdw" style="color:var(--red)"></p>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-ch="skip">✕ ${L('İptal','Cancel')}</button><button class="btn pri" data-ch="ok">${L('Oyna','Cast')}</button></div>`,
   (d,done)=>{const bx=[...d.querySelectorAll('.mode input')];bx.forEach(b=>b.onchange=()=>{const on=bx.filter(x=>x.checked);if(md.n<99&&on.length>md.n)on.find(x=>x!==b).checked=false});
     d.querySelector('[data-ch="skip"]').onclick=()=>done(null);d.querySelector('[data-ch="ok"]').onclick=()=>{const v=bx.filter(x=>x.checked).map(x=>md.modes[+x.value]);if(!v.length||(md.exact&&v.length!==Math.min(md.n,md.modes.length))){$('mdw').textContent=L(`${md.n} seçenek seçmelisin`,`Choose ${md.n}`);return}done(v)}})}
-async function payAddCost(c,ac){if(ac.k==='life'){return ()=>{G.life-=ac.n;log(`${c.n}: ${ac.n} ${L('can ödendi','life paid')}`)}}
+async function payAddCost(c,ac){if(ac.k==='life'){if(ac.n==='X'){const x=parseInt(prompt(L(`${c.n}: X kaç? (X can ödersin)`,`${c.n}: value of X? (you pay X life)`),'2'));if(isNaN(x)||x<0)return null;c.xv=x;ac={k:'life',n:x}}return ()=>{G.life-=ac.n;log(`${c.n}: ${ac.n} ${L('can ödendi','life paid')}`)}}
   if(ac.k==='sac'){const f=RL.searchFilter(ac.what);const pool=G.z.bf.filter(x=>x!==c&&(f.any||RL.matches(f,x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n))));if(pool.length<ac.n){toast(L(`Ek bedel: kurban edecek ${ac.what} yok`,`Additional cost: nothing to sacrifice`));return null}
     const r=await pickCards(`${c.n}: ${L('ek bedel','additional cost')}`,`${L('Kurban et','Sacrifice')}: <b>${ac.n} ${esc(ac.what)}</b>`,pool,{max:ac.n,min:ac.n,btn:L('Kurban et','Sacrifice'),skip:'✕ '+L('İptal','Cancel')});if(r.length<ac.n)return null;
     return ()=>{r.forEach(x=>{if(x.tok){const i=G.z.bf.indexOf(x);if(i>=0)G.z.bf.splice(i,1)}else move(x.u,isCmdr(x.n)?'cmd':'gy',{force:1})});log(`${c.n}: ${L('kurban','sacrificed')} ${r.map(x=>x.n).join(', ')}`)}}
@@ -825,6 +833,17 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
   else if(e.k==='addmana'){let op=e.opts?e.opts[0]:null;if(e.opts&&e.opts.length>1)op=await choose(sn,L('Hangi mana?','Which mana?'),e.opts.map(x=>[x,'+'+x]));if(e.any){const col=await choose(sn,L('Hangi renk?','Which color?'),['W','U','B','R','G'].map(x=>[x,x]));op=col.repeat(e.any)}[...op].forEach(ch=>G.pool[ch]++);log(`${sn}: +${op}`);save();render()}
   else if(e.k==='counter'){if(MP.on){const foes=playersList(false).filter(p=>p.remote);const r=await pickTarget(`${sn}: ${L('kimin büyüsü?','whose spell?')}`,[],foes);if(!r||!r.p){if(!applied)return CANCEL;continue}MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.p.id,how:'counter',from:myName(),src:sn,what:e.what}});toast(L('Counter gönderildi; rakip son kartını mezarlığa koyacak.','Counter sent; the opponent will move their last spell.'))}else toast(L('Botların büyüleri anında çözülür; counter etkisini elle uygula.','Bot spells resolve instantly; apply manually.'))}
   else if(e.k==='returnland'){const lands=G.z.bf.filter(x=>isLandT(KT(x.n)));const r=await pickCards(sn,L('Eline geri dönecek bir arazi seç (kendisi de olabilir).','Return a land you control to hand.'),lands,{max:1,min:1,btn:L('Ele al','Return')});const x=r[0]||(src&&G.z.bf.find(q=>q.n===src.n));if(x)move(x.u,'hand')}
+  else if(e.k==='ctr'){const n=e.n==='X'?((src&&src.xv)||parseInt(prompt('X?','1'))||0):e.n;
+    if(/each/.test(e.to)){G.z.bf.filter(x=>isCre(x)&&!(e.to==='eachother'&&x.n===sn)).forEach(x=>x.ct=(x.ct||0)+n);log(`${sn}: ${L('yaratıklarına','your creatures')} +${n} +1/+1`);save();render();applied=true;continue}
+    const list=e.to==='mine'?G.z.bf.filter(isCre).map(c=>({owner:'me',c,who:L('Sen','You')})):targetsFor('creature').filter(t=>!t.remote);if(!list.length)continue;
+    const r=await pickTarget(`${sn}: ${n} × +1/+1 ${L('sayaç','counter')}${e.opt?' ('+L('isteğe bağlı','optional')+')':''}`,list);if(!r||!r.t){if(!e.opt&&!applied)return CANCEL;continue}
+    r.t.c.ct=(r.t.c.ct||0)+n;log(`${sn} → ${r.t.c.n} +${n} +1/+1 ${L('sayaç','counters')}`);applied=true;save();render()}
+  else if(e.k==='massPT'){const X=()=>(src&&src.xv!=null?src.xv:parseInt(prompt(L('X kaç?','Value of X?'),'2'))||0);let xv=null;const val=v=>v==='X'?-(xv!=null?xv:(xv=X())):v;const p=val(e.p),tt=val(e.t);
+    const add=c=>{c.tmp=[(c.tmp?c.tmp[0]:0)+p,(c.tmp?c.tmp[1]:0)+tt]};const srcSelf=x=>e.scope==='others'&&x.n===sn;
+    if(e.scope!=='opp')G.z.bf.filter(x=>isCre(x)&&!srcSelf(x)).forEach(add);
+    (G.bots||[]).filter(b=>!b.dead).forEach(b=>b.z.bf.filter(isCre).forEach(add));
+    if(MP.on&&MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:'*',how:'massPT',p,t:tt,from:myName(),src:sn,except:MP.uid}});
+    log(`${sn}: ${e.scope==='opp'?L('rakiplerin yaratıkları','opponents’ creatures'):L('tüm yaratıklar','all creatures')} ${p>=0?'+':''}${p}/${tt>=0?'+':''}${tt} ${L('bu tur','this turn')}`);applied=true;save();render();sba();botSba()}
   else if(e.k==='pump'){const list=(e.mine?G.z.bf.filter(isCre).map(c=>({owner:'me',c,who:L('Sen','You')})):targetsFor('creature').filter(t=>!t.remote));const r=await pickTarget(`${sn}: ${e.p>=0?'+':''}${e.p}/${e.t>=0?'+':''}${e.t} ${L('bu tur','this turn')}`,list);if(!r||!r.t){if(!applied)return CANCEL;continue}
     const c=r.t.c;c.tmp=[(c.tmp?c.tmp[0]:0)+e.p,(c.tmp?c.tmp[1]:0)+e.t];log(`${sn} → ${c.n} ${e.p}/${e.t}`);save();render();sba()}
   else if(e.k==='teamkw'){const ks=KWS.filter(k=>new RegExp('\\b'+k+'\\b','i').test(e.kws));G.z.bf.filter(x=>e.all||isCre(x)).forEach(x=>{if(ks.length)x.tkw=[...new Set([...(x.tkw||[]),...ks])];if(e.p||e.t)x.tmp=[(x.tmp?x.tmp[0]:0)+e.p,(x.tmp?x.tmp[1]:0)+e.t]});log(`${sn}: ${[e.p?`+${e.p}/+${e.t}`:'',...ks].filter(Boolean).join(', ')} ${L('bu tur','this turn')}`);save();render()}
@@ -872,11 +891,12 @@ function passTurn(){const ord=seatOrder();const alive=ord.filter(s=>{if(s===mySe
   const i=alive.indexOf(mySeat());const nx=alive[(i+1)%alive.length];MP.act=nx;MP.tn=(MP.tn||1)+1;G.act=nx;G.tn=MP.tn;G.phase='wait';G.pool=EMPTY();
   const nm=(MP.seats.find(x=>x.seat===nx)||{}).user_id;log(`${L('Tur bitti → sıra','Turn passed →')} ${MP.names[nm]||nx}`);save();render();
   MP.ch&&MP.ch.send({type:'broadcast',event:'turn',payload:{act:nx,tn:MP.tn}})}
-function adoptTurn(act,tn){if(tn==null||act==null)return;if(tn>(MP.tn||0)){MP.tn=tn;MP.act=act;checkMyTurn()}}
+function adoptTurn(act,tn){if(tn==null||act==null)return;if(tn>(MP.tn||0)){MP.tn=tn;MP.act=act;if(G&&G.z.bf.some(c=>c.tmp||c.tkw)){endOfTurnClear();save()}checkMyTurn()}}
 const actName=()=>{if(!MP.on)return '';const s=MP.seats.find(x=>x.seat===MP.act);return s?(s.user_id===MP.uid?L('sende','you'):MP.names[s.user_id]||'…'):''};
 /* gelen etkiler (rakipten) */
 function applyFx(p){if(!G||!p)return;if(p.to!==MP.uid&&!(p.to==='*'&&p.except!==MP.uid))return;
   if(p.how==='life'){snap();G.life-=p.n;log(`${p.from}: ${p.src||''} → ${p.n} ${L('hasar sana','damage to you')}`);save();render();FXo.life($('lifeV'),-p.n,G.life);toast(`${p.from}: ${p.src||''} → -${p.n} ${L('can','life')}`);return}
+  if(p.how==='massPT'){G.z.bf.filter(isCre).forEach(c=>{c.tmp=[(c.tmp?c.tmp[0]:0)+p.p,(c.tmp?c.tmp[1]:0)+p.t]});log(`${p.from}: ${p.src} → ${L('yaratıkların','your creatures')} ${p.p}/${p.t}`);toast(`${p.from}: ${p.src} → ${p.p}/${p.t}`);save();render();sba();return}
   if(p.how==='exilegy'){G.z.ex.push(...G.z.gy);G.z.gy=[];log(`${p.from}: ${p.src} → ${L('mezarlığın sürgün edildi','your graveyard was exiled')}`);save();render();toast(`${p.from}: ${p.src} → ${L('mezarlığın sürgün edildi','graveyard exiled')}`);return}
   if(p.how==='counter'){const lc=G.lastCast;const [z]=lc?find(lc.u):[null];if(!lc||!z){toast(`${p.from}: ${p.src} (counter) — ${L('son oynadığın kart bulunamadı, elle düzelt','your last spell not found; fix manually')}`);return}
     choose(`${p.from}: ${p.src}`,L(`${lc.n} counter’landı. Mezarlığa gitsin mi?`,`${lc.n} was countered. Move it to the graveyard?`),[['y',L('Evet, mezarlığa','Yes, to graveyard')],['n',L('Hayır (kart counter’lanamaz)','No (can’t be countered)')]]).then(r=>{if(r==='y'){const [zz]=find(lc.u);if(zz&&zz!=='gy')move(lc.u,isCmdr(lc.n)&&zz==='bf'?'cmd':'gy');log(`${lc.n}: counter (${p.from})`)}});return}
@@ -959,7 +979,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b
 async function cleanupN(n,src){const r=await pickCards(`${src||''}: ${n} ${L('kart at','discard')}`,L('Elinden atacağın kartları seç.','Choose the cards to discard.'),G.z.hand.slice(),{max:n,min:Math.min(n,G.z.hand.length),btn:L('At','Discard')});r.forEach(c=>move(c.u,'gy'))}
 async function cleanupHand(){if(noMaxHand())return;const over=G.z.hand.length-7;if(over<=0)return;const r=await pickCards(L(`Tur sonu: ${over} kart at`,`End of turn: discard ${over}`),L('Elinde en fazla 7 kart kalabilir. Kart etkisiyle sınırsız elin varsa “Geç” de.','Maximum hand size is 7. Skip if a card gives you no maximum hand size.'),G.z.hand.slice(),{max:over,min:0,btn:L('At','Discard')});
   r.forEach(c=>move(c.u,'gy'))}
-function endOfTurnClear(){G.z.bf.forEach(c=>{delete c.tmp;delete c.tkw});}
+function endOfTurnClear(){G.z.bf.forEach(c=>{delete c.tmp;delete c.tkw});(G.bots||[]).forEach(b=>b.z.bf.forEach(c=>{delete c.tmp;delete c.tkw}));}
+function botSba(){(G.bots||[]).filter(b=>!b.dead).forEach(b=>b.z.bf.filter(c=>isCre(c)&&ptv(c,1)<=0).forEach(c=>{log(`✝ ${c.n} (${b.icon} ${b.name}): ${L('dayanıklılık 0','toughness 0')}`);killCard(b.id,c,'gy',true)}));save();render()}
 /* çok oyunculu: Dur! */
 function holdPaint(p){let el=$('holdb');if(!el){el=document.createElement('div');el.id='holdb';document.body.appendChild(el)}el.innerHTML=`<div class="invbar" style="top:120px;border-color:var(--gold);background:#2a240c">✋ <b>${esc(p.from)}</b> ${L('dur diyor: cevap vermek istiyor','says wait: wants to respond')}${p.txt?' · '+esc(p.txt):''}<button class="btn sm ghost" onclick="this.closest('#holdb').innerHTML=''">✕</button></div>`;clearTimeout(holdPaint.t);holdPaint.t=setTimeout(()=>el.innerHTML='',20000)}
 
