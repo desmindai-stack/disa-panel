@@ -474,10 +474,10 @@ function libMenu(x,y){openMenu.ctx={lib:1};openMenu(x,y,ZN.lib+` (${G.z.lib.leng
 function viewer(zone,list,title,q=''){const d=$('dlg');const L2=list.filter(c=>!q||c.n.toLowerCase().includes(q.toLowerCase()));
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px;background:none;border:0;padding:0;min-height:0"><h2 style="margin:0;font-size:22px">${esc(title)} · ${list.length}</h2><button class="btn sm" data-a="vclose">✕</button></div>
    ${list.length>8?`<input type="text" id="vq" placeholder="${L('Ara…','Search…')}" value="${esc(q)}">`:''}
-   <p class="help" style="margin:0 0 8px">${L('Karta dokun: ne yapılacağını seç.','Tap a card to choose an action.')}</p>
+   <p id="vwr" class="help" style="margin:0 0 8px">${L('Karta dokun: ne yapılacağını seç.','Tap a card to choose an action.')}</p>
    <div class="grid">${L2.map(c=>cH(c,zone)).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
   viewer.cur={zone,list:()=>zone==='look'?G.z.lib.slice(0,viewer.n):G.z[zone==='search'?'lib':zone],title};if(!d.open)d.showModal()}
-const refreshViewer=()=>{if($('dlg').open&&viewer.cur)viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,($('vq')||{}).value||'')};
+const refreshViewer=()=>{if($('dlg').open&&viewer.cur&&$('dlg').querySelector('#vwr'))viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,($('vq')||{}).value||'')};
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
