@@ -72,9 +72,9 @@
     dice(){const t=ctx.currentTime;for(let i=0;i<6;i++)noise(t+i*.06+Math.random()*.02,.04,.3,'bandpass',1800+Math.random()*1500,null,null,4)},
     opp(){const t=ctx.currentTime;[69,74].forEach((m,i)=>osc('triangle',hz(m),t+i*.07,.5,.08,null));noise(t,.3,.08,'highpass',5000,8000)}
   };
-  function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;const f=FX[k];if(!f)return;if(thr(k,k==='tap'||k==='token'?90:60))return;try{f(arg)}catch(e){}}
+  function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;const f=FX[k];if(!f)return;if(thr(k,k==='tap'||k==='token'?90:60))return;try{f(arg)}catch(e){window.SND.err=k+': '+e.message}}
 
-  window.SND={play,get settings(){return Object.assign({},S)},
+  window.SND={play,err:'',get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
     set(o){Object.assign(S,o);saveS();if(ctx)apply();else if(o.music||o.sfx)unlock()},
     test(){unlock();setTimeout(()=>play('cast'),60)}};
 
