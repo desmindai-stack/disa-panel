@@ -124,7 +124,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/^Untap (~|this [a-z]+)\.?$/i.test(s.trim()))out.push({k:'untapself'});
   if(/choose a card at random in your graveyard/i.test(s))out.push({k:'randgy',creBf:/If it's a creature card, put it onto the battlefield/i.test(s)});
   if(/you may put a land card from your hand onto the battlefield/i.test(s))out.push({k:'landfromhand',tapped:/tapped/.test(s)});
-  if((m=/return (up to (?:one|two|three) |another )?target ([a-z ]*?)card(?:s)? from your graveyard (to|onto) (your hand|the battlefield)( tapped)?/i.exec(s)))out.push({k:'regrow',n:m[1]&&/two|three/.test(m[1])?R.num(m[1].replace(/up to |another /,'').trim()):1,f:R.searchFilter(m[2]||''),dest:/battlefield/.test(m[4])?(m[5]?'bft':'bf'):'hand',desc:(m[2]||'').trim()||'card'});
+  if((m=/return (up to (?:one|two|three) |another )?(?:target |an? |one )([a-z ]*?)card(?:s)? from your graveyard (to|onto) (your hand|the battlefield)( tapped)?/i.exec(s)))out.push({k:'regrow',n:m[1]&&/two|three/.test(m[1])?R.num(m[1].replace(/up to |another /,'').trim()):1,f:R.searchFilter(m[2]||''),dest:/battlefield/.test(m[4])?(m[5]?'bft':'bf'):'hand',desc:(m[2]||'').trim()||'card'});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
