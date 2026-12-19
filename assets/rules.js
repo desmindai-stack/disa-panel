@@ -103,16 +103,34 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
     out.push({k:'token',n:R.num(m[1])||1,tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
-  if((m=/(destroy|exile) (?:up to one )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with)/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
-  else if((m=/return target ([a-z ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
+  if((m=/(destroy|exile) (?:up to one )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
+  else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
   if((m=/(destroy|exile) all ([a-z ]+?)(?:\.|,| you don't control)/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
   if((m=/deals? (\d+|X) damage to (any target|target creature|target player|target opponent|each opponent|target creature or planeswalker)/i.exec(s)))out.push({k:'dmg',n:R.num(m[1])||1,to:m[2].toLowerCase()});
   if((m=/each opponent loses (\d+|X) life/i.exec(s)))out.push({k:'drain',n:R.num(m[1])||1});
+  if((m=/(?:^|\. )Add ((?:\{[WUBRGC]\})+)(?: or ((?:\{[WUBRGC]\})+))?\./.exec(s))&&!/^[^.]*\{T\}[^.]*:/.test(s))out.push({k:'addmana',opts:[m[1],m[2]].filter(Boolean).map(x=>x.replace(/[{}]/g,''))});
+  else if((m=/(?:^|\. )Add (N|one|two|three|four|five|X|\d+) mana of any one color/i.exec(s))&&!/\{T\}[^.]*:/.test(s))out.push({k:'addmana',any:R.num(m[1])||1});
+  if((m=/counter target (noncreature |creature |instant or sorcery |activated or triggered |artifact or enchantment )?(spell|ability)/i.exec(s)))out.push({k:'counter',what:(m[1]||'').trim()+' '+m[2]});
+  if(/return a land you control to its owner's hand/i.test(s))out.push({k:'returnland'});
+  if((m=/target creature( you control)? gets ([+-]\d+)\/([+-]\d+) until end of turn/i.exec(s)))out.push({k:'pump',p:+m[2],t:+m[3],mine:!!m[1]});
+  if((m=/(creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?) until end of turn/i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
+  else if((m=/creatures you control get \+(\d+)\/\+(\d+) until end of turn/i.exec(s)))out.push({k:'teamkw',kws:'',p:+m[1],t:+m[2]});
+  if((m=/(?:you|target player) (?:draws? [a-z0-9]+ cards? and )?loses? (\d+|X|one|two|three|four|five) life/i.exec(s))&&!/each opponent loses/i.test(s))out.push({k:'selfloss',n:R.num(m[1])||1});
+  if((m=/exile (target player's|each opponent's|all|target opponent's) graveyards?/i.exec(s)))out.push({k:'exilegy',all:/each opponent|all/i.test(m[1])});
+  if((m=/put target ([a-z ]*?)card from a graveyard onto the battlefield/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'bf',desc:(m[1]||'').trim()||'card',any:true});
+  if((m=/(look at|reveal) the top (one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards of your library\.?\s*(?:you may )?(?:reveal |put |choose )?(a|an|one|two|three|up to (?:one|two|three)|any number of) ?([a-z ]*?)cards? (?:from among (?:them|those cards) )?(?:and put (?:it|them|that card|those cards) )?(into your hand|onto the battlefield( tapped)?)[^.]*\.\s*put the rest (on the bottom of your library|into your graveyard)/i.exec(s)))
+    out.push({k:'dig',n:R.num(m[2])||1,take:/any number/.test(m[3])?99:R.num(m[3].replace('up to ',''))||1,f:R.searchFilter((m[4]||'').replace(/\b(or|and|a|an)\b/g,' ')),desc:(m[4]||'').trim()||'card',dest:/battlefield/.test(m[5])?(m[6]?'bft':'bf'):'hand',rest:/graveyard/.test(m[7])?'gy':'bottom'});
+  if(/^Untap (~|this [a-z]+)\.?$/i.test(s.trim()))out.push({k:'untapself'});
   if(/choose a card at random in your graveyard/i.test(s))out.push({k:'randgy',creBf:/If it's a creature card, put it onto the battlefield/i.test(s)});
   if(/you may put a land card from your hand onto the battlefield/i.test(s))out.push({k:'landfromhand',tapped:/tapped/.test(s)});
   if((m=/return (up to (?:one|two|three) |another )?target ([a-z ]*?)card(?:s)? from your graveyard (to|onto) (your hand|the battlefield)( tapped)?/i.exec(s)))out.push({k:'regrow',n:m[1]&&/two|three/.test(m[1])?R.num(m[1].replace(/up to |another /,'').trim()):1,f:R.searchFilter(m[2]||''),dest:/battlefield/.test(m[4])?(m[5]?'bft':'bf'):'hand',desc:(m[2]||'').trim()||'card'});
   return out};
 /* ETB satırları ve aktif yetenekler */
+R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
+  const head=lines[i].trim();const m=/^Choose (one or more|any number|up to (one|two|three)|one|two|three)/i.exec(head);const w=m[1].toLowerCase();const n=/one or more|any number/.test(w)?99:/up to/.test(w)?R.num(m[2]):R.num(w);
+  const modes=[];for(let j=i+1;j<lines.length;j++){const l=lines[j].trim();if(!l.startsWith('•'))break;modes.push(l.replace(/^•\s*/,''))}if(!modes.length)return null;return {n,exact:!/up to|one or more|any number/.test(w),modes,head}};
+R.addCost=(oracle)=>{const m=/As an additional cost to cast this spell, (sacrifice (an?|one|two) ([a-z ]+?)|discard (an?|one|two) ?([a-z ]*?)cards?|pay (\d+|X) life|exile ([a-z ]+? from your graveyard))(,| or|\.)/i.exec(oracle||'');if(!m)return null;
+  if(m[2])return {k:'sac',n:R.num(m[2])||1,what:m[3].trim()};if(m[4])return {k:'discard',n:R.num(m[4])||1,what:(m[5]||'').trim()};if(m[6])return {k:'life',n:R.num(m[6])||0};return {k:'other',txt:m[1]}};
 R.etbText=(oracle,name)=>{const nm=(name||'').split(',')[0];return String(oracle||'').split('\n').filter(l=>new RegExp('^When(ever)? (~|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this [a-z]+) enters','i').test(l.trim())).join('\n')};
 R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach((l,i)=>{l=l.trim();if(l.startsWith('('))return;
   const lm=/^([+−-]\d+|0|[+−-]X):\s*(.+)$/.exec(l);if(lm){out.push({i,cost:lm[1],body:lm[2],loy:parseInt(lm[1].replace('−','-'))||0,tap:false,sac:false,mana:'',life:0,sorcery:true});return}
