@@ -261,7 +261,7 @@ dialog.zoomd{max-width:820px}
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script src="/assets/rules.js?v=r3"></script>
 <script src="/assets/fx.js"></script>
-<script src="/assets/sound.js?v=s3"></script>
+<script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
 <script src="/assets/tr.js"></script>
 <script>
@@ -305,7 +305,7 @@ function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;const fs=FXo.s
   log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render();
   if(to==='bf'&&from!=='bf'&&!opt.noEtb&&window.EDHR)setTimeout(()=>onEnter(c,from),0);
   if(window.EDHR&&to==='gy'){if(wasCre)fire('dies',{c});if(from!=='bf')fire('gyput',{c})}
-  FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),land:!c.tok&&/\bLand\b/.test(KT(c.n)),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
+  FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),land:!c.tok&&/\bLand\b/.test(KT(c.n)),perm:!c.tok&&/Artifact|Enchantment|Planeswalker|Battle/.test(KT(c.n)),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
 function draw(n=1){const hb=handSet();snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.hand.push(c);k++}log(`${k} ${L('kart çekildi','card(s) drawn')}`);save();render();FXo.drawn(newHand(hb))}
 function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;G.z.gy.push(c);k++;if(window.EDHR)setTimeout(()=>fire('gyput',{c}),0)}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
 

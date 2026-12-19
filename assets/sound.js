@@ -15,7 +15,7 @@
     mus=ctx.createGain();mus.connect(master);mus.connect(revIn);sfx=ctx.createGain();sfx.connect(master);
     const sr=ctx.createGain();sr.gain.value=.25;sfx.connect(sr);sr.connect(revIn);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-    apply();document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()})}
+    apply();loadSamples();document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()})}
   function apply(){if(!ctx)return;const t=ctx.currentTime;mus.gain.setTargetAtTime(S.synth?S.mv*.22:0,t,.4);sfx.gain.setTargetAtTime(S.sfx?S.sv*.55:0,t,.05);
     if(S.synth&&!timer){nextBar=ctx.currentTime+.2;timer=setInterval(sched,250)}}
   const unlock=()=>{init();if(ctx&&ctx.state!=='running')ctx.resume();};
@@ -72,16 +72,51 @@
     dice(){const t=ctx.currentTime;for(let i=0;i<6;i++)noise(t+i*.06+Math.random()*.02,.04,.3,'bandpass',1800+Math.random()*1500,null,null,4)},
     opp(){const t=ctx.currentTime;[69,74].forEach((m,i)=>osc('triangle',hz(m),t+i*.07,.5,.08,null));noise(t,.3,.08,'highpass',5000,8000)}
   };
-  function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;const f=FX[k];if(!f)return;if(thr(k,k==='tap'||k==='token'?90:60))return;try{f(arg)}catch(e){window.SND.err=k+': '+e.message}}
+  // ---- kayıtlı sesler (CC0, assets/sfx) — yüklenene kadar sentez yedek
+  const SMP={};let smpLoading=false;
+  const NAMES=['foley-card-slide','foley-card-touch','foley-paper-touch','money-notes','impact-medium-soft','impact-heavy-firm','impact-heavy-hard','impact-deep-hard','impact-light-hard','boom-hit-soft','boom-drop-medium','bass-sub-drop-short','cinematic-drum-big','cinematic-metal-big','cinematic-slam-big','cinematic-thunder-big','whoosh-medium-medium','whoosh-medium-hard','whoosh-fast-soft','reverse-whoosh-medium-strong','faller-2s-soft','shimmer-medium-bright','shimmer-medium-soft','shimmer-short-sparkle','shimmer-short-soft','shimmer-long-bright','appear-materialise','appear-dissolve','appear-poof','pop-large-in','zip-out-soft','sting-bold-long','sting-bright-long','sting-minimal-long'];
+  function loadSamples(){if(smpLoading||!ctx)return;smpLoading=true;NAMES.forEach(n=>fetch('/assets/sfx/'+n+'.mp3?v=1').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+  // s(isim, gecikme sn, kazanç, {rate, rev(0-1), lp})
+  function s(n,d=0,g=1,o={}){const b=SMP[n];if(!b)return false;const t=ctx.currentTime+d;const src=ctx.createBufferSource();src.buffer=b;
+    src.playbackRate.value=(o.rate||1)*(1+(Math.random()-.5)*(o.vary==null?.06:o.vary));const gn=ctx.createGain();gn.gain.value=g;let last=gn;
+    if(o.lp){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;gn.connect(f);last=f}
+    src.connect(gn);last.connect(sfx);if(o.rev){const r=ctx.createGain();r.gain.value=o.rev;last.connect(r);r.connect(revIn)}src.start(t);return true}
+  const SFX={
+    draw(){return s('foley-card-slide',0,.9)&&s('whoosh-fast-soft',.02,.25)},
+    draws(n){if(!SMP['foley-card-slide'])return false;for(let i=0;i<Math.min(n,7);i++)s('foley-card-slide',i*.09,.75);return true},
+    shuffle(){return s('money-notes',0,.8,{rate:1.15})&&s('foley-card-touch',.75,.6)},
+    cast(){return s('whoosh-medium-medium',0,.55)&&s('shimmer-medium-bright',.12,.55,{rev:.35})&&s('foley-card-touch',.05,.5)},
+    land(){return s('foley-card-touch',0,.8)&&s('impact-medium-soft',.01,.8)&&s('boom-hit-soft',0,.35,{lp:500})},
+    creature(p){if(p>=4)return s('foley-card-touch',0,.8)&&s('impact-deep-hard',.01,.75)&&s('cinematic-drum-big',0,.45,{rev:.3});return s('foley-card-touch',0,.8)&&s('impact-heavy-firm',.01,.8)&&s('boom-hit-soft',0,.4)},
+    perm(){return s('appear-materialise',0,.55,{rev:.3})&&s('foley-card-touch',.35,.6)},
+    cmd(){return s('sting-bold-long',0,.8,{rev:.25,vary:0})&&s('shimmer-long-bright',.5,.35,{rev:.4})},
+    die(){return s('appear-dissolve',0,.6)&&s('bass-sub-drop-short',0,.55)},
+    exile(){return s('appear-poof',0,.7,{rev:.3})&&s('shimmer-short-soft',.15,.4,{rate:.8})},
+    bounce(){return s('zip-out-soft',0,.7)&&s('foley-card-slide',.08,.6)},
+    tap(){return s('foley-paper-touch',0,.25,{rate:1.2})},
+    token(){return s('pop-large-in',0,.6)&&s('shimmer-short-sparkle',.03,.4,{rev:.3})},
+    hit(n){if(n>=10)return s('cinematic-thunder-big',0,.6)&&s('impact-heavy-hard',0,.8);if(n>=5)return s('cinematic-slam-big',0,.6)&&s('impact-heavy-hard',0,.7);return s('impact-heavy-hard',0,.55+n*.05)&&s('whoosh-fast-soft',0,.3)},
+    heal(){return s('shimmer-medium-soft',0,.6,{rev:.4})},
+    turn(){return s('sting-minimal-long',0,.55,{rev:.2,vary:0})},
+    start(){return s('sting-bold-long',0,.85,{rev:.25,vary:0})},
+    attack(){tension=3;return s('whoosh-medium-hard',0,.6)&&s('cinematic-drum-big',.12,.65,{rev:.2})&&s('cinematic-metal-big',.35,.3,{lp:3000})},
+    alarm(){tension=3;return s('reverse-whoosh-medium-strong',0,.6)&&s('cinematic-drum-big',.8,.65,{rev:.2})},
+    win(){return s('sting-bright-long',0,.8,{rev:.25,vary:0})&&s('cinematic-drum-big',0,.5)&&s('shimmer-long-bright',.6,.4,{rev:.4})},
+    lose(){return s('boom-drop-medium',0,.7)&&s('faller-2s-soft',0,.45)},
+    dice(){if(!SMP['impact-light-hard'])return false;for(let i=0;i<5;i++)s('impact-light-hard',i*.07+Math.random()*.03,.5-i*.07,{rate:.9+Math.random()*.4});return true},
+    opp(){return s('foley-card-touch',0,.55)&&s('shimmer-short-soft',.05,.3,{rev:.3})}
+  };
+  function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;if(!smpLoading)loadSamples();if(thr(k,k==='tap'||k==='token'?90:60))return;
+    try{const f=SFX[k];if(f&&f(arg))return;const g=FX[k==='perm'?'cast':k];g&&g(arg)}catch(e){window.SND.err=k+': '+e.message}}
 
-  window.SND={play,err:'',get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
+  window.SND={play,err:'',get loaded(){return Object.keys(SMP).length},get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
     set(o){Object.assign(S,o);saveS();if(ctx)apply();else if(o.sfx)unlock()},
-    test(){unlock();setTimeout(()=>play('cast'),60)}};
+    test(){unlock();setTimeout(()=>play('attack'),200)}};
 
   // ---- görsel efekt çağrılarına bağlan (fx.js'den sonra yüklenir)
   const F=window.EDHFX;if(!F)return;const wrap=(k,fn)=>{const o=F[k];if(typeof o!=='function')return;F[k]=function(...a){try{fn(...a)}catch(e){}return o.apply(this,a)}};
   wrap('drawn',l=>{const n=(l||[]).length;if(n>3)play('shuffle');if(n===1)play('draw');else if(n>1)play('draws',n)});
-  wrap('moved',(fs,from,to,o={})=>{if(o.cmd)return play('cmd');if(to==='bf'){if(/Land/.test(o.type||'')||o.land)play('land');else if(o.power>0)play('creature',o.power);else play('cast')}
+  wrap('moved',(fs,from,to,o={})=>{if(o.cmd)return play('cmd');if(to==='bf'){if(/Land/.test(o.type||'')||o.land)play('land');else if(o.power>0)play('creature',o.power);else if(o.perm)play('perm');else play('cast')}
     else if(to==='gy'||to==='void'){if(from==='bf'||to==='void')play('die');else if(from==='hand')play('cast');else if(from==='lib')play('draw')}
     else if(to==='ex')play('exile');else if(to==='hand'&&from!=='lib')play('bounce')});
   wrap('rot',(u,a,b)=>{if(b===90&&a===0)play('tap')});
