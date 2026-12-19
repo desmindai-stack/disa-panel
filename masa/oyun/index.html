@@ -49,6 +49,7 @@ body{background:radial-gradient(1400px 700px at 50% 30%,#1c3320 0,#10200f 55%,#0
 .c.tapped{transform:rotate(90deg);margin:0 18px}
 .c:hover{z-index:3}
 .c:hover img{box-shadow:0 0 0 2px var(--acc),0 10px 20px -6px #000}
+.c .zz{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.72);border-radius:7px;padding:1px 4px;font-size:13px;line-height:1.2;pointer-events:auto}
 .c .ct{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font:800 12px Inter;box-shadow:0 2px 6px #0008;padding:0 6px}
 .c .pt{position:absolute;bottom:4px;right:4px;background:#000d;color:#fff;border-radius:6px;padding:0 5px;font:800 11px Inter}
 .c.sel img{box-shadow:0 0 0 3px var(--gold),0 0 18px #f1c56c88}
@@ -312,7 +313,7 @@ function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
 function cH(c,zone){const k=card(c.n);const src=c.tok?(c.img||''):img(c.n);const isAtt=zone==='bf'&&c.att&&G&&G.z.bf.some(x=>x.u===c.att);
-  const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''} ${isAtt?'attc':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt ${/\*/.test((c.tok?c.pt:(k&&k.pt))||'')?'big':''}" title="${L('Mezarlıklara göre güncel güç/dayanıklılık','Current P/T from graveyards')}">${ptShow(c)}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
+  const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''} ${isAtt?'attc':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt ${/\*/.test((c.tok?c.pt:(k&&k.pt))||'')?'big':''}" title="${L('Mezarlıklara göre güncel güç/dayanıklılık','Current P/T from graveyards')}">${ptShow(c)}</span>`:''}${zone==='bf'&&G&&myTurn()&&G.z.bf.includes(c)&&!c.t&&isCre(c)&&sick(c,G.turn)?`<span class="zz" title="${L('Bu tur girdi: saldıramaz ama tap’li değil, rakibin turunda blok yapabilir.','Entered this turn: can’t attack, but it is untapped and can block on opponents’ turns.')}">💤</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
 const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
 const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
 function gyTypes(){const ts=new Set();gyAll().forEach(c=>{const t=(card(c.n)||{}).t||'';TYPES.forEach(x=>{if(t.includes(x))ts.add(x==='Tribal'?'Kindred':x)})});return [...ts]}
@@ -505,7 +506,7 @@ document.addEventListener('click',e=>{
     if(a.startsWith('mv:'))move(u,a.slice(3));
     else if(a==='bot'){move(u,'lib',{bottom:true});if(G.phase==='mull'&&G.mullB){G.mullB--;if(!G.mullB)finishMull();else{save();render()}}}
     else if(a==='cmdback'){move(u,'cmd')}
-    else if(a==='tap'){snap();c.t=!c.t;save();render();FXo.rot(u,c.t?0:90,c.t?90:0)}
+    else if(a==='tap'){snap();if(!c.t&&isCre(c)&&sick(c,G.turn))toast(L('Not: yaratıklar tap’li girmez. Bu tur saldıramaz ama tap’li değilse rakibin turunda blok yapar.','Note: creatures don’t enter tapped. It can’t attack this turn, but if untapped it can block.'));c.t=!c.t;save();render();FXo.rot(u,c.t?0:90,c.t?90:0)}
     else if(a==='c+'){snap();c.ct=(c.ct||0)+1;save();render()}
     else if(a==='c-'){snap();c.ct=(c.ct||0)-1;save();render()}
     else if(a==='del'){snap();G.z.bf.splice(i,1);log(c.n+' '+L('jetonu silindi','token removed'));save();render()}
@@ -1159,14 +1160,14 @@ function botAttackPlan(b){const atk=b.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,b.t
   const tgt=foes.sort((x,y)=>sc(x)-sc(y))[0];const blockers=tgt.bf().filter(x=>isCre(x)&&!x.t);
   const sel=atk.filter(c=>{const big=blockers.filter(x=>pw_(x)>=tg_(c)&&tg_(x)>pw_(c)).length;return !big||kw(c,'Flying')&&!blockers.some(x=>kw(x,'Flying')||kw(x,'Reach'))||Math.random()<.25});
   if(!sel.length)return null;sel.forEach(c=>{if(!kw(c,'Vigilance'))c.t=true});return {aid:b.id,did:tgt.id,atk:sel.map(c=>({c}))}}
-function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z.bf.filter(c=>isCre(c)&&!c.t);const b=(G.bots||[]).find(x=>x.id===plan.aid)||{icon:'⚔',name:plan.aname||'?'};
+function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z.bf.filter(c=>isCre(c)&&!c.t);const tapd=G.z.bf.filter(c=>isCre(c)&&c.t);const b=(G.bots||[]).find(x=>x.id===plan.aid)||{icon:'⚔',name:plan.aname||'?'};
   const P=c=>c.p!=null?c.p:pw_(c),T=c=>c.tg!=null?c.tg:tg_(c);const inc=plan.atk.reduce((s,a)=>s+P(a.c),0);const sel={};
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">⚔ ${esc(b.icon+' '+b.name)} ${L('sana saldırıyor!','attacks you!')}</h2></div>
    <p class="help" style="margin:0 0 10px">${L('Gelen hasar','Incoming')}: <b style="color:var(--red)">${inc}</b> · ${L('Can','Life')}: <b>${G.life}</b>. ${L('Her saldıranın altında bloklayacak yaratıklarına dokun. Bir yaratığın birden çok blokçusu olabilir; menace için en az 2 gerekir.','Tap your blockers under each attacker. Several can block one attacker; menace needs 2+.')}</p>
    <div class="blkg">${plan.atk.map((a,i)=>`<div class="blk"><div class="c">${a.c.tok&&!a.c.img?`<div class="fb">${esc(a.c.n)}</div>`:`<img src="${a.c.tok?a.c.img:img(a.c.n)}" alt="${esc(a.c.n)}">`}<span class="pt">${P(a.c)}/${T(a.c)}</span></div>
       <small>${KWS.filter(w=>kw(a.c,w)).join(' · ')||'&nbsp;'}</small>
-      <div class="bch" data-ai="${i}">${mine.filter(m=>canBlock(m,a.c)).map(m=>`<button data-bu="${m.u}">${esc(m.n)} ${pw_(m)}/${tg_(m)}</button>`).join('')||`<span class="mut" style="font-size:12px">${L('Bloklayamazsın','Can’t block')}</span>`}</div></div>`).join('')}</div>
-   ${mine.length?'':`<p class="mut">${L('Bloklayacak (tap’li olmayan) yaratığın yok.','You have no untapped creatures to block with.')}</p>`}<p class="help" id="blkw" style="color:var(--red)"></p>
+      <div class="bch" data-ai="${i}">${mine.filter(m=>canBlock(m,a.c)).map(m=>`<button data-bu="${m.u}">${esc(m.n)} ${pw_(m)}/${tg_(m)}</button>`).join('')}${tapd.filter(m=>canBlock(Object.assign({},m,{t:false}),a.c)).map(m=>`<button disabled title="${L('Tap’li yaratık blok yapamaz','Tapped creatures can’t block')}" style="opacity:.45">↷ ${esc(m.n)} (${L('tap’li','tapped')})</button>`).join('')}${!mine.some(m=>canBlock(m,a.c))&&!tapd.length?`<span class="mut" style="font-size:12px">${L('Bloklayamazsın','Can’t block')}</span>`:''}</div></div>`).join('')}</div>
+   ${mine.length?'':`<p class="mut">${L('Bloklayacak (tap’li olmayan) yaratığın yok.','You have no untapped creatures to block with.')}</p>`}${tapd.length?`<p class="help" style="margin:4px 0 0">↷ ${L('Tap’li yaratıklar blok yapamaz (saldırdıysan ya da elle tap’lediysen). Yeni giren yaratıklar tap’li girmez; sadece o tur saldıramaz.','Tapped creatures can’t block (attacked or tapped by hand). New creatures don’t enter tapped; they just can’t attack that turn.')}</p>`:''}<p class="help" id="blkw" style="color:var(--red)"></p>
    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="blkok">${L('Hasarı uygula','Apply damage')}</button></div>`;
   d.classList.remove('zoomd');d.oncancel=e=>e.preventDefault();if(!d.open)d.showModal();
   const paint=()=>d.querySelectorAll('.bch').forEach(g=>{const i=+g.dataset.ai;g.querySelectorAll('[data-bu]').forEach(btn=>{const u=btn.dataset.bu;const mineSel=(sel[i]||[]).includes(u);const other=Object.entries(sel).some(([k,v])=>+k!==i&&v.includes(u));btn.classList.toggle('on',mineSel);btn.disabled=other})});
