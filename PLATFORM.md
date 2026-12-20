@@ -187,3 +187,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Aşama 2 (başladı): CR 603.5'e göre zorunlu ve seçimsiz tetikler otomatik (fire → trigAuto → trigApply). UI.autotrig ile kapatılır.
 - Aşama 2 yapıldı (20.12 sabah): 704.5b boş kütüphane kaybı (G.emptyDraw) · savaş dışı hasar birikir c.dmg + dealDmg + SBA + tur sonu temizliği · toplu hasar effect 'dmgall' (+MP fx) · −1/−1 sayaç c.mct + effect 'mctr' + sayaç yok etme · Ward (pickTarget sarmalayıcı, wardOf) · Kicker (castCard onay + kickF).
 - Aşama 2 tamam (20.12 sabah, 2. tur): cmdDest (UI.cmdz ask/cmd/stay, 🔊 penceresinde) · killCard('me') artık move ile (ölüm tetikleri) · Protection (protOf/protects: pickTarget, canBlock, combat hit) · MDFC/Adventure (castCard sarmalayıcı → castCore, dfcFaces, regFace: CARDS['face:'+ad], c.fn masadan çıkınca geri) · Kalan büyük iş: yığın/cevap (MP'de ⏸ Bekle var).
+
+## Görünürlük + mobil (20.12)
+- Masa ≥900px: yaratık şeridi tam genişlik, artifact|arazi yan yana (.ln-cre/.ln-oth/.ln-land), fitHand min kart 58px (tek/çift satır hesabı), rakip bandı clamp(140px,21vh,240px).
+- <900px (tablet/telefon): pano yan panelden önce, kartlar clamp(64px,15vw,118px), elde clamp(62px,12.5vw,104px), üst çubukta ❤ can (.mlife), kayıt kutusu gizli (📜 ile açılır); ≥600px artifact|arazi yan yana; <600px üst çubuk sarılır (Turu bitir görünür).
+- PWA: /manifest.webmanifest (start_url /app/, standalone, icon-192, logo-512, icon-maskable-512) tüm sayfalarda link + apple meta. Telefonda "Ana ekrana ekle" ile uygulama gibi açılır. Service worker yok (önbellek sorunu olmasın diye).
