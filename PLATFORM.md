@@ -311,4 +311,13 @@ Tetikleyen: The Reaver Cleaver'ın hazine yeteneği çalışmıyordu. Top 700 Co
 - **Botlar**: artık kendi savaş hasarı tetiklerini uygular (kendi metinleri + ekipman/aura) ve feed'de nedeniyle gösterir.
 - Hedefli / "may" tetikler de onay kartına gelir; Devam deyince hedef sorulur (hızlı modda bunlar kendiliğinden geçmez).
 - "Each player mills" (Coram, Sword of Body and Mind) herkese uygulanır.
-Henüz yok: ekstra savaş evresi (Genji Glove, Hexplate Wallbreaker), Reconfigure, Job select, çift hasar (Mjölnir, Inquisitor's Flail), "doesn't untap", goad, infect/toxic.
+Ek tur (aynı gün): 
+- **Infect / wither / toxic**: oyuncuya zehir sayacı (10'da elenir), yaratığa −1/−1 sayaç; ekipman/auradan gelen infect/toxic de (Grafted Exoskeleton, Phyresis).
+- **Çift hasar**: Mjölnir, Inquisitor's Flail (savaş hasarı ×2).
+- **Doesn't untap**: aura/ekipmandan (T-45, Dance of the Dead) hem sende hem botlarda.
+- **Goad**: aura (Impetus'lar, Bloodthirsty Blade) ve etki ("goad target creature", Komainu). Goad'lı yaratık saldırmak zorunda, goad edene saldıramaz (başka rakip varsa); botlar da uyar. Goad, goad edenin sonraki turunda biter.
+- **Ek savaş evresi**: Genji Glove, Hexplate Wallbreaker ("ilk savaş" koşuluyla), Relentless Assault vb. "▸ Ek savaş" butonu; botlar da ek savaş yapar.
+- **Reconfigure** (Lizard Blades, Lion Sash, Komainu): takılınca yaratık değil ekipman; çıkarınca tekrar yaratık.
+- **Job select / For Mirrodin!**: girişte Hero 1/1 / Rebel 2/2 jetonu yaratılıp takılır.
+- Botlar ekipmanlarının "Whenever equipped creature attacks" tetiklerini uygular.
+- Mana planı önce toprakları kullanır, mana yaratıklarını (Llanowar Elves) sona bırakır.
