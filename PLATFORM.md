@@ -220,3 +220,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Kapsam: 215 kart / 399 satır → ~%82 otomatik/yarı otomatik (öncesi %72), 27 tetik hatırlatma, 44 elle.
 - Eklendi: Exalted (tek saldıran +N/+N), araziden yaratık 'animate' (Raging Ravine vb., c.anim, isCre/ptv).
 - Kalan elle: Myriad, Impending, Tempt with Mayhem (kopya büyü), Garruk emblem, Grist mezarlıkta yaratık, Hermit Druid, Pithing Needle kilidi, Realmwalker, Bloom Tender, Sawhorn Nemesis, Zilortha.
+
+## Kural grubu 5 (20.12)
+- Kendine +1/+1 sayaç tetikleri ('ctr' to:'self', otomatik: Champion of Lambholt, Marwyn, Taurean Mauler "may") · Craterhoof (p:'NC') · tip bazlı toplu güçlendirme (Elvish Warmaster: type) · 'untapAll' (Copperhorn Scout) · 'hermit' Hermit Druid (atılanlar gyput tetikler) · Garruk +1 "another target" · "you may draw".
+- Canlı test: Hermit Druid → 3 kart mezarlığa, Forest ele; Disa Tarmogoyf + Necrogoyf'u otomatik masaya döndürdü; Champion of Lambholt otomatik +2.
+- Kalan elle: Pyrogoyf giriş hasarı, Necrogoyf her bakımda discard, Junji ölüm modu, Barrowgoyf savaş hasarı mill, Lathril savaş hasarı jetonu (savaş hasarı tetikleri genel), Myriad, Impending, Tempt with Mayhem, Garruk emblem, Liliana −6 yığınlar, Pithing Needle, Realmwalker, Bloom Tender, Utopia Sprawl, Sawhorn Nemesis, Zilortha, Kaya's Ghostform, Animate Dead aura bağı.
