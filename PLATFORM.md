@@ -275,3 +275,11 @@ Kararlar ve durum. Her önemli adımda güncellenir.
   - Can kaybıyla 0'a düşen bot elenir.
 - Canlı doğrulama: Deadbridge Chant 10 mill → Disa ×2, Konrad ×5, Insidious ×2 sıralı onay; Changeling Outcast saldırısı → Disa Tarmogoyf jetonu; Reanimate Archon → −8 can, Archon tetiği, Chainer haste, Selvala çekme.
 - Test edilemeyen: iki hesaplı çok oyunculu masa (Liliana −6 yığın, Tempt with Mayhem, MP edict nontoken).
+
+## Rastgele botlar + genel bot etkileri (20.12)
+- Bot penceresi artık 3 yuva: 🎲 Rastgele (karışık) · 📦 Rastgele resmi Commander hazır destesi (MTGJSON listesindeki yüzlerce deste) · ✨ Rastgele yasal komutan + üretilen deste · eski 5 tema · boş. Seçim UI.bslots'ta saklanır.
+- /api/import?random=1: Scryfall'dan rastgele yasal komutan (partner/background hariç), renk kimliğinde EDHREC sırasına göre ilk 350 karttan ağırlıklı seçim + komutan metnindeki kabile/temaya göre sinerji kartları (en çok 7 adet 6+ mana), renkli non-basic araziler, kalan basic'ler pip oranına göre. ~3–6 sn.
+- Bot simgesi komutan renginden (☀️🌊💀🔥🌳 / 🌈 çok renk / ⚙️ renksiz). Kart önbelleği 3200 kayıtta en eskiler silinir (masadakiler korunur).
+- botFx: botlar kural modülünün çözdüğü her adımı otomatik seçimle uygular (çekme, can, mill, jeton, yok etme, hasar, edict, wipe, arama, diriltme, sayaç, pump, discard, dig, fight/bite, proliferate, monarch, Fog…). Büyüler, giriş etkileri, bakım / saldırı / tur sonu tetikleri ve modal büyüler (ilk N mod) bu yoldan geçer. Bot sana discard ettirirse en az değerli kart otomatik atılır.
+- Yeni kurallar (oyuncu + bot): proliferate, +1/+1 sayaçları ikiye katlama, her (türdeki) yaratığa N sayaç, yaratık/artifact/arazi başına mana, fight / bite, Fog, monarch (tur sonunda çek, savaş hasarıyla el değiştirir), "up to two target …" sürgün/yok etme, look at the top N → N tanesi ele, rakip kart çekince can kaybı (Sheoldred, Underworld Dreams…), "Creatures your opponents control get −N/−N".
+- Kapsama ölçümü (EDHREC ilk 2450 kart, 4635 satır, yalnız kural modülü): %55.5 → %56.7. Masa tarafındaki statikler (equip/aura bonusları, anthem, ek bedeller, tür seçimi, maliyet indirimi…) bu sayıya dahil değil. Sıradaki büyük gruplar: Hardened Scales/Doubling Season türü değiştirme etkileri, Class/Level, sayaç taşıma, "can't be countered", ek tur, kopya tetikleri.
