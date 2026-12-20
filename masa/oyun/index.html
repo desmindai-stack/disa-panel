@@ -484,7 +484,7 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
     if(/\bAura\b/.test(t)&&!c.att)M.push(['auraon','🔗 '+L('Hangi yaratığa takılı? Seç','Choose enchanted creature')]);
     if(!c.tok)RL.activated(o,c.n).forEach((ab,k)=>{if(needled&&!/Add \{/.test(ab.body)){M.push(['-x',`⛔ ${ab.cost}: ${L('Pithing Needle / Spyglass engelliyor','blocked by Pithing Needle / Spyglass')}`,'off']);return}M.push([`act:${k}`,`⚡ ${ab.cost}: ${ab.body.length>46?ab.body.slice(0,44)+'…':ab.body}`])});
     if(c.tok){const tb=TOKAB[c.n.split(' ')[0]];if(tb)M.push(['tokab','⚡ '+tb.txt])}
-    if(cre)M.push(['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')]);else if(pw)M.push(['c+',L('Sadakat +1','Loyalty +1')],['c-',L('Sadakat −1','Loyalty −1')]);else if(/counter/i.test(o))M.push(['c+',L('Sayaç ekle','Add counter')]);else X.push(['c+',L('Sayaç ekle','Add counter')]);
+    if(cre)M.push(['c+',L('+1/+1 sayaç ekle','Add +1/+1 counter')]);else if(pw)X.push(['c+',L('Sadakat sayacı +1 (elle, yetenek değil)','Loyalty counter +1 (manual, not an ability)')],['c-',L('Sadakat sayacı −1 (elle)','Loyalty counter −1 (manual)')]);else if(/counter/i.test(o))M.push(['c+',L('Sayaç ekle','Add counter')]);else X.push(['c+',L('Sayaç ekle','Add counter')]);
     if(c.ct&&!pw)M.push(['c-',L('Sayaç çıkar','Remove counter')]);
     if(cmdr)M.push(['cmdback','👑 '+L('Komuta bölgesine (öldü / sürgün)','To command zone (died / exiled)')]);
     if(c.tok)M.push(['del',L('Jetonu kaldır (öldü / kurban / sürgün)','Remove token (died / sacrificed / exiled)')]);
@@ -1051,7 +1051,8 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
 async function activate(u,idx){const c=G.z.bf.find(x=>x.u===u);if(!c)return;const ab=RL.activated(KO(c.n),c.n)[idx];if(!ab)return;
   if(ab.loy!=null){if(!myTurn()||!isMain())return toast(L('Sadakat yetenekleri yalnız kendi ana evrende','Loyalty abilities only in your main phase'));if(c.lt===G.turn)return toast(L('Bu planeswalker bu tur zaten kullanıldı','Already activated this turn'));
     const before=JSON.stringify(G);snap();c.lt=G.turn;c.ct=(c.ct||0)+ab.loy;log(`⚡ ${c.n} ${ab.cost}`);save();render();
-    const res=await runEffects(RL.effects(ab.body,c.n),{n:c.n,act:1,u:c.u,sacPow:typeof sacPow!=='undefined'?sacPow:0});if(res&&res.cancelled){G=JSON.parse(before);H.pop();save();render();toast(L(`İptal edildi: ${c.n} sadakati geri verildi, yeteneği tekrar seçebilirsin.`,`Cancelled: loyalty restored.`));return}
+    let res;if(/^Create a 1\/1 black and green Insect creature token, then mill a card\. If an Insect card was milled this way/i.test(ab.body)){res=null;for(let k=0;k<60;k++){const nu=uid();G.z.bf.push({u:nu,n:'Insect 1/1',tok:true,pt:'1/1',s:G.turn});FXo.token(nu,['B','G']);const top=G.z.lib[0];if(!top)break;mill(1);log(`${c.n}: Insect ${L('jeton','token')} + mill: ${top.n}`);if(!hasType(top,'Insect'))break;const cc=G.z.bf.find(x=>x.u===u);if(cc)cc.ct=(cc.ct||0)+1;log(`${c.n}: ${L('Insect mill edildi → +1 sadakat, tekrar','Insect milled → +1 loyalty, repeat')}`)}save();render()}
+    else res=await runEffects(RL.effects(ab.body,c.n),{n:c.n,act:1,u:c.u,sacPow:0});if(res&&res.cancelled){G=JSON.parse(before);H.pop();save();render();toast(L(`İptal edildi: ${c.n} sadakati geri verildi, yeteneği tekrar seçebilirsin.`,`Cancelled: loyalty restored.`));return}
     const cc=G.z.bf.find(x=>x.u===u);if(cc&&cc.ct<=0&&ab.loy<0)move(cc.u,cmdDest(cc,'gy'));return}
   if(ab.sorcery&&(!myTurn()||!isMain()))return toast(L('Yalnız ana evrede (büyü hızı)','Sorcery speed only'));
   if(ab.tap){if(c.t)return toast(L('Kart zaten tap’li','Already tapped'));if(/Creature/.test(KT(c.n))&&c.s===G.turn&&!kw(c,'Haste'))return toast(L('Bu tur girdi (summoning sickness)','Summoning sick'))}
