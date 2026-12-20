@@ -101,8 +101,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/(?:^|[.,] |then |and )(?:you )?(?:may )?draws? (a|an|one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
-  if((m=/create (a|an|one|two|three|four|five|six|X|\d+) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
-    const fe=/tokens? for each ([^.]+)/i.exec(s.slice(m.index,m.index+m[0].length+80));out.push({k:'token',...(fe&&/^(a|an|one)$/i.test(m[1])?{each:fe[1].trim()}:{}),n:/^X$/.test(m[1])?'X':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
+  if((m=/create (a|an|one|two|three|four|five|six|X|\d+|that many) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
+    const fe=/tokens? for each ([^.]+)/i.exec(s.slice(m.index,m.index+m[0].length+80));out.push({k:'token',...(fe&&/^(a|an|one)$/i.test(m[1])?{each:fe[1].trim()}:{}),n:/^X$/.test(m[1])?'X':/that many/i.test(m[1])?'AMT':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
   if((m=/(destroy|exile) (?:up to one |another )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
   const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
@@ -147,6 +147,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/put (a|an|one|two|three|X|\d+) \+1\/\+1 counters? on (this creature|~|it|this permanent)(?:[.,]|$)/i.exec(s))&&!out.some(x=>x.k==='ctr'))out.push({k:'ctr',n:R.num(m[1])||1,opt:/you may put/i.test(s),to:'self'});
   if(/untap (each|all) other creatures? you control/i.test(s))out.push({k:'untapAll',other:true});else if(/untap (each|all) creatures? you control/i.test(s))out.push({k:'untapAll',other:false});
   if(/reveal cards from the top of your library until you reveal a basic land card\. put that card into your hand and all other cards revealed this way into your graveyard/i.test(s))out.push({k:'hermit'});
+  if(/(?:you may )?mill that many cards/i.test(s)&&!out.some(x=>x.k==='mill'))out.push({k:'mill',n:'AMT'});
+  if((m=/that creature deals damage equal to its power to (any target|target creature|target player|each opponent)/i.exec(s)))out.push({k:'dmg',n:'CPOW',to:m[1].toLowerCase()});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
