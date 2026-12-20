@@ -225,3 +225,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Kendine +1/+1 sayaç tetikleri ('ctr' to:'self', otomatik: Champion of Lambholt, Marwyn, Taurean Mauler "may") · Craterhoof (p:'NC') · tip bazlı toplu güçlendirme (Elvish Warmaster: type) · 'untapAll' (Copperhorn Scout) · 'hermit' Hermit Druid (atılanlar gyput tetikler) · Garruk +1 "another target" · "you may draw".
 - Canlı test: Hermit Druid → 3 kart mezarlığa, Forest ele; Disa Tarmogoyf + Necrogoyf'u otomatik masaya döndürdü; Champion of Lambholt otomatik +2.
 - Kalan elle: Pyrogoyf giriş hasarı, Necrogoyf her bakımda discard, Junji ölüm modu, Barrowgoyf savaş hasarı mill, Lathril savaş hasarı jetonu (savaş hasarı tetikleri genel), Myriad, Impending, Tempt with Mayhem, Garruk emblem, Liliana −6 yığınlar, Pithing Needle, Realmwalker, Bloom Tender, Utopia Sprawl, Sawhorn Nemesis, Zilortha, Kaya's Ghostform, Animate Dead aura bağı.
+
+## Kural grubu 6 (20.12)
+- Savaş hasarı tetikleri kart bazında: combatCalc pd (saldıran → oyuncuya hasar), resolveCombat LASTPD, MP atkres pd; fire('combatdmg',{pd}) "~ deals combat damage" yalnız hasar veren kart için, t.amt. 'that many' → n:'AMT' (Lathril jeton, Barrowgoyf mill). Canlı test: Lathril 2 hasar → 2 Elf Warrior otomatik; Barrowgoyf "may mill that many" → 2 kart mill.
+- Pyrogoyf: etbo "this creature or another Lhurgoyf" (kendisi + tip filtresi), dmg n:'CPOW' (giren yaratığın gücü).
+- Necrogoyf: necroCount() — benim bakımımda (startTurn) ve bot turunda her Necrogoyf için 1 kart attırır (MP: rakiplerdeki Necrogoyf da sayılır).
+- Modal tetikler (Junji "When ~ dies, choose one —"): t.modes, alt satırlardaki • seçenekleri pickModes; non-Dragon diriltme; "each opponent discards … and loses N life".
+- Kalan elle: Myriad, Impending, Tempt with Mayhem, Garruk emblem, Liliana −6, Pithing Needle, Realmwalker, Bloom Tender, Utopia Sprawl, Sawhorn Nemesis, Zilortha, Kaya's Ghostform, Animate Dead bağı, Barrowgoyf'un "milllenenden yaratığı ele al" kısmı.
