@@ -261,3 +261,17 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Grist +1: jeton + 1 mill, mill edilen Insect ise +1 sadakat ve tekrar.
 - Elle 'Sadakat +1/−1' butonları 'Diğer' alt menüsüne taşındı ve 'elle, yetenek değil' diye etiketlendi.
 - Canlı test: Grist +1 → Insect 1/1 jeton + Nyx Weaver mill; −5 → her rakip can kaybı.
+
+## Genel kontrol (20.12)
+- Statik tarama: tüm sayfa scriptleri eslint (no-undef) + aynı kapsamda TDZ (eslint-scope) — temiz.
+- Otomatik bot oyunu (12 tura kadar, Hazar listesi uygulanmış deste, 3 bot): konsol hatası yok.
+- Düzeltilen hatalar:
+  - Kart verisi yüklenmeden oynanan kart anlık büyü sayılıp bedelsiz mezarlığa gidiyordu → menü "yükleniyor" der; Scryfall hatasında yeniden dener.
+  - Pain land / Talisman renkli mana 1 hasar vermiyordu; Tainted lands Swamp şartı yoktu. Ödeme planı seçeneğe göre can sayar (lifeOf).
+  - Archon of Cruelty: discard + 3 can kaybı + 3 can kazanma eksikti; "target opponent" listesinde sen de vardın.
+  - Accursed Marauder (nontoken edict), Victimize, Golgari Thug (kütüphane üstüne), Reanimate can kaybı, Maelstrom Pulse aynı isimliler, Faithless Looting discard, Myriad Landscape arama, Riveteers Charm sürgünden oynama, Masked Vandal mezarlıktan sürgün şartı, Assassin's Trophy kendi kütüphaneni karıştırmıyor.
+  - Syr Konrad artık yalnız yaratık kartlarında tetiklenir; rakip ve jeton ölümleri ve mezarlıktan çıkış (gyleave) tetikler.
+  - Insidious Roots (bitki + sayaç, jetonlar mana verir), Coram +X/+0 (ve gösterim), Selvala kart çekme, Chainer haste, Grist mezarlıkta Insect.
+  - Can kaybıyla 0'a düşen bot elenir.
+- Canlı doğrulama: Deadbridge Chant 10 mill → Disa ×2, Konrad ×5, Insidious ×2 sıralı onay; Changeling Outcast saldırısı → Disa Tarmogoyf jetonu; Reanimate Archon → −8 can, Archon tetiği, Chainer haste, Selvala çekme.
+- Test edilemeyen: iki hesaplı çok oyunculu masa (Liliana −6 yığın, Tempt with Mayhem, MP edict nontoken).
