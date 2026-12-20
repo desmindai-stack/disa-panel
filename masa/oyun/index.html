@@ -1264,7 +1264,7 @@ function paintTQ(keep){let el=$('trigc');const t=TQ[0];clearTimeout(TQt);if(!t||
   trigHL(t.u&&G.z.bf.some(c=>c.u===t.u)?t.u:t.cu);window.SND&&SND.play('opp');
   if(fast)TQt=setTimeout(()=>tqAct('go'),4000)}
 async function tqAct(a){const t=TQ.shift();clearTimeout(TQt);trigHL(null);const el=$('trigc');if(el)el.remove();if(!t)return;
-  feedPush({icon:'🔔',who:L('Senin tetiğin','Your trigger'),card:t.n,lines:[...effDesc(t).map(x=>({t:x.replace(/<[^>]+>/g,'')})),{t:a==='go'?L('Uygulandı','Applied'):L('İptal ettin','You cancelled'),why:L(`Sebep: ${t.cn&&t.cn!==t.n?t.cn+' → ':''}“${String(t.line).slice(0,120)}”`,`Because: “${String(t.line).slice(0,120)}”`)}]});
+  feedPush({icon:'🔔',who:L('Senin tetiğin','Your trigger'),card:t.n,lines:[...effDesc(t).map(x=>({t:x.replace(/<[^>]+>/g,'')})),{t:a==='go'?L('Uygulandı','Applied'):L('İptal ettin','You cancelled'),why:L(`${t.cn&&t.cn!==t.n?t.cn+' → ':''}kart metni “${String(t.line).slice(0,120)}”`,`${t.cn&&t.cn!==t.n?t.cn+' → ':''}card text “${String(t.line).slice(0,120)}”`)}]});
   if(a==='go'){await trigApply(t)}else log(`🔕 ${L('İptal edildi','Cancelled')}: ${t.n}`);save();render();setTimeout(()=>paintTQ(),250)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(b){tqAct(b.dataset.tq);return}const z=e.target.closest('#trigc [data-zn]');if(z)zoomCard(z.dataset.zn)});
 /* CR 603.5: "may" içermeyen tetikler zorunludur. Seçim gerektirmeyenleri otomatik çöz; hedef/seçim isteyenler kutuda kalır. */
