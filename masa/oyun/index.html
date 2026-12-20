@@ -292,7 +292,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r15"></script>
+<script src="/assets/rules.js?v=r16"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
@@ -1154,7 +1154,7 @@ function countEach(ph,sn,nm){let p=ph.toLowerCase();let n=null;const CL={white:'
   if(n==null){n=parseInt(prompt(L(`${sn}: kaç tane? (her biri için: ${ph})`,`${sn}: how many? (for each ${ph})`),'1'))||0}
   log(`${sn}: ${n} × ${nm} (${L('her biri için','for each')} ${ph})`);return n}
 function trigEffects(t){const body=t.line.replace(/^[^,]*?(,|:)\s*/,'');if(t.cu&&/put (it|that card) onto the battlefield/i.test(t.line))return 'putbf';if(t.cu&&/return (it|that card) to (your|its owner's) hand/i.test(t.line))return 'tohand';const e=RL.effects(body,t.n);return e.length?e:null}
-async function trigApply(t){G.trig=(G.trig||[]).filter(x=>x.id!==t.id);save();paintTrig();if(t.modes){const md=RL.modal(KO(t.n));if(md){const ms=await pickModes(t.n,md);if(!ms)return;log(`🔔 ${t.n}`);await runEffects(RL.effects(ms.join('\n'),t.n),{n:t.n,u:t.u});return}}const e=trigEffects(t);if(!e)return;
+async function trigApply(t){G.trig=(G.trig||[]).filter(x=>x.id!==t.id);save();paintTrig();if(t.modes){const ls=KO(t.n).split('\n');const i0=ls.findIndex(x=>x===t.line);const ms0=[];for(let i=i0+1;i<ls.length&&/^•/.test(ls[i]);i++)ms0.push(ls[i].replace(/^•\s*/,''));const md=ms0.length?{n:/choose two/i.test(t.line)?2:1,exact:true,modes:ms0,head:t.line}:RL.modal(KO(t.n));if(md){const ms=await pickModes(t.n,md);if(!ms)return;log(`🔔 ${t.n}`);await runEffects(RL.effects(ms.join('\n'),t.n),{n:t.n,u:t.u});return}}const e=trigEffects(t);if(!e)return;
   if(e==='putbf'||e==='tohand'){const [z]=find(t.cu);if(z&&z!=='bf'){move(t.cu,e==='putbf'?'bf':'hand');log(`🔔 ${t.n} → ${t.cn}`)}return}
   log(`🔔 ${t.n}`);await runEffects(e,{n:t.n,u:t.u,amt:t.amt,cu:t.cu})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(b){const a=b.dataset.tr;if(a==='all'){G.trig=[];save();paintTrig();return}if(a==='auto'){UI.autotrig=UI.autotrig==='off'?'on':'off';LS.set('km-ui-v1',UI);paintTrig();toast(UI.autotrig==='off'?L('Otomatik tetikler kapalı','Auto triggers off'):L('Otomatik tetikler açık','Auto triggers on'));return}const t=(G.trig||[]).find(x=>x.id===b.dataset.id);if(!t)return;if(a==='go')trigApply(t);else{G.trig=G.trig.filter(x=>x.id!==t.id);save();paintTrig()}return}
