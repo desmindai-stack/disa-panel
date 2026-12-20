@@ -123,7 +123,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   else if((m=/creatures you control get \+(\d+)\/\+(\d+) until end of turn/i.exec(s)))out.push({k:'teamkw',kws:'',p:+m[1],t:+m[2]});
   else if((m=/until end of turn, (creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?)\./i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
   if((m=/(?:you|target player) (?:draws? [a-z0-9]+ cards? and )?loses? (\d+|X|one|two|three|four|five) life/i.exec(s))&&!/each opponent loses/i.test(s))out.push({k:'selfloss',n:R.num(m[1])||1});
-  if((m=/exile (target player's|each opponent's|all|target opponent's) graveyards?/i.exec(s)))out.push({k:'exilegy',all:/each opponent|all/i.test(m[1])});
+  if((m=/exile (target player's|each opponent's|all|target opponent's) graveyards?/i.exec(s)))out.push({k:'exilegy',all:/each opponent|all/i.test(m[1]),opp:/each opponent/i.test(m[1])});
   if((m=/put (?:up to one )?target ([A-Za-z -]*?)card from your graveyard on top of your library/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'top',desc:(m[1]||'').trim()||'card'});
   if((m=/Choose two target ([a-z ]*?)cards? in your graveyard\. Sacrifice an? ([a-z]+)\. If you do, return the chosen cards to the battlefield( tapped)?/i.exec(s)))out.push({k:'victimize',f:R.searchFilter(m[1]||''),sac:m[2],tapped:!!m[3]});
   if((m=/put target ([A-Za-z -]*?)card from a graveyard onto the battlefield/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'bf',desc:(m[1]||'').trim()||'card',any:true});
@@ -203,6 +203,9 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   /* goad / ek savaş */
   if((m=/\bgoad (target creature(?: an opponent controls)?|each creature (?:that player|target player|your opponents|target opponent) controls?|it|that creature|up to one target creature)/i.exec(s)))out.push({k:'goad',what:/^each/i.test(m[1])?'each':/^(it|that creature)$/i.test(m[1])?'it':'target',who:/that player/i.test(m[1])?'that':/target (player|opponent)/i.test(m[1])?'target':'opps'});
   if(/additional combat phase/i.test(s))out.push({k:'xcombat',main:/additional main phase/i.test(s),untap:/untap all creatures (?:that attacked|you control)|untap each (?:attacking creature|creature that attacked)/i.test(s)?'atk':/untap (?:it|that creature|equipped creature)\b/i.test(s)?'it':null,first:/first combat phase/i.test(s)});
+  if(/each opponent loses all counters/i.test(s))out.push({k:'oppnoctr'});
+  for(let q=out.length-1;q>=0;q--)if(out[q].k==='wipe'&&/graveyards?|cards? (?:from|in)|counters/i.test(out[q].what||''))out.splice(q,1);
+  if(/exile all (?:cards (?:from|in) )?all graveyards|exile all cards from all graveyards/i.test(s)&&!out.some(x=>x.k==='exilegy'))out.push({k:'exilegy',all:true,opp:false});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
