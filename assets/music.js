@@ -35,9 +35,10 @@
     addEventListener('resize',place);return panel}
   function place(){if(!panel)return;const x=S.x!=null?Math.min(S.x,innerWidth-220):12,y=S.y!=null?Math.min(S.y,innerHeight-280):innerHeight-290;panel.style.left=Math.max(0,x)+'px';panel.style.top=Math.max(0,y)+'px'}
   function build(){if(P||!S.on)return;ui();cur=cur||(S.alb==='mix'?ALB[Math.floor(Math.random()*ALB.length)].id:S.alb);const a=ALB.find(x=>x.id===cur)||ALB[0];
-    const pv={autoplay:0,controls:1,rel:0,modestbranding:1,playsinline:1};if(a.list){pv.listType='playlist';pv.list=a.list}
-    P=new YT.Player('musY',{host:'https://www.youtube-nocookie.com',width:200,height:200,videoId:a.v||undefined,playerVars:pv,
-      events:{onReady:()=>{ready=true;P.setVolume(S.vol);title();if(gest)P.playVideo()},
+    /* YouTube API artık videoId'siz (yalnız playlist) oynatıcıyı "Invalid video id" ile reddediyor: önce geçerli bir videoyla kur, playlist ise hazır olunca yükle */
+    const pv={autoplay:0,controls:1,rel:0,modestbranding:1,playsinline:1};const firstV=a.v||ALB.find(x=>x.v).v;
+    P=new YT.Player('musY',{host:'https://www.youtube-nocookie.com',width:200,height:200,videoId:firstV,playerVars:pv,
+      events:{onReady:()=>{ready=true;P.setVolume(S.vol);title();if(a.list){if(gest)P.loadPlaylist({listType:'playlist',list:a.list,index:0});else P.cuePlaylist({listType:'playlist',list:a.list,index:0})}else if(gest)P.playVideo()},
         onStateChange:e=>{if(e.data===0){const a2=ALB.find(x=>x.id===cur);if(a2&&a2.list){try{const l=P.getPlaylist()||[];if(P.getPlaylistIndex()<l.length-1)return}catch(_){}}playAlb(pickNext(1))}},
         onError:()=>playAlb(pickNext(1))}})}
   function title(){const a=ALB.find(x=>x.id===cur);const t=panel&&panel.querySelector('#musT');if(t&&a)t.textContent=nm(a)}
