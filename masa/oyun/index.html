@@ -841,7 +841,7 @@ async function cascade(c){if(!/\bCascade\b/.test(KO(c.n)))return;const mv=RL.mv(
 /* masaya giriş: tap'li girme + ETB */
 async function onEnter(c,from){if(c.tok)return;
   {const o0=KO(c.n);const cm=/(?:enter|have [^.]*? enter)[^.]*? as a copy of (?:a|an|any) ([a-z ]+?)(?: on the battlefield| you control)?(?:,|\.| except)/i.exec(o0);if(cm&&!c.cpy){const wt=/artifact or creature/.test(cm[1])?'artifact or creature':/permanent/.test(cm[1])?'permanent':/artifact/.test(cm[1])?'artifact':'creature';
-    const list=targetsFor(wt,false,true).filter(x=>x.c!==c&&(!/you control/i.test(cm[0])||x.owner==='me'));if(list.length){c.cpyP=1;const r=await pickTarget0(`${c.n}: ${L('neyin kopyası olarak girsin? (iptal = kendisi)','enter as a copy of? (cancel = itself)')}`,list);delete c.cpyP;
+    const list=targetsFor(wt,false,true).filter(x=>x.c!==c&&(!/you control/i.test(cm[0])||x.owner==='me'));if(list.length){c.cpyP=1;const r=await pickTarget0(`${c.n}: ${L('neyin kopyası olarak girsin? (iptal = kendisi)','enter as a copy of? (cancel = itself)')}`,list);delete c.cpyP;c.cpyDone=1;setTimeout(sba,0);
       if(r&&r.t){const tn=r.t.c.n;c.cpy=1;c.fn=c.fn||c.n;c.n=tn;if(/additional \+1\/\+1 counter/i.test(o0))c.ct=(c.ct||0)+1;if(/isn't legendary|not legendary/i.test(o0))c.nonleg=1;log(`🪞 ${c.fn} → ${tn} ${L('kopyası olarak girdi','copy')}`);save();render()}}}}
   const t=KT(c.n),o=KO(c.n);
   if(/Planeswalker/.test(t)&&!c.ct){let loy=(card(c.n)||{}).loy;if(!loy){try{const k=await fetch('https://api.scryfall.com/cards/named?exact='+encodeURIComponent(c.n.split(' // ')[0])).then(r=>r.json());loy=k.loyalty||((k.card_faces||[])[0]||{}).loyalty;const cc=card(c.n);if(cc){cc.loy=loy;LS.set('km-cards-v1',CARDS)}}catch(e){}}
@@ -1103,7 +1103,7 @@ let SBA=false;function sba(){if(SBA||!G)return;SBA=true;try{
   G.z.bf.filter(c=>c.pwi&&/Planeswalker/.test(KT(c.n))&&(c.ct||0)<=0).forEach(c=>{log(`✝ ${c.n}: ${L('sadakat 0','loyalty 0')}`);move(c.u,cmdDest(c,'gy'),{force:1})});
   G.z.bf.forEach(c=>{if(c.ct&&c.mct){const k=Math.min(c.ct,c.mct);c.ct-=k;c.mct-=k}});
   G.z.bf.filter(c=>isCre(c)&&c.dmg&&ptv(c,1)>0&&c.dmg>=ptv(c,1)&&!kw(c,'Indestructible')&&!useRegen(c)).forEach(c=>{log(`✝ ${c.n}: ${L('ölümcül hasar','lethal damage')} (${c.dmg})`);if(c.tok){G.z.bf.splice(G.z.bf.indexOf(c),1)}else move(c.u,cmdDest(c,'gy'),{force:1})});
-  G.z.bf.filter(c=>isCre(c)&&!c.cpyP&&!(c.st||[]).includes('phase')&&ptv(c,1)<=0).forEach(c=>{log(`✝ ${c.n}: ${L('dayanıklılık 0','toughness 0')}`);if(c.tok){G.z.bf.splice(G.z.bf.indexOf(c),1)}else move(c.u,cmdDest(c,'gy'),{force:1})});
+  G.z.bf.filter(c=>isCre(c)&&!c.cpyP&&!(!c.cpyDone&&!c.cpy&&/as a copy of/i.test(KO(c.n)))&&!(c.st||[]).includes('phase')&&ptv(c,1)<=0).forEach(c=>{log(`✝ ${c.n}: ${L('dayanıklılık 0','toughness 0')}`);if(c.tok){G.z.bf.splice(G.z.bf.indexOf(c),1)}else move(c.u,cmdDest(c,'gy'),{force:1})});
   if(G.z.bf.some(c=>c.att&&!G.z.bf.some(x=>x.u===c.att))){G.z.bf.filter(c=>c.att&&!G.z.bf.some(x=>x.u===c.att)).forEach(c=>{if(/Aura/.test(KT(c.n))){log(`${c.n}: ${L('takılı olduğu kart gitti → mezarlık','attached card left → graveyard')}`);move(c.u,'gy',{force:1})}else delete c.att});save();render()}
  }finally{SBA=false}}
 async function legendRule(c){if(c.tok||c.nonleg||!/Legendary/.test(KT(c.n)))return;const same=G.z.bf.filter(x=>x.n===c.n&&!x.tok);if(same.length<2)return;
