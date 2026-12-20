@@ -54,7 +54,7 @@ R.entersTapped=(name,oracle,ctx)=>{oracle=oracle||'';const nm=(name||'').split('
 R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});const P=Object.assign({},pool);const use={W:0,U:0,B:0,R:0,G:0,C:0},left={W:0,U:0,B:0,R:0,G:0,C:0};
   const free=srcs.map(x=>Object.assign({},x)).sort((a,b)=>a.opts.length-b.opts.length);const taps=[];let life=0;
   const take=k=>{if(left[k]>0){left[k]--;return true}if(P[k]>0){P[k]--;use[k]++;return true}return false};
-  const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=LO(s,s.opts.filter(x=>x.includes(k)));if(!o)return;const sc=s.opts.length*10+o.length+(LF(s,o)?50:0);if(sc<bs){bs=sc;best=i}});
+  const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=LO(s,s.opts.filter(x=>x.includes(k)));if(!o)return;const sc=s.opts.length*10+o.length+(LF(s,o)?50:0)+(s.cre?40:0);if(sc<bs){bs=sc;best=i}});
     if(best<0)return false;const s=free[best];s.used=true;const o=LO(s,s.opts.filter(x=>x.includes(k)));taps.push({u:s.u,prod:o});life+=LF(s,o);
     [...o].forEach(ch=>left[ch]++);left[k]--;return true};
   const scarce=COLORS.concat('C').map(k=>({k,n:cost[k]||0})).filter(x=>x.n).sort((a,b)=>free.filter(s=>s.opts.some(o=>o.includes(a.k))).length-free.filter(s=>s.opts.some(o=>o.includes(b.k))).length);
@@ -64,7 +64,7 @@ R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0
   function anyUnit(){for(const k of ['C',...COLORS]){if(left[k]>0){left[k]--;return true}}for(const k of ['C',...COLORS]){if(P[k]>0){P[k]--;use[k]++;return true}}
     const sup={};free.forEach(s=>{if(s.used)return;new Set(s.opts.join('').split('')).forEach(ch=>sup[ch]=(sup[ch]||0)+1)});
     let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=LG(s);const cols=[...new Set(s.opts.join('').split(''))].filter(ch=>ch!=='C');
-      const scar=cols.reduce((a,ch)=>a+10/(sup[ch]||1)+(dem[ch]||0)*4,0);const sc=(o.includes('C')&&!cols.length?0:5)+scar+s.opts.length*2+(LF(s,o)?50:0)-o.length*3;if(sc<bs){bs=sc;best=i}});
+      const scar=cols.reduce((a,ch)=>a+10/(sup[ch]||1)+(dem[ch]||0)*4,0);const sc=(o.includes('C')&&!cols.length?0:5)+scar+s.opts.length*2+(LF(s,o)?50:0)-o.length*3+(s.cre?40:0);if(sc<bs){bs=sc;best=i}});
     if(best<0)return false;const s=free[best];s.used=true;const o=LG(s);taps.push({u:s.u,prod:o});life+=LF(s,o);[...o].forEach(ch=>left[ch]++);
     for(const k of ['C',...COLORS])if(left[k]>0){left[k]--;break}return true}
   function payGen(n){for(let i=0;i<n;i++)if(!anyUnit())return false;return true}

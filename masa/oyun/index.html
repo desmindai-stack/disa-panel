@@ -310,7 +310,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r28"></script>
+<script src="/assets/rules.js?v=r29"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -399,7 +399,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   ensureRules();const rows={cre:[],oth:[],land:[]};const attOn=c=>c.att&&G.z.bf.some(x=>x.u===c.att&&row(x)==='cre');
   G.z.bf.forEach(c=>{if(attOn(c))return;rows[row(c)].push(c);if(row(c)==='cre')G.z.bf.filter(a=>a.att===c.u).forEach(a=>{a._att=1;rows.cre.push(a)})});
   const cm=G.z.cmd[0];const ph=PHN();const mt=myTurn();const opps=(G.bots||[]).filter(b=>!b.dead).length+(MP.on?Object.values(MP.opp).filter(p=>p.on).length:0);
-  const pi=PH.indexOf(G.phase);const nxt=pi>=0&&pi<PH.length-1?ph[PH[pi+1]]:'';
+  const pi=PH.indexOf(G.phase);const nxt=(G.phase==='cb'||G.phase==='m2')&&G.xcT===G.turn&&G.xc>0?L('Ek savaş','Extra combat'):pi>=0&&pi<PH.length-1?ph[PH[pi+1]]:'';
   const OV=overState();const phaseH=OV?`<span class="chip ${OV.win?'gold':''}" style="font-size:14px">🏁 ${esc(OV.txt)}</span><button class="btn sm pri" data-a="reset">🔄 ${L('Yeni oyun','New game')}</button>${MP.on?`<a class="btn sm" href="/masa/">← ${L('Lobiye dön','Back to lobby')}</a>`:''}`:G.phase==='mull'?`<span class="chip gold">✋ ${L('Mulligan aşaması','Mulligan')}</span>`:G.phase==='wait'||(!mt&&MP.on)?`<span class="chip">⏳ ${L('Sıra','Turn')}: ${esc(actName())}</span>`:BUSY?`<span class="chip">🤖 ${L('Botlar oynuyor…','Bots playing…')}</span>`:
     `<div class="phs" data-tip="${esc(TIPS().phs)}">${PH.map(k=>`<span class="${k===G.phase?'on':PH.indexOf(k)<pi?'done':''}">${ph[k]}</span>`).join('')}</div>${nxt?`<button class="btn sm" data-a="next" data-tip="${esc(TIPS().next)}">▸ ${esc(nxt)}</button>`:''}<button class="btn sm pri" data-a="endmy" data-tip="${esc(TIPS().endmy)}">${L('Turu bitir','End turn')} ▸▸</button>${G.phase==='cb'&&opps?`<button class="btn sm danger2" data-a="attack" data-tip="${esc(TIPS().attack)}">⚔ ${L('Saldır','Attack')}</button>`:''}`;
   const poolH=['W','U','B','R','G','C'].filter(k=>G.pool[k]).map(k=>`<span class="pip ${k}">${k}</span>`.repeat(G.pool[k])).join('');
@@ -784,7 +784,7 @@ function srcsOf(bf,turnRef,ci){const xt=(bf.some(x=>/^Urborg, Tomb of Yawgmoth/.
   const ab=MAB(t,o,bf);if(!ab.length)return null;let opts=[...new Set(ab.flatMap(a=>a.opts))];
   if(ci&&/commander's color identity/i.test(o)){const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
   const lifeOf={};ab.forEach(a=>a.opts.forEach(x=>{lifeOf[x]=Math.min(lifeOf[x]??99,a.life||0)}));
-  return {u:c.u,opts,life:Math.min(...ab.map(a=>a.life)),lifeOf}}).filter(Boolean).concat(bf.some(x=>/^Insidious Roots/.test(x.n))?bf.filter(c=>c.tok&&!c.t&&/\//.test(c.pt||'')&&(c.s!==turnRef||kw(c,'Haste'))).map(c=>({u:c.u,opts:['W','U','B','R','G'],life:0})):[]).concat(bf.filter(c=>!c.t&&/^Utopia Sprawl/.test(c.n)&&c.ccolor).map(c=>({u:c.u,opts:[c.ccolor],life:0})))}
+  return {u:c.u,opts,life:Math.min(...ab.map(a=>a.life)),lifeOf,cre:/Creature/.test(t)?1:0}}).filter(Boolean).concat(bf.some(x=>/^Insidious Roots/.test(x.n))?bf.filter(c=>c.tok&&!c.t&&/\//.test(c.pt||'')&&(c.s!==turnRef||kw(c,'Haste'))).map(c=>({u:c.u,opts:['W','U','B','R','G'],life:0})):[]).concat(bf.filter(c=>!c.t&&/^Utopia Sprawl/.test(c.n)&&c.ccolor).map(c=>({u:c.u,opts:[c.ccolor],life:0})))}
 const mySrcs=()=>srcsOf(G.z.bf,G.turn,cmdCI());
 function filtersOf(bf,turnRef){const out=[];bf.forEach(c=>{if(c.t||c.tok)return;const t=KT(c.n);if(/Creature/.test(t)&&c.s===turnRef&&!kw(c,'Haste'))return;RL.activated(KO(c.n),c.n).forEach(ab=>{if(ab.add&&ab.add.length&&ab.tap&&ab.mana&&!ab.sac&&!/X/.test(ab.mana)&&!/\bX\b/.test(ab.body))out.push({u:c.u,out:ab.add,inc:ab.mana})})});return out.filter((f,i,a)=>a.findIndex(x=>x.u===f.u)===i)}
 const myFilters=()=>filtersOf(G.z.bf,G.turn);
