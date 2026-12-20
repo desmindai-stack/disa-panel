@@ -336,3 +336,6 @@ Bulunan ve düzeltilen:
 - Tetik kartı ham tür adı ("regrow") yerine açıklama gösterir.
 Test kancası: `__edh.castCard/activate/abilsOf`. Sürücü betiği: tarayıcıda localStorage `__drv` (kalıcı değil).
 Test edilemeyen: gerçek çok oyunculu (giriş gerekir) — iki hesapla elle denenmeli.
+
+## Masa teması (20 Ara 2026)
+`assets/masa-theme.css` (sayfa içi stilden sonra yüklenir, yalnız `body.ingame` + bu sayfanın pencereleri): keçe playmat dokusu + yaratık alanında silik beş-mana çarkı, deri/pirinç ray ve paneller, dövme plaka düğmeler (Cinzel), kor mücevher ana düğme (aralıklı ışık süzülmesi), can madalyonu, mana küreleri, kart üstü ışık süzülmesi + pirinç halka, saldıran/aktif oyuncu nabzı, pirinç çerçeveli menü/pencere. `prefers-reduced-motion` saygılı. Geri almak için link satırını kaldırmak yeter.

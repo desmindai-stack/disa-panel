@@ -147,3 +147,4 @@ body.ingame .zo{background:#f1e7cc;color:#231a10;font-family:Georgia,"Times New 
 .ingame .gbar .btn.sm{font-size:13px;padding:5px 11px;min-height:34px}
 @media(min-width:900px){.ingame .life2 .v{font-size:28px!important}}
 #musbar,.musbar{border-color:var(--brassd)!important}
+.ingame .manab b{font-size:12px;white-space:nowrap}
