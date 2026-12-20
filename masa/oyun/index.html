@@ -292,7 +292,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r12"></script>
+<script src="/assets/rules.js?v=r13"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
@@ -949,6 +949,7 @@ async function runEffects(list,src){const sn=src&&src.n||'';let applied=false;co
   else if(e.k==='addmana'){let op=e.opts?e.opts[0]:null;if(e.opts&&e.opts.length>1)op=await choose(sn,L('Hangi mana?','Which mana?'),e.opts.map(x=>[x,'+'+x]));if(e.any){const col=await choose(sn,L('Hangi renk?','Which color?'),['W','U','B','R','G'].map(x=>[x,x]));op=col.repeat(e.any)}[...op].forEach(ch=>G.pool[ch]++);log(`${sn}: +${op}`);save();render()}
   else if(e.k==='counter'){if(MP.on){const foes=playersList(false).filter(p=>p.remote);const r=await pickTarget(`${sn}: ${L('kimin büyüsü?','whose spell?')}`,[],foes);if(!r||!r.p){if(!applied)return CANCEL;continue}MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.p.id,how:'counter',from:myName(),src:sn,what:e.what}});toast(L('Counter gönderildi; rakip son kartını mezarlığa koyacak.','Counter sent; the opponent will move their last spell.'))}else toast(L('Botların büyüleri anında çözülür; counter etkisini elle uygula.','Bot spells resolve instantly; apply manually.'))}
   else if(e.k==='returnland'){const lands=G.z.bf.filter(x=>isLandT(KT(x.n)));const r=await pickCards(sn,L('Eline geri dönecek bir arazi seç (kendisi de olabilir).','Return a land you control to hand.'),lands,{max:1,min:1,btn:L('Ele al','Return')});const x=r[0]||(src&&G.z.bf.find(q=>q.n===src.n));if(x)move(x.u,'hand')}
+  else if(e.k==='animate'){const x=src&&src.u?G.z.bf.find(y=>y.u===src.u):null;if(x){x.anim={pt:e.pt,t:G.turn};const ks=KWS.filter(k=>new RegExp('\\b'+k+'\\b','i').test(e.kws));if(ks.length)x.tkw=[...new Set([...(x.tkw||[]),...ks])];if(x.s===G.turn&&isLandT(KT(x.n)))x.s=G.turn-1;log(`${x.n}: ${L('bu tur','this turn')} ${e.pt} ${L('yaratık','creature')}`);applied=true;save();render()}}
   else if(e.k==='untapT'||e.k==='tapT'){const w=e.what;let list;if(/forest|land|swamp|mountain|island|plains/.test(w)){const T=w==='land'?'Land':w[0].toUpperCase()+w.slice(1);list=G.z.bf.filter(x=>!x.tok&&(hasType(x,T)||new RegExp(T).test(KT(x.n)))).map(x=>({owner:'me',c:x,who:L('Sen','You')}))}else list=targetsFor(w==='permanent'?'permanent':w).filter(t=>!t.remote);
     const r=await pickTarget(`${sn}: ${e.k==='untapT'?L('çöz (untap)','untap'):L('tap’le','tap')}`,list);if(!r||!r.t){if(!e.opt&&!applied)return CANCEL;continue}r.t.c.t=e.k==='tapT';log(`${sn} → ${r.t.c.n} ${e.k==='untapT'?L('çözüldü','untapped'):L('tap’lendi','tapped')}`);applied=true;save();render()}
   else if(e.k==='drawEach'){const n=countEach(e.each,sn,L('kart','card'));if(n>0)draw(n);applied=true}
@@ -1237,8 +1238,8 @@ async function addBots(keys){const ds=BOTDEF.filter(d=>keys.includes(d.k)).slice
   log(out.map(b=>b.icon+' '+b.name).join(', ')+' '+L('masaya oturdu','joined the table'));save();render();FXo.banner(L('Botlar masada','Bots joined'),out.map(b=>b.icon+' '+b.name).join(' · '))}
 const botDraw=(b,n)=>{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(!c){b.life=0;break}b.z.hand.push(c)}};
 const cmcOf=n=>{const k=card(n);if(!k)return 3;if(typeof k.cmc==='number')return k.cmc;let v=0;(k.c||'').split(' // ')[0].replace(/\{([^}]+)\}/g,(m,x)=>{v+=/^\d+$/.test(x)?+x:/^X$/.test(x)?0:1});return v};
-const isCre=c=>c.tok?/\//.test(c.pt||''):/Creature/.test(KT(c.n));
-const ptv=(c,i)=>{const tm=c.tmp?c.tmp[i]||0:0;const mc=c.mct||0;if((c.st||[]).includes('face'))return 2+(c.ct||0)-mc+tm;const s=(c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
+const isCre=c=>c.tok?/\//.test(c.pt||''):(c.anim&&G&&c.anim.t===G.turn)||/Creature/.test(KT(c.n));
+const ptv=(c,i)=>{const tm=c.tmp?c.tmp[i]||0:0;const mc=c.mct||0;if((c.st||[]).includes('face'))return 2+(c.ct||0)-mc+tm;const an=c.anim&&G&&c.anim.t===G.turn;const s=(an?c.anim.pt:c.tok?c.pt:(card(c.n)||{}).pt)||'1/1';const part=s.split('/')[i]||'0';let v;
   if(part.includes('*')){const base=parseInt(part.replace(/\*|\+/g,''))||0;v=base+starVal(c.n)}else{v=parseInt(part);if(isNaN(v))v=i?1:0}const ab=attachedBonus(c);return v+(c.ct||0)-mc+tm+anthem(c)[i]+(i?ab.t:ab.p)};
 const pw_=c=>Math.max(0,ptv(c,0)),tg_=c=>Math.max(1,ptv(c,1));
 function attachedBonus(c){const out={p:0,t:0,kws:[],by:[]};if(!G)return out;let bf=G.z.bf.includes(c)?G.z.bf:null;if(!bf){const b=(G.bots||[]).find(x=>x.z.bf.includes(c));if(b)bf=b.z.bf}if(!bf)return out;
@@ -1409,7 +1410,7 @@ function sndDlg(){if(!window.SND)return;const d=$('dlg');const st=SND.settings,m
   $('sMu').onchange=()=>{window.MUS&&MUS.set({on:$('sMu').checked});btn()};$('sAl').onchange=()=>{window.MUS&&MUS.set({alb:$('sAl').value,on:true});$('sMu').checked=true;btn()};
   $('sMv').oninput=()=>window.MUS&&MUS.set({vol:+$('sMv').value});
   const fx=()=>{SND.set({sfx:$('sFx').checked,sv:+$('sSv').value});btn()};$('sFx').onchange=fx;$('sSv').oninput=fx;$('sTest').onclick=()=>{fx();SND.test()}}
-function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input:checked')].map(x=>x.value);const tg=(d.querySelector('#atgt .on')||{}).dataset;if(!us.length||!tg)return;d.close();us.forEach(u=>{const x=G.z.bf.find(y=>y.u===u);if(x)x.atkT=G.turn});window.SND&&SND.play('attack');
+function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input:checked')].map(x=>x.value);const tg=(d.querySelector('#atgt .on')||{}).dataset;if(!us.length||!tg)return;d.close();us.forEach(u=>{const x=G.z.bf.find(y=>y.u===u);if(x)x.atkT=G.turn});if(us.length===1){const ex=G.z.bf.filter(y=>kw(y,'Exalted')||/^Exalted\b/m.test(y.tok?'':KO(y.n))).length;const x=G.z.bf.find(y=>y.u===us[0]);if(ex&&x){x.tmp=[(x.tmp?x.tmp[0]:0)+ex,(x.tmp?x.tmp[1]:0)+ex];log(`Exalted ×${ex}: ${x.n} +${ex}/+${ex}`)}}window.SND&&SND.play('attack');
   snap();const atk=us.map(u=>G.z.bf.find(c=>c.u===u)).filter(Boolean).map(c=>{if(!kw(c,'Vigilance'))c.t=true;return {c}});const b=(G.bots||[]).find(x=>x.id===tg.tg);
   if(!b){const kws=KWS;MP.ch&&MP.ch.send({type:'broadcast',event:'atk',payload:{to:tg.tg,from:MP.uid,fname:myName(),atk:atk.map(a=>({u:a.c.u,n:a.c.n,tok:a.c.tok?1:0,pt:a.c.pt||'',ct:a.c.ct||0,p:pw_(a.c),tg:tg_(a.c),kw:kws.filter(w=>kw(a.c,w)),cmd:isCmdr(a.c.n),img:a.c.img||''}))}});
     log(`⚔ ${L('Saldırı','Attack')} → ${MP.names[tg.tg]||''}: ${atk.map(a=>a.c.n).join(', ')}`);save();render();fire('attack');toast(L('Saldırı gönderildi, rakip blok seçiyor…','Attack sent, opponent is choosing blockers…'));return}

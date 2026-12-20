@@ -218,4 +218,5 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Yığın: MP'de büyü çözülmeden stackWait (UI.stackw sn, varsayılan 3, 🔊 ayarlarında) → rakipte "⚡ Cevap ver / Geç" çubuğu → cevap veren "✓ Bitti" diyene kadar bekler; bekleme sırasında gelen counter fx → büyü mezarlığa ("can't be countered" kontrolü). Olaylar: 'stack', 'stackr'.
 - Coram (milledT + G.coramL/S), Chainer ('gycast'), "Discard a card:" bedelli yetenekler, untap/tap hedef ('untapT','tapT'), 'drawEach', 'drainEach', X'li pump + kazanılan yetenek, Overwhelming Stampede (GP), Seedborn Muse (seedborn()).
 - Kapsam: 215 kart / 399 satır → ~%82 otomatik/yarı otomatik (öncesi %72), 27 tetik hatırlatma, 44 elle.
-- Kalan elle: Exalted, Myriad, Impending, Tempt with Mayhem (kopya büyü), Garruk emblem, Grist mezarlıkta yaratık, Raging Ravine (araziden yaratık), Hermit Druid, Pithing Needle kilidi, Realmwalker, Bloom Tender, Sawhorn Nemesis, Zilortha.
+- Eklendi: Exalted (tek saldıran +N/+N), araziden yaratık 'animate' (Raging Ravine vb., c.anim, isCre/ptv).
+- Kalan elle: Myriad, Impending, Tempt with Mayhem (kopya büyü), Garruk emblem, Grist mezarlıkta yaratık, Hermit Druid, Pithing Needle kilidi, Realmwalker, Bloom Tender, Sawhorn Nemesis, Zilortha.

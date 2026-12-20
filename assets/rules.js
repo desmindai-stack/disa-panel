@@ -141,6 +141,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/^\s*(untap|tap) (target|up to one target|another target) ([a-z ]+?|Forest|Elf|land)\./i.exec(s)))out.push({k:m[1].toLowerCase()==='untap'?'untapT':'tapT',what:m[3].toLowerCase(),opt:/up to/i.test(m[2])});
   if((m=/draw a card for each ([^.]+)/i.exec(s))&&!/discarded/i.test(m[1]))out.push({k:'drawEach',each:m[1].trim()});
   if((m=/each opponent loses life equal to the number of ([^.]+)/i.exec(s)))out.push({k:'drainEach',each:m[1].replace(/s\b/g,'').trim()});
+  if((m=/until end of turn, (?:this (?:land|artifact|creature)|~) becomes an? (\d+)\/(\d+) ([^.]*?)creature(?: with ([a-z ,]+?(?: and [a-z]+)?))?(?=[."]| that| until| with ")/i.exec(s)))out.push({k:'animate',pt:m[1]+'/'+m[2],kws:m[4]||''});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
