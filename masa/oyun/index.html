@@ -313,7 +313,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/rules.js?v=r24"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
-<script src="/assets/music.js?v=m2"></script>
+<script src="/assets/music.js?v=m3"></script>
 <script src="/assets/tr.js"></script>
 <script>
 {
@@ -1505,7 +1505,7 @@ function tokMul(bf){bf=bf||G.z.bf;let k=1;statLines(bf).forEach(({l})=>{if(/(?:t
 function howling(){if(!G)return 0;let k=0;[G.z.bf,...(G.bots||[]).filter(b=>!b.dead).map(b=>b.z.bf)].forEach(bf=>bf.forEach(c=>{if(c.tok)return;String(KO(c.n)).split('\n').forEach(l=>{if(/At the beginning of each player's draw step, (?:if [^,]+, )?that player draws an additional card/i.test(l)&&!(/if this artifact is untapped/i.test(l)&&c.t))k++})}));return k}
 const botShowMode=()=>UI.botshow||'step';
 function feedPush(x){FEED.unshift(Object.assign({t:Date.now()},x));FEED.length=Math.min(FEED.length,40);paintFeed()}
-function paintFeed(){let el=$('feed');if(!el){el=document.createElement('div');el.id='feed';document.body.appendChild(el)}if(!G||!FEED.length||UI.feedOff){el.style.display='none';return}el.style.display='';
+function paintFeed(){let el=$('feed');if(!el){el=document.createElement('div');el.id='feed';document.body.appendChild(el)}if(!G||!FEED.length||UI.feedOff){el.style.display='none';return}el.style.display='';{const mp=document.getElementById('musp');const ms=window.MUS&&MUS.settings;el.style.bottom=(mp&&ms&&ms.x==null&&ms.y==null)?(mp.offsetHeight+18)+'px':'10px'}
   el.innerHTML=`<div class="fh"><b>📜 ${L('Ne oldu, neden?','What happened, why?')}</b><button class="lnk" data-fd="x">${UI.feedMin?'▴':'▾'}</button></div>${UI.feedMin?'':FEED.slice(0,6).map(f=>`<div class="fi${f.me?' me':''}">${f.card&&img(f.card)?`<img src="${img(f.card)}" alt="" data-zn="${esc(f.card)}">`:'<span class="fx0">'+(f.icon||'•')+'</span>'}<div><div class="ft">${f.icon||''} ${esc(f.who||'')}${f.card?' · <b>'+esc(f.card)+'</b>':''}</div>${(f.lines||[]).map(l=>`<div class="fl1">• ${esc(l.t)}${l.why?`<div class="fw">${L('Neden','Why')}: ${esc(l.why)}</div>`:''}</div>`).join('')}</div></div>`).join('')}`}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fd]');if(f){UI.feedMin=!UI.feedMin;LS.set('km-ui-v1',UI);paintFeed();return}const z=e.target.closest('#feed [data-zn]');if(z)zoomCard(z.dataset.zn)});
 /* bot hamlesi kartı: ne oldu + neden; "adım adım" modunda Devam beklenir */
@@ -1680,7 +1680,7 @@ function botClick(e){
   if(a==='attack'){attackDlg();return true}
   if(a==='atkgo'){doAttack();return true}
   return false}
-addEventListener('resize',()=>{paintOpps();fitOpps()});
+addEventListener('resize',()=>{paintOpps();fitOpps()});addEventListener('musresize',()=>paintFeed());
 setTimeout(()=>{try{repairTokens()}catch(e){}},1500);
 {const rc0=resolveCombat;resolveCombat=function(aid,did,atk){if(G&&G.fog){log(`🌫 ${L('Savaş hasarı önlendi','Combat damage prevented')}`);(atk||[]).forEach(a=>{if(a.c&&!kw(a.c,'Vigilance'))a.c.t=true});return 0}const d=rc0(aid,did,atk);if(d>0&&G.monarch&&G.monarch===did){G.monarch=aid;log(`👑 ${aid==='me'?L('Sen','You'):nameOf(aid)}: monarch`)}return d}}
 window.__edh={combatCalc,anthem,ptv,kw,botMain,get G(){return G}};

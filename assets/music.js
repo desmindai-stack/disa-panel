@@ -7,7 +7,7 @@
     {id:'dft',tr:'Aetherdrift · Lo-Fi Beats (1 saat)',en:'Aetherdrift · Lo-Fi Beats (1 hour)',v:'oEEmESAFOto'},
     {id:'eoe',tr:'Edge of Eternities · Cosmic Synthwave (1 saat)',en:'Edge of Eternities · Cosmic Synthwave (1 hour)',v:'rXxR7j3Q5TA'}
   ];
-  const KEY='km-mus-v1';let S={on:true,vol:30,alb:'mix',x:null,y:null};
+  const KEY='km-mus-v1';let S={on:true,vol:30,alb:'mix',x:null,y:null,min:true};
   try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
   const en=()=>{try{return (JSON.parse(localStorage.getItem('km-ui-v1')||'{}').lang)==='en'}catch(e){return false}};
@@ -21,11 +21,12 @@
     panel.innerHTML=`<style>#musp{position:fixed;z-index:60;width:216px;background:rgba(12,16,14,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:.6;transition:opacity .2s;font:12px/1.3 system-ui,sans-serif;color:#dfe7e2}
       #musp:hover{opacity:1}#musp .mh{display:flex;align-items:center;gap:6px;cursor:move;user-select:none;margin-bottom:5px}#musp .mh b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
       #musp button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:inherit;border-radius:7px;padding:2px 7px;cursor:pointer;font-size:13px}#musp button:hover{background:rgba(255,255,255,.18)}
-      #musp .yt{width:200px;height:200px;border-radius:8px;overflow:hidden;background:#000}#musp .yt iframe{width:200px;height:200px}#musp .mc{display:flex;gap:4px;margin-top:6px;align-items:center}#musp input[type=range]{flex:1;min-width:0}</style>
-      <div class="mh" data-drag><span>🎵</span><b id="musT">…</b><button data-m="x" title="Kapat">✕</button></div>
+      #musp .yt{width:200px;height:200px;border-radius:8px;overflow:hidden;background:#000}#musp.min .yt{height:1px;opacity:0;pointer-events:none}#musp .yt iframe{width:200px;height:200px}#musp .mc{display:flex;gap:4px;margin-top:6px;align-items:center}#musp input[type=range]{flex:1;min-width:0}</style>
+      <div class="mh" data-drag><span>🎵</span><b id="musT">…</b><button data-m="v" title="Videoyu göster/gizle">▢</button><button data-m="x" title="Kapat">✕</button></div>
       <div class="yt"><div id="musY"></div></div>
       <div class="mc"><button data-m="prev" title="Önceki albüm">⏮</button><button data-m="pp" id="musPP">⏯</button><button data-m="next" title="Sonraki albüm">⏭</button><input type="range" id="musV" min="0" max="100" value="${S.vol}"></div>`;
-    document.body.appendChild(panel);place();
+    document.body.appendChild(panel);panel.classList.toggle('min',!!S.min);place();
+    panel.querySelector('[data-m="v"]').onclick=()=>{S.min=!S.min;save();panel.classList.toggle('min',S.min);place();window.dispatchEvent(new Event('musresize'))};
     panel.querySelector('[data-m="x"]').onclick=()=>MUS.set({on:false});
     panel.querySelector('[data-m="prev"]').onclick=()=>playAlb(pickNext(-1));panel.querySelector('[data-m="next"]').onclick=()=>playAlb(pickNext(1));
     panel.querySelector('[data-m="pp"]').onclick=()=>{if(!P||!ready)return;const st=P.getPlayerState();if(st===1)P.pauseVideo();else P.playVideo()};
@@ -33,7 +34,7 @@
     const h=panel.querySelector('[data-drag]');let d=null;h.onpointerdown=e=>{if(e.target.tagName==='BUTTON')return;d={x:e.clientX-panel.offsetLeft,y:e.clientY-panel.offsetTop};h.setPointerCapture(e.pointerId)};
     h.onpointermove=e=>{if(!d)return;S.x=Math.max(0,Math.min(innerWidth-220,e.clientX-d.x));S.y=Math.max(0,Math.min(innerHeight-60,e.clientY-d.y));place()};h.onpointerup=()=>{if(d){d=null;save()}};
     addEventListener('resize',place);return panel}
-  function place(){if(!panel)return;const x=S.x!=null?Math.min(S.x,innerWidth-220):12,y=S.y!=null?Math.min(S.y,innerHeight-280):innerHeight-290;panel.style.left=Math.max(0,x)+'px';panel.style.top=Math.max(0,y)+'px'}
+  function place(){if(!panel)return;const hh=S.min?70:290;const x=S.x!=null?Math.min(S.x,innerWidth-220):12,y=S.y!=null?Math.min(S.y,innerHeight-hh+10):innerHeight-hh;panel.style.left=Math.max(0,x)+'px';panel.style.top=Math.max(0,y)+'px'}
   function build(){if(P||!S.on)return;ui();cur=cur||(S.alb==='mix'?ALB[Math.floor(Math.random()*ALB.length)].id:S.alb);const a=ALB.find(x=>x.id===cur)||ALB[0];
     /* YouTube API artık videoId'siz (yalnız playlist) oynatıcıyı "Invalid video id" ile reddediyor: önce geçerli bir videoyla kur, playlist ise hazır olunca yükle */
     const pv={autoplay:0,controls:1,rel:0,modestbranding:1,playsinline:1};const firstV=a.v||ALB.find(x=>x.v).v;
