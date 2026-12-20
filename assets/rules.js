@@ -163,6 +163,16 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/put a \+1\/\+1 counter on each ([A-Z][a-z]+) you control/.exec(s)))out.push({k:'ctrEach',type:m[1]});
   if(/^(?:When [^,]+, )?you may exile a ([a-z]+) card from your graveyard\. If you do, /i.test(s)){const gm=/you may exile a ([a-z]+) card from your graveyard/i.exec(s);out.unshift({k:'gate',what:gm[1]})}
   {const rg=out.find(x=>x.k==='regrow'&&x.dest==='bf');if(rg&&/You lose life equal to that card's mana value/i.test(s))rg.lifeMV=true}
+  if(/\bproliferate\b/i.test(s))out.push({k:'prolif'});
+  if((m=/double the number of \+1\/\+1 counters on (each creature you control|~|this creature|target creature)/i.exec(s)))out.push({k:'dblctr',all:/each creature/i.test(m[1]),self:/~|this creature/i.test(m[1])});
+  if(!out.some(x=>x.k==='ctrEach')&&(m=/put (a|two|three|\d+) \+1\/\+1 counters? on each (other )?(?:([A-Z][a-z]+) )?creature you control/i.exec(s)))out.push({k:'ctrEach',type:m[3]||null,other:!!m[2],n:R.num(m[1])||1});
+  if((m=/(?:^|\. )Add \{([WUBRGC])\} for each (creature|artifact|land|Elf|Goblin|[A-Z][a-z]+) you control/i.exec(s)))out.push({k:'manaEach',sym:m[1],what:m[2]});
+  if(/target creature you control fights (?:up to one )?(?:another )?target creature/i.test(s)||/Target creature fights another target creature/i.test(s))out.push({k:'fight'});
+  else if(/target creature you control deals damage equal to its power to (?:another )?(?:up to one )?target (creature|creature or planeswalker)/i.test(s))out.push({k:'bite'});
+  if(/Prevent all combat damage that would be dealt this turn/i.test(s))out.push({k:'fog'});
+  if(/you become the monarch/i.test(s))out.push({k:'monarch'});
+  if(!out.some(x=>x.k==='dig')&&(m=/look at the top (one|two|three|four|five|six|seven|eight|X|\d+) cards of your library\. Put (one|two|three) of them into your hand and the rest (on the bottom of your library|into your graveyard)/i.exec(s)))out.push({k:'dig',n:R.num(m[1])||1,take:R.num(m[2])||1,f:R.searchFilter(''),desc:'card',dest:'hand',rest:/graveyard/.test(m[3])?'gy':'bottom'});
+  if(!out.some(x=>x.k==='remove')&&(m=/(destroy|exile) up to (two|three|four) target ([a-z]+(?: and\/or [a-z]+)?)s?\b/i.exec(s)))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[3].replace(/s?\s*and\/or\s*/,' or ').replace(/s$/,''),n:R.num(m[2])});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
