@@ -460,6 +460,7 @@ const costOf=n=>{const k=card(n);return k&&k.c?k.c.replace(/[{}]/g,''):''};
 const isCmdr=n=>!!G&&(G.cmdN||[]).includes(n);
 const altCost=(o,k)=>{const m=new RegExp(k+'(?:—|\\s)((?:\\{[^}]+\\})+)','i').exec(o||'');return m?m[1]:null};
 function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i];closeMenu();openMenu.ctx={u};ensureRules();
+  if(!c.tok&&!card(c.n)){IMGQ.delete(c.n);fillImages([c.n]);openMenu(x,y,c.n,[['-x','⏳ '+L('Kart bilgisi yükleniyor… birkaç saniye sonra tekrar dene.','Loading card data… try again in a few seconds.'),'off']]);return}
   const mv=(to,lab)=>[`mv:${to}`,lab];const t=c.tok?(/\//.test(c.pt||'')?'Creature':'Token'):KT(c.n),o=c.tok?'':KO(c.n);const perm=c.tok||isPerm(t),land=isLandT(t)&&!/Instant|Sorcery/.test(t),cre=/Creature/.test(t),pw=/Planeswalker/.test(t),cmdr=!c.tok&&isCmdr(c.n);
   const M=[],X=[];
   const castItem=(act,label,alt,zk)=>{const why=timing(c,zk||z);if(why){M.push(['-x','⛔ '+why,'off']);X.push([act.replace('cast','free'),L('Kuralı yok say, oyna (kart etkisiyle)','Ignore the rule, play it (card effect)')]);return}
@@ -638,9 +639,10 @@ document.addEventListener('dragend',()=>{dragU=null;document.querySelectorAll('.
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* missing images: fetch from Scryfall once */
 const IMGQ=new Set();async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
-  try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>r.json());
+  try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>{if(!r.ok)throw new Error('scryfall '+r.status);return r.json()});
     for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||'',loy:k.loyalty||f.loyalty||'',ci:k.color_identity||[],lay:k.layout||'',f:(k.card_faces||[]).map(x=>({n:x.name,c:x.mana_cost||'',t:x.type_line||'',o:x.oracle_text||'',img:(x.image_uris||{}).normal||'',pt:x.power!=null?x.power+'/'+x.toughness:'',loy:x.loyalty||''})),img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
-    LS.set('km-cards-v1',CARDS);render()}catch(e){}}
+    LS.set('km-cards-v1',CARDS);render()}catch(e){names.forEach(n=>IMGQ.delete(n));fillImages.tries=(fillImages.tries||0)+1;if(fillImages.tries<6)setTimeout(()=>fillImages(names),2500*fillImages.tries);return}
+  names.filter(n=>!card(n)).forEach(n=>IMGQ.delete(n))}
 if(G&&!MP.on)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));
 /* ---------- çok oyunculu ---------- */
 const myName=()=>(window.EDHAuth&&EDHAuth.name())||'?';
