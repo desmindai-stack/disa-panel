@@ -310,7 +310,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r21"></script>
+<script src="/assets/rules.js?v=r22"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m1"></script>
@@ -1466,7 +1466,8 @@ function autoBlock(did,atk,life){const pool=bfOf(did).filter(c=>isCre(c)&&!c.t);
 /* bot ana evre */
 function spellScore(b,c){const t=KT(c.n),o=KO(c.n);const v=cmcOf(c.n);const foes=players().filter(p=>p.id!==b.id&&p.alive());
   const foeCre=foes.flatMap(p=>p.bf().filter(isCre).map(x=>({p,x})));const myCre=b.z.bf.filter(isCre).length;
-  if(/counter target spell/i.test(o))return 0;
+  if(/counter target/i.test(o))return 0;
+  if(!isPerm(t)){const body=o.split('\n').filter(l=>!/^(As an additional cost|Kicker|Flashback|Cycling|Buyback|Overload)/i.test(l)).join('\n');if(!RL.effects(body,c.n).length&&!RL.modal(body,c.n)&&!/create [^.]*token/i.test(o))return 0;if(/regrow|Put target [^.]*card from a graveyard/i.test(o)&&!players().some(p=>p.id!=='x'&&(p.id==='me'?G.z.gy:(G.bots.find(x=>x.id===p.id)||{z:{gy:[]}}).z.gy).some(x=>/Creature/.test(KT(x.n)))))return 0}
   if(/(destroy|exile) all creatures|all creatures get -\d|deals? \d+ damage to each creature/i.test(o))return foeCre.length>=myCre+3?95:0;
   if(/(destroy|exile) target (creature|nonland permanent|permanent|artifact or creature)/i.test(o)||/deals? \d+ damage to (any target|target creature)/i.test(o))return foeCre.some(f=>pw_(f.x)>=3||ownerCmdr(f.p.id,f.x))?70+v:(isPerm(t)?10*v:0);
   if(/\bAura\b/.test(t))return 2;
@@ -1534,7 +1535,7 @@ function botFx(b,list,src){const sn=src&&src.n||b.name;const say=(t,why)=>{log(`
     case 'pump':{const x=b.z.bf.filter(isCre).sort((a,c)=>pw_(c)-pw_(a))[0];if(x)x.tmp=[(x.tmp?x.tmp[0]:0)+(BN(e.p,b)||0),(x.tmp?x.tmp[1]:0)+(BN(e.t,b)||0)];break}
     default:break}}catch(err){console.warn('botFx',e.k,err)}}
   checkDead();botSba()}
-function botFxText(b,txt,src){if(!txt)return 0;const md=RL.modal(txt,src&&src.n);if(md&&md.modes&&md.modes.length){const pick=md.modes.slice(0,Math.max(1,md.n||1));botFx(b,RL.effects(pick.join('\n'),src&&src.n),src);return 1}
+function botFxText(b,txt,src){if(!txt)return 0;if(/\byou may [^.]*\. If you do\b|\bIf (?:they|that player) (?:don't|doesn't|do)\b/i.test(txt)){BOTX.push({t:L('İsteğe bağlı bedeli ödemedi, etki yok','Skipped the optional cost, no effect'),why:L('Kart “…yaparsan / yapmazlarsa” şartına bağlı. Bot bu seçimleri güvenle yapamadığı için ödemeyi seçmedi.','The card depends on an “if you do / if they don’t” choice; the bot declined it.')});return 1}const md=RL.modal(txt,src&&src.n);if(md&&md.modes&&md.modes.length){const pick=md.modes.slice(0,Math.max(1,md.n||1));botFx(b,RL.effects(pick.join('\n'),src&&src.n),src);return 1}
   const fx=RL.effects(txt,src&&src.n);if(fx.length){botFx(b,fx,src);return fx.length}return 0}
 function botCond(b,txt){const m=/^if ([^,]+), (.+)$/i.exec(txt.trim());if(!m)return {ok:true,body:txt};const c=m[1];let r;
   if((r=/^you control (a|an|one|two|three|four|five|six|seven|\d+)(?: or more)? ([a-z ]+?)s?$/i.exec(c))){const n=NUM[r[1].toLowerCase()]||+r[1]||1;const what=r[2];const cnt=b.z.bf.filter(x=>/creature/i.test(what)?isCre(x):/artifact/i.test(what)?/Artifact/.test(KT(x.n)):/land/i.test(what)?isLandT(KT(x.n)):hasType(x,what.replace(/s$/,''))).length;return {ok:cnt>=n,body:m[2],why:`${c} → ${cnt}`}}

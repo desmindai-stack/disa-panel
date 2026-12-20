@@ -92,7 +92,7 @@ R.matches=(f,type)=>{if(!f||f.any)return true;type=type||'';if(f.basic&&!/Basic/
   if(f.types.length&&!f.types.some(t=>new RegExp('\\b'+t+'\\b','i').test(type)))return false;return true};
 /* text: bir etki metni (ETB satırı, çözülme ya da yetenek gövdesi) → sıralı adımlar */
 R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(name||'').split(',')[0];
-  const s=nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t;
+  const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/\.\n(?=[A-Z])/g,'. ');
   const re=/search your library for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: (?:with|that) [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
   while((m=re.exec(s))){const cnt=/any number/.test(m[1])?99:/up to/.test(m[1])?R.num(m[1].replace('up to ',''))||1:R.num(m[1])||1;
     const rest=m[3]+' '+s.slice(re.lastIndex,re.lastIndex+120);const split=/put one onto the battlefield tapped and the other into your hand/i.test(rest);out.push({k:'search',n:cnt,f:R.searchFilter(m[2]||''),dest:split?'split':DEST(rest),reveal:/reveal/i.test(m[3]),desc:m[2]||'card'})}
