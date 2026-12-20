@@ -300,3 +300,15 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Kart taraması 3 — gerçek masa kodundan geçirerek (20.12)
 - Test düzeneği (tarayıcıda): Disa paneli + tüm planlardaki 196 kartın her biri için masa sıfırlanır (16 arazi, Sol Ring, 2 yaratık; mezarlıkta yaratık/arazi/büyü; botta yaratıklar), kart elden menüyle oynanır, açılan pencereler otomatik cevaplanır, masada kalırsa ilk ⚡ yeteneği denenir; önce/sonra durum karşılaştırılır.
 - Sonuç: 196 kartta hata yok. Değişiklik yapmayanların hepsi sabit/tetik kartı, arazi, mana taşı ya da bu masada anlamı olmayan kart (Deflecting Swat: hedef değiştirme). Bulunup düzeltilenler: Final Parting (2 kart ara: biri ele, biri mezarlığa), Kaya's Ghostform / "you control" auraları rakip yaratığa takılabiliyordu ve rakip yaratığa takılı auralar mezarlığa gidiyordu, Plague Engineer, Wheel of Fortune / Reforge the Soul (el atılmıyordu), Sign in Blood (kart çekmiyordu), Gray Merchant (adanmışlık), Exsanguinate / Kokusho ("kaybettirilen kadar can"), Tamiyo's Safekeeping türü koruma, Torment of Hailfire, Sylvan Library, Massacre Wurm, "kütüphane ve/veya mezarlıkta ara" (Invasion of Ikoria), devotion tanrıları (adanmışlık yetmezse yaratık değil).
+
+## Ekipman / aura taraması (20 Ara 2026)
+Tetikleyen: The Reaver Cleaver'ın hazine yeteneği çalışmıyordu. Top 700 Commander ekipman + aura (EDHREC sırası) satır satır tarandı.
+- **Verilen tırnaklı yetenekler**: `Equipped creature has "Whenever this creature deals combat damage…/attacks…/dies…"` artık takılı yaratık için tetiklenir (Reaver Cleaver → hasar kadar Treasure, Ceremonial Knife, Thief's Knife).
+- **"Whenever equipped/enchanted creature …"** saldırı / ölüm / savaş hasarı tetikleri yalnız takılı yaratık için (Swords, Skullclamp, Jitte, Explorer's Scope, Mage Slayer, Robe of the Archmagi, Quietus Spike). `~ attacks` tetikleri de artık yalnız gerçekten saldıranda (Coram vb.).
+- **Jitte tipi**: "put N charge counters on ~" → `cts`; "Remove a charge counter from ~: Choose one —" aktif yeteneği sayaç bedeli + mod seçimiyle (Lost Jitte de).
+- **Statikler**: can't be blocked, can't attack / can't block (Pacifism; rakibe takılı auralar artık her masadan okunur), base P/T (Belt of Giant Strength), "+X/+X where X is …" (Bonehoard, Staff of Titania, Runechanter's Pike), "for each" (Blackblade), "as long as … legendary" (Champion's Helm, Tenza).
+- **Girişte**: Living weapon (Germ 0/0 + takılır: Batterskull), "When ~ enters, attach it to target creature you control" (Embercleave, Maul, Mithril Coat).
+- **Botlar**: artık kendi savaş hasarı tetiklerini uygular (kendi metinleri + ekipman/aura) ve feed'de nedeniyle gösterir.
+- Hedefli / "may" tetikler de onay kartına gelir; Devam deyince hedef sorulur (hızlı modda bunlar kendiliğinden geçmez).
+- "Each player mills" (Coram, Sword of Body and Mind) herkese uygulanır.
+Henüz yok: ekstra savaş evresi (Genji Glove, Hexplate Wallbreaker), Reconfigure, Job select, çift hasar (Mjölnir, Inquisitor's Flail), "doesn't untap", goad, infect/toxic.
