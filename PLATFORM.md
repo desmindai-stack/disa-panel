@@ -192,3 +192,7 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Masa ≥900px: yaratık şeridi tam genişlik, artifact|arazi yan yana (.ln-cre/.ln-oth/.ln-land), fitHand min kart 58px (tek/çift satır hesabı), rakip bandı clamp(140px,21vh,240px).
 - <900px (tablet/telefon): pano yan panelden önce, kartlar clamp(64px,15vw,118px), elde clamp(62px,12.5vw,104px), üst çubukta ❤ can (.mlife), kayıt kutusu gizli (📜 ile açılır); ≥600px artifact|arazi yan yana; <600px üst çubuk sarılır (Turu bitir görünür).
 - PWA: /manifest.webmanifest (start_url /app/, standalone, icon-192, logo-512, icon-maskable-512) tüm sayfalarda link + apple meta. Telefonda "Ana ekrana ekle" ile uygulama gibi açılır. Service worker yok (önbellek sorunu olmasın diye).
+
+## Kapsam ölçümü (20.12, Disa precon + panel ekleri + arkadaşın Lathril destesi, 215 kart / 399 satır)
+- Kabaca %72 satır otomatik/yarı otomatik, 26 satır yalnız tetik hatırlatması, 84 satır elle.
+- En sık eksik gruplar (sıradaki iş): Regenerate · Dredge / Madness / Encore / Escape bedeli · mezarlıktan statik (Anger, Brawn) · tip anthem'leri ("Other Elves you control get +1/+1") ve "creatures you control have haste/trample" · komutan varken bedelsiz (Deadly Rollick, Deflecting Swat) · edict (Liliana of the Veil −2) · Chandra's Ignition · Greater Good / Altar of Dementia (kurban edilenin gücü) · Living Death · tip değiştirenler (Conspiracy, Maskwood, Urborg/Yavimaya) · Coram, Six, Icetill (mezarlıktan oynama) · kopyalar · stack.
