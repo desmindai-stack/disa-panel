@@ -358,7 +358,8 @@ function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;
   if(from==='cmd'&&to==='bf'){G.tax++;}
   log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render();
   if(to==='bf'&&from!=='bf'&&!opt.noEtb&&window.EDHR)setTimeout(()=>onEnter(c,from),0);
-  if(window.EDHR&&to==='gy'){if(wasCre)fire('dies',{c});if(from!=='bf')fire('gyput',{c});
+  if(c._died){const dd=to==='cmd'&&wasCre;delete c._died;if(dd&&window.EDHR)fire('dies',{c})}
+  if(window.EDHR&&to==='gy'){if(wasCre)fire('dies',{c});if(from!=='bf'&&!opt.noGy)fire('gyput',{c});
     else{const disa=G.z.bf.find(x=>/Whenever an? ([A-Z][a-z]+) permanent card is put into your graveyard from anywhere other than the battlefield/i.test(KO(x.n)));if(disa){const ty=(/Whenever an? ([A-Z][a-z]+) permanent card/i.exec(KO(disa.n))||[])[1];if(ty&&hasType(c,ty)&&isPerm(KT(c.n)))feedPush({icon:'ℹ️',who:L('Kural','Rule'),card:disa.n,lines:[{t:L(`${disa.n} tetiklenmedi: ${c.n} mezarlıkta kaldı`,`${disa.n} did not trigger: ${c.n} stays in the graveyard`),why:L(`${c.n} savaş alanından (masadan) mezarlığa gitti. Kart metni: “…from anywhere other than the battlefield” — masadan ölen kartlar geri gelmez; sadece kütüphaneden (mill), elden (discard) ya da yığından mezarlığa düşenler gelir.`,`${c.n} went to the graveyard from the battlefield. The card says “from anywhere other than the battlefield”.`)}]})}}}
   if(window.EDHR&&from==='gy'&&to!=='gy'&&!c.tok)setTimeout(()=>fire('gyleave',{c}),0);
   FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),land:!c.tok&&/\bLand\b/.test(KT(c.n)),perm:!c.tok&&/Artifact|Enchantment|Planeswalker|Battle/.test(KT(c.n)),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
@@ -960,9 +961,9 @@ function pickTarget0(title,list,players){return dlgOpen(`<h2 style="margin:0 0 6
 const playersList=(self)=>[...(self?[{id:'me',label:L('Sen','You')}]:[]),...(G.bots||[]).filter(b=>!b.dead).map(b=>({id:b.id,label:b.icon+' '+b.name+' ♥'+b.life,bot:1})),...(MP.on?Object.values(MP.opp).filter(p=>p.on).map(p=>({id:p.u,label:(MP.names[p.u]||p.name)+' ♥'+p.life,remote:1})):[])];
 /* bir kalıcıyı yerinden et: owner me|botId|remote uid */
 /* CR 903.9: komutan mezarlığa/sürgüne giderse sahibi komuta bölgesine almayı SEÇEBİLİR */
-function cmdDest(c,orig){if(!c||c.tok||!isCmdr(c.n))return orig;const pref=UI.cmdz||'ask';if(pref==='cmd')return 'cmd';if(pref==='stay')return orig;
+function cmdDest(c,orig){if(!c||c.tok||!isCmdr(c.n))return orig;const pref=UI.cmdz||'ask';if(pref==='stay')return orig;if(orig==='gy'&&G.z.bf.includes(c)&&isCre(c))c._died=1;if(pref==='cmd')return 'cmd';
   const z=orig==='ex'?L('sürgüne','to exile'):L('mezarlığa','to the graveyard');const cu=c.u;log(`👑 ${c.n} → ${L('komuta bölgesi','command zone')}`);
-  setTimeout(async()=>{const keep=await askYN(L(`👑 ${c.n} ${z} gidiyordu, komuta bölgesine aldım.\nMezarlıktan geri getirme kartın için ${orig==='ex'?'sürgünde':'mezarlıkta'} kalsın mı?`,`👑 ${c.n} was going ${z}; it is now in the command zone. Leave it there instead?`),L('Komuta bölgesinde kalsın','Keep in command zone'),orig==='ex'?L('Sürgüne koy','Put in exile'):L('Mezarlığa koy','Put in graveyard'));if(!keep){const [zz]=find(cu);if(zz==='cmd'){move(cu,orig,{force:1});log(`👑 ${c.n} → ${orig==='ex'?L('sürgün','exile'):L('mezarlık','graveyard')}`)}}},120);return 'cmd'}
+  setTimeout(async()=>{const keep=await askYN(L(`👑 ${c.n} ${z} gidiyordu, komuta bölgesine aldım.\nMezarlıktan geri getirme kartın için ${orig==='ex'?'sürgünde':'mezarlıkta'} kalsın mı?`,`👑 ${c.n} was going ${z}; it is now in the command zone. Leave it there instead?`),L('Komuta bölgesinde kalsın','Keep in command zone'),orig==='ex'?L('Sürgüne koy','Put in exile'):L('Mezarlığa koy','Put in graveyard'));if(!keep){const [zz]=find(cu);if(zz==='cmd'){move(cu,orig,{force:1,noGy:1});log(`👑 ${c.n} → ${orig==='ex'?L('sürgün','exile'):L('mezarlık','graveyard')}`)}}},120);return 'cmd'}
 function livingDeath(){const back=G.z.gy.filter(x=>/Creature/.test(KT(x.n)));G.z.gy=G.z.gy.filter(x=>!back.includes(x));G.z.ex.push(...back);
   [...G.z.bf].filter(isCre).forEach(x=>{if(x.tok)G.z.bf.splice(G.z.bf.indexOf(x),1);else move(x.u,cmdDest(x,'gy'),{force:1})});back.forEach(x=>move(x.u,'bf'))}
 function seedborn(){if(G&&G.z.bf.some(x=>/^Seedborn Muse/.test(x.n))){G.z.bf.forEach(x=>x.t=false);log('🌱 Seedborn Muse: '+L('kalıcıların çözüldü','your permanents untapped'));save();render()}}
@@ -1455,7 +1456,9 @@ async function botDeckFor(k,used){
     if(!r||!r.cards||!(r.commanders||[]).length||r.cards.reduce((a,c)=>a+(c.q||1),0)<60)continue;if((r.commanders||[]).some(n=>used.has(n)))continue;r.commanders.forEach(n=>used.add(n));
     const short=r.commanders.map(n=>n.split(',')[0].split(' // ')[0]).join(' & ');return {r,ic:null,name:`${short} ${L('botu','bot')}`,k}}
   throw new Error('deck')}
-async function addBots(keys){const room=3-((G.bots||[]).filter(b=>!b.dead).length);const ks=keys.filter(k=>k&&k!=='none').slice(0,room);if(!ks.length)return;
+let ADDING=false;
+async function addBots(keys){if(ADDING)return;const room=3-((G.bots||[]).filter(b=>!b.dead).length);const ks=keys.filter(k=>k&&k!=='none').slice(0,room);if(!ks.length)return;ADDING=true;try{return await addBots0(ks)}finally{ADDING=false}}
+async function addBots0(ks){
   toast(L('Bot desteleri hazırlanıyor… (rastgele destelerde birkaç saniye sürer)','Preparing bot decks… (random decks take a few seconds)'));const out=[];const used=new Set((G.bots||[]).flatMap(b=>b.cmdN||[]));
   const res=await Promise.all(ks.map(k=>botDeckFor(k,used).catch(e=>null)));
   res.forEach((x,i)=>{if(!x){toast(L('Bir bot destesi yüklenemedi, tekrar dene','A bot deck could not be loaded, try again'));return}const r=x.r;const inst=n=>({u:uid(),n});const lib=[];(r.cards||[]).forEach(c=>{for(let j=0;j<(c.q||1);j++)lib.push(inst(c.n))});
@@ -1801,7 +1804,7 @@ function botClick(e){
 addEventListener('resize',()=>{paintOpps();fitOpps()});addEventListener('musresize',()=>paintFeed());
 setTimeout(()=>{try{repairTokens()}catch(e){}},1500);
 {const rc0=resolveCombat;resolveCombat=function(aid,did,atk){if(G&&G.fog){log(`🌫 ${L('Savaş hasarı önlendi','Combat damage prevented')}`);(atk||[]).forEach(a=>{if(a.c&&!kw(a.c,'Vigilance'))a.c.t=true});return 0}const d=rc0(aid,did,atk);if(d>0&&G.monarch&&G.monarch===did){G.monarch=aid;log(`👑 ${aid==='me'?L('Sen','You'):nameOf(aid)}: monarch`)}return d}}
-window.__edh={combatCalc,anthem,ptv,kw,botMain,get G(){return G}};
+window.__edh={combatCalc,anthem,ptv,kw,botMain,castCard,activate,abilsOf,get G(){return G}};
 render();
 if(MP.on)initMP();
 }
