@@ -93,7 +93,7 @@ R.matches=(f,type)=>{if(!f||f.any)return true;type=type||'';if(f.basic&&!/Basic/
 /* text: bir etki metni (ETB satırı, çözülme ya da yetenek gövdesi) → sıralı adımlar */
 R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(name||'').split(',')[0];
   const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/ ?\([^()]*\)/g,'').replace(/\.\n(?=[A-Z])/g,'. ');
-  const re=/search your library for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: (?:with|that) [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
+  const re=/search your library(?: and\/or graveyard)? for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: (?:with|that) [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
   while((m=re.exec(s))){const cnt=/any number/.test(m[1])?99:/up to/.test(m[1])?R.num(m[1].replace('up to ',''))||1:R.num(m[1])||1;
     const rest=m[3]+' '+s.slice(re.lastIndex,re.lastIndex+120);const split=/put one onto the battlefield tapped and the other into your hand/i.test(rest);out.push({k:'search',n:cnt,f:R.searchFilter(m[2]||''),dest:split?'split':DEST(rest),reveal:/reveal/i.test(m[3]),desc:m[2]||'card'})}
   if(/shuffle/i.test(s.replace(/[^.]*\b(?:its|that [a-z']+|their) controller may search their library[^.]*\./gi,''))&&!out.some(x=>x.k==='search'))out.push({k:'shuffle'});
@@ -110,7 +110,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
   if(lm)out.push({k:'wipe',how:/exile/i.test(lm[1])?'ex':'gy',what:lm[2],notMine:/you don't control/i.test(s)});else if((m=/(destroy|exile) all ((?:non-?[A-Za-z]+,? )*[a-z ]*?(?:creatures|permanents|artifacts|enchantments|planeswalkers|lands|tokens|[a-z ]+?))(?:\.|,| you don't control| with | that )/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
   if((m=/deals? (\d+|X) damage to (any target|target creature|target player|target opponent|each opponent|target creature or planeswalker)/i.exec(s)))out.push({k:'dmg',n:R.num(m[1])||1,to:m[2].toLowerCase()});
-  if((m=/each opponent loses (\d+|X) life/i.exec(s))||(m=/each opponent discards [^.]*? and loses (\d+) life/i.exec(s)))out.push({k:'drain',n:R.num(m[1])||1});
+  if((m=/each opponent loses (\d+|X) life/i.exec(s))||(m=/each opponent discards [^.]*? and loses (\d+) life/i.exec(s))){const dv=/where X is your devotion to (white|blue|black|red|green)/i.exec(s);out.push(Object.assign({k:'drain',n:dv?'DEV'+{white:'W',blue:'U',black:'B',red:'R',green:'G'}[dv[1].toLowerCase()]:m[1]==='X'?'X':(R.num(m[1])||1)},/You gain life equal to the life lost this way/i.test(s)?{gainLost:true}:{}))}
   if((m=/(?:^|\. )Add ((?:\{[WUBRGC]\})+)(?: or ((?:\{[WUBRGC]\})+))?\./.exec(s))&&!/^[^.]*\{T\}[^.]*:/.test(s))out.push({k:'addmana',opts:[m[1],m[2]].filter(Boolean).map(x=>x.replace(/[{}]/g,''))});
   else if((m=/(?:^|\. )Add (N|one|two|three|four|five|X|\d+) mana of any one color/i.exec(s))&&!/\{T\}[^.]*:/.test(s))out.push({k:'addmana',any:R.num(m[1])||1});
   if((m=/counter target (noncreature |creature |instant or sorcery |activated or triggered |artifact or enchantment )?(spell|ability)/i.exec(s)))out.push({k:'counter',what:(m[1]||'').trim()+' '+m[2]});
@@ -182,6 +182,12 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/gain control of (?:up to one )?target ([a-z ]+?)(?:\.| for as long| until)/i.exec(s)))out.push({k:'steal',what:m[1].trim(),eot:/until end of turn/i.test(s)});
   if(!out.some(x=>x.k==='dmg')&&(m=/deals (\d+|X) damage divided as you choose among/i.exec(s)))out.push({k:'dmg',n:m[1]==='X'?'X':+m[1],to:'any target'});
   if(/(?:^|\. )Exile ~\.(?:$|\s)/m.test(s))out.push({k:'selfex'});
+  if(!out.some(x=>x.k==='search')&&(m=/search your library for (two|three) cards\. Put (?:one|two) (?:of them )?into your hand and the (?:other|rest) into your graveyard/i.exec(s))){const i=out.findIndex(x=>x.k==='shuffle');if(i>=0)out.splice(i,1);out.push({k:'search',n:R.num(m[1]),f:R.searchFilter(''),dest:'splitHG',reveal:false,desc:'card'})}
+  if(/Each player discards their hand,? then draws (seven|\d+) cards/i.test(s)){const wm=/draws (seven|\d+) cards/i.exec(s);const i=out.findIndex(x=>x.k==='draw');if(i>=0)out.splice(i,1);out.push({k:'wheel',n:R.num(wm[1])||7})}
+  if(!out.some(x=>x.k==='draw')&&(m=/target player draws (a|an|one|two|three|four|\d+) cards?/i.exec(s)))out.unshift({k:'draw',n:R.num(m[1])||1});
+  if(/you may draw two additional cards\. If you do, choose two cards in your hand drawn this turn/i.test(s))out.push({k:'sylvan'});
+  if(!out.some(x=>x.k==='pump')&&(m=/target (creature|permanent|creature or planeswalker) you control gains ([a-z ,]+?) until end of turn/i.exec(s)))out.push({k:'grant',what:m[1],kws:m[2]});
+  if(/Repeat the following process X times\. Each opponent loses (\d+) life unless that player sacrifices a nonland permanent (?:of their choice )?or discards a card/i.test(s)){const i=out.findIndex(x=>x.k==='drain');if(i>=0)out.splice(i,1);out.push({k:'torment',n:+(/loses (\d+) life/.exec(s)[1])})}
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
