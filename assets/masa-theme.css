@@ -130,7 +130,7 @@ dialog#dlg::backdrop,dialog#askd::backdrop{background:radial-gradient(circle at 
 body.ingame dialog .mode,dialog#dlg .mode{background:linear-gradient(180deg,#33211a,#1f130d);border-color:var(--brassd)}
 body.ingame dialog .mode:has(input:checked),dialog#dlg .mode:has(input:checked){border-color:var(--brass2);box-shadow:0 0 14px -4px #f0d79a}
 body.ingame .zo{background:#f1e7cc;color:#231a10;font-family:Georgia,"Times New Roman",serif;box-shadow:inset 0 0 0 1px #b9a26e,inset 0 0 24px #c9b58466}
-.ingame .toast,body.ingame .toast{background:linear-gradient(180deg,#33211a,#1a0e0a);border:1px solid var(--brass);color:var(--parch);font-family:Cinzel,serif;font-weight:700;box-shadow:0 0 0 3px #0008,0 18px 40px -12px #000}
+.ingame .toast,body.ingame .toast{background:linear-gradient(180deg,#33211a,#1a0e0a);border:1px solid var(--brass);color:var(--parch);font:600 15px/1.45 Inter,system-ui,sans-serif;max-width:min(720px,92vw);box-shadow:0 0 0 3px #0008,0 18px 40px -12px #000}
 #trigc{background:linear-gradient(180deg,#3a2012,#170c08);border:1px solid #ffb37a;border-radius:14px;box-shadow:0 0 0 1px #000,0 0 0 4px #2a1209,0 0 0 5px #f08a3c88,0 0 40px -6px #f08a3c,0 22px 50px -10px #000}
 #trigc h3,#botc h3{font-family:Cinzel,serif;text-transform:none;font-variant:small-caps;letter-spacing:.08em}
 #trigc .tcn,#botc .tcn{font-family:Cinzel,serif}
