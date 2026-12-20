@@ -1258,7 +1258,7 @@ function fire(ev,ctx){if(!G)return;const lines=[];const scan=(c,self)=>{if(c.tok
     if(ev==='combatdmg'&&/^Whenever this creature deals combat damage to (a player|an opponent|one or more players)/i.test(l)){const e=((ctx&&ctx.pd)||[]).find(x=>x.u===host.u);if(e&&e.n)lines.push({id:uid(),u:s0.u,n:s0.n,line:l,ev,amt:e.n,cu:host.u,cn:host.n})}
     if(ev==='attack'&&/^Whenever this creature attacks/i.test(l)&&ctx&&ctx.atk&&ctx.atk.includes(host.u))lines.push({id:uid(),u:s0.u,n:s0.n,line:l,ev,cu:host.u,cn:host.n});
     if(ev==='dies'&&/^When this creature dies/i.test(l)&&ctx&&ctx.c&&ctx.c.u===host.u)lines.push({id:uid(),u:s0.u,n:s0.n,line:l,ev,cu:host.u,cn:host.n})})});if(ev==='gyput'&&G.z.cmd.length===0){}
-  if(!lines.length)return;const auto=trigMode()==='off'?[]:lines.filter(trigAuto),man=lines.filter(t=>!auto.includes(t));
+  if(!lines.length)return;lines.forEach(t=>{if(!trigAuto(t))t.ask=1});const auto=trigMode()==='off'?[]:lines.filter(t=>!t.ask||trigAsk(t)),man=lines.filter(t=>!auto.includes(t));
   if(man.length){G.trig=(G.trig||[]).concat(man).slice(-12);save();paintTrig()}
   auto.forEach(t=>trigQueue(t))}
 /* Tetik onayı: kart parlar, ne yapacağı yazılır, Devam / İptal. Mod: ask (her seferinde sor) · fast (4 sn sonra kendiliğinden, İptal edilebilir) · off (hepsi kutuya) */
@@ -1289,9 +1289,9 @@ function paintTQ(keep){let el=$('trigc');const t=TQ[0];clearTimeout(TQt);if(!t||
   el.dataset.id=t.id;const tn=TRN();const fast=trigMode()==='fast';const im=img(t.n);
   el.innerHTML=`<div class="tch">${im?`<img src="${im}" alt="" data-zn="${esc(t.n)}">`:''}<div style="min-width:0;flex:1"><h3>🔔 ${L('Tetiklendi','Triggered')} · ${tn[t.ev]||''}</h3><div class="tcn">${esc(t.n)}</div>${t.cn&&t.cn!==t.n?`<div style="font-size:12.5px;opacity:.8">${L('Sebep','Because of')}: ${esc(t.cn)}</div>`:''}
     <ul>${effDesc(t).map(x=>`<li>${x}</li>`).join('')}</ul><div class="tcl">${pipH(t.line)}</div></div></div>
-    ${fast?`<div class="tcbar" style="--tcd:4s"></div>`:''}<div class="tcb"><span class="tcq">${TQ.length>1?L(`+${TQ.length-1} tetik sırada`,`+${TQ.length-1} more queued`):''}</span><button class="btn sm" data-tq="no">✕ ${L('İptal','Cancel')}</button><button class="btn sm pri" data-tq="go">▶ ${L('Devam','Continue')}</button></div>`;
+    ${fast&&!t.ask?`<div class="tcbar" style="--tcd:4s"></div>`:''}${t.ask?`<div style="font-size:12px;opacity:.8;margin-top:4px">${L('Seçim gerekiyor: Devam deyince hedef/seçenek sorulur','Needs a choice: you pick the target after Continue')}</div>`:''}<div class="tcb"><span class="tcq">${TQ.length>1?L(`+${TQ.length-1} tetik sırada`,`+${TQ.length-1} more queued`):''}</span><button class="btn sm" data-tq="no">✕ ${L('İptal','Cancel')}</button><button class="btn sm pri" data-tq="go">▶ ${L('Devam','Continue')}</button></div>`;
   trigHL(t.u&&G.z.bf.some(c=>c.u===t.u)?t.u:t.cu);window.SND&&SND.play('opp');
-  if(fast)TQt=setTimeout(()=>tqAct('go'),4000)}
+  if(fast&&!t.ask)TQt=setTimeout(()=>tqAct('go'),4000)}
 async function tqAct(a){const t=TQ.shift();clearTimeout(TQt);trigHL(null);const el=$('trigc');if(el)el.remove();if(!t)return;
   feedPush({icon:'🔔',who:L('Senin tetiğin','Your trigger'),card:t.n,lines:[...effDesc(t).map(x=>({t:x.replace(/<[^>]+>/g,'')})),{t:a==='go'?L('Uygulandı','Applied'):L('İptal ettin','You cancelled'),why:L(`${t.cn&&t.cn!==t.n?t.cn+' → ':''}kart metni “${String(t.line).slice(0,120)}”`,`${t.cn&&t.cn!==t.n?t.cn+' → ':''}card text “${String(t.line).slice(0,120)}”`)}]});
   if(a==='go'){await trigApply(t)}else log(`🔕 ${L('İptal edildi','Cancelled')}: ${t.n}`);save();render();setTimeout(()=>paintTQ(),250)}
@@ -1299,6 +1299,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(b
 /* CR 603.5: "may" içermeyen tetikler zorunludur. Seçim gerektirmeyenleri otomatik çöz; hedef/seçim isteyenler kutuda kalır. */
 const TMODE=()=>({ask:L('Tetikler: her seferinde sor','Triggers: always ask'),fast:L('Tetikler: hızlı (4 sn sonra kendiliğinden)','Triggers: fast (auto after 4 s)'),off:L('Tetikler: hepsi kutuya (elle)','Triggers: all to the box (manual)')});
 const AUTOK=new Set(['draw','gain','mill','token','drain','selfloss','randgy','teamkw','addmana','ctrEach']);
+function trigAsk(t){if(/\bpay\b|\bunless\b/i.test(t.line))return false;if(t.modes)return true;const e=trigEffects(t);return e==='putbf'||e==='tohand'||(Array.isArray(e)&&e.length>0)}
 function trigAuto(t){if(t.modes)return false;const l=t.line.replace(/choose a card at random/i,'');if(/\bmay\b|\bunless\b|, if |\bchoose\b|\btarget\b|\bpay\b/i.test(l))return false;const e=trigEffects(t);if(e==='putbf'||e==='tohand')return true;
   return Array.isArray(e)&&e.length>0&&e.every(x=>(AUTOK.has(x.k)||(x.k==='ctr'&&x.to==='self')||x.k==='untapAll'||(x.k==='dmg'&&/each opponent/i.test(x.to||'')))&&!(x.k==='token'&&x.n==='X'&&!x.each))}
 function paintTrig(){let el=$('trigp');if(!el){el=document.createElement('div');el.id='trigp';document.body.appendChild(el)}const T=(G&&G.trig)||[];const tn=TRN();
