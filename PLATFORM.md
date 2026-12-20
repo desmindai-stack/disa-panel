@@ -321,3 +321,18 @@ Ek tur (aynı gün):
 - **Job select / For Mirrodin!**: girişte Hero 1/1 / Rebel 2/2 jetonu yaratılıp takılır.
 - Botlar ekipmanlarının "Whenever equipped creature attacks" tetiklerini uygular.
 - Mana planı önce toprakları kullanır, mana yaratıklarını (Llanowar Elves) sona bırakır.
+
+## Genel tarama (20 Ara 2026, Fable)
+Yöntem: statik lint/TDZ (6 sayfa + assets + api), async tuzak taraması, etki türü çapraz kontrolü (rules.js ↔ oyuncu/bot/açıklama), gerçek Disa destesiyle otomatik oyuncu (toprak/büyü/yetenek/saldırı/blok, her turda tutarlılık denetimi: kart toplamı, çift uid, NaN, kopuk att) + "bol mana" stres modu (30 farklı kart gerçek oyunda), 5 sayfa konsol kontrolü, XSS/admin ucu gözden geçirme.
+Bulunan ve düzeltilen:
+- **Cascade** beklenmiyordu → açılan kart kayboluyordu (pencere çakışması). `await cascade`, oynanmazsa alta.
+- **Soru pencereleri sıraya girer** (dlgOpen/askBox): biri diğerinin üstüne yazıp cevapsız bırakamaz.
+- **"this creature" kalıbı**: When this creature dies / enters or dies / attacks tetikleri (Stitcher's Supplier ölünce mill) + "~ or another creature dies".
+- **Komutan ölünce** komuta bölgesine gitse de dies tetikleri çalışır.
+- **Exile all graveyards** kendi mezarlığını da sürgün eder (büyünün kendisi hariç); "each opponent loses all counters"; sahte 'graveyards' wipe penceresi kaldırıldı.
+- Bot ekleme çift tıklamada 6 bot oluyordu → koruma.
+- Yeni oyunda bekleyen tetik/bot kartları temizlenir (null hatası).
+- Bot: işleyemediği etkiyi akışta dürüstçe yazar; randgy/topLand/landfromhand/exilegy eklendi.
+- Tetik kartı ham tür adı ("regrow") yerine açıklama gösterir.
+Test kancası: `__edh.castCard/activate/abilsOf`. Sürücü betiği: tarayıcıda localStorage `__drv` (kalıcı değil).
+Test edilemeyen: gerçek çok oyunculu (giriş gerekir) — iki hesapla elle denenmeli.
