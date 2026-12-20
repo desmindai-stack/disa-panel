@@ -135,6 +135,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/regenerate (this creature|~|another target ([A-Za-z]+)|target ([a-z ]+))/i.exec(s)))out.push({k:'regen',self:/this creature|~/i.test(m[1]),what:(m[2]||m[3]||'creature').trim()});
   if(/target creature you control deals damage equal to its power to each other creature/i.test(s))out.push({k:'ignite',opp:/and each opponent/i.test(s)});
   if(/each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield/i.test(s))out.push({k:'livingdeath'});
+  if((m=/create (a|one|two|X) tokens? that(?:'s| are) (?:a )?cop(?:y|ies) of (target|another target|up to one target|each)? ?([a-z ]+?)(?: you control)?(?:[.,]| except)/i.exec(s)))out.push({k:'tokcopy',n:/two/i.test(m[1])?2:1,what:/permanent/.test(m[3])?'permanent':/artifact or creature/.test(m[3])?'artifact or creature':/artifact/.test(m[3])?'artifact':'creature',mine:/you control/i.test(m[0])});
+  if(/you may cast a creature spell from your graveyard this turn/i.test(s))out.push({k:'gycast',what:'creature'});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
