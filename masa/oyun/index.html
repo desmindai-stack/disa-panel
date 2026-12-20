@@ -1468,7 +1468,7 @@ function autoBlock(did,atk,life){const pool=bfOf(did).filter(c=>isCre(c)&&!c.t);
 function spellScore(b,c){const t=KT(c.n),o=KO(c.n);const v=cmcOf(c.n);const foes=players().filter(p=>p.id!==b.id&&p.alive());
   const foeCre=foes.flatMap(p=>p.bf().filter(isCre).map(x=>({p,x})));const myCre=b.z.bf.filter(isCre).length;
   if(/counter target/i.test(o))return 0;
-  if(!isPerm(t)){const body=o.split('\n').filter(l=>!/^(As an additional cost|Kicker|Flashback|Cycling|Buyback|Overload)/i.test(l)).join('\n');if(!RL.effects(body,c.n).length&&!RL.modal(body,c.n)&&!/create [^.]*token/i.test(o))return 0;if(/regrow|Put target [^.]*card from a graveyard/i.test(o)&&!players().some(p=>p.id!=='x'&&(p.id==='me'?G.z.gy:(G.bots.find(x=>x.id===p.id)||{z:{gy:[]}}).z.gy).some(x=>/Creature/.test(KT(x.n)))))return 0}
+  if(!isPerm(t)){const body=o.split('\n').filter(l=>!/^(As an additional cost|Kicker|Flashback|Cycling|Buyback|Overload)/i.test(l)).join('\n');const fx0=RL.effects(body,c.n);if(!fx0.length&&!RL.modal(body,c.n)&&!/create [^.]*token/i.test(o))return 0;if(fx0.length&&fx0.every(x=>/^(addmana|manaEach|scry|shuffle)$/.test(x.k)))return 0;if(/regrow|Put target [^.]*card from a graveyard/i.test(o)&&!players().some(p=>p.id!=='x'&&(p.id==='me'?G.z.gy:(G.bots.find(x=>x.id===p.id)||{z:{gy:[]}}).z.gy).some(x=>/Creature/.test(KT(x.n)))))return 0}
   if(/(destroy|exile) all creatures|all creatures get -\d|deals? \d+ damage to each creature/i.test(o))return foeCre.length>=myCre+3?95:0;
   if(/(destroy|exile) target (creature|nonland permanent|permanent|artifact or creature)/i.test(o)||/deals? \d+ damage to (any target|target creature)/i.test(o))return foeCre.some(f=>pw_(f.x)>=3||ownerCmdr(f.p.id,f.x))?70+v:(isPerm(t)?10*v:0);
   if(/\bAura\b/.test(t))return 2;
