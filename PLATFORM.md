@@ -245,3 +245,5 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Bloom Tender: kalıcılarındaki her renk için 1 mana (vivid). Utopia Sprawl: seçilen renkte ek mana kaynağı.
 - Sawhorn Nemesis: seçilen oyuncuya ve kalıcılarına gelen hasar ×2. Zilortha: Human olmayan saldıranlar bloklansa da hasarı oyuncuya verir.
 - Kaya's Ghostform: büyülenen kart ölünce/sürülünce masaya döner, aura mezarlığa. Animate Dead: girişte herhangi bir mezarlıktan yaratık seçilip masaya gelir, aura ona bağlanır (−1/−0 aura metninden).
+- Canlı test (20.12): Impending elden 1B ile oynandı, 5 sayaçla Artifact/Enchantment şeridinde; Pithing Needle (Lightning Greaves) Equip'i kilitledi; Realmwalker kütüphane menüsünden Tarmogoyf'u oynattı (1G). Savaş gerektirenler (Myriad, Zilortha, Sawhorn, Barrowgoyf seçimi) kod düzeyinde.
+- Hâlâ yaklaşık: Myriad gerçek jeton kopyası değil doğrudan hasar; Liliana −6 çok oyunculuda elle; Tempt with Mayhem'de rakiplerin kopyası sorulmuyor (tek kopya).
