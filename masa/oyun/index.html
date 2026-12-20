@@ -1456,14 +1456,49 @@ function tokensFrom(b,o,owner){const m=/create (a|an|one|two|three|four|five|six
   const bf=bfOf(owner);for(let i=0;i<n;i++)bf.push({u:uid(),n:nm,tok:true,pt:m[2]+'/'+m[3],kw:kws.replace(/\b\w/g,x=>x.toUpperCase()),s:b?b.turn:G.turn,t:/tapped/i.test(m[0])});return n}
 function bestTarget(b,pred){const foes=players().filter(p=>p.id!==b.id&&p.alive());let best=null;
   foes.forEach(p=>p.bf().filter(x=>isCre(x)&&(!pred||pred(x))).forEach(x=>{const sc=pw_(x)*3+tg_(x)+(ownerCmdr(p.id,x)?12:0)+(x.tok?-3:0)+(p.id==='me'?2:0);if(!best||sc>best.sc)best={p,x,sc}}));return best}
+
+/* Botlar için genel etki yürütücü: kurallar modülünün çözdüğü adımları otomatik seçimlerle uygular (her kart, her deste) */
+const BN=(v,b)=>typeof v==='number'?v:v==='X'?Math.max(1,Math.min(5,(b&&b.turn)||2)):2;
+function foesOf(b){return players().filter(p=>p.id!==b.id&&p.alive())}
+function botPickPerm(b,what,mineOk){const foes=foesOf(b);let best=null;const want=String(what||'creature');
+  foes.forEach(p=>p.bf().forEach(x=>{const t=x.tok?'Creature':KT(x.n);const ok=RL.matches(RL.searchFilter(want.replace(/^(target |another |up to \w+ )/,'')),t)||(/permanent/.test(want)&&!(/nonland/.test(want)&&isLandT(t)));if(!ok)return;const sc=(isCre(x)?pw_(x)*3+tg_(x):cmcOf(x.n)*2)+(ownerCmdr(p.id,x)?12:0)+(x.tok?-3:0)+(p.id==='me'?2:0);if(!best||sc>best.sc)best={p,x,sc}}));return best}
+function botFx(b,list,src){const sn=src&&src.n||b.name;const say=t=>log(`${b.icon} ${b.name}: ${sn} → ${t}`);
+  for(const e of list||[]){try{const n=BN(e.n,b);
+    switch(e.k){
+    case 'draw':botDraw(b,Math.min(n,5));say(`${n} ${L('kart çekti','cards drawn')}`);break;
+    case 'gain':b.life+=n;say(`+${n} ${L('can','life')}`);break;
+    case 'selfloss':b.life-=n;break;
+    case 'mill':{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(c)b.z.gy.push(c)}break}
+    case 'drain':foesOf(b).forEach(p=>loseLife(p.id,n,`${b.name}: ${sn}`));break;
+    case 'token':{if(e.cre===false||!e.pt){for(let i=0;i<Math.min(n,6);i++)b.z.bf.push({u:uid(),n:e.name||'Token',tok:true,pt:'',s:b.turn})}else for(let i=0;i<Math.min(n,8);i++)b.z.bf.push({u:uid(),n:e.name||('Token '+e.pt),tok:true,pt:e.pt,kw:(e.kws||'').replace(/\b\w/g,x=>x.toUpperCase()),s:b.turn,t:!!e.tapped});say(`${n}× ${e.name||'token'}`);break}
+    case 'remove':case 'bounce':{const t=botPickPerm(b,e.what);if(t){killCard(t.p.id,t.x,e.how||'gy');say(`${t.x.n} (${nameOf(t.p.id)})`);if(t.p.id==='me')toast(`${b.icon} ${b.name}: ${sn} → ${t.x.n}`)}break}
+    case 'dmg':{const kill=/creature|any target/.test(e.to||'')?botPickPerm(b,'creature'):null;if(kill&&tg_(kill.x)<=n&&!/each opponent|player|opponent$/.test(e.to||'')){dealDmg(kill.p.id,kill.x,n,sn);say(`${kill.x.n}: ${n}`)}else if(/any target|player|opponent/.test(e.to||'')){const tgts=/each opponent/.test(e.to||'')?foesOf(b):[foesOf(b).sort((x,y)=>x.life()-y.life())[0]].filter(Boolean);tgts.forEach(f=>{hurt(f.id,n,b.id);say(`${f.name||nameOf(f.id)}: ${n}`)})}break}
+    case 'edict':{const ps=/each player/.test(e.who)?[...foesOf(b)]:/each/.test(e.who)?foesOf(b):[foesOf(b).sort((x,y)=>y.bf().filter(isCre).length-x.bf().filter(isCre).length)[0]].filter(Boolean);
+      ps.forEach(p=>{if(p.id==='me'){const pool=G.z.bf.filter(x=>isCre(x)&&!(e.nontoken&&x.tok));if(pool.length){const x=pool.sort((a,c)=>(pw_(a)+tg_(a))-(pw_(c)+tg_(c)))[0];killCard('me',x,'gy',true);toast(`${b.icon} ${sn}: ${x.n} ${L('kurban edildi','sacrificed')}`)}}else{const bb=G.bots.find(y=>y.id===p.id);const pool=bb?bb.z.bf.filter(x=>isCre(x)):[];if(pool.length){const x=pool.sort((a,c)=>(pw_(a)+tg_(a))-(pw_(c)+tg_(c)))[0];killCard(bb.id,x,'gy',true)}}if(e.disc||e.lose)edictExtra(p,e,sn)});say(L('kurban ettirdi','edict'));break}
+    case 'wipe':{const ex=e.how==='ex';players().forEach(p=>p.bf().filter(x=>RL.matches(RL.searchFilter(String(e.what||'creature').replace(/s$/,'')),x.tok?'Creature':KT(x.n))||(/creature/.test(e.what)&&isCre(x))).slice().forEach(x=>killCard(p.id,x,ex?'ex':'gy')));say(L('masa temizlendi','board wipe'));toast(`${b.icon} ${sn}: ${L('masa temizlendi','board wipe')}`);break}
+    case 'dmgall':players().forEach(p=>p.bf().filter(x=>isCre(x)&&(!e.noFly||!kw(x,'Flying'))).slice().forEach(x=>dealDmg(p.id,x,n,sn)));if(e.players)foesOf(b).forEach(f=>hurt(f.id,n,b.id));break;
+    case 'search':{const pool=b.z.lib.filter(c=>RL.matches(e.f,KT(c.n)));pool.sort((x,y)=>cmcOf(y.n)-cmcOf(x.n));const got=pool.slice(0,Math.min(n,3));got.forEach(c=>{b.z.lib.splice(b.z.lib.indexOf(c),1);if(/bf/.test(e.dest)||(e.dest==='split'&&c===got[0])){c.s=b.turn;c.t=e.dest!=='bf';b.z.bf.push(c)}else if(e.dest==='gy')b.z.gy.push(c);else b.z.hand.push(c)});shuffle(b.z.lib);if(got.length)say(`${L('aradı','searched')}: ${got.length}`);break}
+    case 'regrow':{const pool=b.z.gy.filter(c=>RL.matches(e.f,KT(c.n))&&c!==src).sort((x,y)=>cmcOf(y.n)-cmcOf(x.n));pool.slice(0,Math.min(n,2)).forEach(c=>{b.z.gy.splice(b.z.gy.indexOf(c),1);if(/bf/.test(e.dest)){c.s=b.turn;c.t=e.dest==='bft';b.z.bf.push(c);say(`♻ ${c.n} ${L('masaya','to battlefield')}`)}else{b.z.hand.push(c);say(`♻ ${c.n} ${L('ele','to hand')}`)}});break}
+    case 'ctr':{const x=e.to==='self'&&src?b.z.bf.find(y=>y.u===src.u):b.z.bf.filter(isCre).sort((a,c)=>pw_(c)-pw_(a))[0];if(x)x.ct=(x.ct||0)+n;break}
+    case 'ctrEach':b.z.bf.filter(x=>isCre(x)).forEach(x=>x.ct=(x.ct||0)+1);break;
+    case 'teamkw':b.z.bf.filter(isCre).forEach(x=>{if(e.p||e.t)x.tmp=[(x.tmp?x.tmp[0]:0)+(e.p||0),(x.tmp?x.tmp[1]:0)+(e.t||0)];if(e.kws)x.tkw=[...new Set([...(x.tkw||[]),...KWS.filter(k=>new RegExp('\\b'+k+'\\b','i').test(e.kws))])]});break;
+    case 'oppdisc':{foesOf(b).slice(0,/each/.test(e.who||'each')?9:1).forEach(p=>{if(p.id==='me'){for(let i=0;i<n&&G.z.hand.length;i++){const lands=G.z.hand.filter(c=>isLandT(KT(c.n)));const pick=lands.length>2?lands[0]:G.z.hand.slice().sort((x,y)=>cmcOf(x.n)-cmcOf(y.n))[0];move(pick.u,'gy');toast(`${b.icon} ${sn}: ${pick.n} ${L('attın (otomatik)','discarded (auto)')}`)}}else{const bb=G.bots.find(y=>y.id===p.id);if(bb)for(let i=0;i<n&&bb.z.hand.length;i++)bb.z.gy.push(bb.z.hand.pop())}});if(e.drawEach)botDraw(b,foesOf(b).length);break}
+    case 'selfdisc':for(let i=0;i<n&&b.z.hand.length;i++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);b.z.gy.push(...b.z.hand.splice(k,1))}break;
+    case 'dig':{const top=b.z.lib.splice(0,n);const want=top.filter(c=>!e.f||RL.matches(e.f,KT(c.n))).sort((x,y)=>cmcOf(y.n)-cmcOf(x.n)).slice(0,e.take||1);want.forEach(c=>b.z.hand.push(c));const rest=top.filter(c=>!want.includes(c));if(e.dest==='gy'||e.rest==='gy')b.z.gy.push(...rest);else b.z.lib.push(...rest);break}
+    case 'untapAll':b.z.bf.forEach(x=>{if(isCre(x))x.t=false});break;
+    case 'mctr':foesOf(b).forEach(p=>p.bf().filter(isCre).forEach(x=>x.mct=(x.mct||0)+n));break;
+    case 'pump':{const x=b.z.bf.filter(isCre).sort((a,c)=>pw_(c)-pw_(a))[0];if(x)x.tmp=[(x.tmp?x.tmp[0]:0)+(BN(e.p,b)||0),(x.tmp?x.tmp[1]:0)+(BN(e.t,b)||0)];break}
+    default:break}}catch(err){console.warn('botFx',e.k,err)}}
+  checkDead();botSba()}
+function botFxText(b,txt,src){if(!txt)return 0;const md=RL.modal(txt,src&&src.n);if(md&&md.modes&&md.modes.length){const pick=md.modes.slice(0,Math.max(1,md.n||1));botFx(b,RL.effects(pick.join('\n'),src&&src.n),src);return 1}
+  const fx=RL.effects(txt,src&&src.n);if(fx.length){botFx(b,fx,src);return fx.length}return 0}
+function botTrig(b,re){b.z.bf.slice().forEach(c=>{if(c.tok)return;String(KO(c.n)).split('\n').forEach(l=>{const m=re.exec(l.replace(/\([^)]*\)/g,''));if(m&&m[1])botFxText(b,m[1],c)})})}
 function resolveSpell(b,c){const o=KO(c.n);let m;
   if(/(destroy|exile) all creatures|all creatures get -\d|deals? \d+ damage to each creature/i.test(o)){const ex=/exile all/i.test(o);players().forEach(p=>p.bf().filter(isCre).slice().forEach(x=>killCard(p.id,x,ex?'ex':'gy')));log(`${b.icon} ${c.n}: ${L('bütün yaratıklar gitti!','all creatures are gone!')}`);toast(`${b.icon} ${c.n}: ${L('masa temizlendi','board wipe')}`);return}
   if((m=/(destroy|exile) target (creature|nonland permanent|permanent|artifact or creature)/i.exec(o))){const t=bestTarget(b);if(t){killCard(t.p.id,t.x,/exile/i.test(m[1])?'ex':'gy');log(`${b.icon} ${c.n} → ${t.x.n} (${nameOf(t.p.id)})`);if(t.p.id==='me')toast(`${b.icon} ${b.name}: ${c.n} → ${t.x.n}`)}return}
   if((m=/deals? (\d+) damage to (any target|target creature)/i.exec(o))){const n=+m[1];const t=bestTarget(b,x=>tg_(x)<=n);if(t){killCard(t.p.id,t.x);log(`${b.icon} ${c.n} → ${t.x.n}`);if(t.p.id==='me')toast(`${b.icon} ${c.n} → ${t.x.n}`)}else if(/any target/i.test(m[2])){const f=players().filter(p=>p.id!==b.id&&p.alive()).sort((x,y)=>x.life()-y.life())[0];if(f){hurt(f.id,n,b.id);log(`${b.icon} ${c.n} → ${f.name}: ${n}`)}}return}
-  if((m=/draw (a|two|three|four|\d+) cards?/i.exec(o)))botDraw(b,NUM[m[1]]||+m[1]||1);
-  if((m=/you gain (\d+) life/i.exec(o)))b.life+=+m[1];
-  if(/put a \+1\/\+1 counter on each creature you control/i.test(o))b.z.bf.filter(isCre).forEach(x=>x.ct=(x.ct||0)+1);
-  tokensFrom(b,o,b.id)}
+  const body=o.split('\n').filter(l=>!/^(As an additional cost|Kicker|Flashback|Cycling|Buyback|Overload|Convoke|Delve|Split second|This spell can't be countered|Storm|Cascade)/i.test(l)&&!/^\{[^}]*\}.*:/.test(l)).join('\n');
+  if(!botFxText(b,body,c))tokensFrom(b,o,b.id)}
 function botCI(b){const s=new Set();(b.cmdN||[]).forEach(n=>((card(n)||{}).ci||[]).forEach(c=>s.add(c)));return s}
 function botLand(b){const hand=b.z.hand.filter(c=>isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)));if(!hand.length)return;
   const lands=b.z.bf.filter(x=>isLandT(KT(x.n))).map(x=>({t:KT(x.n)}));const ci=botCI(b);
@@ -1479,9 +1514,9 @@ function botMain(b){botLand(b);const cast=[];const ci=botCI(b);
     b.z.hand.forEach(c=>{if(isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)))return;const p=RL.payF(botCost(b,c),{},ss,{},fl);if(!p.ok)return;const sc=spellScore(b,c);if(sc>0)opts.push({c,p,sc:sc+Math.random()*4})});
     if(!opts.length)break;opts.sort((x,y)=>y.sc-x.sc);const o=opts[0];const paid={};o.p.taps.forEach(t=>{const x=b.z.bf.find(q=>q.u===t.u);if(x){x.t=true;paid[x.n]=(paid[x.n]||0)+1}});if(o.p.life)b.life-=o.p.life;
     const paidS=Object.entries(paid).map(([n,k])=>k>1?`${n}×${k}`:n).join(', ');
-    if(o.cmd){b.z.cmd.splice(b.z.cmd.indexOf(o.c),1);o.c.s=b.turn;b.z.bf.push(o.c);b.tax++;cast.push('👑 '+o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));tokensFrom(b,/When .* enters/i.test(KO(o.c.n))?KO(o.c.n):'',b.id);continue}
+    if(o.cmd){b.z.cmd.splice(b.z.cmd.indexOf(o.c),1);o.c.s=b.turn;b.z.bf.push(o.c);b.tax++;cast.push('👑 '+o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));{const etb=RL.etbText(KO(o.c.n),o.c.n);if(etb&&!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}continue}
     b.z.hand.splice(b.z.hand.indexOf(o.c),1);cast.push(o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));
-    if(isPerm(KT(o.c.n))){o.c.s=b.turn;o.c.t=RL.entersTapped(o.c.n,KO(o.c.n),{lands:[]})===true;b.z.bf.push(o.c);const ot=KO(o.c.n);if(/When(ever)? [^.]* enters/i.test(ot))tokensFrom(b,ot,b.id);if(/search your library for (a|up to two) basic land/i.test(ot)){const i=b.z.lib.findIndex(x=>/Basic Land/.test(KT(x.n)));if(i>=0){const l=b.z.lib.splice(i,1)[0];l.s=b.turn;l.t=true;b.z.bf.push(l)}}}
+    if(isPerm(KT(o.c.n))){o.c.s=b.turn;o.c.t=RL.entersTapped(o.c.n,KO(o.c.n),{lands:[]})===true;b.z.bf.push(o.c);const ot=KO(o.c.n);const etb=RL.etbText(ot,o.c.n);if(etb){if(!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}}
     else{resolveSpell(b,o.c);b.z.gy.push(o.c)}}
   if(cast.length)log(`${b.icon} ${b.name}: ${cast.join(', ')}`)}
 function botAttackPlan(b){const atk=b.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,b.turn)&&pw_(c)>0&&!kw(c,'Defender'));if(!atk.length)return null;
@@ -1505,11 +1540,12 @@ function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z
   d.querySelectorAll('.bch [data-bu]').forEach(btn=>btn.onclick=()=>{const i=+btn.parentElement.dataset.ai,u=btn.dataset.bu;sel[i]=sel[i]||[];sel[i]=sel[i].includes(u)?sel[i].filter(x=>x!==u):[...sel[i],u];paint()});
   $('blkok').onclick=()=>{const bad=plan.atk.findIndex((a,i)=>kw(a.c,'Menace')&&(sel[i]||[]).length===1);if(bad>=0){$('blkw').textContent=L(`${plan.atk[bad].c.n}: menace — en az 2 yaratıkla bloklanır.`,`${plan.atk[bad].c.n}: menace — needs 2+ blockers.`);return}
     plan.atk.forEach((a,i)=>{const bl=(sel[i]||[]).map(u=>G.z.bf.find(x=>x.u===u)).filter(Boolean);if(bl.length)a.blk=bl});d.oncancel=null;d.close();res()}})}
-async function botTurn(b){ACTIVE=b.id;b.turn++;b.z.bf.forEach(c=>c.t=false);seedborn();{const nc=necroCount();for(let q=0;q<nc&&b.z.hand.length;q++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);const dc=b.z.hand.splice(k,1)[0];b.z.gy.push(dc);log(`${b.icon} ${b.name}: Necrogoyf → ${dc.n} ${L('attı','discarded')}`)}}if(b.turn>1||G.bots.indexOf(b)>0)botDraw(b,1);render();await sleep(650);
+async function botTurn(b){ACTIVE=b.id;b.turn++;b.z.bf.forEach(c=>c.t=false);seedborn();{const nc=necroCount();for(let q=0;q<nc&&b.z.hand.length;q++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);const dc=b.z.hand.splice(k,1)[0];b.z.gy.push(dc);log(`${b.icon} ${b.name}: Necrogoyf → ${dc.n} ${L('attı','discarded')}`)}}botTrig(b,/^At the beginning of your upkeep, (.+)$/i);if(b.turn>1||G.bots.indexOf(b)>0)botDraw(b,1);render();await sleep(650);
   botMain(b);checkDead();render();await sleep(900);if(b.dead||meDead()&&!G.bots.some(x=>!x.dead&&x!==b))return;
-  const plan=botAttackPlan(b);if(plan){window.SND&&SND.play('alarm');render();await sleep(400);
+  const plan=botAttackPlan(b);if(plan){window.SND&&SND.play('alarm');plan.atk.forEach(a=>{if(a.c.tok)return;String(KO(a.c.n)).split('\n').forEach(l=>{const nm=a.c.n.split(',')[0];const m=new RegExp('^Whenever (?:this creature|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+') attacks, (.+)$','i').exec(l);if(m)botFxText(b,m[1],a.c)})});render();await sleep(400);
     if(plan.did==='me'){await blockDlg(plan)}else{const d=G.bots.find(x=>x.id===plan.did);autoBlock(plan.did,plan.atk,d.life)}
     const before=plan.did==='me'?G.life:0;resolveCombat(plan.aid,plan.did,plan.atk);if(plan.did==='me'&&G.life<before)FXo.life($('lifeV'),G.life-before,G.life);checkDead();render();await sleep(800)}
+  botTrig(b,/^At the beginning of your end step, (.+)$/i);
   if(b.z.hand.length>7){b.z.gy.push(...b.z.hand.splice(7))}}
 function checkDead(){(G.bots||[]).forEach(b=>{if(!b.dead&&(b.life<=0||b.poison>=10||Object.values(b.cd).some(v=>v>=21)||(!b.z.lib.length&&b.life<=0))){b.dead=true;b.z.bf=[];log(`☠ ${b.icon} ${b.name} ${L('elendi','is out')}`);FXo.banner(`☠ ${b.name}`,L('elendi','is out'))}});
   if(G.bots&&G.bots.length&&G.bots.every(b=>b.dead)&&!G.won){G.won=1;log('🏆 '+L('Kazandın!','You win!'));setTimeout(()=>FXo.banner('🏆 '+L('Kazandın!','You win!'),L('Bütün botlar elendi','All bots are out')),600)}
