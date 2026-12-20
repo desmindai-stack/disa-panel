@@ -1487,7 +1487,7 @@ function attachedBonus(c){const out={p:0,t:0,kws:[],by:[],toxic:0,dbl:1,goadBy:n
     if(/(?:Equipped|Enchanted) creature (?:gets [^.]*? and |[^.]*? and )?(?:has|gains) [^.]*\bwither\b/i.test(lq))out.kws.push('Wither');
     if((m=/(?:Equipped|Enchanted) creature [^.]*\btoxic (\d+)/i.exec(lq)))out.toxic+=+m[1];
     if(/(?:Equipped|Enchanted) creature [^.]*\bis goaded/i.test(lq))out.goadBy=OWN[bi];
-    if(/(?:Equipped|Enchanted) creature doesn't untap/i.test(lq))out.kws.push('nountap');
+    if(/(?:Equipped|Enchanted) creature [^.]*\bdoesn't untap/i.test(lq))out.kws.push('nountap');
     if(/Double all damage (?:equipped|enchanted) creature would deal|If (?:equipped|enchanted) creature would deal (?:combat )?damage[^,]*, it deals double/i.test(lq))out.dbl*=2})}));void cbf;return out}
 const PLUR={Elves:'Elf',Wolves:'Wolf',Dwarves:'Dwarf',Werewolves:'Werewolf'};
 function anthem(c){if(!G||c.tok&&!/\//.test(c.pt||''))return [0,0];let bf=null;if(G.z.bf.includes(c))bf=G.z.bf;else{const b=(G.bots||[]).find(x=>x.z.bf.includes(c));if(b)bf=b.z.bf}if(!bf)return [0,0];
