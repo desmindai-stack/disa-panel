@@ -250,3 +250,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Liliana −6 MP: 'piles' olayı — sen rakibin kalıcılarını iki yığına ayırırsın, rakibin ekranında seçim penceresi açılır, seçtiği yığını kurban eder.
 - Tempt with Mayhem: botlar hasar veren büyüyü kopyalar (sana hasar, sana +1 kopya), MP'de 'tempt'/'temptr' olaylarıyla her rakibe sorulur (30 sn); kopyalayan kendi tarafında çözer, sana her biri için +1 kopya.
 - Canlı test (20.12): Polygoyf 3 bota karşı — hedef bota 3, iki jeton kopyası diğer iki bota 3'er hasar; jetonlar savaştan sonra kalktı. Liliana −6 / Tempt with Mayhem çok oyunculu yolu iki giriş yapmış oyuncu ister, ilk gerçek masada denenecek.
+
+## Tetik onayı (20.12)
+- Seçimsiz zorunlu tetikler artık sessiz çalışmıyor: ortada turuncu çerçeveli kart çıkar (kart resmi, "Tetiklendi · olay", sebep kart, yapılacakların düz Türkçe listesi, kart satırı), tetikleyen kart masada parlar, ▶ Devam / ✕ İptal. Birden çok tetik sıraya girer (+N sırada).
+- Mod (🔊 ayarlar ve tetik kutusundaki ⚙): ask = her seferinde sor (varsayılan) · fast = 4 sn geri sayım, sonra kendiliğinden (İptal edilebilir) · off = hepsi tetik kutusuna. UI.trigm; eski UI.autotrig kullanılmıyor.
+- Kaya's Ghostform dönüşü de aynı onaydan geçer (custom:'ghost').
