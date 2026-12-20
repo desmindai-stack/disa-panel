@@ -211,12 +211,12 @@ dialog.zoomd{max-width:820px}
 .otp{position:absolute;left:-3px;bottom:-4px;background:#000c;color:#ccc;border-radius:999px;font:800 9px Inter;padding:1px 3px}
 @media(min-width:900px){
  .ingame .gbar{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}
- .ingame #opps{height:clamp(124px,19vh,220px)!important}
+ .ingame #opps{height:clamp(140px,21vh,240px)!important}
  .ingame .oc{width:clamp(42px,6.2vh,72px)}
  .ingame .hand .c{width:clamp(70px,11.5vh,120px)}
  .ingame #cdbox{padding:8px 10px}.ingame #cdbox .cdrow{margin-top:3px;font-size:12px}.ingame #cdbox .cdrow button{min-width:22px;min-height:22px}.ingame .side{gap:6px}.ingame .side .box{padding:8px 10px}.ingame .life2 .v{font-size:34px}
  .ingame .side{width:auto}
- .ingame .lanes{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ingame .lanes .ln-cre{grid-column:1/-1}
+ .ingame .lanes{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ingame .lanes .ln-cre{grid-column:1/-1}.ingame .lane h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:899px){.ingame .olands{display:flex}.ingame .oc.ol2{width:24px}}
 
@@ -371,7 +371,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
     d.innerHTML=`<div style="text-align:center;padding:10px 6px"><div style="font-size:54px">${OV.win?'🏆':'🏁'}</div><h2 style="margin:6px 0 4px;font-size:28px">${OV.win?L('Kazandın!','You win!'):L('Oyun bitti','Game over')}</h2><p class="mut" style="margin:0 0 14px">${esc(OV.txt)}</p>
       <div class="row" style="justify-content:center;gap:16px;margin-bottom:16px;font-size:14px"><span>${L('Tur','Turns')}: <b>${G.turn}</b></span><span>${L('Can','Life')}: <b>${G.life}</b></span><span>${L('Mezarlık','Graveyard')}: <b>${G.z.gy.length}</b></span></div>
       <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="newg">🔄 ${L('Yeni oyun','New game')}</button>${MP.on?`<a class="btn" href="/masa/">← ${L('Lobiye dön','Back to lobby')}</a>`:''}<button class="btn" data-a="vclose">👀 ${L('Masayı incele','Review the table')}</button></div></div>`;if(!d.open)d.showModal()},900)}}
-function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-22;const n=Math.max(1,l.querySelectorAll('.cs>.c').length);const w=l.clientWidth-24;
+function fitHand(){if(innerWidth>=900)document.querySelectorAll('.ingame .lane').forEach(l=>{const h=l.clientHeight-(l.querySelector('h3')||{offsetHeight:18}).offsetHeight-34;const n=Math.max(1,l.querySelectorAll('.cs>.c').length);const w=l.clientWidth-24;
   let cw=Math.min(150,h/1.394);const rowsFit=Math.max(1,Math.floor(h/(cw*1.394+6)));if(n*(cw+8)>w*rowsFit){const two=Math.min(150,(h/2-6)/1.394);if(n*(two+8)<=w*2)cw=two;}l.style.setProperty('--cw',Math.max(58,cw)+'px')});
   const cs=document.querySelector('.hand .cs');if(!cs)return;const cards=[...cs.children];if(!cards.length)return;const w=cards[0].offsetWidth;const av=cs.clientWidth;const n=cards.length;
   const gap=n>1?Math.min(6,(av-w*n)/(n-1)):0;cards.forEach((c,i)=>c.style.marginLeft=i?gap+'px':'0')}
