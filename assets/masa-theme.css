@@ -9,7 +9,7 @@ body.ingame{background:
 body.ingame .top{background:linear-gradient(180deg,#1c0f0b,#120907);border-bottom:1px solid var(--brassd);box-shadow:0 1px 0 #f0d79a22,0 10px 30px -18px #000}
 
 /* ---------- üst ray ---------- */
-.ingame .gbar{background:linear-gradient(180deg,var(--lea),var(--lea2));border:1px solid var(--brassd);border-radius:14px;padding:8px 10px;
+.ingame .gbar{background:linear-gradient(180deg,var(--lea),var(--lea2));border:1px solid var(--brassd);border-radius:14px;padding:6px 8px;
   box-shadow:inset 0 1px 0 #f0d79a26,inset 0 -1px 0 #0009,0 14px 28px -18px #000}
 .ingame .gbar h1{background:linear-gradient(180deg,#fff1cf,#e7c273 55%,#a9792b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #0009)}
 .ingame .gbar .turn{font:900 13px Cinzel,serif;letter-spacing:.04em;color:var(--brass2);background:radial-gradient(120% 140% at 50% 0,#3b2618,#150b08);border:1px solid var(--brass);border-radius:999px;padding:7px 14px;box-shadow:inset 0 1px 0 #ffe9b040,0 0 0 2px #0007}
@@ -42,9 +42,9 @@ body.ingame .top{background:linear-gradient(180deg,#1c0f0b,#120907);border-botto
 
 /* ---------- yan paneller ---------- */
 .ingame .box{background:linear-gradient(180deg,#24140fee,#150b08f2);border:1px solid var(--brassd);box-shadow:inset 0 1px 0 #f0d79a1f,inset 0 0 30px #0007,0 12px 26px -18px #000}
-.ingame .box b{font-family:Cinzel,serif;letter-spacing:.02em;color:var(--parch)}
+.ingame .box b{font-family:Cinzel,serif;font-size:13px;letter-spacing:.01em;color:var(--parch)}
 .ingame .life2 .v,.ingame .life .v{font-family:Cinzel,serif;color:#ffe7a8;text-shadow:0 0 18px #f1c56c88,0 2px 0 #000;
-  width:74px;height:74px;min-width:74px;display:grid;place-items:center;border-radius:50%;
+  width:62px;height:62px;min-width:62px;display:grid;place-items:center;border-radius:50%;
   background:radial-gradient(circle at 50% 32%,#6a1d18 0,#3a0d0b 55%,#170504 100%);
   box-shadow:inset 0 2px 0 #ff9b8a44,inset 0 -6px 14px #000c,0 0 0 2px #1a0d08,0 0 0 4px var(--brass),0 0 0 5px #3d2c12,0 0 22px -6px #f1c56c}
 .ingame .life2 .b button,.ingame .life2 .mrow button,.ingame .cdrow button,.ingame .mini button{font-family:Cinzel,serif;color:#f3e6c4;background:linear-gradient(180deg,#3d2b1c,#1f130d);border:1px solid var(--brassd);box-shadow:inset 0 1px 0 #ffe9b030,0 1px 0 #000a;transition:border-color .15s,transform .08s}
@@ -67,8 +67,8 @@ body.ingame .top{background:linear-gradient(180deg,#1c0f0b,#120907);border-botto
 .ingame .lane h3::before{content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);background:linear-gradient(135deg,var(--brass2),var(--brassd));box-shadow:0 0 6px #f0d79a66}
 /* yaratık alanının ortasında silik beş-mana çarkı */
 .ingame .lanes .ln-cre{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23c9a35a' stroke-width='.8'%3E%3Ccircle cx='100' cy='100' r='92'/%3E%3Ccircle cx='100' cy='100' r='84' stroke-dasharray='1.5 4'/%3E%3Ccircle cx='100' cy='100' r='46'/%3E%3Cpath d='M100 24 172.3 76.5 144.7 161.5 55.3 161.5 27.7 76.5Z'/%3E%3Cpath d='M100 24 144.7 161.5 27.7 76.5 172.3 76.5 55.3 161.5Z' stroke-width='.5'/%3E%3Cg fill='%23c9a35a' stroke='none'%3E%3Ccircle cx='100' cy='24' r='5'/%3E%3Ccircle cx='172.3' cy='76.5' r='5'/%3E%3Ccircle cx='144.7' cy='161.5' r='5'/%3E%3Ccircle cx='55.3' cy='161.5' r='5'/%3E%3Ccircle cx='27.7' cy='76.5' r='5'/%3E%3C/g%3E%3C/svg%3E") center/auto 150% no-repeat,
-  linear-gradient(180deg,#07130ccc,#0a1a10b3);background-blend-mode:soft-light,normal}
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23c9a35a' stroke-opacity='.22' stroke-width='.8'%3E%3Ccircle cx='100' cy='100' r='92'/%3E%3Ccircle cx='100' cy='100' r='84' stroke-dasharray='1.5 4'/%3E%3Ccircle cx='100' cy='100' r='46'/%3E%3Cpath d='M100 24 172.3 76.5 144.7 161.5 55.3 161.5 27.7 76.5Z'/%3E%3Cpath d='M100 24 144.7 161.5 27.7 76.5 172.3 76.5 55.3 161.5Z' stroke-width='.5'/%3E%3Cg fill='%23c9a35a' fill-opacity='.22' stroke='none'%3E%3Ccircle cx='100' cy='24' r='5'/%3E%3Ccircle cx='172.3' cy='76.5' r='5'/%3E%3Ccircle cx='144.7' cy='161.5' r='5'/%3E%3Ccircle cx='55.3' cy='161.5' r='5'/%3E%3Ccircle cx='27.7' cy='76.5' r='5'/%3E%3C/g%3E%3C/svg%3E") center/auto 150% no-repeat,
+  linear-gradient(180deg,#07130ccc,#0a1a10b3);}
 .ingame .empty-row{color:#c9a35a55;font-style:italic}
 
 /* ---------- kartlar ---------- */
@@ -143,3 +143,7 @@ body.ingame .zo{background:#f1e7cc;color:#231a10;font-family:Georgia,"Times New 
 .ingame ::-webkit-scrollbar{width:8px;height:8px}.ingame ::-webkit-scrollbar-thumb{background:#6f5628;border-radius:8px}.ingame ::-webkit-scrollbar-track{background:#0006}
 
 @media(prefers-reduced-motion:reduce){.ingame .btn.pri::after,.ingame .hand .c.canp img,.ingame .c.atking img,.ingame .opp.active,dialog#dlg[open],dialog#askd[open]{animation:none}.ingame .c::before{display:none}}
+
+.ingame .gbar .btn.sm{font-size:13px;padding:5px 11px;min-height:34px}
+@media(min-width:900px){.ingame .life2 .v{font-size:28px!important}}
+#musbar,.musbar{border-color:var(--brassd)!important}
