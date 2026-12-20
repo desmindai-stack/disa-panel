@@ -174,6 +174,14 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(!out.some(x=>x.k==='dig')&&(m=/look at the top (one|two|three|four|five|six|seven|eight|X|\d+) cards of your library\. Put (one|two|three) of them into your hand and the rest (on the bottom of your library|into your graveyard)/i.exec(s)))out.push({k:'dig',n:R.num(m[1])||1,take:R.num(m[2])||1,f:R.searchFilter(''),desc:'card',dest:'hand',rest:/graveyard/.test(m[3])?'gy':'bottom'});
   if(!out.some(x=>x.k==='remove')&&(m=/(destroy|exile) up to (two|three|four) target ([a-z]+(?: and\/or [a-z]+)?)s?\b/i.exec(s)))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[3].replace(/s?\s*and\/or\s*/,' or ').replace(/s$/,''),n:R.num(m[2])});
   if(/(?:Its|That (?:creature|permanent)'s) controller creates/i.test(s)){const tt=out.filter(x=>x.k==='token');tt.forEach(x=>{x.toTarget=true;out.splice(out.indexOf(x),1)});out.push(...tt)}
+  if(!out.some(x=>x.k==='ctr')&&(m=/put (a|an|one|two|three|\d+) \+1\/\+1 counters? on each of up to (one|two|three|four|\d+) target creatures?/i.exec(s)))out.push({k:'ctr',n:R.num(m[1])||1,to:'target',times:R.num(m[2])||1});
+  if(/When ~ dies, (?:if it was a creature, )?return it to the battlefield/i.test(s))out.push({k:'reself'});
+  if(/reveal the top card of your library and put that card into your hand\. You lose life equal to its mana value/i.test(s))out.push({k:'bob'});
+  if(!out.some(x=>x.k==='impulse')&&/exile the top card of your library\. (?:Until (?:the )?end of (?:your next )?turn|You may (?:play|cast) (?:it|that card))/i.test(s))out.push({k:'impulse',n:1});
+  if(!out.some(x=>x.k==='addmana')&&(m=/(?:^|\. |, )add (one|two|three) mana of any (?:one )?color/i.exec(s))&&!/\{T\}[^.]*:/.test(s))out.push({k:'addmana',any:R.num(m[1])||1});
+  if((m=/gain control of (?:up to one )?target ([a-z ]+?)(?:\.| for as long| until)/i.exec(s)))out.push({k:'steal',what:m[1].trim(),eot:/until end of turn/i.test(s)});
+  if(!out.some(x=>x.k==='dmg')&&(m=/deals (\d+|X) damage divided as you choose among/i.exec(s)))out.push({k:'dmg',n:m[1]==='X'?'X':+m[1],to:'any target'});
+  if(/(?:^|\. )Exile ~\.(?:$|\s)/m.test(s))out.push({k:'selfex'});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
