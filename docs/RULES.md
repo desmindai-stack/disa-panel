@@ -6,7 +6,7 @@ Durum: ✅ var · ⚠️ kısmen / elle · ❌ yok
 ## Oyun ve Commander (103, 104, 903)
 - ✅ 40 can, komutan komuta bölgesinde başlar (903.6/903.7), mulligan (103.5)
 - ✅ Komutan vergisi: komuta bölgesinden her önceki oynayış için +{2} (903.8)
-- ⚠️ 903.9a/b: komutan mezarlık/sürgün/el/kütüphaneye giderken sahibi komuta bölgesine almayı SEÇEBİLİR — masa her zaman komuta bölgesine alıyor (seçim sorulmuyor)
+- ✅ 903.9a: komutan mezarlığa/sürgüne giderken seçim (🔊 ayarları: her seferinde sor / hep komuta bölgesi / hep mezarlıkta kalsın). Savaşta ölünce de tetikler (Disa, Syr Konrad) artık çalışır.
 - ✅ 21 komutan savaş hasarı → kaybeder (903.10a / 704.6c), 0 can, 10 zehir (704.5a/c)
 - ✅ 704.5b boş kütüphaneden kart çekmeye çalışan kaybeder
 
@@ -33,7 +33,8 @@ Durum: ✅ var · ⚠️ kısmen / elle · ❌ yok
 ## Anahtar kelimeler (702) — masada işlenenler
 Deathtouch, Defender, Double strike, Enchant, Equip, First strike, Flash, Flying, Haste, Hexproof, Indestructible, Lifelink, Menace, Reach, Shroud, Trample, Vigilance, Prowess, Cascade, Escape (menü), Unearth (menü), Embalm (menü), Flashback (menü)
 Eklendi: Ward (702.21, mana ya da can bedeli), Kicker (702.33, "if it was kicked").
-Henüz yok: Protection, Adventure (716), MDFC arka yüz (712), Foretell, Convoke, Delve, Affinity, Storm, Toxic/Infect, Mutate, Saga (715) …
+Eklendi: Protection (702.16: hedef, blok, savaş hasarı), MDFC (712: yüz seçimi, arka yüz arazi), Adventure (715: macera → sürgün → yaratık).
+Henüz yok: Adventure (716), MDFC arka yüz (712), Foretell, Convoke, Delve, Affinity, Storm, Toxic/Infect, Mutate, Saga (715) …
 
 ## Bölünmüş kart (709)
 - ✅ Hangi yarı oynanacağı sorulur, bedel ve etki o yarıdan alınır (Find // Finality)

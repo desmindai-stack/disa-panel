@@ -186,4 +186,4 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Aşama 1: docs/RULES.md — Comprehensive Rules (2026-11-06) bölümleri (103/104/506–511/603/608/613/614/704/903, 702 listesi) özetlendi + masadaki durum ✅/⚠️/❌.
 - Aşama 2 (başladı): CR 603.5'e göre zorunlu ve seçimsiz tetikler otomatik (fire → trigAuto → trigApply). UI.autotrig ile kapatılır.
 - Aşama 2 yapıldı (20.12 sabah): 704.5b boş kütüphane kaybı (G.emptyDraw) · savaş dışı hasar birikir c.dmg + dealDmg + SBA + tur sonu temizliği · toplu hasar effect 'dmgall' (+MP fx) · −1/−1 sayaç c.mct + effect 'mctr' + sayaç yok etme · Ward (pickTarget sarmalayıcı, wardOf) · Kicker (castCard onay + kickF).
-- Aşama 2 kalanlar: 903.9 komutan bölge seçimi (şimdilik hep komuta bölgesi) · Protection · MDFC / Adventure · yığın/cevap.
+- Aşama 2 tamam (20.12 sabah, 2. tur): cmdDest (UI.cmdz ask/cmd/stay, 🔊 penceresinde) · killCard('me') artık move ile (ölüm tetikleri) · Protection (protOf/protects: pickTarget, canBlock, combat hit) · MDFC/Adventure (castCard sarmalayıcı → castCore, dfcFaces, regFace: CARDS['face:'+ad], c.fn masadan çıkınca geri) · Kalan büyük iş: yığın/cevap (MP'de ⏸ Bekle var).
