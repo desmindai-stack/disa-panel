@@ -188,6 +188,18 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/you may draw two additional cards\. If you do, choose two cards in your hand drawn this turn/i.test(s))out.push({k:'sylvan'});
   if(!out.some(x=>x.k==='pump')&&(m=/target (creature|permanent|creature or planeswalker) you control gains ([a-z ,]+?) until end of turn/i.exec(s)))out.push({k:'grant',what:m[1],kws:m[2]});
   if(/Repeat the following process X times\. Each opponent loses (\d+) life unless that player sacrifices a nonland permanent (?:of their choice )?or discards a card/i.test(s)){const i=out.findIndex(x=>x.k==='drain');if(i>=0)out.splice(i,1);out.push({k:'torment',n:+(/loses (\d+) life/.exec(s)[1])})}
+  /* ekipman / aura tetik etkileri */
+  if((m=/that player discards (a|an|one|two|three|\d+) cards?/i.exec(s))&&!out.some(x=>x.k==='oppdisc'))out.push({k:'oppdisc',n:R.num(m[1])||1,who:'that'});
+  if(/untap all lands you control/i.test(s))out.push({k:'untapLands'});
+  if(/(?:you )?draws? that many cards/i.test(s)&&!out.some(x=>x.k==='draw'))out.push({k:'draw',n:'AMT'});
+  if((m=/(?:put|puts) (a|an|one|two|three|four|\d+) ([a-z]+) counters? on (?:~|this (?:Equipment|artifact|enchantment|Aura))/i.exec(s))&&!/^\+1/.test(m[2]))out.push({k:'selfcts',n:R.num(m[1])||1,kind:m[2].toLowerCase()});
+  if(/it deals damage equal to its power to the (?:player|defending player)/i.test(s))out.push({k:'hitThat',n:'EQPOW'});
+  if(/that player loses half their life, rounded up/i.test(s))out.push({k:'hitThat',half:1});
+  if((m=/put (a|one|two|three|\d+) \+1\/\+1 counters? on (?:equipped|enchanted) creature/i.exec(s)))out.push({k:'ctrEq',n:R.num(m[1])||1});
+  if(/untap (?:equipped|enchanted) creature/i.test(s))out.push({k:'untapEq'});
+  if(/double its power until end of turn/i.test(s))out.push({k:'dblPowEq'});
+  if((m=/^(?:Equipped|Enchanted) creature gets ([+-]\d+)\/([+-]\d+) until end of turn/i.exec(s)))out.push({k:'pumpEq',p:+m[1],t:+m[2]});
+  if(/look at the top card of your library\. If it's a land card, (?:you may )?put it onto the battlefield( tapped)?/i.test(s))out.push({k:'topLand',tapped:/onto the battlefield tapped/i.test(s)});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
@@ -196,14 +208,14 @@ R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.find
 R.addCost=(oracle)=>{const m=/As an additional cost to cast this spell, (sacrifice (an?|one|two) ([a-z ]+?)|discard (an?|one|two) ?([a-z ]*?)cards?|pay (\d+|X) life|exile ([a-z ]+? from your graveyard))(,| or|\.)/i.exec(oracle||'');if(!m)return null;
   if(m[2])return {k:'sac',n:R.num(m[2])||1,what:m[3].trim()};if(m[4])return {k:'discard',n:R.num(m[4])||1,what:(m[5]||'').trim()};if(m[6])return {k:'life',n:m[6]==='X'?'X':(R.num(m[6])||0)};return {k:'other',txt:m[1]}};
 R.etbText=(oracle,name)=>{const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const nm=esc((name||'').split(',')[0])+'|'+esc((name||'').split(' // ')[0]);return String(oracle||'').split('\n').map(l=>l.trim().replace(/^[A-Z][A-Za-z' -]{2,30} — (?=When)/,'')).filter(l=>new RegExp('^When(ever)? (~|'+nm+'|this [a-z]+) enters','i').test(l)).join('\n')};
-R.activated=(oracle,name)=>{const out=[];String(oracle||'').split('\n').forEach((l,i)=>{l=l.trim();if(l.startsWith('('))return;
+R.activated=(oracle,name)=>{const out=[];const LS=String(oracle||'').split('\n');LS.forEach((l,i)=>{l=l.trim();if(l.startsWith('('))return;
   const lm=/^([+−-]\d+|0|[+−-]X):\s*(.+)$/.exec(l);if(lm){out.push({i,cost:lm[1],body:lm[2],loy:parseInt(lm[1].replace('−','-'))||0,tap:false,sac:false,mana:'',life:0,sorcery:true});return}
   const m=/^([^:"]{1,80}):\s*(.+)$/.exec(l);if(!m)return;const cost=m[1],body=m[2];
   if(/^(Equip|Cycling|Flashback|Escape|Unearth|Embalm|Eternalize|Ward|Boast|Ninjutsu|Disturb|Kicker|Buyback|Foretell|Channel)\b/i.test(cost))return;
   if(/^\{T\}(, Pay \d+ life)?$/i.test(cost)&&/^Add /i.test(body))return;
-  if(!/\{T\}|\{Q\}|Sacrifice|\{\d+\}|\{[WUBRGC]\}|Pay \d+ life|Discard|Exile/i.test(cost))return;
+  if(!/\{T\}|\{Q\}|Sacrifice|\{\d+\}|\{[WUBRGC]\}|Pay \d+ life|Discard|Exile|Remove (?:a|an|one|two|three|\d+) [a-z+/1-]+ counters? from/i.test(cost))return;
   out.push({i,cost,body,tap:/\{T\}/.test(cost),sac:new RegExp('Sacrifice (~|'+(name||'').split(',')[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'|this)','i').test(cost),mana:(cost.match(/\{(\d+|X|[WUBRGC]|[WUBRG]\/[WUBRGP])\}/g)||[]).filter(x=>x!=='{T}').join(''),life:(/Pay (\d+) life/i.exec(cost)||[])[1]|0,
-    sacOther:(/Sacrifice (another|an?|one|two|three) ([a-zA-Z ]+?)(?:,|$)/i.exec(cost)||[]).slice(1).join('|')||null,sorcery:/Activate only as a sorcery/i.test(body),add:/^Add /i.test(body)?R.addOpts(body):null})});return out};
+    sacOther:(/Sacrifice (another|an?|one|two|three) ([a-zA-Z ]+?)(?:,|$)/i.exec(cost)||[]).slice(1).join('|')||null,sorcery:/Activate only as a sorcery/i.test(body),add:/^Add /i.test(body)?R.addOpts(body):null,rmc:(m2=>m2?{n:R.num(m2[1])||1,kind:m2[2].toLowerCase()}:null)(/Remove (a|an|one|two|three|\d+) ([a-z+/1-]+) counters? from/i.exec(cost)),modes:/Choose one —\s*$/i.test(body)?LS.slice(i+1).filter((x,j,arr)=>arr.slice(0,j+1).every(y=>/^•/.test(y.trim()))).map(x=>x.trim().replace(/^•\s*/,'').replace(/^[^—.]{1,30} — /,'')):null})});return out};
 R.addOpts=body=>{const m=/Add (.+?)\./i.exec(body);if(!m)return null;if(/any color/i.test(m[1]))return COLORS.slice();return m[1].split(/\s+or\s+|,\s*(?:or\s+)?/i).map(p=>(p.match(/\{([WUBRGC])\}/g)||[]).map(x=>x[1]).join('')).filter(Boolean)};
 R.speed=(type,oracle)=>/\bInstant\b/.test(type||'')||/\bFlash\b/.test((oracle||'').split('\n')[0]||'')?'instant':'sorcery';
 
