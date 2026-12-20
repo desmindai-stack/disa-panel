@@ -212,3 +212,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Kural grubu 3 (20.12 öğleden sonra)
 - Escape sürgün bedeli (N kart / Nethergoyf 4+ tip) · Dredge (draw içinde prompt, UI.dredge='off' kapatır) · Madness (elden mezarlığa atılınca confirm → sürgün → madness bedeliyle oyna) · Encore (rakip sayısı kadar haste jeton, sacEnd tur sonunda) · Living Death (me+bot+MP fx) · Urborg/Yavimaya (srcsOf ek arazi tipi) · hasType: Changeling/Maskwood/Conspiracy/Ashes → Disa + Maskwood her yaratığı masaya döndürür (canlı test edildi) · Icetill tarzı "play lands from your graveyard" · Six retrace.
 - Kalan: kopyalar (Spark Double vb.) · stack/cevap · Coram · Chainer.
+
+## Kural grubu 4 (20.12 öğleden sonra, "durmadan devam")
+- Kopyalar: onEnter "enter as a copy of" → pickTarget0, c.cpy/c.fn/c.nonleg (+1/+1 Spark Double), kopya seçilene kadar SBA beklemez (canlı test: Spark Double → Syr Konrad +1, legend rule yok) · 'tokcopy' jeton kopyası.
+- Yığın: MP'de büyü çözülmeden stackWait (UI.stackw sn, varsayılan 3, 🔊 ayarlarında) → rakipte "⚡ Cevap ver / Geç" çubuğu → cevap veren "✓ Bitti" diyene kadar bekler; bekleme sırasında gelen counter fx → büyü mezarlığa ("can't be countered" kontrolü). Olaylar: 'stack', 'stackr'.
+- Coram (milledT + G.coramL/S), Chainer ('gycast'), "Discard a card:" bedelli yetenekler, untap/tap hedef ('untapT','tapT'), 'drawEach', 'drainEach', X'li pump + kazanılan yetenek, Overwhelming Stampede (GP), Seedborn Muse (seedborn()).
+- Kapsam: 215 kart / 399 satır → ~%82 otomatik/yarı otomatik (öncesi %72), 27 tetik hatırlatma, 44 elle.
+- Kalan elle: Exalted, Myriad, Impending, Tempt with Mayhem (kopya büyü), Garruk emblem, Grist mezarlıkta yaratık, Raging Ravine (araziden yaratık), Hermit Druid, Pithing Needle kilidi, Realmwalker, Bloom Tender, Sawhorn Nemesis, Zilortha.
