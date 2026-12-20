@@ -196,3 +196,10 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 ## Kapsam ölçümü (20.12, Disa precon + panel ekleri + arkadaşın Lathril destesi, 215 kart / 399 satır)
 - Kabaca %72 satır otomatik/yarı otomatik, 26 satır yalnız tetik hatırlatması, 84 satır elle.
 - En sık eksik gruplar (sıradaki iş): Regenerate · Dredge / Madness / Encore / Escape bedeli · mezarlıktan statik (Anger, Brawn) · tip anthem'leri ("Other Elves you control get +1/+1") ve "creatures you control have haste/trample" · komutan varken bedelsiz (Deadly Rollick, Deflecting Swat) · edict (Liliana of the Veil −2) · Chandra's Ignition · Greater Good / Altar of Dementia (kurban edilenin gücü) · Living Death · tip değiştirenler (Conspiracy, Maskwood, Urborg/Yavimaya) · Coram, Six, Icetill (mezarlıktan oynama) · kopyalar · stack.
+
+## Ekran iyileştirmesi 1 (20.12)
+- Gruplama: grpKey/grpRow/cGH — aynı jeton (ad+P/T+görsel+tap+bu tur girdi) ve aynı arazi (ad+tap) tek kartta ×N rozeti; işaretli/sayaçlı/hasarlı/takılı olanlar gruplanmaz. Menü: 'gtap' grubu tap/untap, 'gdel' jeton grubunu kaldır. Saldırı penceresi jetonları yine tek tek listeler.
+- fitHand: 1–3 satır için en büyük kart boyunu seçer (tap'li kart genişliği hesaba katılır).
+- Tap'li kart soluk + ↷ işareti; menü açıkken büyük önizleme gizli (body.menuopen).
+- Telefon/tablet: üst çubuk yapışkan (kaydırınca Savaş / Turu bitir hep görünür).
+- Sonraki ekran işleri: telefonda üst çubuğu sıkıştırma (ikincil düğmeler ⋯ altında), saldıran kartı vurgulama, oynanabilir el kartını parlatma.
