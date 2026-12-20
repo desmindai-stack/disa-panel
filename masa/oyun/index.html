@@ -639,10 +639,12 @@ document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop]');doc
 document.addEventListener('dragend',()=>{dragU=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* missing images: fetch from Scryfall once */
-const IMGQ=new Set();async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
+const IMGQ=new Set();function pruneCards(){const ks=Object.keys(CARDS);if(ks.length<3200)return;const keep=new Set();if(G){const all=[G.z,...(G.bots||[]).map(b=>b.z)].flatMap(z=>Object.values(z).flat());all.forEach(c=>c&&c.n&&keep.add(c.n.toLowerCase()));(G.cmdN||[]).forEach(n=>keep.add(n.toLowerCase()));(G.bots||[]).forEach(b=>(b.cmdN||[]).forEach(n=>keep.add(n.toLowerCase())))}
+  ks.filter(k=>!keep.has(k)&&!keep.has(k.split(' // ')[0])).sort((a,b)=>(CARDS[a].ts||0)-(CARDS[b].ts||0)).slice(0,ks.length-2400).forEach(k=>delete CARDS[k])}
+async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
   try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>{if(!r.ok)throw new Error('scryfall '+r.status);return r.json()});
     for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||'',loy:k.loyalty||f.loyalty||'',ci:k.color_identity||[],lay:k.layout||'',f:(k.card_faces||[]).map(x=>({n:x.name,c:x.mana_cost||'',t:x.type_line||'',o:x.oracle_text||'',img:(x.image_uris||{}).normal||'',pt:x.power!=null?x.power+'/'+x.toughness:'',loy:x.loyalty||''})),img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
-    LS.set('km-cards-v1',CARDS);render()}catch(e){names.forEach(n=>IMGQ.delete(n));fillImages.tries=(fillImages.tries||0)+1;if(fillImages.tries<6)setTimeout(()=>fillImages(names),2500*fillImages.tries);return}
+    pruneCards();LS.set('km-cards-v1',CARDS);render()}catch(e){names.forEach(n=>IMGQ.delete(n));fillImages.tries=(fillImages.tries||0)+1;if(fillImages.tries<6)setTimeout(()=>fillImages(names),2500*fillImages.tries);return}
   names.filter(n=>!card(n)).forEach(n=>IMGQ.delete(n))}
 if(G&&!MP.on)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));
 /* ---------- çok oyunculu ---------- */
@@ -1341,16 +1343,32 @@ async function tokenDlg(){const d=$('dlg');d.classList.remove('zoomd');let res=[
 
 /* ---------- botlar ---------- */
 const BOTDEF=[{k:'elf',f:'ElvenEmpire_KHC',tr:'Elfler',en:'Elves',ic:'🧝'},{k:'dragon',f:'ReignOfDragons_FDC',tr:'Ejderhalar',en:'Dragons',ic:'🐉'},{k:'zombie',f:'UndeadUnleashed_MIC',tr:'Zombiler',en:'Zombies',ic:'🧟'},{k:'vampire',f:'VampiricBloodline_VOC',tr:'Vampirler',en:'Vampires',ic:'🧛'},{k:'angel',f:'CallingAllAngels_FDC',tr:'Melekler',en:'Angels',ic:'👼'}];
-let BUSY=false,ACTIVE=null;const BSEL=new Set(['elf','dragon','zombie']);
+let BUSY=false,ACTIVE=null;
+/* bot yuvaları: mix = rastgele (hazır deste ya da rastgele komutan), pre = tüm Commander hazır destelerinden rastgele, gen = rastgele yasal komutan + EDHREC'e göre kurulmuş deste, ya da tema */
+const BSLOT=()=>{const v=UI.bslots;return Array.isArray(v)&&v.length===3?v.slice():['mix','mix','mix']};
+const BOPT=()=>[['mix','🎲 '+L('Rastgele (karışık)','Random (mixed)')],['pre','📦 '+L('Rastgele hazır Commander destesi','Random official Commander precon')],['gen','✨ '+L('Rastgele komutan + yeni deste','Random commander + generated deck')],...BOTDEF.map(x=>[x.k,x.ic+' '+L(x.tr,x.en)]),['none','— '+L('boş','empty')]];
+const CICON=ci=>!ci||!ci.length?'⚙️':ci.length>1?'🌈':{W:'☀️',U:'🌊',B:'💀',R:'🔥',G:'🌳'}[ci[0]];
+let PRECONS=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const botName=d=>`${L(d.tr,d.en)} ${L('botu','bot')}`;
 function botPub(b){return {on:1,dead:b.dead,deck:b.deck,life:b.life,poison:b.poison,tax:b.tax,turn:b.turn,cd:b.cd,cmd:b.z.cmd.map(c=>c.n),cmdN:b.cmdN,
   bf:b.z.bf.map(c=>({u:c.u,n:c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''})),gy:b.z.gy.map(c=>c.n),ex:b.z.ex.map(c=>c.n),nl:b.z.lib.length,nh:b.z.hand.length}}
-async function addBots(keys){const ds=BOTDEF.filter(d=>keys.includes(d.k)).slice(0,3-((G.bots||[]).filter(b=>!b.dead).length));if(!ds.length)return;
-  toast(L('Bot desteleri yükleniyor…','Loading bot decks…'));const out=[];
-  for(const d of ds){try{const r=await fetch('/api/import?precon='+encodeURIComponent(d.f)).then(r=>r.json());const inst=n=>({u:uid(),n});const lib=[];(r.cards||[]).forEach(x=>{for(let i=0;i<(x.q||1);i++)lib.push(inst(x.n))});
-    out.push({id:'bot-'+d.k+'-'+uid(),k:d.k,icon:d.ic,name:botName(d),deck:r.name,cmdN:(r.commanders||[]).slice(),life:40,poison:0,tax:0,turn:0,cd:{},dead:false,z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:(r.commanders||[]).map(inst)}})}catch(e){toast(L('Bot destesi yüklenemedi: ','Could not load bot deck: ')+d.tr)}}
-  await fillImages(out.flatMap(b=>[...b.cmdN,...b.z.lib.map(c=>c.n)]));
+async function botDeckFor(k,used){
+  if(k==='mix')k=Math.random()<0.5?'pre':'gen';
+  const th=BOTDEF.find(d=>d.k===k);if(th){const r=await fetch('/api/import?precon='+encodeURIComponent(th.f)).then(r=>r.json());return {r,ic:th.ic,name:botName(th),k}}
+  for(let tries=0;tries<4;tries++){let r;
+    if(k==='pre'){if(!PRECONS)PRECONS=await fetch('/api/import?precons=1').then(r=>r.json());const pool=PRECONS.filter(p=>!used.has(p.f));const p=pool[Math.floor(Math.random()*pool.length)];r=await fetch('/api/import?precon='+encodeURIComponent(p.f)).then(r=>r.json());if(r&&r.cards)r.name=`${r.name} (${p.s} ${p.y})`;used.add(p.f)}
+    else r=await fetch('/api/import?random=1').then(r=>r.json());
+    if(!r||!r.cards||!(r.commanders||[]).length||r.cards.reduce((a,c)=>a+(c.q||1),0)<60)continue;if((r.commanders||[]).some(n=>used.has(n)))continue;r.commanders.forEach(n=>used.add(n));
+    const short=r.commanders.map(n=>n.split(',')[0].split(' // ')[0]).join(' & ');return {r,ic:null,name:`${short} ${L('botu','bot')}`,k}}
+  throw new Error('deck')}
+async function addBots(keys){const room=3-((G.bots||[]).filter(b=>!b.dead).length);const ks=keys.filter(k=>k&&k!=='none').slice(0,room);if(!ks.length)return;
+  toast(L('Bot desteleri hazırlanıyor… (rastgele destelerde birkaç saniye sürer)','Preparing bot decks… (random decks take a few seconds)'));const out=[];const used=new Set((G.bots||[]).flatMap(b=>b.cmdN||[]));
+  const res=await Promise.all(ks.map(k=>botDeckFor(k,used).catch(e=>null)));
+  res.forEach((x,i)=>{if(!x){toast(L('Bir bot destesi yüklenemedi, tekrar dene','A bot deck could not be loaded, try again'));return}const r=x.r;const inst=n=>({u:uid(),n});const lib=[];(r.cards||[]).forEach(c=>{for(let j=0;j<(c.q||1);j++)lib.push(inst(c.n))});
+    out.push({id:'bot-'+x.k+'-'+uid(),k:x.k,icon:x.ic||'🎲',name:x.name,deck:r.name,cmdN:(r.commanders||[]).slice(),life:40,poison:0,tax:0,turn:0,cd:{},dead:false,z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:(r.commanders||[]).map(inst)}})});
+  if(!out.length)return;
+  await fillImages(out.flatMap(b=>[...b.cmdN,...b.z.lib.map(c=>c.n)]));out.forEach(b=>{if(b.icon==='🎲'){const ci=[...new Set(b.cmdN.flatMap(n=>(card(n)||{}).ci||[]))];b.icon=CICON(ci)}});
   snap();G.bots=(G.bots||[]).concat(out);out.forEach(b=>{botDraw(b,7);const nl=b.z.hand.filter(c=>isLandT(KT(c.n))).length;if(nl<2||nl>5){b.z.lib.push(...b.z.hand);b.z.hand=[];shuffle(b.z.lib);botDraw(b,7)}});
   log(out.map(b=>b.icon+' '+b.name).join(', ')+' '+L('masaya oturdu','joined the table'));save();render();FXo.banner(L('Botlar masada','Bots joined'),out.map(b=>b.icon+' '+b.name).join(' · '))}
 const botDraw=(b,n)=>{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(!c){b.life=0;break}b.z.hand.push(c)}};
@@ -1539,15 +1557,15 @@ function doAttack(){const d=$('dlg');const us=[...d.querySelectorAll('.atk input
   fire('attack');autoBlock(b.id,atk,b.life);const dmg=resolveCombat('me',b.id,atk);if(dmg>0)fire('combatdmg',{pd:LASTPD});myrRun();checkDead();save();render();toast(`⚔ ${b.icon} ${b.name}: ${dmg} ${L('hasar','damage')}${atk.some(a=>a.blk)?' · '+L('blok yedin','blocked'):''}`)}
 function botDlg(){const d=$('dlg');const n=3-(G&&G.bots||[]).filter(b=>!b.dead).length;
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">🤖 ${L('Bot ekle','Add bots')}</h2><button class="btn sm" data-a="vclose">✕</button></div>
-   <p class="help" style="margin:0 0 10px">${L(`En çok ${n} bot seç. Her biri hazır bir Commander destesiyle oynar: arazi koyar, kart oynar, saldırır, bloklar.`,`Pick up to ${n} bots. Each plays a ready-made Commander deck: lands, spells, attacks, blocks.`)}</p>
-   <div class="fl" id="bsel">${BOTDEF.map(x=>`<button data-bk="${x.k}" class="${BSEL.has(x.k)?'on':''}">${x.ic} ${L(x.tr,x.en)}</button>`).join('')}</div>
+   <p class="help" style="margin:0 0 10px">${L(`En çok ${n} bot. Her yuva için deste türünü seç. "Rastgele" her oyunda farklı bir komutan getirir: ya resmi Commander hazır destelerinden biri (yüzlerce) ya da herhangi bir yasal komutan + onun renklerinde en çok oynanan kartlardan kurulmuş yeni bir deste.`,`Up to ${n} bots. Pick a deck type per slot. "Random" brings a different commander every game: one of hundreds of official Commander precons, or any legal commander with a deck built from the most-played cards in its colors.`)}</p>
+   <div id="bsel" style="display:grid;gap:8px">${BSLOT().slice(0,n).map((v,i)=>`<label class="row" style="gap:10px;background:none;border:0;padding:0;min-height:0"><b style="min-width:58px">🤖 ${i+1}</b><select data-bs="${i}" style="flex:1">${BOPT().map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
    <p class="mut" style="font-size:13px;margin:10px 0 0">${L('Bot turunda sana saldırırsa bloklayacağın yaratıkları sen seçersin. Sen saldırmak için ⚔ Saldır düğmesini kullan, bitince Turu bitir ▸.','When a bot attacks you, you choose blockers. Use ⚔ Attack on your turn, then End turn ▸.')}</p>
    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-a="botgo">${L('Botları masaya oturt','Seat the bots')}</button></div>`;d.classList.remove('zoomd');if(!d.open)d.showModal()}
-function botClick(e){const bk=e.target.closest('[data-bk]');if(bk){const k=bk.dataset.bk;const max=3-(G&&G.bots||[]).filter(b=>!b.dead).length;if(BSEL.has(k))BSEL.delete(k);else{if(BSEL.size>=max){const f=[...BSEL][0];BSEL.delete(f)}BSEL.add(k)}document.querySelectorAll('[data-bk]').forEach(x=>x.classList.toggle('on',BSEL.has(x.dataset.bk)));return true}
+function botClick(e){
   const tg=e.target.closest('[data-tg]');if(tg){document.querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('on',x===tg));return true}
   const b=e.target.closest('[data-a]');if(!b)return false;const a=b.dataset.a;
   if(a==='botdlg'){botDlg();return true}
-  if(a==='botgo'){if(!BSEL.size)return true;$('dlg').close();if(!G){const ds=LS.get('km-decks-v1',[]);const dk=ds.find(x=>x.id===($('pick')||{}).value);if(!dk)return true;newGame(dk);render()}addBots([...BSEL]);return true}
+  if(a==='botgo'){const sl=BSLOT();document.querySelectorAll('[data-bs]').forEach(x=>{sl[+x.dataset.bs]=x.value});UI.bslots=sl;LS.set('km-ui-v1',UI);const n=3-(G&&G.bots||[]).filter(b=>!b.dead).length;const keys=sl.slice(0,n).filter(k=>k!=='none');if(!keys.length)return true;$('dlg').close();if(!G){const ds=LS.get('km-decks-v1',[]);const dk=ds.find(x=>x.id===($('pick')||{}).value);if(!dk)return true;newGame(dk);render()}addBots(keys);return true}
   if(a==='endturn'){endMyTurn();return true}
   if(a==='attack'){attackDlg();return true}
   if(a==='atkgo'){doAttack();return true}

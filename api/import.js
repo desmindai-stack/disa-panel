@@ -17,9 +17,38 @@ async function precons(){if(PRE&&Date.now()-PRE_T<12*3600e3)return PRE;const r=a
 async function precon(f){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');const r=await fetch(`https://mtgjson.com/api/v5/decks/${f}.json`,{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);const d=(await r.json()).data||{};
   const sum=a=>{const m={};(a||[]).forEach(c=>{m[c.name]=(m[c.name]||0)+(c.count||1)});return Object.entries(m).map(([n,q])=>({n,q}))};
   return {name:d.name,commanders:sum(d.commander).map(c=>c.n),cards:sum(d.mainBoard).filter(c=>!(d.commander||[]).some(x=>x.name===c.n)),source:'precon'}}
+
+/* ?random=1 → rastgele Commander: Scryfall'dan yasal bir komutan seçer, renk kimliğinden EDHREC sırasına göre 99 kart kurar */
+const SF='https://api.scryfall.com';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function sf(path){for(let k=0;k<3;k++){const r=await fetch(SF+path,{headers:UA});if(r.status===429){await sleep(400*(k+1));continue}if(r.status===404)return null;if(!r.ok)throw new Error('scryfall '+r.status);return r.json()}throw new Error('scryfall busy')}
+async function search(q,pages=1){const out=[];let next=`/cards/search?order=edhrec&unique=cards&q=${encodeURIComponent(q)}`;for(let p=0;p<pages&&next;p++){const j=await sf(next.replace(SF,''));if(!j)break;out.push(...(j.data||[]));next=j.has_more?j.next_page:null;await sleep(90)}return out}
+let CTYPES=null;
+const THEMES=[[/\+1\/\+1 counter/i,'o:"+1/+1 counter"'],[/create[^.]*token/i,'o:create o:token'],[/graveyard/i,'o:graveyard'],[/sacrifice/i,'o:sacrifice'],[/\bartifacts?\b/i,'t:artifact'],[/\benchantments?\b/i,'t:enchantment'],[/instant (?:or|and) sorcery|noncreature spell/i,'(t:instant or t:sorcery)'],[/gain[^.]*life|lifelink/i,'o:"gain" o:life'],[/\bdraws?\b[^.]*cards?/i,'o:draw'],[/\blands?\b[^.]*(enters|play)/i,'o:landfall or o:"land enters"'],[/\bflying\b/i,'kw:flying'],[/\bdamage\b/i,'o:damage'],[/\battack/i,'o:attack']];
+function pickW(arr,n,taken,ok){const res=[];const pool=arr.filter((c,i)=>arr.findIndex(x=>x.name===c.name)===i);for(let pass=0;pass<3&&res.length<n;pass++)for(let i=0;i<pool.length&&res.length<n;i++){const c=pool[i];if(taken.has(c.name))continue;/* üstteki kartlar daha olası */if(pass<2&&Math.random()>Math.max(0.3,1-i/(pool.length*1.1)))continue;if(!ok(c))continue;res.push(c);taken.add(c.name)}return res}
+async function randomDeck(){
+  const cq='is:commander legal:commander game:paper -is:digital -t:background -o:partner -o:"choose a background" -o:"friends forever" -o:"doctor\'s companion"';
+  const cmd=await sf('/cards/random?q='+encodeURIComponent(cq));if(!cmd)throw new Error('no commander');
+  const ci=(cmd.color_identity||[]);const idq=ci.length?ci.join('').toLowerCase():'c';const base=`id<=${idq} legal:commander game:paper -is:digital`;
+  const o=(cmd.oracle_text||(cmd.card_faces||[]).map(f=>f.oracle_text).join('\n')||'').replace(new RegExp(cmd.name.split(',')[0],'g'),'~');
+  if(!CTYPES){const j=await sf('/catalog/creature-types');CTYPES=(j&&j.data||[]).filter(t=>t.length>2)}
+  const tribe=CTYPES.find(t=>new RegExp('\\b'+t+'(s|es)?\\b').test(o)&&!/^(Human|Wall|Spirit)$/.test(t))||null;
+  const themes=THEMES.filter(([re])=>re.test(o)).slice(0,2).map(x=>x[1]);
+  const pool=await search(`${base} -t:land`,2);
+  const syn=[];if(tribe)syn.push(...await search(`${base} -t:land (t:${tribe} or o:${tribe})`,1));for(const t of themes)syn.push(...await search(`${base} -t:land ${t}`,1));
+  const lands=await search(`${base} t:land -t:basic`,1);
+  const taken=new Set([cmd.name]);let big=0;const okC=c=>{if(/Conspiracy|Attraction|Stickers/.test(c.type_line||''))return false;if((c.cmc||0)>=6){if(big>=7)return false}return true};
+  const take=(arr,n)=>pickW(arr,n,taken,c=>{const ok=okC(c);if(ok&&(c.cmc||0)>=6)big++;return ok});
+  const non=[...take(syn,tribe?26:20)];non.push(...take(pool,63-non.length));if(non.length<63)non.push(...take(pool.concat(syn),63-non.length));
+  const nb=ci.length>=2?Math.min(14,4+ci.length*3):ci.length===1?5:8;
+  const ln=pickW(lands,nb,taken,c=>{const pm=c.produced_mana||[];return ci.length?(pm.some(x=>ci.includes(x))||/Command Tower|Reliquary Tower|Rogue's Passage/.test(c.name)):true});
+  const basicN={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};const pips={};ci.forEach(x=>pips[x]=1);non.forEach(c=>{(c.mana_cost||'').replace(/\{([WUBRG])\}/g,(m,x)=>{if(pips[x]!=null)pips[x]++})});
+  const nBasic=99-non.length-ln.length;const cards=[...non,...ln].map(c=>({n:c.name,q:1}));
+  if(!ci.length)cards.push({n:'Wastes',q:nBasic});else{const tot=Object.values(pips).reduce((a,b)=>a+b,0);let left=nBasic;ci.forEach((x,i)=>{const q=i===ci.length-1?left:Math.round(nBasic*pips[x]/tot);left-=q;if(q>0)cards.push({n:basicN[x],q})})}
+  return {name:cmd.name+(tribe?` · ${tribe}`:''),commanders:[cmd.name],cards,source:'random',ci,tribe}}
 module.exports=async(req,res)=>{
   try{const q=req.query||{};
     if(q.precons){const l=await precons();res.setHeader('Cache-Control','s-maxage=43200, stale-while-revalidate=86400');res.status(200).json(l);return}
+    if(q.random){const d=await randomDeck();res.setHeader('Cache-Control','no-store');res.status(200).json(d);return}
     if(q.precon){const d=await precon(String(q.precon));res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(d);return}
     const url=String(q.url||'').trim();let m;
     if((m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/i))){res.status(200).json(await archidekt(m[1]));return}
