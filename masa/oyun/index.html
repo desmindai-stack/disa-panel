@@ -260,6 +260,14 @@ dialog.zoomd{max-width:820px}
 }
 @media(min-width:600px) and (max-width:899px){.ingame .lanes{grid-template-columns:1fr 1fr}.ingame .lanes .ln-cre{grid-column:1/-1}.ingame .ln-oth .c,.ingame .ln-land .c{width:clamp(56px,10vw,84px)}}
 @media(max-width:599px){.ingame .gbar{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}.ingame .gbar .phs{order:9;width:100%;overflow-x:auto;scrollbar-width:none}.ingame .opp .ost{font-size:10px}.ingame .onm .dk{display:none}}
+
+/* grup rozeti, daha net durumlar, yapışkan üst çubuk */
+.c .gx{position:absolute;left:50%;top:-8px;transform:translateX(-50%);background:var(--acc,#f07c3a);color:#fff;font:800 13px Inter,system-ui;padding:1px 8px;border-radius:999px;box-shadow:0 0 0 2px #000a,0 2px 8px #0008;z-index:4;white-space:nowrap}
+.c.tapped .gx{transform:translateX(-50%) rotate(-90deg);top:40%;left:-6px}
+.lane .c.tapped img{filter:brightness(.62) saturate(.7)}
+.lane .c.tapped::after{content:'↷';position:absolute;right:2px;bottom:2px;font-size:12px;color:#ffffffb0}
+.c.atking{outline:3px solid #ff5a3c;outline-offset:2px;border-radius:8px}
+@media(max-width:899px){.ingame .gbar{position:sticky;top:0;z-index:30;background:#0b100cf2;backdrop-filter:blur(6px);padding:6px 4px;margin:0 -4px 8px;border-bottom:1px solid #ffffff14}}
 </style>
 </head>
 <body>
@@ -331,6 +339,13 @@ function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(
 
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
+/* aynı jetonları / arazileri tek kartta topla (×N) */
+function grpKey(c){if(!G||c._att||c.att||c.ct||c.mct||c.dmg||c.note||c.tmp||(c.tkw||[]).length||(c.st||[]).length||c.cts||c.pwi)return null;
+  if(c.tok)return 'T|'+c.n+'|'+(c.pt||'')+'|'+(c.img||'')+'|'+(c.t?1:0)+'|'+(c.s===G.turn?1:0);
+  if(isLandT(KT(c.n))&&!/Creature/.test(KT(c.n)))return 'L|'+c.n+'|'+(c.t?1:0);return null}
+function grpRow(list){const out=[],idx={};list.forEach(c=>{const k=grpKey(c);if(k&&idx[k]!=null){out[idx[k]].n.push(c)}else{if(k)idx[k]=out.length;out.push({c,n:[c]})}});return out}
+const grpOf=c=>{const k=grpKey(c);return k?G.z.bf.filter(x=>grpKey(x)===k):[c]};
+function cGH(g){const h=cH(g.c,'bf');if(g.n.length<2)return h;const i=h.lastIndexOf('</div>');return h.slice(0,i)+`<span class="gx" title="${L('Aynı kartlar tek yerde','Identical cards grouped')}">×${g.n.length}</span>`+h.slice(i)}
 function cH(c,zone){const k=card(c.n);const src=c.tok?(c.img||''):img(c.n);const isAtt=zone==='bf'&&c.att&&G&&G.z.bf.some(x=>x.u===c.att);
   const fd=zone==='bf'&&(c.st||[]).includes('face');return `<div class="c ${c.t?'tapped':''} ${c.tok?'tok':''} ${(c.st||[]).includes('phase')?'phased':''} ${isAtt?'attc':''}" draggable="true" data-u="${c.u}" data-zone="${zone}">${fd?`<div class="fb back">2/2</div>`:src?`<img src="${src}" alt="${esc(c.n)}" loading="lazy">`:`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`}${c.ct?`<span class="ct">${c.ct>0?'+':''}${c.ct}</span>`:''}${zone==='bf'&&ptShow(c)?`<span class="pt ${/\*/.test((c.tok?c.pt:(k&&k.pt))||'')?'big':''}" title="${L('Mezarlıklara göre güncel güç/dayanıklılık','Current P/T from graveyards')}">${ptShow(c)}</span>`:''}${zone==='bf'&&G&&myTurn()&&G.z.bf.includes(c)&&!c.t&&isCre(c)&&sick(c,G.turn)?`<span class="zz" title="${L('Bu tur girdi: saldıramaz ama tap’li değil, rakibin turunda blok yapabilir.','Entered this turn: can’t attack, but it is untapped and can block on opponents’ turns.')}">💤</span>`:''}${zone==='bf'&&c.dmg?`<span class="zz" style="left:auto;right:4px;top:28px;color:#ff9a7a" title="${L('Bu turdaki hasar (tur sonunda silinir)','Damage this turn (clears at end of turn)')}">💥${c.dmg}</span>`:''}${zone==='bf'&&c.mct?`<span class="zz" style="top:28px" title="−1/−1 ${L('sayaç','counters')}">−${c.mct}</span>`:''}${zone==='bf'?marksH(c):''}</div>`}
 const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.on?Object.values(MP.opp).flatMap(p=>(p.gy||[]).map(n=>({n}))):[])];
@@ -375,7 +390,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
      <div class="box logb" data-a="logall" data-tip="${esc(TIPS().log)}"><ol class="log" id="logl">${lg.slice(0,3).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>
     </aside>
     <main class="board">
-     <div class="lanes">${[['cre',L('Yaratıklar','Creatures')],['oth',L('Artifact · Enchantment · Planeswalker','Artifacts · Enchantments · Planeswalkers')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane ln-${k}" data-drop="bf"><h3 data-tip="${esc(TIPS().lane)}">${n} · ${rows[k].length}</h3><div class="cs">${rows[k].map(c=>cH(c,'bf')).join('')||`<span class="empty-row">${k==='land'?L('Elindeki araziye dokun → “Araziyi oyna”','Tap a land in hand → “Play land”'):L('Elindeki karta dokun → “Oyna”','Tap a card in hand → “Cast”')}</span>`}</div></section>`).join('')}</div>
+     <div class="lanes">${[['cre',L('Yaratıklar','Creatures')],['oth',L('Artifact · Enchantment · Planeswalker','Artifacts · Enchantments · Planeswalkers')],['land',L('Araziler','Lands')]].map(([k,n])=>`<section class="lane ln-${k}" data-drop="bf"><h3 data-tip="${esc(TIPS().lane)}">${n} · ${rows[k].length}</h3><div class="cs">${grpRow(rows[k]).map(cGH).join('')||`<span class="empty-row">${k==='land'?L('Elindeki araziye dokun → “Araziyi oyna”','Tap a land in hand → “Play land”'):L('Elindeki karta dokun → “Oyna”','Tap a card in hand → “Cast”')}</span>`}</div></section>`).join('')}</div>
      <div class="piles">
       <div class="pile" data-zv="lib" data-drop="lib" data-tip="${esc(TIPS().lib)}"><div class="pc back"><span>${G.z.lib.length}</span></div><small>${ZN.lib}</small></div>
       <div class="pile" data-zv="gy" data-drop="gy" data-tip="${esc(TIPS().gy+' '+L('Bütün mezarlıklardaki kart türleri (goyf gücü)','Card types in all graveyards (goyf power)')+': '+(gyTypes().join(', ')||'—'))}"><div class="pc">${top('gy')}<span>${G.z.gy.length}</span></div><small>${ZN.gy}</small><b class="gyt" title="${esc(gyTypes().join(', '))}">🌀 ${gyTypes().length} ${L('tür','types')}</b></div>
@@ -440,6 +455,7 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
     if(!c.t&&!c.tok){const sk=cre&&c.s===G.turn&&!kw(c,'Haste');const ab=RL.manaAbilities(t,o);let opts=[...new Set(ab.flatMap(a=>a.opts))];
       if(/commander's color identity/i.test(o)){const ci=cmdCI();const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
       if(opts.length){if(sk)M.push(['-x',L('Bu tur girdi: mana için tap’lenemez','Summoning sick: can’t tap for mana'),'off']);else opts.slice(0,6).forEach(op=>M.push([`tapm:${op}`,`💧 Tap → +${op}`]))}}
+    {const gp=grpOf(c);if(gp.length>1){M.push(['gtap',(c.t?'↺ ':'↷ ')+L(`Gruptaki ${gp.length} kartın hepsini ${c.t?'çöz (untap)':'tap’le'}`,`${c.t?'Untap':'Tap'} all ${gp.length} in this group`)]);if(c.tok)X.push(['gdel',L(`Gruptaki ${gp.length} jetonu kaldır`,`Remove all ${gp.length} tokens`)])}}
     if(!c.t&&!M.some(m=>m[0]&&m[0].startsWith('tapm')))(cre||/Artifact/.test(t)?M:X).push(['tap',L('Tap et','Tap')]);if(c.t)X.push(['tap',L('Çöz (untap, kart etkisiyle)','Untap (card effect)')]);
     const eq=/\bEquipment\b/.test(t)&&altCost(o,'Equip');if(eq!==false&&eq!=null){const host=c.att&&G.z.bf.find(x=>x.u===c.att);if(host)M.push(['-x',`🔗 ${L('Takılı','Attached to')}: ${host.n}`,'off']);
       if(!myTurn()||!isMain())M.push(['-x',`⚔ Equip ${eq}: ${L('yalnız kendi ana evrende','main phase only')}`,'off']);else{const p=planFor(RL.parseCost(eq));M.push(p.ok?['equip',`⚔ Equip · ${p.need}${host?' ('+L('başka yaratığa','to another creature')+')':''}`]:['-x',`⚔ Equip: ${L('mana yetmiyor','not enough mana')} (${p.need})`,'off'])}}
@@ -526,6 +542,8 @@ document.addEventListener('click',e=>{
     if(a.startsWith('mv:'))move(u,a.slice(3));
     else if(a==='bot'){move(u,'lib',{bottom:true});if(G.phase==='mull'&&G.mullB){G.mullB--;if(!G.mullB)finishMull();else{save();render()}}}
     else if(a==='cmdback'){move(u,'cmd')}
+    else if(a==='gtap'){snap();const gp=grpOf(c);const to=!c.t;gp.forEach(x=>x.t=to);log(`${c.n} ×${gp.length}: ${to?L('tap’lendi','tapped'):L('çözüldü','untapped')}`);save();render()}
+    else if(a==='gdel'){snap();const gp=grpOf(c);G.z.bf=G.z.bf.filter(x=>!gp.includes(x));log(`${c.n} ×${gp.length} ${L('jeton kaldırıldı','tokens removed')}`);save();render()}
     else if(a==='tap'){snap();if(!c.t&&isCre(c)&&sick(c,G.turn))toast(L('Not: yaratıklar tap’li girmez. Bu tur saldıramaz ama tap’li değilse rakibin turunda blok yapar.','Note: creatures don’t enter tapped. It can’t attack this turn, but if untapped it can block.'));c.t=!c.t;save();render();FXo.rot(u,c.t?0:90,c.t?90:0)}
     else if(a==='c+'){snap();c.ct=(c.ct||0)+1;save();render()}
     else if(a==='c-'){snap();c.ct=(c.ct||0)-1;save();render()}
