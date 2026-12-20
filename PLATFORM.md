@@ -255,3 +255,9 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Seçimsiz zorunlu tetikler artık sessiz çalışmıyor: ortada turuncu çerçeveli kart çıkar (kart resmi, "Tetiklendi · olay", sebep kart, yapılacakların düz Türkçe listesi, kart satırı), tetikleyen kart masada parlar, ▶ Devam / ✕ İptal. Birden çok tetik sıraya girer (+N sırada).
 - Mod (🔊 ayarlar ve tetik kutusundaki ⚙): ask = her seferinde sor (varsayılan) · fast = 4 sn geri sayım, sonra kendiliğinden (İptal edilebilir) · off = hepsi tetik kutusuna. UI.trigm; eski UI.autotrig kullanılmıyor.
 - Kaya's Ghostform dönüşü de aynı onaydan geçer (custom:'ghost').
+
+## Planeswalker düzeltmesi (20.12)
+- activate(): sadakat dalında 'typeof sacPow' TDZ hatası verdiği için HİÇBİR sadakat yeteneği çalışmıyordu (sadakat değişiyor, etki yok). sacPow:0 yapıldı.
+- Grist +1: jeton + 1 mill, mill edilen Insect ise +1 sadakat ve tekrar.
+- Elle 'Sadakat +1/−1' butonları 'Diğer' alt menüsüne taşındı ve 'elle, yetenek değil' diye etiketlendi.
+- Canlı test: Grist +1 → Insect 1/1 jeton + Nyx Weaver mill; −5 → her rakip can kaybı.
