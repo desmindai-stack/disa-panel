@@ -45,3 +45,4 @@ Henüz yok: Adventure (716), MDFC arka yüz (712), Foretell, Convoke, Delve, Aff
 ## 20.12 eklenenler
 - ✅ 701.19 Regenerate (kalkan, tap + hasar silinir) · ✅ 701.21 sacrifice — edict (oyuncu kendi seçer) · ✅ mezarlıkta etkili statikler (Anger, Brawn) · ✅ komutan masadaysa bedelsiz büyüler · ✅ kurban edilenin gücü kadar çek/mill
 - ✅ 707 kopyalar (ETB kopyası, jeton kopyası) · ⚠️ 405 yığın: MP'de cevap penceresi (tek seviye + iç içe cevaplar), botlarla yok
+- ✅ Kart özel kuralları (grup 7): Myriad (yaklaşık), Impending, kopya büyü, emblem, iki yığın (bot), Pithing Needle kilidi, Realmwalker üst kart, Sawhorn ×2, Zilortha, Ghostform, Animate Dead

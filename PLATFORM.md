@@ -231,4 +231,17 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Pyrogoyf: etbo "this creature or another Lhurgoyf" (kendisi + tip filtresi), dmg n:'CPOW' (giren yaratığın gücü).
 - Necrogoyf: necroCount() — benim bakımımda (startTurn) ve bot turunda her Necrogoyf için 1 kart attırır (MP: rakiplerdeki Necrogoyf da sayılır).
 - Modal tetikler (Junji "When ~ dies, choose one —"): t.modes, alt satırlardaki • seçenekleri pickModes; non-Dragon diriltme; "each opponent discards … and loses N life".
-- Kalan elle: Myriad, Impending, Tempt with Mayhem, Garruk emblem, Liliana −6, Pithing Needle, Realmwalker, Bloom Tender, Utopia Sprawl, Sawhorn Nemesis, Zilortha, Kaya's Ghostform, Animate Dead bağı, Barrowgoyf'un "milllenenden yaratığı ele al" kısmı.
+- Kalan elle → kural grubu 7'de bitti.
+
+## Kural grubu 7 — kalan elle kartlar (20.12)
+- Barrowgoyf: mill sonrası "mill edilenlerden yaratığı ele al" seçimi (mill pick:'creature').
+- Myriad (Polygoyf): saldırıda, saldırılmayan her rakibe aynı güçte hasar (jeton kopyası yerine yaklaşık).
+- Impending (Overlord of the Balemurk): elde "⏳ Impending N" ile ucuz oynanır, c.imp sayaç; sayaç varken yaratık değil, tur sonunda −1.
+- Tempt with Mayhem / "copy that spell": mezarlıktaki son anlık/büyülerden seçileni kopya olarak yeniden çözer.
+- Garruk emblem: G.emblems; emblemli oyuncuya saldıran yaratıklarım +5/+5 trample.
+- Liliana of the Veil −6: botta yığınları sen ayırırsın, bot değeri düşük yığını kurban eder (MP'de elle).
+- Pithing Needle / Sorcerous Spyglass: girişte kart adı (c.pname, ağda paylaşılır); o adın mana dışı ⚡ yetenekleri menüde kilitli.
+- Realmwalker: kütüphane menüsünde üst kart görünür; seçilen türden yaratıksa oradan oynanır.
+- Bloom Tender: kalıcılarındaki her renk için 1 mana (vivid). Utopia Sprawl: seçilen renkte ek mana kaynağı.
+- Sawhorn Nemesis: seçilen oyuncuya ve kalıcılarına gelen hasar ×2. Zilortha: Human olmayan saldıranlar bloklansa da hasarı oyuncuya verir.
+- Kaya's Ghostform: büyülenen kart ölünce/sürülünce masaya döner, aura mezarlığa. Animate Dead: girişte herhangi bir mezarlıktan yaratık seçilip masaya gelir, aura ona bağlanır (−1/−0 aura metninden).
