@@ -246,4 +246,6 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Sawhorn Nemesis: seçilen oyuncuya ve kalıcılarına gelen hasar ×2. Zilortha: Human olmayan saldıranlar bloklansa da hasarı oyuncuya verir.
 - Kaya's Ghostform: büyülenen kart ölünce/sürülünce masaya döner, aura mezarlığa. Animate Dead: girişte herhangi bir mezarlıktan yaratık seçilip masaya gelir, aura ona bağlanır (−1/−0 aura metninden).
 - Canlı test (20.12): Impending elden 1B ile oynandı, 5 sayaçla Artifact/Enchantment şeridinde; Pithing Needle (Lightning Greaves) Equip'i kilitledi; Realmwalker kütüphane menüsünden Tarmogoyf'u oynattı (1G). Savaş gerektirenler (Myriad, Zilortha, Sawhorn, Barrowgoyf seçimi) kod düzeyinde.
-- Hâlâ yaklaşık: Myriad gerçek jeton kopyası değil doğrudan hasar; Liliana −6 çok oyunculuda elle; Tempt with Mayhem'de rakiplerin kopyası sorulmuyor (tek kopya).
+- Myriad: saldırılmayan her rakibe saldıran, tap'li gerçek jeton kopyası (bot: oto-blok + savaş, sonra sürgün; MP: 'atk' olayı, rakibin atkres'i gelince ya da tur sonunda sürgün).
+- Liliana −6 MP: 'piles' olayı — sen rakibin kalıcılarını iki yığına ayırırsın, rakibin ekranında seçim penceresi açılır, seçtiği yığını kurban eder.
+- Tempt with Mayhem: botlar hasar veren büyüyü kopyalar (sana hasar, sana +1 kopya), MP'de 'tempt'/'temptr' olaylarıyla her rakibe sorulur (30 sn); kopyalayan kendi tarafında çözer, sana her biri için +1 kopya.
