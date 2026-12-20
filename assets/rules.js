@@ -92,7 +92,7 @@ R.matches=(f,type)=>{if(!f||f.any)return true;type=type||'';if(f.basic&&!/Basic/
   if(f.types.length&&!f.types.some(t=>new RegExp('\\b'+t+'\\b','i').test(type)))return false;return true};
 /* text: bir etki metni (ETB satırı, çözülme ya da yetenek gövdesi) → sıralı adımlar */
 R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(name||'').split(',')[0];
-  const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/\.\n(?=[A-Z])/g,'. ');
+  const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/ ?\([^()]*\)/g,'').replace(/\.\n(?=[A-Z])/g,'. ');
   const re=/search your library for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: (?:with|that) [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
   while((m=re.exec(s))){const cnt=/any number/.test(m[1])?99:/up to/.test(m[1])?R.num(m[1].replace('up to ',''))||1:R.num(m[1])||1;
     const rest=m[3]+' '+s.slice(re.lastIndex,re.lastIndex+120);const split=/put one onto the battlefield tapped and the other into your hand/i.test(rest);out.push({k:'search',n:cnt,f:R.searchFilter(m[2]||''),dest:split?'split':DEST(rest),reveal:/reveal/i.test(m[3]),desc:m[2]||'card'})}
@@ -103,7 +103,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/(?:^|[.,] |then |and )(?:you )?(?:may )?draws? (a|an|one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
   if((m=/you gain (\d+|X) life/i.exec(s))||(m=/you draw a card and gain (\d+) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
-  if((m=/create (a|an|one|two|three|four|five|six|X|\d+|that many) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
+  if((m=/creates? (a|an|one|two|three|four|five|six|X|\d+|that many) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
     const fe=/tokens? for each ([^.]+)/i.exec(s.slice(m.index,m.index+m[0].length+80));out.push({k:'token',...(fe&&/^(a|an|one)$/i.test(m[1])?{each:fe[1].trim()}:{}),n:/^X$/.test(m[1])?'X':/that many/i.test(m[1])?'AMT':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
   if((m=/(destroy|exile) (?:up to one |another )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push(Object.assign({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()},/and all other permanents with the same name/i.test(s)?{same:true}:{}));
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
@@ -173,6 +173,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/you become the monarch/i.test(s))out.push({k:'monarch'});
   if(!out.some(x=>x.k==='dig')&&(m=/look at the top (one|two|three|four|five|six|seven|eight|X|\d+) cards of your library\. Put (one|two|three) of them into your hand and the rest (on the bottom of your library|into your graveyard)/i.exec(s)))out.push({k:'dig',n:R.num(m[1])||1,take:R.num(m[2])||1,f:R.searchFilter(''),desc:'card',dest:'hand',rest:/graveyard/.test(m[3])?'gy':'bottom'});
   if(!out.some(x=>x.k==='remove')&&(m=/(destroy|exile) up to (two|three|four) target ([a-z]+(?: and\/or [a-z]+)?)s?\b/i.exec(s)))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[3].replace(/s?\s*and\/or\s*/,' or ').replace(/s$/,''),n:R.num(m[2])});
+  if(/(?:Its|That (?:creature|permanent)'s) controller creates/i.test(s)){const tt=out.filter(x=>x.k==='token');tt.forEach(x=>{x.toTarget=true;out.splice(out.indexOf(x),1)});out.push(...tt)}
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
