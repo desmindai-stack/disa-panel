@@ -249,3 +249,4 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Myriad: saldırılmayan her rakibe saldıran, tap'li gerçek jeton kopyası (bot: oto-blok + savaş, sonra sürgün; MP: 'atk' olayı, rakibin atkres'i gelince ya da tur sonunda sürgün).
 - Liliana −6 MP: 'piles' olayı — sen rakibin kalıcılarını iki yığına ayırırsın, rakibin ekranında seçim penceresi açılır, seçtiği yığını kurban eder.
 - Tempt with Mayhem: botlar hasar veren büyüyü kopyalar (sana hasar, sana +1 kopya), MP'de 'tempt'/'temptr' olaylarıyla her rakibe sorulur (30 sn); kopyalayan kendi tarafında çözer, sana her biri için +1 kopya.
+- Canlı test (20.12): Polygoyf 3 bota karşı — hedef bota 3, iki jeton kopyası diğer iki bota 3'er hasar; jetonlar savaştan sonra kalktı. Liliana −6 / Tempt with Mayhem çok oyunculu yolu iki giriş yapmış oyuncu ister, ilk gerçek masada denenecek.
