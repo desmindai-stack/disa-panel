@@ -1497,7 +1497,7 @@ function botShow(b,cardN,head,lines,why0){const ls=(lines||[]).filter(Boolean);f
       <div class="tcb"><button class="btn sm" data-bx="fast">⏩ ${L('Bu turu hızlı geç','Skip this turn')}</button><button class="btn sm pri" data-bx="go">▶ ${L('Devam','Continue')}</button></div>`;
     const done=v=>{el.remove();if(v==='fast')UI._botFastTurn=b.id;res()};el.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>done(x.dataset.bx));el.querySelector('[data-zn]')&&(el.querySelector('[data-zn]').onclick=()=>zoomCard(cardN));
     if(UI._botFastTurn===b.id){el.remove();res()}})}
-const BN=(v,b)=>typeof v==='number'?v:v==='X'?Math.max(1,Math.min(5,(b&&b.turn)||2)):2;
+const BN=(v,b)=>typeof v==='number'?v:v==='X'?(b&&b.lastX!=null?b.lastX:Math.max(1,Math.min(5,(b&&b.turn)||2))):2;
 function foesOf(b){return players().filter(p=>p.id!==b.id&&p.alive())}
 function botPickPerm(b,what,mineOk){const foes=foesOf(b);let best=null;const want=String(what||'creature');
   foes.forEach(p=>p.bf().forEach(x=>{const t=x.tok?'Creature':KT(x.n);const ok=RL.matches(RL.searchFilter(want.replace(/^(target |another |up to \w+ )/,'')),t)||(/permanent/.test(want)&&!(/nonland/.test(want)&&isLandT(t)));if(!ok)return;const sc=(isCre(x)?pw_(x)*3+tg_(x):cmcOf(x.n)*2)+(ownerCmdr(p.id,x)?12:0)+(x.tok?-3:0)+(p.id==='me'?2:0);if(!best||sc>best.sc)best={p,x,sc}}));return best}
@@ -1505,7 +1505,7 @@ function botFx(b,list,src){const sn=src&&src.n||b.name;const say=(t,why)=>{log(`
   for(const e of list||[]){try{const n=BN(e.n,b);
     switch(e.k){
     case 'draw':botDraw(b,Math.min(n,5));say(`${n} ${L('kart çekti','cards drawn')}`,L('Kart metni kart çektiriyor.','The card says draw.'));break;
-    case 'gain':b.life+=n;say(`+${n} ${L('can kazandı','life gained')}`,L('Kart metni can kazandırıyor.','The card says gain life.'));break;
+    case 'gain':b.life+=n;b.gainT=b.turn;say(`+${n} ${L('can kazandı','life gained')}`,L('Kart metni can kazandırıyor.','The card says gain life.'));break;
     case 'selfloss':b.life-=n;break;
     case 'mill':{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(c)b.z.gy.push(c)}break}
     case 'drain':foesOf(b).forEach(p=>loseLife(p.id,n,`${b.name}: ${sn}`));break;
@@ -1536,13 +1536,16 @@ function botFx(b,list,src){const sn=src&&src.n||b.name;const say=(t,why)=>{log(`
   checkDead();botSba()}
 function botFxText(b,txt,src){if(!txt)return 0;const md=RL.modal(txt,src&&src.n);if(md&&md.modes&&md.modes.length){const pick=md.modes.slice(0,Math.max(1,md.n||1));botFx(b,RL.effects(pick.join('\n'),src&&src.n),src);return 1}
   const fx=RL.effects(txt,src&&src.n);if(fx.length){botFx(b,fx,src);return fx.length}return 0}
-async function botTrig(b,re,when){for(const c of b.z.bf.slice()){if(c.tok)continue;for(const l of String(KO(c.n)).split('\n')){const m=re.exec(l.replace(/\([^)]*\)/g,''));if(m&&m[1]){BOTX=[];botFxText(b,m[1],c);if(BOTX.length){render();await botShow(b,c.n,L(`Tetiklendi: ${c.n} (${when})`,`Triggered: ${c.n} (${when})`),BOTX,L(`Kartın üzerindeki tetik: “${l.slice(0,140)}”`,`The card's trigger: “${l.slice(0,140)}”`))}}}}}
-function resolveSpell(b,c){const o=KO(c.n);let m;
-  if(/(destroy|exile) all creatures|all creatures get -\d|deals? \d+ damage to each creature/i.test(o)){const ex=/exile all/i.test(o);players().forEach(p=>p.bf().filter(isCre).slice().forEach(x=>killCard(p.id,x,ex?'ex':'gy')));log(`${b.icon} ${c.n}: ${L('bütün yaratıklar gitti!','all creatures are gone!')}`);toast(`${b.icon} ${c.n}: ${L('masa temizlendi','board wipe')}`);return}
-  if((m=/(destroy|exile) target (creature|nonland permanent|permanent|artifact or creature)/i.exec(o))){const t=bestTarget(b);if(t){killCard(t.p.id,t.x,/exile/i.test(m[1])?'ex':'gy');log(`${b.icon} ${c.n} → ${t.x.n} (${nameOf(t.p.id)})`);if(t.p.id==='me')toast(`${b.icon} ${b.name}: ${c.n} → ${t.x.n}`)}return}
-  if((m=/deals? (\d+) damage to (any target|target creature)/i.exec(o))){const n=+m[1];const t=bestTarget(b,x=>tg_(x)<=n);if(t){killCard(t.p.id,t.x);log(`${b.icon} ${c.n} → ${t.x.n}`);if(t.p.id==='me')toast(`${b.icon} ${c.n} → ${t.x.n}`)}else if(/any target/i.test(m[2])){const f=players().filter(p=>p.id!==b.id&&p.alive()).sort((x,y)=>x.life()-y.life())[0];if(f){hurt(f.id,n,b.id);log(`${b.icon} ${c.n} → ${f.name}: ${n}`)}}return}
+function botCond(b,txt){const m=/^if ([^,]+), (.+)$/i.exec(txt.trim());if(!m)return {ok:true,body:txt};const c=m[1];let r;
+  if((r=/^you control (a|an|one|two|three|four|five|six|seven|\d+)(?: or more)? ([a-z ]+?)s?$/i.exec(c))){const n=NUM[r[1].toLowerCase()]||+r[1]||1;const what=r[2];const cnt=b.z.bf.filter(x=>/creature/i.test(what)?isCre(x):/artifact/i.test(what)?/Artifact/.test(KT(x.n)):/land/i.test(what)?isLandT(KT(x.n)):hasType(x,what.replace(/s$/,''))).length;return {ok:cnt>=n,body:m[2],why:`${c} → ${cnt}`}}
+  if((r=/^you have (\d+) or more life$/i.exec(c)))return {ok:b.life>=+r[1],body:m[2],why:`${b.life} ${L('can','life')}`};
+  if(/^you gained life this turn$/i.test(c))return {ok:b.gainT===b.turn,body:m[2],why:b.gainT===b.turn?L('bu tur can kazandı','gained life this turn'):L('bu tur can kazanmadı','did not gain life this turn')};
+  if(/^a creature died this turn$/i.test(c))return {ok:!!G.diedT&&G.diedT===G.turn,body:m[2]};
+  return {ok:false,body:m[2],why:L('bu şart otomatik kontrol edilemiyor, güvenli tarafta kalıp uygulanmadı','this condition cannot be checked automatically; skipped to be safe')}}
+async function botTrig(b,re,when){for(const c of b.z.bf.slice()){if(c.tok)continue;for(const l of String(KO(c.n)).split('\n')){const m=re.exec(l.replace(/\([^)]*\)/g,''));if(m&&m[1]){BOTX=[];const cd=botCond(b,m[1]);if(!cd.ok){feedPush({icon:b.icon,who:b.name,card:c.n,lines:[{t:L(`Tetik çalışmadı (${when})`,`Trigger did nothing (${when})`),why:L(`Şart sağlanmadı: “${l.slice(0,100)}”${cd.why?' — '+cd.why:''}`,`Condition not met: “${l.slice(0,100)}”${cd.why?' — '+cd.why:''}`)}]});continue}m[1]=cd.body;botFxText(b,m[1],c);if(BOTX.length){render();await botShow(b,c.n,L(`Tetiklendi: ${c.n} (${when})`,`Triggered: ${c.n} (${when})`),BOTX,L(`Kartın üzerindeki tetik: “${l.slice(0,140)}”`,`The card's trigger: “${l.slice(0,140)}”`))}}}}}
+function resolveSpell(b,c){const o=KO(c.n);
   const body=o.split('\n').filter(l=>!/^(As an additional cost|Kicker|Flashback|Cycling|Buyback|Overload|Convoke|Delve|Split second|This spell can't be countered|Storm|Cascade)/i.test(l)&&!/^\{[^}]*\}.*:/.test(l)).join('\n');
-  if(!botFxText(b,body,c))tokensFrom(b,o,b.id)}
+  const before=BOTX.length;if(!botFxText(b,body,c)&&!tokensFrom(b,o,b.id))BOTX.push({t:L('Bu kartın etkisi otomatik uygulanamadı','This card’s effect could not be applied automatically'),why:L('Kural modülü bu metni henüz tanımıyor ya da şartı (X=0, hedef yok) sağlanmadı.','The rules module does not understand this text yet, or its condition (X=0, no target) was not met.')});else if(BOTX.length===before)BOTX.push({t:L('Etki uygulandı ama görünür bir sonuç olmadı','Applied, but nothing visible happened'),why:L('Uygun hedef yoktu ya da değer 0’dı (ör. X=0).','There was no legal target or the value was 0 (e.g. X=0).')})}
 function botCI(b){const s=new Set();(b.cmdN||[]).forEach(n=>((card(n)||{}).ci||[]).forEach(c=>s.add(c)));return s}
 function botLand(b){const hand=b.z.hand.filter(c=>isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)));if(!hand.length)return;
   const lands=b.z.bf.filter(x=>isLandT(KT(x.n))).map(x=>({t:KT(x.n)}));const ci=botCI(b);
@@ -1556,13 +1559,14 @@ async function botMain(b){botLand(b);const cast=[];const ci=botCI(b);
     const fl=filtersOf(b.z.bf,b.turn);const ss=srcs.filter(s=>!fl.some(f=>f.u===s.u));
     if(b.turn>=3)b.z.cmd.forEach(c=>{const p=RL.payF(botCost(b,c,1),{},ss,{},fl);if(p.ok)opts.push({c,p,cmd:1,sc:200+cmcOf(c.n)})});
     b.z.hand.forEach(c=>{if(isLandT(KT(c.n))&&!/Instant|Sorcery/.test(KT(c.n)))return;const p=RL.payF(botCost(b,c),{},ss,{},fl);if(!p.ok)return;const sc=spellScore(b,c);if(sc>0)opts.push({c,p,sc:sc+Math.random()*4})});
-    if(!opts.length)break;opts.sort((x,y)=>y.sc-x.sc);const o=opts[0];const paid={};o.p.taps.forEach(t=>{const x=b.z.bf.find(q=>q.u===t.u);if(x){x.t=true;paid[x.n]=(paid[x.n]||0)+1}});if(o.p.life)b.life-=o.p.life;
+    if(!opts.length)break;opts.sort((x,y)=>y.sc-x.sc);const o=opts[0];const paid={};o.p.taps.forEach(t=>{const x=b.z.bf.find(q=>q.u===t.u);if(x){x.t=true;paid[x.n]=(paid[x.n]||0)+1}});if(o.p.life)b.life-=o.p.life;b.lastX=null;
+    if(/\{X\}/.test((card(o.c.n)||{}).c||'')){const rest=srcsOf(b.z.bf,b.turn,ci).filter(s=>{const x=b.z.bf.find(q=>q.u===s.u);return x&&!x.t});rest.forEach(s=>{const x=b.z.bf.find(q=>q.u===s.u);if(x){x.t=true;paid[x.n]=(paid[x.n]||0)+1}});b.lastX=rest.length}
     const paidS=Object.entries(paid).map(([n,k])=>k>1?`${n}×${k}`:n).join(', ');
     if(o.cmd){b.z.cmd.splice(b.z.cmd.indexOf(o.c),1);o.c.s=b.turn;b.z.bf.push(o.c);b.tax++;cast.push('👑 '+o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));BOTX=[];{const etb=RL.etbText(KO(o.c.n),o.c.n);if(etb&&!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}render();await botShow(b,o.c.n,L(`Komutanını oynadı: ${o.c.n}`,`Cast its commander: ${o.c.n}`),BOTX,L(`Ödenen: ${o.p.need}${paidS?' ('+paidS+')':''}. Botlar 3. turdan sonra komutanlarını parası yettiğinde oynar.`,`Paid ${o.p.need}. Bots cast their commander from turn 3 when they can afford it.`));continue}
     b.z.hand.splice(b.z.hand.indexOf(o.c),1);cast.push(o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));BOTX=[];
     if(isPerm(KT(o.c.n))){o.c.s=b.turn;o.c.t=RL.entersTapped(o.c.n,KO(o.c.n),{lands:[]})===true;b.z.bf.push(o.c);const ot=KO(o.c.n);const etb=RL.etbText(ot,o.c.n);if(etb){if(!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}}
     else{resolveSpell(b,o.c);b.z.gy.push(o.c)}
-    render();await botShow(b,o.c.n,L(`Oynadı: ${o.c.n}`,`Cast: ${o.c.n}`),BOTX,L(`Ödenen: ${o.p.need}${paidS?' ('+paidS+')':''}. ${isPerm(KT(o.c.n))?'Kalıcı olduğu için masaya girdi.':'Anlık/büyü: etkisi uygulandı, sonra mezarlığa gitti.'} Bot, parası yeten kartlar arasından en yüksek puanlıyı seçer (yok etme > büyük kalıcı > diğer).`,`Paid ${o.p.need}. The bot plays the best-scoring card it can afford.`))}
+    render();await botShow(b,o.c.n,L(`Oynadı: ${o.c.n}`,`Cast: ${o.c.n}`),BOTX,L(`Ödenen: ${o.p.need}${b.lastX!=null?' + X='+b.lastX:''}${paidS?' ('+paidS+')':''}. ${isPerm(KT(o.c.n))?'Kalıcı olduğu için masaya girdi.':'Anlık/büyü: etkisi uygulandı, sonra mezarlığa gitti.'} Bot, parası yeten kartlar arasından en yüksek puanlıyı seçer (yok etme > büyük kalıcı > diğer).`,`Paid ${o.p.need}. The bot plays the best-scoring card it can afford.`))}
   if(cast.length)log(`${b.icon} ${b.name}: ${cast.join(', ')}`)}
 function botAttackPlan(b){const atk=b.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,b.turn)&&pw_(c)>0&&!kw(c,'Defender'));if(!atk.length)return null;
   const foes=players().filter(p=>p.id!==b.id&&p.alive());if(!foes.length)return null;
