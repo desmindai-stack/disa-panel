@@ -243,6 +243,22 @@ dialog.zoomd{max-width:820px}
  .c.tapped{margin:0 12px}
  .gw{padding-bottom:150px}
 }
+
+/* telefon / tablet: kartlar önce, büyük; can üst çubukta */
+.mlife{display:none}
+@media(max-width:899px){
+ .ingame .mlife{display:inline-flex;color:#ffd38a}
+ .ingame .layout{display:flex;flex-direction:column;gap:8px}
+ .ingame .layout>.board{order:1}.ingame .layout>.side{order:2}
+ .ingame .lane .c{width:clamp(64px,15vw,118px)}
+ .ingame .lane .c.tapped{margin:0 calc(clamp(64px,15vw,118px)*.2)}
+ .ingame .hand .c{width:clamp(62px,12.5vw,104px)}
+ .ingame .logb{display:none}
+ .ingame .lanes{display:grid;grid-template-columns:1fr;gap:8px}
+ .ingame .oc{width:clamp(30px,6.5vw,52px)}
+ .ingame .opp .obf{max-height:clamp(96px,18vw,150px)}
+}
+@media(min-width:600px) and (max-width:899px){.ingame .lanes{grid-template-columns:1fr 1fr}.ingame .lanes .ln-cre{grid-column:1/-1}.ingame .ln-oth .c,.ingame .ln-land .c{width:clamp(56px,10vw,84px)}}
 </style>
 </head>
 <body>
@@ -343,7 +359,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   const top=z=>{const c=G.z[z][G.z[z].length-1];return c?(c.tok||!img(c.n)?`<div class="fb">${esc(c.n)}</div>`:`<img src="${img(c.n)}" alt="${esc(c.n)}">`):''};
   const lg=(MP.on?MP.tlog:G.log);
   $('app').innerHTML=`<div class="gw">
-   <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span>
+   <div class="gbar">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span><span class="turn mlife" title="${L('Canın','Your life')}">❤ ${G.life}</span>
      ${phaseH}
      <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" data-tip="${esc(TIPS().hold)}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token" data-tip="${esc(TIPS().token)}">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice" data-tip="${esc(TIPS().dice)}">${L('Zar','Dice')}</button><button class="btn sm" data-a="logall" data-tip="${esc(TIPS().log)}">📜</button><button class="btn sm" data-a="manual" data-tip="${esc(TIPS().manual)}">⋯</button><button class="btn sm ${UI.tips==='off'?'':'on'}" data-a="tips" title="${L('Yardım ipuçlarını aç/kapat','Toggle help tips')}">❓</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm" data-a="snd" title="${L('Ses, müzik ve kural ayarları','Sound, music & rule settings')}">${(window.MUS&&MUS.settings.on)||(window.SND&&SND.settings.sfx)?'🔊':'🔇'}</button><button class="btn sm ghost danger" data-a="reset">${L('Yeni oyun','New game')}</button></div>
    <div id="opps"></div>
