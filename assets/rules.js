@@ -200,6 +200,9 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/double its power until end of turn/i.test(s))out.push({k:'dblPowEq'});
   if((m=/^(?:Equipped|Enchanted) creature gets ([+-]\d+)\/([+-]\d+) until end of turn/i.exec(s)))out.push({k:'pumpEq',p:+m[1],t:+m[2]});
   if(/look at the top card of your library\. If it's a land card, (?:you may )?put it onto the battlefield( tapped)?/i.test(s))out.push({k:'topLand',tapped:/onto the battlefield tapped/i.test(s)});
+  /* goad / ek savaş */
+  if((m=/\bgoad (target creature(?: an opponent controls)?|each creature (?:that player|target player|your opponents|target opponent) controls?|it|that creature|up to one target creature)/i.exec(s)))out.push({k:'goad',what:/^each/i.test(m[1])?'each':/^(it|that creature)$/i.test(m[1])?'it':'target',who:/that player/i.test(m[1])?'that':/target (player|opponent)/i.test(m[1])?'target':'opps'});
+  if(/additional combat phase/i.test(s))out.push({k:'xcombat',main:/additional main phase/i.test(s),untap:/untap all creatures (?:that attacked|you control)|untap each (?:attacking creature|creature that attacked)/i.test(s)?'atk':/untap (?:it|that creature|equipped creature)\b/i.test(s)?'it':null,first:/first combat phase/i.test(s)});
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
