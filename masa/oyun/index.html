@@ -310,7 +310,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script src="/assets/rules.js?v=r25"></script>
+<script src="/assets/rules.js?v=r26"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -972,7 +972,8 @@ async function runEffects(list,src){LASTRM=null;const sn=src&&src.n||'';let appl
   if(e.n==='AMT'){e=Object.assign({},e,{n:(src&&src.amt)||0})}
   if(e.n==='CPOW'){const cc=(src&&src.cu&&G.z.bf.find(y=>y.u===src.cu))||(src&&src.u&&G.z.bf.find(y=>y.u===src.u));e=Object.assign({},e,{n:cc?pw_(cc):0});log(`${sn}: ${cc?cc.n:''} ${L('gücü','power')} = ${e.n}`)}
   if(e.n==='SACPOW'){e=Object.assign({},e,{n:(src&&src.sacPow)||0});log(`${sn}: ${L('kurban edilenin gücü','sacrificed power')} = ${e.n}`)}
-  if(e.k==='mill'&&e.who==='target'){const r=await pickTarget(`${sn}: ${e.n} ${L('kart mill','cards mill')}`,[],playersList(true));if(!r||!r.p){if(!applied)return CANCEL;continue}if(r.p.id==='me')mill(e.n);else{const b=(G.bots||[]).find(x=>x.id===r.p.id);if(b){const k=b.z.lib.splice(0,e.n);b.z.gy.push(...k);log(`${b.icon} ${b.name}: ${k.length} ${L('kart mill edildi','cards milled')}`)}else MP.ch&&MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.p.id,how:'millN',n:e.n,from:myName(),src:sn}})}applied=true;save();render();continue}
+  if(e.k==='mill'&&(e.who==='each'||e.who==='eachOpp')){const n=e.n==='AMT'?((src&&src.amt)||0):e.n;if(e.who==='each')mill(n);(G.bots||[]).forEach(b=>{const k=b.z.lib.splice(0,n);b.z.gy.push(...k);if(k.length)log(`${b.icon} ${b.name}: ${k.length} ${L('kart mill edildi','cards milled')}`)});if(MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:'*',except:MP.uid,how:'millN',n,from:myName(),src:sn}});applied=true;continue}
+    if(e.k==='mill'&&e.who==='target'){const r=await pickTarget(`${sn}: ${e.n} ${L('kart mill','cards mill')}`,[],playersList(true));if(!r||!r.p){if(!applied)return CANCEL;continue}if(r.p.id==='me')mill(e.n);else{const b=(G.bots||[]).find(x=>x.id===r.p.id);if(b){const k=b.z.lib.splice(0,e.n);b.z.gy.push(...k);log(`${b.icon} ${b.name}: ${k.length} ${L('kart mill edildi','cards milled')}`)}else MP.ch&&MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.p.id,how:'millN',n:e.n,from:myName(),src:sn}})}applied=true;save();render();continue}
   if(e.k==='draw')draw(e.n);
   else if(e.k==='mill'){const before=G.z.lib.slice(0,e.n).map(c=>c.u);mill(e.n);if(e.pick){const got=G.z.gy.filter(c=>before.includes(c.u)&&/Creature/.test(KT(c.n)));if(got.length){const r=await pickCards(sn,L('Mill edilenlerden bir yaratığı eline alabilirsin','You may put a creature card from among them into your hand'),got,{max:1,min:0,btn:L('Ele al','To hand')});if(r&&r[0]){move(r[0].u,'hand');log(`${sn}: ${r[0].n} ${L('ele','to hand')}`)}}}}
   else if(e.k==='gain'){G.life+=e.n;log(`+${e.n} ${L('can','life')} (${sn})`);save();render()}
@@ -1270,7 +1271,6 @@ function effDesc(t){const D=[];const b=x=>`<b>${esc(String(x))}</b>`;if(t.custom
   (Array.isArray(e)?e:[]).forEach(x=>{const n=N(x);switch(x.k){
     case 'draw':D.push(L(`${b(n)} kart çekersin`,`You draw ${b(n)} card(s)`));break;
     case 'gain':D.push(L(`${b(n)} can kazanırsın`,`You gain ${b(n)} life`));break;
-    case 'mill':D.push(L(`Kütüphanenin üstünden ${b(n)} kart mezarlığa gider`,`You mill ${b(n)} card(s)`));break;
     case 'token':D.push(L(`${b(n+' × '+(x.name||'jeton'))} jeton yaratılır${x.tapped?' (tap’li)':''}`,`Create ${b(n+' × '+(x.name||'token'))}${x.tapped?' (tapped)':''}`));break;
     case 'drain':D.push(L(`Her rakip ${b(n)} can kaybeder`,`Each opponent loses ${b(n)} life`));break;
     case 'selfloss':D.push(L(`${b(n)} can kaybedersin`,`You lose ${b(n)} life`));break;
@@ -1279,7 +1279,8 @@ function effDesc(t){const D=[];const b=x=>`<b>${esc(String(x))}</b>`;if(t.custom
     case 'addmana':D.push(L(`Mana havuzuna ${b((x.opts||[]).join(' / '))} eklenir`,`Add ${b((x.opts||[]).join(' / '))}`));break;
     case 'ctr':D.push(L(`${b(t.n)} üzerine ${b(n)} adet +1/+1 sayaç konur`,`Put ${b(n)} +1/+1 counter(s) on ${b(t.n)}`));break;
     case 'untapAll':D.push(L('Yaratıkların untap olur','Untap your creatures'));break;
-    case 'dmg':D.push(L(`Her rakibe ${b(n)} hasar`,`${b(n)} damage to each opponent`));break;
+    case 'dmg':D.push(/each opponent/i.test(x.to||'')||!x.to?L(`Her rakibe ${b(n)} hasar`,`${b(n)} damage to each opponent`):L(`Seçeceğin hedefe (${esc(x.to)}) ${b(n)} hasar`,`${b(n)} damage to a target you choose (${esc(x.to)})`));break;
+    case 'mill':D.push(x.who==='each'?L(`Her oyuncu ${b(n)} kart mill eder`,`Each player mills ${b(n)}`):x.who==='eachOpp'?L(`Her rakip ${b(n)} kart mill eder`,`Each opponent mills ${b(n)}`):x.who==='target'?L(`Seçtiğin oyuncu ${b(n)} kart mill eder`,`Target player mills ${b(n)}`):L(`Kütüphanenin üstünden ${b(n)} kart mezarlığa gider`,`Mill ${b(n)}`));break;
     case 'ctrEach':D.push(L(`Her ${b(x.type)} üzerine +1/+1 sayaç`,`A +1/+1 counter on each ${b(x.type)}`));break;
     default:D.push(esc(x.k))}});
   return D.length?D:[pipH(t.line)]}
@@ -1548,7 +1549,7 @@ function botFx(b,list,src){LASTRM=null;const sn=src&&src.n||b.name;const say=(t,
     case 'draw':botDraw(b,Math.min(n,5));say(`${n} ${L('kart çekti','cards drawn')}`,L('Kart metni kart çektiriyor.','The card says draw.'));break;
     case 'gain':b.life+=n;b.gainT=b.turn;say(`+${n} ${L('can kazandı','life gained')}`,L('Kart metni can kazandırıyor.','The card says gain life.'));break;
     case 'selfloss':b.life-=n;break;
-    case 'mill':{for(let i=0;i<n;i++){const c=b.z.lib.shift();if(c)b.z.gy.push(c)}break}
+    case 'mill':{if(x.who!=='eachOpp')for(let i=0;i<n;i++){const c=b.z.lib.shift();if(c)b.z.gy.push(c)}if(x.who==='each'||x.who==='eachOpp'){(G.bots||[]).forEach(o=>{if(o===b)return;o.z.gy.push(...o.z.lib.splice(0,n))});if(!MP.on)mill(n)}break}
     case 'drain':{const fs=foesOf(b);fs.forEach(p=>loseLife(p.id,n,`${b.name}: ${sn}`));if(e.gainLost){b.life+=n*fs.length}say(L(`her rakip −${n} can${e.gainLost?`, kendisi +${n*fs.length}`:''}`,`each opponent −${n}`),L('Kart metni rakiplere can kaybettiriyor.','The card drains opponents.'));break}
     case 'wheel':{const disc=G.z.hand.slice();disc.forEach(c=>move(c.u,'gy',{noMad:1}));draw(e.n);G.bots.filter(x=>!x.dead).forEach(x=>{x.z.gy.push(...x.z.hand.splice(0));botDraw(x,e.n)});say(L(`herkes elini attı ve ${e.n} kart çekti`,`everyone wheeled ${e.n}`),L('Kart herkesin elini attırıp yeniden çektiriyor.','Everyone discards their hand and draws.'));BOTX.push({t:L(`Senin elin (${disc.length}) mezarlığa gitti, ${e.n} kart çektin`,`You discarded ${disc.length} and drew ${e.n}`),me:1});break}
     case 'token':{if(e.toTarget&&LASTRM&&LASTRM!==b.id){const n2=typeof e.n==='number'?e.n:1;if(LASTRM==='me'){for(let i=0;i<n2;i++)G.z.bf.push({u:uid(),n:e.name,tok:true,pt:e.pt,s:G.turn})}else{const bb=G.bots.find(x=>x.id===LASTRM);if(bb)for(let i=0;i<n2;i++)bb.z.bf.push({u:uid(),n:e.name,tok:true,pt:e.pt,s:bb.turn})}say(`${n2}× ${e.name} → ${nameOf(LASTRM)}`,L('Kart, yok edilen kalıcının sahibine jeton verdiriyor.','The card gives a token to the destroyed permanent’s controller.'));break}if(e.cre===false||!e.pt){for(let i=0;i<Math.min(n,6);i++)b.z.bf.push({u:uid(),n:e.name||'Token',tok:true,pt:'',s:b.turn})}else for(let i=0;i<Math.min(n*tokMul(b.z.bf),12);i++)b.z.bf.push({u:uid(),n:e.name||('Token '+e.pt),tok:true,pt:e.pt,kw:(e.kws||'').replace(/\b\w/g,x=>x.toUpperCase()),s:b.turn,t:!!e.tapped});say(`${n}× ${e.name||L('jeton','token')} ${L('yarattı','created')}`,L('Kart metni jeton yaratıyor.','The card creates tokens.'));break}
