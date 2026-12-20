@@ -19,13 +19,15 @@ R.costStr=c=>{let s='';if(c.x)s+='X'.repeat(c.x);if(c.generic)s+=c.generic;COLOR
 R.mv=s=>{const c=R.parseCost(s);return c.generic+COLORS.reduce((a,k)=>a+c[k],0)+c.C+c.hyb.length+c.phy.length};
 
 /* ---- mana kaynakları: [{opts:['G','R'] | ['CC'], extra:'life'}] yalnız {T} bedelli yetenekler ---- */
+const LF=(s,o)=>s.lifeOf&&s.lifeOf[o]!=null?s.lifeOf[o]:(s.life||0);const LO=(s,arr)=>arr.length?arr.slice().sort((a,b)=>LF(s,a)-LF(s,b))[0]:null;const LG=s=>{const m=Math.max(...s.opts.map(x=>x.length));return LO(s,s.opts.filter(x=>x.length===m))};
 R.manaAbilities=(type,oracle,isCreature)=>{const out=[];type=type||'';oracle=oracle||'';
   const lines=oracle.split('\n');
   for(const l of lines){const m=/^\{T\}(,\s*Pay (\d+) life)?:\s*Add (.+?)\.(?:\s|$)/i.exec(l.trim());if(!m)continue;const body=m[3];let opts=[];
     if(/one mana of any color|mana of any one color/i.test(body))opts=COLORS.slice();
     else if(/one mana of any type/i.test(body))opts=COLORS.concat('C');
     else{const alts=body.split(/\s+or\s+|,\s*(?:or\s+)?/i).map(p=>(p.match(/\{([WUBRGC])\}/g)||[]).map(x=>x[1]).join('')).filter(Boolean);opts=alts}
-    if(opts.length)out.push({opts,life:m[2]?+m[2]:0})}
+    const rest=l.slice(m[0].length);const dm=/deals (\d+) damage to you/i.exec(rest);const rq=/Activate only if you control an? (\w+)/i.exec(rest);
+    if(opts.length)out.push(Object.assign({opts,life:m[2]?+m[2]:dm?+dm[1]:0},rq?{req:rq[1]}:{}))}
   if(/\bLand\b/.test(type)){const bt=Object.keys(BASIC).filter(k=>new RegExp('\\b'+k+'\\b').test(type)).map(k=>BASIC[k]);
     if(bt.length&&!out.some(a=>bt.every(c=>a.opts.includes(c))))out.unshift({opts:bt,life:0})}
   return out};
@@ -52,8 +54,8 @@ R.entersTapped=(name,oracle,ctx)=>{oracle=oracle||'';const nm=(name||'').split('
 R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0,C:0},pool||{});const P=Object.assign({},pool);const use={W:0,U:0,B:0,R:0,G:0,C:0},left={W:0,U:0,B:0,R:0,G:0,C:0};
   const free=srcs.map(x=>Object.assign({},x)).sort((a,b)=>a.opts.length-b.opts.length);const taps=[];let life=0;
   const take=k=>{if(left[k]>0){left[k]--;return true}if(P[k]>0){P[k]--;use[k]++;return true}return false};
-  const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.find(x=>x.includes(k));if(!o)return;const sc=s.opts.length*10+o.length+(s.life?50:0);if(sc<bs){bs=sc;best=i}});
-    if(best<0)return false;const s=free[best];s.used=true;const o=s.opts.find(x=>x.includes(k));taps.push({u:s.u,prod:o});life+=s.life||0;
+  const tapFor=k=>{let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=LO(s,s.opts.filter(x=>x.includes(k)));if(!o)return;const sc=s.opts.length*10+o.length+(LF(s,o)?50:0);if(sc<bs){bs=sc;best=i}});
+    if(best<0)return false;const s=free[best];s.used=true;const o=LO(s,s.opts.filter(x=>x.includes(k)));taps.push({u:s.u,prod:o});life+=LF(s,o);
     [...o].forEach(ch=>left[ch]++);left[k]--;return true};
   const scarce=COLORS.concat('C').map(k=>({k,n:cost[k]||0})).filter(x=>x.n).sort((a,b)=>free.filter(s=>s.opts.some(o=>o.includes(a.k))).length-free.filter(s=>s.opts.some(o=>o.includes(b.k))).length);
   for(const {k,n} of scarce)for(let i=0;i<n;i++)if(!take(k)&&!tapFor(k))return {ok:false,need:R.costStr(cost)};
@@ -61,9 +63,9 @@ R.pay=(cost,pool,srcs,dem)=>{dem=dem||{};pool=Object.assign({W:0,U:0,B:0,R:0,G:0
   for(const k of cost.phy){if(!(take(k)||tapFor(k)))life+=2}
   function anyUnit(){for(const k of ['C',...COLORS]){if(left[k]>0){left[k]--;return true}}for(const k of ['C',...COLORS]){if(P[k]>0){P[k]--;use[k]++;return true}}
     const sup={};free.forEach(s=>{if(s.used)return;new Set(s.opts.join('').split('')).forEach(ch=>sup[ch]=(sup[ch]||0)+1)});
-    let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=s.opts.slice().sort((a,b)=>b.length-a.length)[0];const cols=[...new Set(s.opts.join('').split(''))].filter(ch=>ch!=='C');
-      const scar=cols.reduce((a,ch)=>a+10/(sup[ch]||1)+(dem[ch]||0)*4,0);const sc=(o.includes('C')&&!cols.length?0:5)+scar+s.opts.length*2+(s.life?50:0)-o.length*3;if(sc<bs){bs=sc;best=i}});
-    if(best<0)return false;const s=free[best];s.used=true;const o=s.opts.slice().sort((a,b)=>b.length-a.length)[0];taps.push({u:s.u,prod:o});life+=s.life||0;[...o].forEach(ch=>left[ch]++);
+    let best=-1,bs=1e9;free.forEach((s,i)=>{if(s.used)return;const o=LG(s);const cols=[...new Set(s.opts.join('').split(''))].filter(ch=>ch!=='C');
+      const scar=cols.reduce((a,ch)=>a+10/(sup[ch]||1)+(dem[ch]||0)*4,0);const sc=(o.includes('C')&&!cols.length?0:5)+scar+s.opts.length*2+(LF(s,o)?50:0)-o.length*3;if(sc<bs){bs=sc;best=i}});
+    if(best<0)return false;const s=free[best];s.used=true;const o=LG(s);taps.push({u:s.u,prod:o});life+=LF(s,o);[...o].forEach(ch=>left[ch]++);
     for(const k of ['C',...COLORS])if(left[k]>0){left[k]--;break}return true}
   function payGen(n){for(let i=0;i<n;i++)if(!anyUnit())return false;return true}
   if(!payGen(cost.generic))return {ok:false,need:R.costStr(cost)};
@@ -91,19 +93,19 @@ R.matches=(f,type)=>{if(!f||f.any)return true;type=type||'';if(f.basic&&!/Basic/
 /* text: bir etki metni (ETB satırı, çözülme ya da yetenek gövdesi) → sıralı adımlar */
 R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(name||'').split(',')[0];
   const s=nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t;
-  const re=/search your library for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: with [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
+  const re=/search your library for (a|an|one|two|three|up to (?:one|two|three|four|X|\d+)|X|any number of)\s+(?:(.+?) )?cards?(?: (?:with|that) [^,.]+)?(?:,| and)(.+?)(?:\.|$)/ig;
   while((m=re.exec(s))){const cnt=/any number/.test(m[1])?99:/up to/.test(m[1])?R.num(m[1].replace('up to ',''))||1:R.num(m[1])||1;
     const rest=m[3]+' '+s.slice(re.lastIndex,re.lastIndex+120);const split=/put one onto the battlefield tapped and the other into your hand/i.test(rest);out.push({k:'search',n:cnt,f:R.searchFilter(m[2]||''),dest:split?'split':DEST(rest),reveal:/reveal/i.test(m[3]),desc:m[2]||'card'})}
-  if(/shuffle/i.test(s)&&!out.some(x=>x.k==='search'))out.push({k:'shuffle'});
+  if(/shuffle/i.test(s.replace(/[^.]*\b(?:its|that [a-z']+|their) controller may search their library[^.]*\./gi,''))&&!out.some(x=>x.k==='search'))out.push({k:'shuffle'});
   if((m=/\bscry (\d+|X)/i.exec(s)))out.push({k:'scry',n:R.num(m[1])||1});
   if((m=/\bsurveil (\d+|X)/i.exec(s)))out.push({k:'surveil',n:R.num(m[1])||1});
   if((m=/(each other player|each opponent|target opponent|target player|each player) discards (a|an|one|two|three|\d+) cards?/i.exec(s)))out.push({k:'oppdisc',n:R.num(m[2])||1,who:m[1].toLowerCase(),drawEach:/draw a card for each card discarded/i.test(s),self:/each player/i.test(m[1])});
   if((m=/(?:^|[.,] |then |and )(?:you )?(?:may )?draws? (a|an|one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards?(?! for each card discarded)/i.exec(s))&&!/each (player|opponent) draws/i.test(s)&&!/draw a card for each/i.test(s))out.push({k:'draw',n:R.num(m[1])||1});
   if((m=/(?:^|\. |then |and |you )mill (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s))||(m=/mills? (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|X|\d+) cards?/i.exec(s)))out.push({k:'mill',n:R.num(m[1])||1});
-  if((m=/you gain (\d+|X) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
+  if((m=/you gain (\d+|X) life/i.exec(s))||(m=/you draw a card and gain (\d+) life/i.exec(s)))out.push({k:'gain',n:R.num(m[1])||1});
   if((m=/create (a|an|one|two|three|four|five|six|X|\d+|that many) (tapped )?(?:(\d+)\/(\d+) )?([^.]*?) (creature )?tokens?/i.exec(s))){const words=m[5].split(' ').filter(w=>/^[A-Z]/.test(w));
     const fe=/tokens? for each ([^.]+)/i.exec(s.slice(m.index,m.index+m[0].length+80));out.push({k:'token',...(fe&&/^(a|an|one)$/i.test(m[1])?{each:fe[1].trim()}:{}),n:/^X$/.test(m[1])?'X':/that many/i.test(m[1])?'AMT':(R.num(m[1])||1),tapped:!!m[2],pt:m[3]?m[3]+'/'+m[4]:'',name:(words.join(' ')||'Token')+(m[3]?' '+m[3]+'/'+m[4]:''),cre:!!m[6]})}
-  if((m=/(destroy|exile) (?:up to one |another )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()});
+  if((m=/(destroy|exile) (?:up to one |another )?target ([a-z ]+?)(?:\.|,| you don't control| an opponent controls| with| and )/i.exec(s))&&!/target (card|spell)/i.test(m[2]))out.push(Object.assign({k:'remove',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim()},/and all other permanents with the same name/i.test(s)?{same:true}:{}));
   else if((m=/return (?:up to one )?target ([a-z' ]+?) to its owner's hand/i.exec(s)))out.push({k:'remove',how:'hand',what:m[1].trim()});
   const TY='(?:artifacts|creatures|enchantments|planeswalkers|lands|battles)';const lm=new RegExp('(destroy|exile) all ('+TY+'(?:, '+TY+')*,? (?:and|or) '+TY+')','i').exec(s);
   if(lm)out.push({k:'wipe',how:/exile/i.test(lm[1])?'ex':'gy',what:lm[2],notMine:/you don't control/i.test(s)});else if((m=/(destroy|exile) all ((?:non-?[A-Za-z]+,? )*[a-z ]*?(?:creatures|permanents|artifacts|enchantments|planeswalkers|lands|tokens|[a-z ]+?))(?:\.|,| you don't control| with | that )/i.exec(s)))out.push({k:'wipe',how:/exile/i.test(m[1])?'ex':'gy',what:m[2].trim(),notMine:/you don't control/i.test(s)});
@@ -122,6 +124,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   else if((m=/until end of turn, (creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?)\./i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
   if((m=/(?:you|target player) (?:draws? [a-z0-9]+ cards? and )?loses? (\d+|X|one|two|three|four|five) life/i.exec(s))&&!/each opponent loses/i.test(s))out.push({k:'selfloss',n:R.num(m[1])||1});
   if((m=/exile (target player's|each opponent's|all|target opponent's) graveyards?/i.exec(s)))out.push({k:'exilegy',all:/each opponent|all/i.test(m[1])});
+  if((m=/put (?:up to one )?target ([A-Za-z -]*?)card from your graveyard on top of your library/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'top',desc:(m[1]||'').trim()||'card'});
+  if((m=/Choose two target ([a-z ]*?)cards? in your graveyard\. Sacrifice an? ([a-z]+)\. If you do, return the chosen cards to the battlefield( tapped)?/i.exec(s)))out.push({k:'victimize',f:R.searchFilter(m[1]||''),sac:m[2],tapped:!!m[3]});
   if((m=/put target ([A-Za-z -]*?)card from a graveyard onto the battlefield/i.exec(s)))out.push({k:'regrow',n:1,f:R.searchFilter(m[1]||''),dest:'bf',desc:(m[1]||'').trim()||'card',any:true});
   if((m=/(look at|reveal) the top (one|two|three|four|five|six|seven|eight|nine|ten|X|\d+) cards of your library\.?\s*(?:you may )?(?:reveal |put |choose )?(a|an|one|two|three|up to (?:one|two|three)|any number of) ?([a-z ]*?)cards? (?:from among (?:them|those cards) )?(?:and put (?:it|them|that card|those cards) )?(into your hand|onto the battlefield( tapped)?)[^.]*\.\s*put the rest (on the bottom of your library|into your graveyard)/i.exec(s)))
     out.push({k:'dig',n:R.num(m[2])||1,take:/any number/.test(m[3])?99:R.num(m[3].replace('up to ',''))||1,f:R.searchFilter((m[4]||'').replace(/\b(or|and|a|an)\b/g,' ')),desc:(m[4]||'').trim()||'card',dest:/battlefield/.test(m[5])?(m[6]?'bft':'bf'):'hand',rest:/graveyard/.test(m[7])?'gy':'bottom'});
@@ -134,7 +138,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/deals (\d+|X|one|two|three|four|five) damage to each (other )?(creature and each player|creature and each planeswalker|creature without flying|creature with flying|creature your opponents control|creature you don't control|player and each creature|creature)/i.exec(s)))out.push({k:'dmgall',n:m[1]==='X'?'X':(R.num(m[1])||+m[1]||1),other:!!m[2],opp:/opponents control|don't control/i.test(m[3]),players:/player/i.test(m[3]),noFly:/without flying/i.test(m[3]),fly:/with flying/i.test(m[3])&&!/without/i.test(m[3])});
   if((m=/put (a|an|one|two|three|four|X|\d+) -1\/-1 counters? on (up to one target creature|target creature|each creature your opponents control|each other creature|each creature)/i.exec(s)))out.push({k:'mctr',n:m[1]==='X'?'X':(R.num(m[1])||1),to:/opponents/i.test(m[2])?'eachopp':/each other/i.test(m[2])?'eachother':/each/i.test(m[2])?'each':'target',opt:/up to/i.test(m[2])});
   if((m=/(draws?|mills?) cards equal to the sacrificed creature's power/i.exec(s)))out.push({k:/draw/i.test(m[1])?'draw':'mill',n:'SACPOW',who:/target player mills/i.test(s)?'target':'me'});
-  if((m=/(target player|target opponent|each opponent|each player) sacrifices? (an?|one|two) (attacking creature|creature or planeswalker|creature|nonland permanent|planeswalker)/i.exec(s)))out.push({k:'edict',who:m[1].toLowerCase(),n:/two/i.test(m[2])?2:1,what:m[3].toLowerCase()});
+  if((m=/(target player|target opponent|each opponent|each player) sacrifices? (an?|one|two) (?:nontoken )?(attacking creature|creature or planeswalker|creature|nonland permanent|planeswalker)/i.exec(s))){const ed={k:'edict',who:m[1].toLowerCase(),n:/two/i.test(m[2])?2:1,what:m[3].toLowerCase()};if(/sacrifices? (an?|one|two) nontoken/i.test(s))ed.nontoken=true;const am=/of their choice, discards (a|two) cards?, and loses (\d+) life/i.exec(s);if(am){ed.disc=R.num(am[1])||1;ed.lose=+am[2]}out.push(ed)}
   if((m=/regenerate (this creature|~|another target ([A-Za-z]+)|target ([a-z ]+))/i.exec(s)))out.push({k:'regen',self:/this creature|~/i.test(m[1]),what:(m[2]||m[3]||'creature').trim()});
   if(/target creature you control deals damage equal to its power to each other creature/i.test(s))out.push({k:'ignite',opp:/and each opponent/i.test(s)});
   if(/each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield/i.test(s))out.push({k:'livingdeath'});
@@ -154,6 +158,11 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/target opponent gets an emblem with "Whenever a creature attacks you, it gets \+(\d+)\/\+(\d+)/i.test(s)){const mm=/\+(\d+)\/\+(\d+)/.exec(s);out.push({k:'emblem',p:+mm[1],t:+mm[2]})}
   if(/separate all permanents target player controls into two piles/i.test(s))out.push({k:'piles'});
   if(/for each color among permanents you control, add one mana of that color/i.test(s))out.push({k:'vivid'});
+  if((m=/then discard (a|an|one|two|three|\d+) cards?/i.exec(s))&&out.some(x=>x.k==='draw'))out.push({k:'selfdisc',n:R.num(m[1])||1});
+  if((m=/exile the top (one|two|three|four|five|\d+) cards? of your library\. (?:Until (?:the )?(?:end of (?:your next turn|turn)|your next end step)|You may play)/i.exec(s)))out.push({k:'impulse',n:R.num(m[1])||1});
+  if((m=/put a \+1\/\+1 counter on each ([A-Z][a-z]+) you control/.exec(s)))out.push({k:'ctrEach',type:m[1]});
+  if(/^(?:When [^,]+, )?you may exile a ([a-z]+) card from your graveyard\. If you do, /i.test(s)){const gm=/you may exile a ([a-z]+) card from your graveyard/i.exec(s);out.unshift({k:'gate',what:gm[1]})}
+  {const rg=out.find(x=>x.k==='regrow'&&x.dest==='bf');if(rg&&/You lose life equal to that card's mana value/i.test(s))rg.lifeMV=true}
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
