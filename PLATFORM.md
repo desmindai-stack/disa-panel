@@ -203,3 +203,8 @@ Kararlar ve durum. Her önemli adımda güncellenir.
 - Tap'li kart soluk + ↷ işareti; menü açıkken büyük önizleme gizli (body.menuopen).
 - Telefon/tablet: üst çubuk yapışkan (kaydırınca Savaş / Turu bitir hep görünür).
 - Sonraki ekran işleri: telefonda üst çubuğu sıkıştırma (ikincil düğmeler ⋯ altında), saldıran kartı vurgulama, oynanabilir el kartını parlatma.
+
+## Ekran iyileştirmesi 2 + kural grubu (20.12 öğle)
+- Ekran: canPlay → oynanabilir el kartı yeşil parlar · doAttack c.atkT → saldıran kart kırmızı çerçeve (o tur) · telefonda ikincil düğmeler (.sec) ☰ (GBM) altında.
+- Kurallar: chosen-type anthem regex hatası düzeltildi ('\b' kaçışı; Conspiracy/Ashes of the Fallen artık çalışır) · mezarlıktan statik (Anger/Brawn: "As long as this card is in your graveyard and you control a X, creatures you control have K") · Regenerate (c.regen kalkanı: removePerm/killCard/SBA hasar; tur sonunda silinir) · edict 'edict' (target player / each opponent sacrifices; bot en zayıfı, MP fx 'edict' alıcı seçer) · 'ignite' Chandra's Ignition · kurban edilen gücü SACPOW (Greater Good çek, Altar of Dementia mill — MP fx 'millN') · komutan masadaysa bedelsiz (Deadly Rollick, Deflecting Swat, Fierce Guardianship) el menüsünde 👑.
+- Kalan: Dredge / Madness / Encore / Escape bedeli · Living Death · Conspiracy/Maskwood tip (Maskwood) · Urborg/Yavimaya · Coram/Six/Icetill (mezarlıktan oynama) · kopyalar · stack.
