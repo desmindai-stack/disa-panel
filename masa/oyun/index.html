@@ -1319,7 +1319,7 @@ const trigMode=()=>UI.trigm||'ask';const TQ=[];let TQt=0;
 function trigQueue(t){if(TQ.some(x=>x.id===t.id))return;TQ.push(t);if(TQ.length===1)paintTQ();else paintTQ(true)}
 function effDesc(t){const D=[];const b=x=>`<b>${esc(String(x))}</b>`;if(t.custom==='selvala')return [L(`${b(t.cn)} masadaki en güçlü yaratık → ${b('1 kart çekersin')}`,`${b(t.cn)} has the greatest power → you ${b('draw a card')}`)];if(t.custom==='ghost')return [L(`${b(t.cn)} masaya geri döner (Kaya's Ghostform mezarlığa gider)`,`${b(t.cn)} returns to the battlefield (Ghostform goes to the graveyard)`)];
   const e=trigEffects(t);if(e==='putbf')return [L(`${b(t.cn)} mezarlıktan masaya döner`,`${b(t.cn)} returns from your graveyard to the battlefield`)];if(e==='tohand')return [L(`${b(t.cn)} eline döner`,`${b(t.cn)} returns to your hand`)];
-  const N=x=>x.n==='AMT'?(t.amt||'?'):x.n;
+  const N=x=>x.n==='AMT'?(t.amt||'?'):x.n==='CPOW'?(()=>{const cc=G.z.bf.find(y=>y.u===(t.cu||t.u));return cc?`${pw_(cc)} (${cc.n} ${L('gücü','power')})`:'?'})():x.n==='SACPOW'?L('kurban edilenin gücü kadar','sacrificed power'):x.n;
   (Array.isArray(e)?e:[]).forEach(x=>{const n=N(x);switch(x.k){
     case 'draw':D.push(L(`${b(n)} kart çekersin`,`You draw ${b(n)} card(s)`));break;
     case 'gain':D.push(L(`${b(n)} can kazanırsın`,`You gain ${b(n)} life`));break;
