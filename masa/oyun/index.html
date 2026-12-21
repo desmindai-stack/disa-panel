@@ -342,7 +342,7 @@ function fixCmd(cmd,cards){cmd=(cmd||[]).slice();cards=(cards||[]).map(x=>({...x
 const MP={on:!!TID,opp:{},seats:[],names:{},tlog:[],online:{},push(){},log(){},paint(){}};
 let G=LS.get(GKEY,null);
 if(G&&(!G.z||(G.z.cmd.length>2&&!G.z.lib.length)||Object.values(G.z).some(z=>z.some(c=>!c))))G=null;/* bozuk kayıt (eski içe aktarma hatası) → yeni oyun */
-const save=()=>{LS.set(GKEY,G);MP.push()};
+const save=()=>{try{if(G&&G.z&&G.kept)G.z.gy.forEach(c=>{if(c.gyT==null&&!c.tok)gyStamp(c,'lib')})}catch(e){}LS.set(GKEY,G);MP.push()};
 const H=[];const snap=()=>{H.push(JSON.stringify(G));if(H.length>40)H.shift()};
 function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60);MP.log(`${L('Tur','T')}${G.turn}: ${m}`)}
 function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>{for(let i=0;i<x.q;i++)lib.push(inst(x.n))});
@@ -355,6 +355,7 @@ function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;
   if(to!=='bf'&&c.fn){c.n=c.fn;delete c.fn}
   if(from==='bf'&&(to==='gy'||to==='ex')&&!c.tok){const kg=G.z.bf.find(x=>x.att===c.u&&/^Kaya's Ghostform/.test(x.n));if(kg){const gt={id:uid(),u:kg.u,n:kg.n,cu:c.u,cn:c.n,ev:'dies',line:"When enchanted creature or planeswalker dies or is put into exile, return it to the battlefield under your control.",custom:'ghost'};setTimeout(()=>{if(trigMode()==='off'){G.trig=(G.trig||[]).concat([gt]);save();paintTrig()}else trigQueue(gt)},200)}}
   const wasCre=from==='bf'&&isCre(c);if(to!=='bf'){c.t=false;c.ct=0;if(from==='bf')clearMarks(c)}else if(from!=='bf')c.s=G.turn;
+  if(to==='gy')gyStamp(c,from);else{delete c.gyT;delete c.gyFrom;delete c.gyNo}
   if(opt.bottom)G.z[to].push(c);else if(to==='lib')G.z[to].unshift(c);else G.z[to].push(c);
   if(from==='cmd'&&to==='bf'){G.tax++;}
   log(`${c.n}: ${ZN[from]} → ${ZN[to]}${opt.bottom?' ('+L('alt','bottom')+')':''}`);save();render();
@@ -366,7 +367,15 @@ function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;
   FXo.moved(fs,from,to,{cols:c.tok?FXo.cols(['G','W']):colsOf(c.n),power:c.tok?0:powOf(c.n),land:!c.tok&&/\bLand\b/.test(KT(c.n)),perm:!c.tok&&/Artifact|Enchantment|Planeswalker|Battle/.test(KT(c.n)),cmd:from==='cmd'&&to==='bf',name:c.n,cmdLabel:L('Komutan sahada','Commander enters')})}
 function draw(n=1){const hb=handSet();snap();let k=0;for(let i=0;i<n;i++){
     if(G.kept&&UI.dredge!=='off'){const dr=G.z.gy.map(c=>({c,n:+((/Dredge (\d+)/.exec(KO(c.n))||[])[1]||0)})).filter(x=>x.n&&G.z.lib.length>=x.n);if(dr.length){const ans=prompt(L('Dredge: kart çekmek yerine mezarlıktan geri alabilirsin.\n0 = normal kart çek\n','Dredge: instead of drawing you may return a card.\n0 = draw normally\n')+dr.map((x,j)=>`${j+1} = ${x.c.n} (mill ${x.n})`).join('\n'),'0');const j=parseInt(ans)-1;if(dr[j]){const x=dr[j];for(let q=0;q<x.n;q++){const m=G.z.lib.shift();if(m){G.z.gy.push(m);setTimeout(()=>fire('gyput',{c:m}),0)}}const gi=G.z.gy.indexOf(x.c);if(gi>=0)G.z.hand.push(...G.z.gy.splice(gi,1));log(`♻ Dredge ${x.n}: ${x.c.n} ${L('ele döndü','returned to hand')}`);continue}}}const c=G.z.lib.shift();if(!c){if(G.kept&&!G.emptyDraw){G.emptyDraw=1;log('☠ '+L('Boş kütüphaneden kart çekmeye çalıştın (kural 704.5b)','Tried to draw from an empty library (rule 704.5b)'))}break}G.z.hand.push(c);k++}log(`${k} ${L('kart çekildi','card(s) drawn')}`);save();render();FXo.drawn(newHand(hb));if(G.kept&&k)drawPunish('me',k)}
-function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;c.milledT=G.turn;G.z.gy.push(c);k++;if(window.EDHR)setTimeout(()=>fire('gyput',{c}),0)}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
+/* Mezarlığa düşüş kaydı: hangi tur, nereden; "mezarlığa düşünce masaya koy" (Disa) kartı o an masada mıydı? Mezarlık penceresinde kartın altında yazar. */
+const GYRE=/Whenever an? ([A-Z][a-z]+) permanent card is put into your graveyard from anywhere other than the battlefield/i;
+function gyStamp(c,from){if(!c||c.tok)return;c.gyT=G.turn;c.gyFrom=from;delete c.gyNo;if(from==='bf')return;
+  const onBf=G.z.bf.find(x=>GYRE.test(KO(x.n)));if(onBf)return;const away=[...G.z.cmd,...G.z.hand,...G.z.gy,...G.z.ex,...G.z.lib].find(x=>x!==c&&GYRE.test(KO(x.n)));if(!away)return;
+  const ty=(GYRE.exec(KO(away.n))||[])[1];if(!ty||!hasType(c,ty)||!isPerm(KT(c.n)))return;c.gyNo=away.n;
+  feedPush({icon:'ℹ️',who:L('Kural','Rule'),card:c.n,lines:[{t:L(`${c.n} mezarlığa düştü ama masaya dönmedi`,`${c.n} hit the graveyard but did not return`),why:L(`${away.n} o anda masada değildi. Yeteneği yalnız kart mezarlığa düştüğü anda ${away.n} masadaysa çalışır; sonradan girince eski kartları geri getirmez.`,`${away.n} was not on the battlefield at that moment; its ability only works while it is on the battlefield.`),me:1}]})}
+function gyNote(c){if(!c.gyT&&c.gyT!==0)return '';const fr={lib:L('kütüphaneden','from library'),hand:L('elden','from hand'),bf:L('masadan','from battlefield'),ex:L('sürgünden','from exile'),cmd:L('komuta bölgesinden','from command zone')}[c.gyFrom]||'';
+  return `<small style="display:block;text-align:center;font-size:11px;line-height:1.25;margin-top:3px;color:${c.gyNo?'#ffb37a':'#b9a77f'}">${L('Tur','Turn')} ${c.gyT} · ${fr}${c.gyNo?`<br>${esc(c.gyNo.split(',')[0].split(' ')[0])} ${L('masada değildi','was not out')}`:''}</small>`}
+function mill(n){snap();let k=0;for(let i=0;i<n;i++){const c=G.z.lib.shift();if(!c)break;c.milledT=G.turn;gyStamp(c,'lib');G.z.gy.push(c);k++;if(window.EDHR)setTimeout(()=>fire('gyput',{c}),0)}log(`${k} ${L('kart mill edildi','card(s) milled')}`);save();render()}
 
 /* ---------- render ---------- */
 const img=(n,big)=>{const k=card(n);return k?(big?k.img:(k.sm||k.img)):''};
@@ -568,7 +577,7 @@ function viewer(zone,list,title,q=''){const d=$('dlg');const L2=list.filter(c=>!
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px;background:none;border:0;padding:0;min-height:0"><h2 style="margin:0;font-size:22px">${esc(title)} · ${list.length}</h2><button class="btn sm" data-a="vclose">✕</button></div>
    ${list.length>8?`<input type="text" id="vq" placeholder="${L('Ara…','Search…')}" value="${esc(q)}">`:''}
    <p id="vwr" class="help" style="margin:0 0 8px">${L('Karta dokun: ne yapılacağını seç.','Tap a card to choose an action.')}</p>
-   <div class="grid">${L2.map(c=>cH(c,zone)).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
+   <div class="grid">${L2.map(c=>zone==='gy'?`<div>${cH(c,zone)}${gyNote(c)}</div>`:cH(c,zone)).join('')||`<p class="mut">${L('Boş','Empty')}</p>`}</div>`;
   viewer.cur={zone,list:()=>zone==='look'?G.z.lib.slice(0,viewer.n):G.z[zone==='search'?'lib':zone],title};if(!d.open)d.showModal()}
 const refreshViewer=()=>{if($('dlg').open&&viewer.cur&&$('dlg').querySelector('#vwr'))viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,($('vq')||{}).value||'')};
 
