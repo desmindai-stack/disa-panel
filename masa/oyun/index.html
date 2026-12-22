@@ -1877,7 +1877,18 @@ function botClick(e){
 addEventListener('resize',()=>{paintOpps();fitOpps()});addEventListener('musresize',()=>paintFeed());
 setTimeout(()=>{try{repairTokens()}catch(e){}},1500);
 {const rc0=resolveCombat;resolveCombat=function(aid,did,atk){if(G&&G.fog){log(`🌫 ${L('Savaş hasarı önlendi','Combat damage prevented')}`);(atk||[]).forEach(a=>{if(a.c&&!kw(a.c,'Vigilance'))a.c.t=true});return 0}const d=rc0(aid,did,atk);if(d>0&&G.monarch&&G.monarch===did){G.monarch=aid;log(`👑 ${aid==='me'?L('Sen','You'):nameOf(aid)}: monarch`)}return d}}
-window.__edh={combatCalc,anthem,ptv,kw,botMain,castCard,activate,abilsOf,get G(){return G}};
+/* Denetim kancası: bir kartın her satırını masanın nasıl yorumladığını döker (yalnız test için) */
+function lineReport(n){const o=String(KO(n)),t=KT(n);const nm=n.split(',')[0].split(' // ')[0];const es=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const fx=tx=>{try{return RL.effects(tx,n).map(e=>e.k+(e.to?'>'+e.to:'')+(e.who?'@'+e.who:'')).join('+')||'∅'}catch(e){return 'ERR'}};const isSpell=/Instant|Sorcery/.test(t);const etb=RL.etbText(o,n).split('\n');
+  return o.split('\n').map(l0=>{const l=l0.replace(/ ?\([^()]*\)/g,'').trim();if(!l)return '[hat] '+l0.slice(0,40);const s=l.replace(new RegExp(es(nm),'g'),'~').replace(/\bthis (?:creature|permanent|artifact|enchantment|land|Vehicle)\b/gi,'~');const core=s.replace(/^[A-Z][A-Za-z' -]{2,30} — /,'');let tag;
+    if(/^•/.test(l))tag='mod:'+fx(l.replace(/^•\s*/,''));
+    else if(isSpell)tag='büyü:'+fx(l);
+    else if(etb.includes(l.replace(/^[A-Z][A-Za-z' -]{2,30} — (?=When)/,'')))tag='giriş:'+fx(l.replace(/^[^,]*,\s*/,''));
+    else if(/^(When|Whenever|At the beginning)/i.test(core)){const evs=Object.keys(TRG).filter(e=>TRG[e].test(s.replace(/"[^"]*"/g,'')));const tt={line:l,n,ev:evs[0],u:'x'};let e;try{e=trigEffects(tt)}catch(_){e='ERR'}const dest=!evs.length?'TETİK-YOK':trigAuto(tt)?'oto':trigAsk(tt)?'sor':'ELLE';tag='tetik['+evs.join(',')+']→'+dest+':'+(Array.isArray(e)?e.map(x=>x.k).join('+'):e||'∅')}
+    else if(RL.activated(l,n).length){const ab=RL.activated(l,n)[0];tag='aktif:'+(ab.add?'mana':fx(ab.body))}
+    else if(l.split(/, |; /).every(w=>KWALL.some(k=>new RegExp('^'+k+'\\b','i').test(w.trim()))))tag='kw';
+    else tag='statik?';
+    return '['+tag+'] '+l}).join('\n')}
+window.__edh={combatCalc,anthem,ptv,kw,botMain,castCard,activate,abilsOf,lineReport,get G(){return G}};
 render();
 if(MP.on)initMP();
 }
