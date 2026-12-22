@@ -992,7 +992,7 @@ function pickTarget0(title,list,players){return dlgOpen(`<h2 style="margin:0 0 6
 const playersList=(self)=>[...(self?[{id:'me',label:L('Sen','You')}]:[]),...(G.bots||[]).filter(b=>!b.dead).map(b=>({id:b.id,label:b.icon+' '+b.name+' ♥'+b.life,bot:1})),...(MP.on?Object.values(MP.opp).filter(p=>p.on).map(p=>({id:p.u,label:(MP.names[p.u]||p.name)+' ♥'+p.life,remote:1})):[])];
 /* bir kalıcıyı yerinden et: owner me|botId|remote uid */
 /* CR 903.9: komutan mezarlığa/sürgüne giderse sahibi komuta bölgesine almayı SEÇEBİLİR */
-function cmdDest(c,orig){if(!c||c.tok||!isCmdr(c.n))return orig;const pref=UI.cmdz||'ask';if(pref==='stay')return orig;if(orig==='gy'&&G.z.bf.includes(c)&&isCre(c))c._died=1;if(pref==='cmd')return 'cmd';
+function cmdDest(c,orig){if(!c||c.tok||!isCmdr(c.n))return orig;if(G.z.bf.includes(c)&&(orig==='gy'||orig==='ex')){const now=Date.now();if(!c._kt||now-c._kt>1500){c._kt=now;G.cmdK=G.cmdK||{};G.cmdK.me=(G.cmdK.me||0)+1}}const pref=UI.cmdz||'ask';if(pref==='stay')return orig;if(orig==='gy'&&G.z.bf.includes(c)&&isCre(c))c._died=1;if(pref==='cmd')return 'cmd';
   const z=orig==='ex'?L('sürgüne','to exile'):L('mezarlığa','to the graveyard');const cu=c.u;log(`👑 ${c.n} → ${L('komuta bölgesi','command zone')}`);
   const kc=kcNow();const why=kc?[kc.who,kc.card,kc.how].filter(Boolean).join(' · '):'';
   feedPush({icon:'👑',who:L('Komutan','Commander'),card:c.n,lines:[{t:L(`${c.n} ${orig==='ex'?'sürgün edildi':'öldü'} → komuta bölgesi`,`${c.n} ${orig==='ex'?'was exiled':'died'} → command zone`),why:why||L('Neden bilinmiyor (elle taşındı ya da kural gereği).','Cause unknown.'),me:1}]});
@@ -1677,8 +1677,10 @@ function tokensFrom(b,o,owner){const m=/create (a|an|one|two|three|four|five|six
   let n=NUM[m[1].toLowerCase()]||(m[1]==='X'?Math.max(1,b?b.turn:2):+m[1]||1);n=Math.min(n,8);
   const words=m[4].split(' ').filter(w=>/^[A-Z]/.test(w));const nm=(words.join(' ')||'Token')+' '+m[2]+'/'+m[3];const kws=(m[5]||'').replace(/\b(and)\b/g,'');
   const bf=bfOf(owner);for(let i=0;i<n;i++)bf.push({u:uid(),n:nm,tok:true,pt:m[2]+'/'+m[3],kw:kws.replace(/\b\w/g,x=>x.toUpperCase()),s:b?b.turn:G.turn,t:/tapped/i.test(m[0])});return n}
+/* komutan hedef puanı: ilk sefer +4; aynı oyuncunun komutanı her öldürülüşünde botlar onu 12 puan daha az hedefler (üst üste komutan avı olmasın) */
+function cmdHeat(pid,x){if(!ownerCmdr(pid,x))return 0;const k=Math.min(3,(G.cmdK||{})[pid]||0);return 4-12*k}
 function bestTarget(b,pred){const foes=players().filter(p=>p.id!==b.id&&p.alive());let best=null;
-  foes.forEach(p=>p.bf().filter(x=>isCre(x)&&(!pred||pred(x))).forEach(x=>{const sc=pw_(x)*3+tg_(x)+(ownerCmdr(p.id,x)?4:0)+(x.tok?-3:0)+Math.random()*3;if(!best||sc>best.sc)best={p,x,sc}}));return best}
+  foes.forEach(p=>p.bf().filter(x=>isCre(x)&&(!pred||pred(x))).forEach(x=>{const sc=pw_(x)*3+tg_(x)+cmdHeat(p.id,x)+(x.tok?-3:0)+Math.random()*5;if(!best||sc>best.sc)best={p,x,sc}}));return best}
 
 /* Botlar için genel etki yürütücü: kurallar modülünün çözdüğü adımları otomatik seçimlerle uygular (her kart, her deste) */
 let BOTX=[];const FEED=[];let LASTRM=null;
@@ -1705,7 +1707,7 @@ function botShow(b,cardN,head,lines,why0){const ls=(lines||[]).filter(Boolean);f
 const BN=(v,b)=>typeof v==='number'?v:/^DEV/.test(String(v))?devotion(b?b.z.bf:G.z.bf,String(v).slice(3)):v==='X'?(b&&b.lastX!=null?b.lastX:Math.max(1,Math.min(5,(b&&b.turn)||2))):2;
 function foesOf(b){return players().filter(p=>p.id!==b.id&&p.alive())}
 function botPickPerm(b,what,mineOk){const foes=foesOf(b);let best=null;const want=String(what||'creature');
-  foes.forEach(p=>p.bf().forEach(x=>{const t=x.tok?'Creature':KT(x.n);const ok=RL.matches(RL.searchFilter(want.replace(/^(target |another |up to \w+ )/,'')),t)||(/permanent/.test(want)&&!(/nonland/.test(want)&&isLandT(t)));if(!ok)return;const sc=(isCre(x)?pw_(x)*3+tg_(x):cmcOf(x.n)*2)+(ownerCmdr(p.id,x)?4:0)+(x.tok?-3:0)+Math.random()*3;if(!best||sc>best.sc)best={p,x,sc}}));return best}
+  foes.forEach(p=>p.bf().forEach(x=>{const t=x.tok?'Creature':KT(x.n);const ok=RL.matches(RL.searchFilter(want.replace(/^(target |another |up to \w+ )/,'')),t)||(/permanent/.test(want)&&!(/nonland/.test(want)&&isLandT(t)));if(!ok)return;const sc=(isCre(x)?pw_(x)*3+tg_(x):cmcOf(x.n)*2)+cmdHeat(p.id,x)+(x.tok?-3:0)+Math.random()*5;if(!best||sc>best.sc)best={p,x,sc}}));return best}
 function botFx(b,list,src){LASTRM=null;const sn=src&&src.n||b.name;setKC(sn,b.icon+' '+b.name);const say=(t,why)=>{log(`${b.icon} ${b.name}: ${sn} → ${t}`);BOTX.push({t,why:why||''})};
   for(const e of list||[]){try{const n=e.n==='AMT'?((src&&src.amt)||0):BN(e.n,b);const eqH=()=>{const s0=src&&src.u&&b.z.bf.find(y=>y.u===src.u);return s0&&s0.att&&b.z.bf.find(y=>y.u===s0.att)};
     switch(e.k){
