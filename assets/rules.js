@@ -153,7 +153,8 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/reveal cards from the top of your library until you reveal a basic land card\. put that card into your hand and all other cards revealed this way into your graveyard/i.test(s))out.push({k:'hermit'});
   if(/(?:you may )?mill that many cards/i.test(s)&&!out.some(x=>x.k==='mill'))out.push({k:'mill',n:'AMT'});
   if((m=/that creature deals damage equal to its power to (any target|target creature|target player|each opponent)/i.exec(s)))out.push({k:'dmg',n:'CPOW',to:m[1].toLowerCase()});
-  if(/you may put a creature card from among them into your hand/i.test(s)){const mi=out.findIndex(x=>x.k==='mill');if(mi>=0)out[mi]=Object.assign({},out[mi],{pick:'creature'})}
+  if((m=/you may put an? (creature or land|creature|land) card from among them into your hand/i.exec(s))){const mi=out.findIndex(x=>x.k==='mill');if(mi>=0)out[mi]=Object.assign({},out[mi],{pick:m[1].toLowerCase()})}
+  if((m=/deals damage equal to that creature's power to (any target|target creature|target player|each opponent)/i.exec(s))&&!out.some(x=>x.k==='dmg'))out.push({k:'dmg',n:'SACPOW',to:m[1].toLowerCase()});
   if(/copy (that|target) (instant or sorcery )?spell/i.test(s)||/Choose target instant or sorcery spell\. Each opponent may copy that spell/i.test(s))out.push({k:'copyspell'});
   if(/target opponent gets an emblem with "Whenever a creature attacks you, it gets \+(\d+)\/\+(\d+)/i.test(s)){const mm=/\+(\d+)\/\+(\d+)/.exec(s);out.push({k:'emblem',p:+mm[1],t:+mm[2]})}
   if(/separate all permanents target player controls into two piles/i.test(s))out.push({k:'piles'});
@@ -206,6 +207,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if(/each opponent loses all counters/i.test(s))out.push({k:'oppnoctr'});
   for(let q=out.length-1;q>=0;q--)if(out[q].k==='wipe'&&/graveyards?|cards? (?:from|in)|counters/i.test(out[q].what||''))out.splice(q,1);
   if(/exile all (?:cards (?:from|in) )?all graveyards|exile all cards from all graveyards/i.test(s)&&!out.some(x=>x.k==='exilegy'))out.push({k:'exilegy',all:true,opp:false});
+  if((m=/until end of turn, whenever a nontoken creature you control dies, create a number of (\d+)\/(\d+) ([a-z]+ )?([A-Z][a-z]+) creature tokens equal to that creature's power/i.exec(s))){for(let q=out.length-1;q>=0;q--)if(out[q].k==='token')out.splice(q,1);out.push({k:'diesTok',name:m[4],pt:m[1]+'/'+m[2]})}
   return out};
 /* ETB satırları ve aktif yetenekler */
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
