@@ -1330,7 +1330,7 @@ function fire(ev,ctx){if(ev==='dies'&&G)G.diedT=G.turn;if(ev==='dies'&&ctx&&ctx.
     if(ev==='cast'&&/that targets only a single/i.test(s)&&!(ctx&&ctx.c&&/Instant|Sorcery/.test(KT(ctx.c.n))&&oppCount()>1))return;
     if(ev==='end'&&/if no creatures are on the battlefield, sacrifice (~|this enchantment)/i.test(s)){if([...G.z.bf,...(G.bots||[]).flatMap(b=>b.z.bf)].some(isCre))return;lines.push({id:uid(),u:c.u,n:c.n,line:l,ev,custom:'sacself'});return}
     if(ev==='attack'&&/Whenever ~ enters or attacks/i.test(s)&&ctx&&ctx.atk&&!ctx.atk.includes(c.u))return;
-    if(!TRG[ev].test(s))return;if(ev==='dies'&&/When ~ (?:enters or )?dies/i.test(s)&&!self)return;if(ev==='dies'&&ctx&&ctx.opp&&/you control (dies|die)|creatures? you control|nontoken creature you control/i.test(s))return;if(ev==='dies'&&self&&!/~/.test(s))return;
+    if(!TRG[ev].test(s))return;if(ev==='dies'&&/When ~ (?:enters or )?dies/i.test(s)&&!self)return;if(ev==='dies'&&ctx&&ctx.opp&&/you control (dies|die)|creatures? you control|nontoken creature you control/i.test(s))return;if(ev==='dies'&&self&&!/~/.test(s))return;if(ev==='dies'&&self&&/Whenever another creature/i.test(s)&&!/(~|this creature) or another/i.test(s)&&!/When(ever)? (~|this creature) dies/i.test(s))return;
     if((ev==='gyput'||ev==='gyleave')&&ctx&&ctx.c&&/\bcreature cards?\b/i.test(s)&&!/(Lhurgoyf|[A-Z][a-z]+) permanent card/.test(s)&&!(/Creature/.test(KT(ctx.c.n))||/^Grist, the Hunger Tide/.test(ctx.c.n)))return;
     if(ev==='gyleave'&&ctx&&ctx.c===c)return;
     if(ev==='gyleave'&&/one or more/i.test(s)){const lt=GYLB.get(c.u)||0;if(Date.now()-lt<500)return;GYLB.set(c.u,Date.now())}
