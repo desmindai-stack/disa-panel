@@ -1673,10 +1673,24 @@ function protOf(c){if(!c||c.tok)return [];const o=KO(c.n)+' '+((c.kw2||[]).join(
 function srcCols(n){const k=card(n)||{};const cs=[...'WUBRG'].filter(x=>(k.c||'').includes(x));return cs.length?cs:(k.ci||[])}
 function protects(c,srcN,srcCre){const P=protOf(c);if(!P.length||!srcN)return false;if(P.includes('*'))return true;if(srcCre&&P.includes('cre'))return true;const cs=srcCols(srcN);if(P.includes('col')&&cs.length)return true;if(P.includes('multi')&&cs.length>1)return true;return cs.some(x=>P.includes(x))}
 function canBlock(bl,a){if(protects(a,bl.n,true))return false;if(bl.t||!isCre(bl)||(bl.st||[]).includes('noblock')||(!bl.tok&&/^This creature can't block\.?$|^~ can't block\.?$/im.test(KO(bl.n)))||(bl.st||[]).includes('phase'))return false;if(kw(a,'Flying')&&!kw(bl,'Flying')&&!kw(bl,'Reach'))return false;if(kw(a,"can't be blocked")||kw(a,'Unblockable'))return false;if(attachedBonus(bl).kws.includes("can't block"))return false;return true}
-function autoBlock(did,atk,life){const pool=bfOf(did).filter(c=>isCre(c)&&!c.t);const used=new Set();const inc=atk.reduce((s,a)=>s+pw_(a.c),0);
-  atk.slice().sort((x,y)=>pw_(y.c)-pw_(x.c)).forEach(a=>{const ok=pool.filter(b=>!used.has(b)&&canBlock(b,a.c));if(kw(a.c,'Menace')){if(ok.length>=2&&pw_(a.c)>=6){const two=ok.sort((x,y)=>tg_(y)-tg_(x)).slice(0,2);two.forEach(b=>used.add(b));a.blk=two}return}
-    let pick=kw(a.c,'Deathtouch')?null:ok.find(b=>tg_(b)>pw_(a.c)&&pw_(b)>=tg_(a.c))||ok.find(b=>tg_(b)>pw_(a.c)&&!kw(a.c,'Deathtouch'));
-    if(!pick&&inc>=life)pick=ok.sort((x,y)=>pw_(x)-pw_(y))[0];if(pick){used.add(pick);a.blk=[pick]}})}
+/* bot bloklaması: (1) öldürüp sağ kalan blok, (2) sağ kalan duvar, (3) değerli saldırana karşı takas, (4) büyük saldırana çift blok, (5) ölümcül ya da ağır hasarda ucuz yaratıkla feda */
+const cVal=c=>c.tok?Math.max(1,Math.round((pw_(c)+tg_(c))/2)):Math.max(cmcOf(c.n)||0,Math.round((pw_(c)+tg_(c))/2));
+const cDT=c=>kw(c,'Deathtouch'),cFS=c=>kw(c,'First strike')||kw(c,'Double strike'),cInd=c=>kw(c,'Indestructible');
+/* x, y ile dövüşürse x ölür mü? (ilk vuruş: önce vuran rakibini öldürürse hasar almaz) */
+const diesTo=(x,y)=>{if(cInd(x))return false;const yKills=pw_(y)>0&&(pw_(y)>=tg_(x)||cDT(y));if(!yKills)return false;const xKills=!cInd(y)&&pw_(x)>0&&(pw_(x)>=tg_(y)||cDT(x));if(xKills&&cFS(x)&&!cFS(y))return false;return true};
+function autoBlock(did,atk,life){const pool=bfOf(did).filter(c=>isCre(c)&&!c.t);const used=new Set();const free=a=>pool.filter(b=>!used.has(b)&&canBlock(b,a.c));
+  const order=atk.slice().sort((x,y)=>pw_(y.c)-pw_(x.c));
+  order.forEach(a=>{const ok=free(a);if(!ok.length)return;const A=a.c;const need=kw(A,'Menace')?2:1;
+    if(need===2){if(ok.length<2)return;const surv=ok.filter(b=>!diesTo(b,A)).sort((x,y)=>cVal(x)-cVal(y));const two=(surv.length>=2?surv:ok.slice().sort((x,y)=>tg_(y)-tg_(x))).slice(0,2);const kill=!cInd(A)&&(two.reduce((s,b)=>s+pw_(b),0)>=tg_(A)||two.some(cDT));if(kill&&(surv.length>=1||cVal(A)>=cVal(two[0])+cVal(two[1])-1)||pw_(A)>=6){two.forEach(b=>used.add(b));a.blk=two}return}
+    const good=ok.filter(b=>!diesTo(b,A)&&diesTo(A,b)).sort((x,y)=>cVal(x)-cVal(y))[0];if(good){used.add(good);a.blk=[good];return}
+    const wall=ok.filter(b=>!diesTo(b,A)).sort((x,y)=>cVal(x)-cVal(y))[0];if(wall&&pw_(A)>0){used.add(wall);a.blk=[wall];return}
+    const trade=ok.filter(b=>diesTo(A,b)&&cVal(b)<=cVal(A)).sort((x,y)=>cVal(x)-cVal(y))[0];if(trade){used.add(trade);a.blk=[trade];return}
+    if(cVal(A)>=4&&!cInd(A)&&!cDT(A)&&ok.length>=2){const byP=ok.slice().sort((x,y)=>pw_(y)-pw_(x));for(let i=0;i<byP.length;i++)for(let j=i+1;j<byP.length;j++){const x=byP[i],y=byP[j];if(pw_(x)+pw_(y)>=tg_(A)&&cVal(A)>=Math.min(cVal(x),cVal(y))&&(tg_(x)>pw_(A)||tg_(y)>pw_(A)||cVal(A)>=cVal(x)+cVal(y)-1)){used.add(x);used.add(y);a.blk=[x,y];return}}}});
+  /* feda blokları: kalan hasar ölümcülse ya da can azken büyük darbe geliyorsa */
+  const open=()=>order.filter(a=>!a.blk);const inc=()=>open().reduce((s,a)=>s+pw_(a.c)*(kw(a.c,'Double strike')?2:1),0);
+  let guard=0;while(guard++<12){const dmg=inc();const lethal=dmg>=life;const heavy=life<=20&&dmg>=Math.max(6,life*0.5);if(!lethal&&!heavy)break;
+    const a=open().filter(x=>!kw(x.c,'Trample')||lethal).sort((x,y)=>pw_(y.c)-pw_(x.c)).find(x=>free(x).length>=(kw(x.c,'Menace')?2:1));if(!a)break;
+    const ch=free(a).sort((x,y)=>cVal(x)-cVal(y));if(!lethal&&cVal(ch[0])>2)break;const n=kw(a.c,'Menace')?2:1;a.blk=ch.slice(0,n);a.blk.forEach(b=>used.add(b))}}
 /* bot ana evre */
 function spellScore(b,c){const t=KT(c.n),o=KO(c.n);const v=cmcOf(c.n);const foes=players().filter(p=>p.id!==b.id&&p.alive());
   const foeCre=foes.flatMap(p=>p.bf().filter(isCre).map(x=>({p,x})));const myCre=b.z.bf.filter(isCre).length;
@@ -1809,18 +1823,55 @@ async function botMain(b){botLand(b);const cast=[];const ci=botCI(b);
     const paidS=Object.entries(paid).map(([n,k])=>k>1?`${n}×${k}`:n).join(', ');
     if(o.cmd){b.z.cmd.splice(b.z.cmd.indexOf(o.c),1);o.c.s=b.turn;b.z.bf.push(o.c);b.tax++;cast.push('👑 '+o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));BOTX=[];{const etb=RL.etbText(KO(o.c.n),o.c.n);if(etb&&!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}selvalaBot(b,o.c);oppCastHook(b,o.c);render();await botShow(b,o.c.n,L(`Komutanını oynadı: ${o.c.n}`,`Cast its commander: ${o.c.n}`),BOTX,L(`Ödenen: ${o.p.need}${paidS?' ('+paidS+')':''}. Botlar 3. turdan sonra komutanlarını parası yettiğinde oynar.`,`Paid ${o.p.need}. Bots cast their commander from turn 3 when they can afford it.`));continue}
     b.z.hand.splice(b.z.hand.indexOf(o.c),1);cast.push(o.c.n+(paidS?` (${o.p.need}: ${paidS})`:''));BOTX=[];
-    if(isPerm(KT(o.c.n))){o.c.s=b.turn;o.c.t=RL.entersTapped(o.c.n,KO(o.c.n),{lands:[]})===true;b.z.bf.push(o.c);const ot=KO(o.c.n);const etb=RL.etbText(ot,o.c.n);if(etb){if(!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}selvalaBot(b,o.c)}
+    if(isPerm(KT(o.c.n))){o.c.s=b.turn;o.c.t=RL.entersTapped(o.c.n,KO(o.c.n),{lands:[]})===true;if(/Planeswalker/.test(KT(o.c.n))&&!o.c.ct)o.c.ct=+((card(o.c.n)||{}).loy)||3;b.z.bf.push(o.c);const ot=KO(o.c.n);const etb=RL.etbText(ot,o.c.n);if(etb){if(!botFxText(b,etb,o.c))tokensFrom(b,etb,b.id)}selvalaBot(b,o.c)}
     else{resolveSpell(b,o.c);b.z.gy.push(o.c)}
     oppCastHook(b,o.c);render();await botShow(b,o.c.n,L(`Oynadı: ${o.c.n}`,`Cast: ${o.c.n}`),BOTX,L(`Ödenen: ${o.p.need}${b.lastX!=null?' + X='+b.lastX:''}${paidS?' ('+paidS+')':''}. ${isPerm(KT(o.c.n))?'Kalıcı olduğu için masaya girdi.':'Anlık/büyü: etkisi uygulandı, sonra mezarlığa gitti.'} Bot, parası yeten kartlar arasından en yüksek puanlıyı seçer (yok etme > büyük kalıcı > diğer).`,`Paid ${o.p.need}. The bot plays the best-scoring card it can afford.`))}
   if(cast.length)log(`${b.icon} ${b.name}: ${cast.join(', ')}`)}
+/* bot saldırı planı: her rakip için beklenen hasarı hesaplar; öldürebiliyorsa hepsiyle girer, yoksa en tehlikeli/kârlı rakibe güvenli ve takası kârlı yaratıklarla saldırır; canı tehlikedeyse savunmada yaratık bırakır */
 function botAttackPlan(b){const atk=b.z.bf.filter(c=>isCre(c)&&!c.t&&!sick(c,b.turn)&&pw_(c)>0&&!kw(c,'Defender')&&!attachedBonus(c).kws.includes("can't attack"));if(!atk.length)return null;
   const foes=players().filter(p=>p.id!==b.id&&p.alive());if(!foes.length)return null;
-  const tot=atk.reduce((s,c)=>s+pw_(c),0);
-  const sc=p=>{const bl=p.bf().filter(x=>isCre(x)&&!x.t);const bpow=bl.reduce((s,x)=>s+tg_(x),0);return (p.life()<=tot?-100:0)+p.life()+bpow*1.5+Math.random()*8};
   const gd=atk.filter(c=>goadBy(c));const gby=new Set(gd.map(goadBy));const foes2=gd.length&&foes.some(p=>!gby.has(p.id))?foes.filter(p=>!gby.has(p.id)):foes;
-  const tgt=foes2.sort((x,y)=>sc(x)-sc(y))[0];const blockers=tgt.bf().filter(x=>isCre(x)&&!x.t);
-  const sel=atk.filter(c=>{const big=blockers.filter(x=>pw_(x)>=tg_(c)&&tg_(x)>pw_(c)).length;return !big||kw(c,'Flying')&&!blockers.some(x=>kw(x,'Flying')||kw(x,'Reach'))||Math.random()<.25});
-  gd.forEach(c=>{if(!sel.includes(c))sel.push(c)});if(!sel.length)return null;sel.forEach(c=>{if(!kw(c,'Vigilance'))c.t=true});return {aid:b.id,did:tgt.id,atk:sel.map(c=>({c})),goad:gd.length}}
+  const boardP=p=>p.bf().filter(isCre).reduce((s,x)=>s+pw_(x),0);
+  const dbl=c=>pw_(c)*(kw(c,'Double strike')?2:1);
+  const evalP=p=>{const bl=p.bf().filter(x=>isCre(x)&&!x.t);const info=atk.map(c=>{const can=bl.filter(x=>canBlock(x,c));const killers=can.filter(x=>diesTo(c,x));const badTrade=killers.filter(x=>!diesTo(x,c)||cVal(x)<cVal(c)-1);
+      return {c,ev:!can.length,safe:!killers.length,trade:killers.length>0&&!badTrade.length}});
+    /* savunan en büyük kaçamayan saldıranları bloklar varsayımı */
+    const evd=info.filter(i=>i.ev).reduce((s,i)=>s+dbl(i.c),0);const gr=info.filter(i=>!i.ev).map(i=>dbl(i.c)).sort((x,y)=>y-x);const allIn=evd+gr.slice(bl.length).reduce((s,x)=>s+x,0);
+    const lethal=allIn>=p.life();let sel;
+    if(lethal)sel=info.map(i=>i.c);
+    else{sel=info.filter(i=>i.ev||i.safe||i.trade&&Math.random()<.7).map(i=>i.c);
+      /* kalabalık üstünlüğü: saldıran sayısı blokçulardan fazlaysa en ucuz riskli yaratıklar da girer */
+      const rest=info.filter(i=>!sel.includes(i.c)).sort((x,y)=>cVal(x.c)-cVal(y.c));if(atk.length>=bl.length+2)rest.slice(0,Math.max(0,atk.length-bl.length-1)).forEach(i=>{if(cVal(i.c)<=3)sel.push(i.c)})}
+    const se=sel.filter(c=>info.find(i=>i.c===c).ev).reduce((s,c)=>s+dbl(c),0);const sg=sel.filter(c=>!info.find(i=>i.c===c).ev).map(dbl).sort((x,y)=>y-x);const exp=se+sg.slice(bl.length).reduce((s,x)=>s+x,0);
+    const sc=lethal?1000-p.life():exp*2+boardP(p)*0.5+(p.life()<=15?6:0)+(40-Math.min(40,p.life()))*0.15+Math.random()*4;return {p,sel,exp,lethal,sc}};
+  const ev=foes2.map(evalP).filter(e=>e.sel.length).sort((x,y)=>y.sc-x.sc);let best=ev[0];
+  if(!best){if(!gd.length)return null;best={p:foes2[0],sel:[],lethal:false}}
+  let sel=best.sel.slice();
+  /* savunma: rakiplerin masadaki gücü canımı tehdit ediyorsa en iyi blokçuları evde bırak (vigilance hariç) */
+  if(!best.lethal){const danger=Math.max(0,...foes.map(boardP));const keep=danger>=b.life?2:danger>=b.life*0.6?1:0;if(keep){const stay=b.z.bf.filter(c=>isCre(c)&&!c.t&&!sel.includes(c)).length;let need=Math.max(0,keep-stay);
+      sel.filter(c=>!kw(c,'Vigilance')&&!goadBy(c)).sort((x,y)=>(tg_(y)-pw_(y))-(tg_(x)-pw_(x))).slice(0,need).forEach(c=>{sel.splice(sel.indexOf(c),1)})}}
+  gd.forEach(c=>{if(!sel.includes(c))sel.push(c)});if(!sel.length)return null;sel.forEach(c=>{if(!kw(c,'Vigilance'))c.t=true});return {aid:b.id,did:best.p.id,atk:sel.map(c=>({c})),goad:gd.length,lethal:best.lethal}}
+/* bot: takılmamış ekipmanı en güçlü yaratığına takar (Equip bedelini öder) */
+async function botEquip(b){const ci=botCI(b);for(const e of b.z.bf.filter(x=>!x.tok&&/\bEquipment\b/.test(KT(x.n)))){if(e.att&&b.z.bf.some(x=>x.u===e.att))continue;const eq=altCost(KO(e.n),'Equip');if(eq==null)continue;
+    const cre=b.z.bf.filter(x=>isCre(x)&&x!==e&&!b.z.bf.some(q=>q.att===x.u&&/\bEquipment\b/.test(KT(q.n))));if(!cre.length)continue;
+    const srcs=srcsOf(b.z.bf,b.turn,ci);const fl=filtersOf(b.z.bf,b.turn);const ss=srcs.filter(s=>!fl.some(f=>f.u===s.u));const p=RL.payF(RL.parseCost(eq),{},ss,{},fl);if(!p.ok)continue;
+    const host=cre.sort((x,y)=>(pw_(y)+(sick(y,b.turn)?-2:0)+(kw(y,'Flying')||kw(y,'Trample')?1:0))-(pw_(x)+(sick(x,b.turn)?-2:0)+(kw(x,'Flying')||kw(x,'Trample')?1:0)))[0];
+    p.taps.forEach(t=>{const x=b.z.bf.find(q=>q.u===t.u);if(x)x.t=true});if(p.life)b.life-=p.life;e.att=host.u;render();
+    await botShow(b,e.n,L(`Ekipman taktı: ${e.n} → ${host.n}`,`Equipped ${e.n} to ${host.n}`),[{t:L(`${host.n} artık ${pw_(host)}/${tg_(host)}`,`${host.n} is now ${pw_(host)}/${tg_(host)}`)}],L(`Equip bedeli ${p.need} ödendi. Bot ekipmanı en güçlü, saldırabilecek yaratığına takar.`,`Paid equip ${p.need}. The bot equips its strongest creature that can attack.`))}}
+/* bot: planeswalker'ların sadakat yeteneği (turda bir). Rakipte tehlikeli yaratık varsa ve yetiyorsa eksi yeteneği, yoksa artı yeteneği kullanır */
+async function botWalkers(b){for(const c of b.z.bf.filter(x=>!x.tok&&/Planeswalker/.test(KT(x.n)))){if(c.pwT===b.turn||b.dead)continue;if(!c.ct)c.ct=+((card(c.n)||{}).loy)||3;
+    const ab=String(KO(c.n)).split('\n').map(l=>{const m=/^([+\u2212\u2013-]?)(\d+): (.+)$/.exec(l.trim());return m?{sg:m[1]==='+'?1:m[1]===''?0:-1,n:+m[2],txt:m[3],l}:null}).filter(Boolean);if(!ab.length)continue;
+    const foeBig=players().some(p=>p.id!==b.id&&p.alive()&&p.bf().some(x=>isCre(x)&&pw_(x)>=3));
+    const minus=ab.filter(a=>a.sg<0&&a.n<=c.ct).sort((x,y)=>y.n-x.n);
+    let pick=minus.find(a=>a.n>=5&&a.n>=c.ct-1)||(foeBig?minus.find(a=>a.n<c.ct&&/destroy|exile|damage|sacrifice|-\d+\/-\d+/i.test(a.txt)):null)||ab.find(a=>a.sg>0)||ab.find(a=>a.sg===0)||minus.find(a=>a.n<c.ct);if(!pick)continue;
+    c.pwT=b.turn;c.ct+=pick.sg*pick.n;BOTX=[];try{botFxText(b,pick.txt,c)}catch(e){console.warn('pw',e)}render();
+    await botShow(b,c.n,L(`Planeswalker yeteneği: ${c.n} (${pick.sg>0?'+':pick.sg<0?'−':''}${pick.n})`,`Planeswalker ability: ${c.n} (${pick.sg>0?'+':pick.sg<0?'−':''}${pick.n})`),BOTX.length?BOTX:[{t:L(`Sadakat şimdi ${c.ct}`,`Loyalty is now ${c.ct}`)}],L(`Kart metni: “${pick.l.slice(0,140)}”. Sadakat: ${c.ct}.`,`Card text: “${pick.l.slice(0,140)}”. Loyalty: ${c.ct}.`));
+    if(c.ct<=0&&b.z.bf.includes(c)){b.z.bf.splice(b.z.bf.indexOf(c),1);b.z.gy.push(c)}}}
+/* bot: tur sonunda 7 karta inerken en az işe yarayanı atar (fazla arazi, en pahalı oynanamayan) */
+function botDiscard(b){if(b.z.hand.length<=7)return;const lands=b.z.bf.filter(x=>isLandT(KT(x.n))).length;let hl=0;
+  const keep=c=>{const t=KT(c.n);if(isLandT(t)&&!/Instant|Sorcery/.test(t)){hl++;return lands+hl<=7?60-hl*4:4}const v=cmcOf(c.n);return 30-Math.max(0,v-lands-2)*6+(spellScore(b,c)>=60?15:0)};
+  const sc=new Map(b.z.hand.map(c=>[c,keep(c)]));const out=b.z.hand.slice().sort((x,y)=>sc.get(x)-sc.get(y)).slice(0,b.z.hand.length-7);out.forEach(c=>{b.z.hand.splice(b.z.hand.indexOf(c),1);b.z.gy.push(c)});
+  log(`${b.icon} ${b.name}: ${L('tur sonunda attı','discarded at end of turn')}: ${out.map(c=>c.n).join(', ')}`)}
 function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z.bf.filter(c=>isCre(c)&&!c.t);const tapd=G.z.bf.filter(c=>isCre(c)&&c.t);const b=(G.bots||[]).find(x=>x.id===plan.aid)||{icon:'⚔',name:plan.aname||'?'};
   const P=c=>c.p!=null?c.p:pw_(c),T=c=>c.tg!=null?c.tg:tg_(c);const inc=plan.atk.reduce((s,a)=>s+P(a.c),0);const sel={};
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">⚔ ${esc(b.icon+' '+b.name)} ${L('sana saldırıyor!','attacks you!')}</h2></div>
@@ -1836,9 +1887,9 @@ function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z
   $('blkok').onclick=()=>{const bad=plan.atk.findIndex((a,i)=>kw(a.c,'Menace')&&(sel[i]||[]).length===1);if(bad>=0){$('blkw').textContent=L(`${plan.atk[bad].c.n}: menace — en az 2 yaratıkla bloklanır.`,`${plan.atk[bad].c.n}: menace — needs 2+ blockers.`);return}
     plan.atk.forEach((a,i)=>{const bl=(sel[i]||[]).map(u=>G.z.bf.find(x=>x.u===u)).filter(Boolean);if(bl.length)a.blk=bl});d.oncancel=null;d.close();res()}})}
 async function botTurn(b){ACTIVE=b.id;UI._botFastTurn=null;b.turn++;b.xc=0;[...G.z.bf,...(G.bots||[]).flatMap(x=>x.z.bf)].forEach(c=>{if(c.goad&&c.goad.by===b.id)delete c.goad});{const orbs=[...G.z.bf,...(G.bots||[]).flatMap(x=>x.z.bf)].filter(x=>/^Mesmeric Orb$/.test(x.n)).length;const k=b.z.bf.filter(c=>c.t).length*orbs;if(k){b.z.gy.push(...b.z.lib.splice(0,k));log(`🔮 Mesmeric Orb: ${b.icon} ${b.name} ${k} ${L('kart mill etti','milled')}`)}}b.z.bf.forEach(c=>{if(!c.tok&&/doesn't untap during your untap step/i.test(KO(c.n))||attachedBonus(c).kws.includes('nountap'))return;c.t=false});seedborn();{const nc=necroCount();for(let q=0;q<nc&&b.z.hand.length;q++){const k=b.z.hand.reduce((bi,c,ix,a)=>cmcOf(c.n)<cmcOf(a[bi].n)?ix:bi,0);const dc=b.z.hand.splice(k,1)[0];b.z.gy.push(dc);log(`${b.icon} ${b.name}: Necrogoyf → ${dc.n} ${L('attı','discarded')}`)}}await botTrig(b,/^At the beginning of your upkeep, (.+)$/i,L('bakım evresi','upkeep'));if(b.turn>1||G.bots.indexOf(b)>0)botDraw(b,1+howling());render();await sleep(650);
-  await botMain(b);checkDead();render();await sleep(500);if(b.dead||meDead()&&!G.bots.some(x=>!x.dead&&x!==b))return;
+  await botMain(b);if(!b.dead){try{await botEquip(b);await botWalkers(b)}catch(e){console.error('botx',e)}}checkDead();render();await sleep(500);if(b.dead||meDead()&&!G.bots.some(x=>!x.dead&&x!==b))return;
   let pdB=null;const plan=botAttackPlan(b);if(plan){window.SND&&SND.play('alarm');for(const a of plan.atk){for(const s0 of b.z.bf.filter(x=>x.att===a.c.u&&!x.tok)){for(const l of String(KO(s0.n)).split('\n')){const m=/^Whenever equipped creature attacks, (.+)$/i.exec(l);if(!m)continue;BOTX=[];const fx=RL.effects(m[1],s0.n);if(fx.length){botFx(b,fx,{n:s0.n,u:s0.u,cu:a.c.u,to:plan.did});if(BOTX.length){render();await botShow(b,s0.n,L(`Saldırı tetiği: ${s0.n}`,`Attack trigger: ${s0.n}`),BOTX,L(`${a.c.n} saldırdı → kart metni: “${l.slice(0,140)}”`,`${a.c.n} attacked → “${l.slice(0,140)}”`))}}}}if(a.c.tok)continue;for(const l of String(KO(a.c.n)).split('\n')){const nm=a.c.n.split(',')[0];const m=new RegExp('^Whenever (?:this creature|'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+') attacks, (.+)$','i').exec(l);if(m){BOTX=[];botFxText(b,m[1],a.c);if(BOTX.length){render();await botShow(b,a.c.n,L(`Saldırı tetiği: ${a.c.n}`,`Attack trigger: ${a.c.n}`),BOTX,L(`Kart metni: “${l.slice(0,140)}”`,`Card text: “${l.slice(0,140)}”`))}}}}
-    {const tg=plan.did==='me'?L('sana','you'):nameOf(plan.did);await botShow(b,null,L(`${plan.atk.length} yaratıkla ${tg} saldırıyor`,`Attacks ${tg} with ${plan.atk.length} creature(s)`),plan.atk.map(a=>({t:`${a.c.n} ${pw_(a.c)}/${tg_(a.c)}`})),L('Bot, canı ve bloklayıcıları en zayıf olan rakibi seçer; karşısında daha büyük bloklayıcı olan yaratıklarını genelde saldırtmaz (uçanlar hariç).','The bot targets the opponent with the weakest life/blockers and usually holds back creatures that would hit bigger blockers (except flyers).'))}render();await sleep(400);
+    {const tg=plan.did==='me'?L('sana','you'):nameOf(plan.did);await botShow(b,null,L(`${plan.atk.length} yaratıkla ${tg} saldırıyor`,`Attacks ${tg} with ${plan.atk.length} creature(s)`),plan.atk.map(a=>({t:`${a.c.n} ${pw_(a.c)}/${tg_(a.c)}`})),plan.lethal?L('Bot bu saldırıyla rakibi öldürebileceğini hesapladı; bütün yaratıklarıyla giriyor.','The bot calculated lethal and attacks with everything.'):L('Bot her rakip için beklenen hasarı hesaplar; en çok hasar verebileceği ve masası en tehlikeli rakibi seçer. Blokta boşa ölecek yaratıklarını tutar, canı tehlikedeyse savunmada yaratık bırakır.','The bot estimates damage per opponent and picks the most profitable, most dangerous one. It holds back creatures that would die for nothing and keeps blockers home when its life is threatened.'))}render();await sleep(400);
     if(plan.did==='me'){await blockDlg(plan)}else{const d=G.bots.find(x=>x.id===plan.did);autoBlock(plan.did,plan.atk,d.life)}
     const before=plan.did==='me'?G.life:0;const dd=resolveCombat(plan.aid,plan.did,plan.atk);pdB={pd:LASTPD.slice(),to:plan.did,atk:plan.atk.map(a=>a.c)};feedPush({icon:b.icon,who:b.name,lines:[{t:L(`Savaş: ${plan.did==='me'?'sana':nameOf(plan.did)} ${dd||0} hasar`,`Combat: ${dd||0} damage to ${plan.did==='me'?'you':nameOf(plan.did)}`),why:plan.atk.some(a=>a.blk)?L('Bazı saldıranlar bloklandı; bloklanan yaratık oyuncuya hasar vermez (trample hariç).','Some attackers were blocked; blocked creatures deal no player damage (except trample).'):L('Bloklanmayan saldıranların gücü kadar hasar.','Unblocked attackers deal damage equal to their power.'),me:plan.did==='me'}]});if(plan.did==='me'&&G.life<before)FXo.life($('lifeV'),G.life-before,G.life);checkDead();render();await sleep(800)}
   if(pdB&&!b.dead)await botCombatTrig(b,pdB.pd,pdB.to);
@@ -1846,7 +1897,7 @@ async function botTurn(b){ACTIVE=b.id;UI._botFastTurn=null;b.turn++;b.xc=0;[...G
     feedPush({icon:b.icon,who:b.name,lines:[{t:L(`Ek savaş evresi: ${p2.did==='me'?'sana':nameOf(p2.did)} ${p2.atk.length} yaratıkla`,`Additional combat vs ${p2.did==='me'?'you':nameOf(p2.did)}`),why:L('Bir kart ek savaş evresi verdi; saldıranlar untap oldu.','A card granted an additional combat; attackers untapped.'),me:p2.did==='me'}]});
     if(p2.did==='me'){await blockDlg(p2)}else{const d2=G.bots.find(x=>x.id===p2.did);autoBlock(p2.did,p2.atk,d2.life)}const dm2=resolveCombat(p2.aid,p2.did,p2.atk);const pd2=LASTPD.slice();checkDead();save();render();if(dm2>0)await botCombatTrig(b,pd2,p2.did);pdB={pd:pd2,to:p2.did,atk:p2.atk.map(a=>a.c)}}
   await botTrig(b,/^At the beginning of your end step, (.+)$/i,L('tur sonu','end step'));G.fog=0;if(G.monarch===b.id){botDraw(b,1);log(`👑 ${b.icon} ${b.name}: monarch → 1 ${L('kart','card')}`)}
-  if(b.z.hand.length>7){b.z.gy.push(...b.z.hand.splice(7))}}
+  botDiscard(b)}
 /* bot: savaş hasarı tetikleri — kendi metni, takılı ekipman/aura ve onların verdiği tırnaklı yetenekler */
 async function botCombatTrig(b,pd,to){if(!pd||!pd.length||b.dead)return;const esc_=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   for(const e0 of pd){const cr=b.z.bf.find(x=>x.u===e0.u);if(!cr||!e0.n)continue;const srcs=[];
