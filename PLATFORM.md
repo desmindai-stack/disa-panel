@@ -367,4 +367,4 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 
 ## Bot deste gücü (24 Aralık 2026)
 - `/api/import?precon=<f>&up=N` ve `upgrade()` destenin EDHREC sırası en kötü N arazi-dışı kartını çıkarır; yerine `staples(ci)` (Scryfall, EDHREC sırası; renk kimliği başına 12 sa bellek) listesinden temizlik %27, mana taşı %13, arazi arama %13 (yeşilse), kart çekme %13, 1 toplu temizlik, kalanı gücü 4+ ve bedeli 5- yaratık koyar. Counterspell alınmaz (botlar kullanamıyor). Yanıtta `up, upAdd, upCut`.
-- Masa: bot penceresinde "⚡ Güç" seçimi (`UI.bpow`: 0 / 12 / 22; varsayılan 12). Bot deste adına ⚡ eklenir, giren/çıkan kartlar "Ne oldu, neden?" listesine yazılır.
+- Masa: bot penceresinde "⚡ Güç" seçimi (`UI.bpow`: 0 / 12 / 22 / 99=Ultra; varsayılan 12). Ultra: up=30 + `b.ultra` → her tur +1 kart, turda 2 arazi. Bot deste adına ⚡ eklenir, giren/çıkan kartlar "Ne oldu, neden?" listesine yazılır.
