@@ -21,7 +21,7 @@ async function precon(f){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');
 
 /* ?random=1 → rastgele Commander: Scryfall'dan yasal bir komutan seçer, renk kimliğinden EDHREC sırasına göre 99 kart kurar */
 const SF='https://api.scryfall.com';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function sf(path){for(let k=0;k<3;k++){const r=await fetch(SF+path,{headers:UA});if(r.status===429){await sleep(400*(k+1));continue}if(r.status===404)return null;if(!r.ok)throw new Error('scryfall '+r.status);return r.json()}throw new Error('scryfall busy')}
+async function sf(path){for(let k=0;k<6;k++){const r=await fetch(SF+path,{headers:UA});if(r.status===429){await sleep(500*(k+1));continue}if(r.status===404)return null;if(!r.ok)throw new Error('scryfall '+r.status);return r.json()}throw new Error('scryfall busy')}
 async function search(q,pages=1){const out=[];let next=`/cards/search?order=edhrec&unique=cards&q=${encodeURIComponent(q)}`;for(let p=0;p<pages&&next;p++){const j=await sf(next.replace(SF,''));if(!j)break;out.push(...(j.data||[]));next=j.has_more?j.next_page:null;await sleep(90)}return out}
 let CTYPES=null;
 const THEMES=[[/\+1\/\+1 counter/i,'o:"+1/+1 counter"'],[/create[^.]*token/i,'o:create o:token'],[/graveyard/i,'o:graveyard'],[/sacrifice/i,'o:sacrifice'],[/\bartifacts?\b/i,'t:artifact'],[/\benchantments?\b/i,'t:enchantment'],[/instant (?:or|and) sorcery|noncreature spell/i,'(t:instant or t:sorcery)'],[/gain[^.]*life|lifelink/i,'o:"gain" o:life'],[/\bdraws?\b[^.]*cards?/i,'o:draw'],[/\blands?\b[^.]*(enters|play)/i,'o:landfall or o:"land enters"'],[/\bflying\b/i,'kw:flying'],[/\bdamage\b/i,'o:damage'],[/\battack/i,'o:attack']];
@@ -59,11 +59,11 @@ async function staples(ci,mega){const key=(ci.slice().sort().join('')||'c')+(meg
     ramp:ci.includes('G')?'t:sorcery o:"search your library" o:"basic land" o:"onto the battlefield" cmc<=4'+$(2):null,
     draw:'(t:instant or t:sorcery) (o:"draw two cards" or o:"draw three cards" or o:"draw four cards" or o:"draw seven cards") cmc<=5'+$(3),
     wipe:'t:sorcery (o:"destroy all creatures" or o:"exile all creatures") -o:"target player" -o:"target opponent" cmc<=5'+$(4),
-    beat:mega?'t:creature -t:god (pow>=4 or o:"whenever" or o:"when ") cmc<=7 usd>=10 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender':'t:creature -t:god pow>=4 tou>=3 cmc<=5 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender'};
+    beat:mega?'t:creature -t:god (pow>=4 or o:"whenever" or o:"when ") cmc<=7 cheapest:usd usd>=10 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender':'t:creature -t:god pow>=4 tou>=3 cmc<=5 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender'};
   const ks=Object.keys(qs);const rs=await Promise.all(ks.map(k=>qs[k]?one(qs[k]):Promise.resolve([])));const v={};ks.forEach((k,i)=>v[k]=rs[i]);
   /* mega: önce pahalı kartlar (en ucuz baskısı bile eşiğin üstünde), sayı yetmezse en çok oynananlarla tamamlanır */
-  if(mega){const base0=await staples(ci,false);ks.forEach(k=>{const seen=new Set(v[k].map(c=>c.name));v[k]=v[k].concat((base0[k]||[]).filter(c=>!seen.has(c.name)))})}
-  STAP[key]={t:Date.now(),v};return v}
+  if(mega){await sleep(350);const base0=await staples(ci,false);ks.forEach(k=>{const seen=new Set(v[k].map(c=>c.name));v[k]=v[k].concat((base0[k]||[]).filter(c=>!seen.has(c.name)))})}
+  if(Object.values(v).reduce((a,x)=>a+x.length,0)>=20)STAP[key]={t:Date.now(),v};return v}
 async function upgrade(d,n,mega){n=Math.max(0,Math.min(48,n|0));const info=d._info||{};const ci=d._ci||[];if(!n)return d;const st=await staples(ci,mega);
   const have=new Set([...d.commanders,...d.cards.map(c=>c.n)]);const k=x=>Math.max(1,Math.round(n*x));const quota=[['removal',k(.27)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.13):0],['draw',k(.13)],['wipe',1]];
   const add=[];const take=(arr,q)=>{for(const c of arr){if(q<=0||add.length>=n)break;if(have.has(c.name)||/Conspiracy|Attraction|Stickers/.test(c.type_line||''))continue;have.add(c.name);add.push(c.name);q--}};
@@ -78,7 +78,7 @@ module.exports=async(req,res)=>{
     if(q.precons){const l=await precons();res.setHeader('Cache-Control','s-maxage=43200, stale-while-revalidate=86400');res.status(200).json(l);return}
     const up=Math.max(0,Math.min(48,parseInt(q.up)||0));
     if(q.random){let d=await randomDeck();res.setHeader('Cache-Control','no-store');res.status(200).json(pub(d));return}
-    if(q.precon){let d=await precon(String(q.precon));if(up)d=await upgrade(d,up,!!q.mega);res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(pub(d));return}
+    if(q.precon){let d=await precon(String(q.precon));if(up)d=await upgrade(d,up,!!q.mega);res.setHeader('Cache-Control',up&&(d.up||0)<up*0.6?'no-store':'s-maxage=86400');res.status(200).json(pub(d));return}
     const url=String(q.url||'').trim();let m;
     if((m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/i))){res.status(200).json(await archidekt(m[1]));return}
     if((m=url.match(/moxfield\.com\/decks\/([A-Za-z0-9_\-]+)/i))){try{res.status(200).json(await moxfield(m[1]))}catch(e){res.status(502).json({error:'moxfield',detail:String(e.message||e).slice(0,80)})}return}
