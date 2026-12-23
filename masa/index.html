@@ -32,6 +32,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
+<script src="/assets/samples.js?v=x1"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script>
 {
@@ -145,7 +146,11 @@ function paintInvite(){const p=INVITE;$('inv').innerHTML=p?`<div class="invbar">
 // ---- pencereler
 function deckSel(id){const last=id||LS.get('km-lastdeck','');
   return DECKS.length?`<select id="dk">${DECKS.map(d=>`<option value="${d.id}" ${d.id===last?'selected':''}>${esc(d.name)}</option>`).join('')}</select>`
-    :`<div class="mut" style="font-size:14px">${L('Hesabında deste yok.','No decks in your account.')} <a href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a></div>`}
+    :`<div id="dkbox"><div style="font-size:14px"><b>${L('Hesabında deste yok. Bir örnek deste seç:','No decks in your account. Pick a sample deck:')}</b></div>${window.EDHSamples?EDHSamples.html(S.lang):''}<div class="mut" style="font-size:13px">${L('ya da','or')} <a href="/app/#/yeni">${L('kendi desteni ekle','add your own deck')}</a></div></div>`}
+/* örnek deste: hesaba kaydet, deste listesini yenile, seçim kutusunu yerinde değiştir */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-smp]');if(!b||!window.EDHSamples)return;const all=[...document.querySelectorAll('[data-smp]')];all.forEach(x=>x.disabled=true);const lab=b.querySelector('small');const old=lab?lab.textContent:'';if(lab)lab.textContent=L('Deste hazırlanıyor…','Preparing the deck…');
+  try{const d=await EDHSamples.make(b.dataset.smp);if(!d.remote)throw new Error(L('önce giriş yap','sign in first'));await loadDecks();LS.set('km-lastdeck',d.id);const box=$('dkbox');if(box)box.outerHTML=deckSel(d.id);toast(L('Örnek deste eklendi: ','Sample deck added: ')+d.name)}
+  catch(err){all.forEach(x=>x.disabled=false);if(lab)lab.textContent=old;toast(L('Deste getirilemedi','Could not load the deck')+(err&&err.message&&!/precon|sample/.test(err.message)?': '+err.message:''))}});
 const pickDeck=()=>{const v=$('dk')&&$('dk').value;if(v&&UUID.test(v)){LS.set('km-lastdeck',v);return v}return null};
 function open(html){$('dlg').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()}
 function newDlg(){const keep={n:$('tn')?$('tn').value:'',p:$('tp')?$('tp').value:''};

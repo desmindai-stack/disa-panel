@@ -347,3 +347,7 @@ Yöntem: `__edh.lineReport(kart)` her oracle satırını motorun nasıl okuduğu
 - rules.js r32: "destroy target A, B, or C" listesi; "That player may search their library…" artık kendi kütüphaneni karıştırmıyor.
 - Doğrulanıp sorunsuz çıkanlar: Altar trample, Anger/Brawn, Animate Dead, Ashes of the Fallen / Conspiracy / Maskwood + Disa, Escape, Flashback (Looting), Icetill (mezarlıktan arazi, ek arazi), Necrogoyf, Liliana +1, Sawhorn Nemesis, Barrowgoyf, Garruk −3, Six retrace.
 - Bilinen eksik: Path of Ancestry scry, Deflecting Swat (yığın), Shifting Woodland kopya, dredge ile "kart çektiğinde" tetiklerinin ayrımı; gerçek çok oyunculu (giriş gerekir) test edilmedi.
+
+## Örnek desteler (23 Aralık 2026)
+- `assets/samples.js` → `window.EDHSamples {LIST, make(f), html(lang)}`. 10 resmi Commander hazır destesi (elf, ejderha, zombi, vampir, melek, dinozor, merfolk, korsan, sincap, Disa). `make` desteyi `/api/import?precon=` ile alır, `km-decks-v1`'e yazar (`sample:<dosya>` alanı; aynı örnek ikinci kez indirilmez), giriş varsa `decks` tablosuna upsert eder.
+- Gösterildiği yerler: `/masa/oyun/` tek kişilik başlangıç ekranı (deste yoksa ana seçenek, varsa açılır bölüm), çok oyunculu masa başlangıcı (`mpStart`: seçince `table_seats.deck_id` güncellenir), lobi `deckSel` (deste yoksa; `#dkbox` yerinde seçim kutusuna döner).
