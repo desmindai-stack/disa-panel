@@ -16,7 +16,8 @@ async function precons(){if(PRE&&Date.now()-PRE_T<12*3600e3)return PRE;const r=a
   PRE=(j.data||[]).filter(d=>/Commander Deck/i.test(d.type||'')).map(d=>({f:d.fileName,n:d.name,s:d.code,y:(d.releaseDate||'').slice(0,4)})).sort((a,b)=>(b.y||'').localeCompare(a.y||'')||a.n.localeCompare(b.n));PRE_T=Date.now();return PRE}
 async function precon(f){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');const r=await fetch(`https://mtgjson.com/api/v5/decks/${f}.json`,{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);const d=(await r.json()).data||{};
   const sum=a=>{const m={};(a||[]).forEach(c=>{m[c.name]=(m[c.name]||0)+(c.count||1)});return Object.entries(m).map(([n,q])=>({n,q}))};
-  return {name:d.name,commanders:sum(d.commander).map(c=>c.n),cards:sum(d.mainBoard).filter(c=>!(d.commander||[]).some(x=>x.name===c.n)),source:'precon'}}
+  const info={};(d.mainBoard||[]).forEach(c=>{info[c.name]={rank:c.edhrecRank||null,cmc:c.manaValue||0,type:c.type||''}});const ci=[...new Set((d.commander||[]).flatMap(c=>c.colorIdentity||[]))];
+  return {name:d.name,commanders:sum(d.commander).map(c=>c.n),cards:sum(d.mainBoard).filter(c=>!(d.commander||[]).some(x=>x.name===c.n)),source:'precon',_info:info,_ci:ci}}
 
 /* ?random=1 → rastgele Commander: Scryfall'dan yasal bir komutan seçer, renk kimliğinden EDHREC sırasına göre 99 kart kurar */
 const SF='https://api.scryfall.com';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -44,12 +45,35 @@ async function randomDeck(){
   const basicN={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};const pips={};ci.forEach(x=>pips[x]=1);non.forEach(c=>{(c.mana_cost||'').replace(/\{([WUBRG])\}/g,(m,x)=>{if(pips[x]!=null)pips[x]++})});
   const nBasic=99-non.length-ln.length;const cards=[...non,...ln].map(c=>({n:c.name,q:1}));
   if(!ci.length)cards.push({n:'Wastes',q:nBasic});else{const tot=Object.values(pips).reduce((a,b)=>a+b,0);let left=nBasic;ci.forEach((x,i)=>{const q=i===ci.length-1?left:Math.round(nBasic*pips[x]/tot);left-=q;if(q>0)cards.push({n:basicN[x],q})})}
-  return {name:cmd.name+(tribe?` · ${tribe}`:''),commanders:[cmd.name],cards,source:'random',ci,tribe}}
+  const info={};[...non,...ln].forEach(c=>{info[c.name]={rank:c.edhrec_rank||null,cmc:c.cmc||0,type:c.type_line||''}});
+  return {name:cmd.name+(tribe?` · ${tribe}`:''),commanders:[cmd.name],cards,source:'random',ci,tribe,_info:info,_ci:ci}}
+/* Bot destesi güçlendirme (?up=N): en az oynanan N kartı çıkarır, yerine o renklerde en çok oynanan ve botların iyi kullandığı kartları koyar
+   (hedefli temizlik, mana taşı, arazi arama, kart çekme, toplu temizlik, ucuz güçlü yaratık). Sonuç renk kimliği başına bellekte tutulur. */
+const STAP={};
+async function staples(ci){const key=ci.slice().sort().join('')||'c';const hit=STAP[key];if(hit&&Date.now()-hit.t<12*3600e3)return hit.v;
+  const base=`id<=${key.toLowerCase()} legal:commander game:paper -is:digital -o:"counter target"`;const one=async q=>{try{return await search(`${base} ${q}`,1)}catch(e){return []}};
+  const v={removal:await one('(t:instant or t:sorcery) (o:"destroy target" or o:"exile target") (o:creature or o:permanent) cmc<=4 -o:"you control"'),
+    rocks:await one('t:artifact -t:creature o:"{T}: Add" cmc<=3'),
+    ramp:ci.includes('G')?await one('t:sorcery o:"search your library" o:"basic land" o:"onto the battlefield" cmc<=4'):[],
+    draw:await one('(t:instant or t:sorcery) (o:"draw two cards" or o:"draw three cards") cmc<=4'),
+    wipe:await one('t:sorcery (o:"destroy all creatures" or o:"exile all creatures") cmc<=5'),
+    beat:await one('t:creature pow>=4 cmc<=5 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender')};
+  STAP[key]={t:Date.now(),v};return v}
+async function upgrade(d,n){n=Math.max(0,Math.min(30,n|0));const info=d._info||{};const ci=d._ci||[];if(!n)return d;const st=await staples(ci);
+  const have=new Set([...d.commanders,...d.cards.map(c=>c.n)]);const k=x=>Math.max(1,Math.round(n*x));const quota=[['removal',k(.27)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.13):0],['draw',k(.13)],['wipe',1]];
+  const add=[];const take=(arr,q)=>{for(const c of arr){if(q<=0||add.length>=n)break;if(have.has(c.name)||/Conspiracy|Attraction|Stickers/.test(c.type_line||''))continue;have.add(c.name);add.push(c.name);q--}};
+  quota.forEach(([g,q])=>take(st[g]||[],q));take(st.beat||[],n-add.length);
+  /* çıkarılacaklar: arazi olmayan, EDHREC sırası en kötü kartlar */
+  const non=d.cards.filter(c=>(c.q||1)===1&&info[c.n]&&!/\bLand\b/.test(info[c.n].type)).sort((a,b)=>(info[b.n].rank||9e6)-(info[a.n].rank||9e6));
+  const cut=new Set(non.slice(0,add.length).map(c=>c.n));const cards=d.cards.filter(c=>!cut.has(c.n)).concat(add.slice(0,cut.size).map(nm=>({n:nm,q:1})));
+  return Object.assign({},d,{cards,up:cut.size,upAdd:add.slice(0,cut.size),upCut:[...cut]})}
+const pub=d=>{const o=Object.assign({},d);delete o._info;delete o._ci;return o};
 module.exports=async(req,res)=>{
   try{const q=req.query||{};
     if(q.precons){const l=await precons();res.setHeader('Cache-Control','s-maxage=43200, stale-while-revalidate=86400');res.status(200).json(l);return}
-    if(q.random){const d=await randomDeck();res.setHeader('Cache-Control','no-store');res.status(200).json(d);return}
-    if(q.precon){const d=await precon(String(q.precon));res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(d);return}
+    const up=Math.max(0,Math.min(30,parseInt(q.up)||0));
+    if(q.random){let d=await randomDeck();if(up)d=await upgrade(d,up);res.setHeader('Cache-Control','no-store');res.status(200).json(pub(d));return}
+    if(q.precon){let d=await precon(String(q.precon));if(up)d=await upgrade(d,up);res.setHeader('Cache-Control','s-maxage=86400');res.status(200).json(pub(d));return}
     const url=String(q.url||'').trim();let m;
     if((m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/i))){res.status(200).json(await archidekt(m[1]));return}
     if((m=url.match(/moxfield\.com\/decks\/([A-Za-z0-9_\-]+)/i))){try{res.status(200).json(await moxfield(m[1]))}catch(e){res.status(502).json({error:'moxfield',detail:String(e.message||e).slice(0,80)})}return}
