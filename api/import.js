@@ -53,14 +53,16 @@ const STAP={};
 async function staples(ci,mega){const key=(ci.slice().sort().join('')||'c')+(mega?'$':'');const idk=ci.slice().sort().join('')||'c';const hit=STAP[key];if(hit&&Date.now()-hit.t<12*3600e3)return hit.v;
   const base=`id<=${idk.toLowerCase()} legal:commander game:paper -is:digital -o:"counter target"`;const one=async q=>{try{return await search(`${base} ${q}`,1)}catch(e){return []}};
   /* mega: aynı kategoriler ama yalnız pahalı kartlar (fiyat eşiği), yine en çok oynanandan başlayarak */
-  const $=v=>mega?` usd>=${v}`:'';
+  const THR={};const $=v=>mega?` usd>=${v} prefer:usd-low`:'';
   const qs={removal:'(t:instant or t:sorcery) (o:"destroy target" or o:"exile target") (o:creature or o:permanent) cmc<=4 -o:"you control"'+$(3),
     rocks:'t:artifact -t:creature o:"{T}: Add" cmc<=3'+$(5),
     ramp:ci.includes('G')?'t:sorcery o:"search your library" o:"basic land" o:"onto the battlefield" cmc<=4'+$(2):null,
     draw:'(t:instant or t:sorcery) (o:"draw two cards" or o:"draw three cards" or o:"draw four cards" or o:"draw seven cards") cmc<=5'+$(3),
     wipe:'t:sorcery (o:"destroy all creatures" or o:"exile all creatures") -o:"target player" -o:"target opponent" cmc<=5'+$(4),
     beat:mega?'t:creature -t:god (pow>=4 or o:"whenever" or o:"when ") cmc<=7 usd>=10 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender':'t:creature -t:god pow>=4 tou>=3 cmc<=5 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender'};
-  const ks=Object.keys(qs);const rs=await Promise.all(ks.map(k=>qs[k]?one(qs[k]):Promise.resolve([])));const v={};ks.forEach((k,i)=>v[k]=rs[i]);
+  const ks=Object.keys(qs);const rs=await Promise.all(ks.map(k=>qs[k]?one(qs[k]):Promise.resolve([])));const v={};const thr={removal:2,rocks:4,ramp:1.5,draw:2,wipe:3,beat:8};const usd=c=>parseFloat((c.prices&&(c.prices.usd||c.prices.usd_foil))||0)||0;
+  /* mega: dönen baskı en ucuz baskıdır (prefer:usd-low); kartın en ucuz hali bile eşiğin üstündeyse alınır */
+  ks.forEach((k,i)=>v[k]=mega?rs[i].filter(c=>usd(c)>=thr[k]):rs[i]);
   STAP[key]={t:Date.now(),v};return v}
 async function upgrade(d,n,mega){n=Math.max(0,Math.min(48,n|0));const info=d._info||{};const ci=d._ci||[];if(!n)return d;const st=await staples(ci,mega);
   const have=new Set([...d.commanders,...d.cards.map(c=>c.n)]);const k=x=>Math.max(1,Math.round(n*x));const quota=[['removal',k(.27)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.13):0],['draw',k(.13)],['wipe',1]];
