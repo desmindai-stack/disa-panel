@@ -513,7 +513,8 @@ function cardMenu(u,zone,x,y){const [z,i]=find(u);if(!z)return;const c=G.z[z][i]
       if(G.phase==='end'||G.z.hand.length>7)M.push(mv('gy',L('At → mezarlık (el 7’den fazla)','Discard (hand over 7)')));else X.push(mv('gy',L('At → mezarlık','Discard → graveyard')));
       X.push(mv('ex',L('Sürgün et','Exile')),mv('lib',L('Kütüphanenin üstüne','Top of library')),['bot',L('Kütüphanenin altına','Bottom of library')]);if(perm&&!land)X.push(['free',L('Bedelsiz masaya koy','Put onto battlefield (free)')])}
   }else if(z==='bf'){
-    if(!c.t&&!c.tok){const sk=cre&&c.s===G.turn&&!kw(c,'Haste');const ab=MAB(landXT(t),o,G.z.bf);if(c.tok&&cre&&!c.t&&!sk&&G.z.bf.some(x=>/^Insidious Roots/.test(x.n)))['W','U','B','R','G'].forEach(k=>M.push(['tapm:'+k,`💧 Tap → +${k} (Insidious Roots)`]));let opts=[...new Set(ab.flatMap(a=>a.opts))];
+    if(c.tok&&cre&&!c.t&&!(c.s===G.turn&&!kw(c,'Haste'))&&G.z.bf.some(x=>/^Insidious Roots/.test(x.n)))['W','U','B','R','G'].forEach(k=>M.push(['tapm:'+k,`💧 Tap → +${k} (Insidious Roots)`]));
+    if(!c.t&&!c.tok){const sk=cre&&c.s===G.turn&&!kw(c,'Haste');const ab=MAB(landXT(t),o,G.z.bf);let opts=[...new Set(ab.flatMap(a=>a.opts))];
       if(/commander's color identity/i.test(o)){const ci=cmdCI();const f=opts.filter(x=>x.length===1&&ci.has(x));opts=f.length?f:['C']}
       if(opts.length){if(sk)M.push(['-x',L('Bu tur girdi: mana için tap’lenemez','Summoning sick: can’t tap for mana'),'off']);else opts.slice(0,6).forEach(op=>M.push([`tapm:${op}`,`💧 Tap → +${op}`]))}}
     {const gp=grpOf(c);if(gp.length>1){M.push(['gtap',(c.t?'↺ ':'↷ ')+L(`Gruptaki ${gp.length} kartın hepsini ${c.t?'çöz (untap)':'tap’le'}`,`${c.t?'Untap':'Tap'} all ${gp.length} in this group`)]);if(c.tok)X.push(['gdel',L(`Gruptaki ${gp.length} jetonu kaldır`,`Remove all ${gp.length} tokens`)])}}
