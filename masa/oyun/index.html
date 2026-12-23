@@ -1559,7 +1559,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const botName=d=>`${L(d.tr,d.en)} ${L('botu','bot')}`;
 function botPub(b){return {on:1,dead:b.dead,deck:b.deck,life:b.life,poison:b.poison,tax:b.tax,turn:b.turn,cd:b.cd,cmd:b.z.cmd.map(c=>c.n),cmdN:b.cmdN,
   bf:b.z.bf.map(c=>({u:c.u,n:c.n,t:c.t?1:0,ct:c.ct||0,tok:c.tok?1:0,pt:c.pt||''})),gy:b.z.gy.map(c=>c.n),ex:b.z.ex.map(c=>c.n),nl:b.z.lib.length,nh:b.z.hand.length}}
-const BPOW=()=>UI.bpow==null?12:+UI.bpow||0;const BUP=()=>BPOW()>=100?'&up=45&mega=1':BPOW()?'&up='+Math.min(30,BPOW()):'';const BULTRA=()=>BPOW()===99;
+const BPOW=()=>UI.bpow==null?12:+UI.bpow||0;const BUP=()=>BPOW()>=100?'&up=45&mega=2':BPOW()?'&up='+Math.min(30,BPOW()):'';const BULTRA=()=>BPOW()===99;
 async function botDeckFor(k,used){
   if(k==='mix')k=Math.random()<0.5?'pre':'gen';
   const th=BOTDEF.find(d=>d.k===k);if(th){const r=await fetch('/api/import?precon='+encodeURIComponent(th.f)+BUP()).then(r=>r.json());return {r,ic:th.ic,name:botName(th),k}}
