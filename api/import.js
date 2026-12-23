@@ -56,7 +56,7 @@ async function staples(ci){const key=ci.slice().sort().join('')||'c';const hit=S
     rocks:'t:artifact -t:creature o:"{T}: Add" cmc<=3',
     ramp:ci.includes('G')?'t:sorcery o:"search your library" o:"basic land" o:"onto the battlefield" cmc<=4':null,
     draw:'(t:instant or t:sorcery) (o:"draw two cards" or o:"draw three cards") cmc<=4',
-    wipe:'t:sorcery (o:"destroy all creatures" or o:"exile all creatures") cmc<=5',
+    wipe:'t:sorcery (o:"destroy all creatures" or o:"exile all creatures") -o:"target player" -o:"target opponent" cmc<=5',
     beat:'t:creature -t:god pow>=4 tou>=3 cmc<=5 -o:"at the beginning of your upkeep, sacrifice" -o:"can\'t attack" -o:"can\'t block" -o:defender'};
   const ks=Object.keys(qs);const rs=await Promise.all(ks.map(k=>qs[k]?one(qs[k]):Promise.resolve([])));const v={};ks.forEach((k,i)=>v[k]=rs[i]);
   STAP[key]={t:Date.now(),v};return v}
