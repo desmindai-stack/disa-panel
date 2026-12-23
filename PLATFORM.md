@@ -357,3 +357,10 @@ Yöntem: `__edh.lineReport(kart)` her oracle satırını motorun nasıl okuduğu
 - `autoBlock` (bot savunurken, kullanıcı saldırısında da): öldürüp sağ kalan → sağ kalan duvar → değeri düşük yaratıkla takas → büyük saldırana çift blok → ölümcül ya da (can ≤20 ve hasar ≥ canın yarısı) ise ucuz yaratıkla feda. Yardımcılar: `cVal`, `diesTo` (deathtouch, first strike, indestructible).
 - `botEquip` (takılmamış ekipmanı Equip bedeliyle en güçlü yaratığa), `botWalkers` (turda bir sadakat yeteneği; sadakat `c.ct`), `botDiscard` (7'ye inerken fazla arazi / oynanamayan pahalı kart).
 - Hâlâ yok: botların anlık (instant) tepkisi, yaratıkların genel aktif yetenekleri, aynı turda birden çok rakibe saldırı.
+
+## Deste taraması (24 Aralık 2026): Graveyard Overdrive + alınan 22 kart, 113 kart
+Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzeltilenler:
+- Kütüphaneden aranıp mezarlığa konan kartlar (Buried Alive, Jarad's Orders) ve surveil artık `gyput` ateşliyor + `gyStamp` → Disa tetikleniyor.
+- Jarad's Orders `dest:'splitHG'` (ilk seçilen ele, ikinci mezarlığa). Fauna Shaman "Discard a creature card" bedeli (aktif yetenek atma bedeli tür filtresi). Bone Shards "kurban et ya da kart at" (`addCostPick`). Riveteers Charm `edict.great` (en yüksek mana değeri). Riveteers Overlook girişte kurban. Tempt with Mayhem kopyalanacak büyü yoksa iade.
+- Selvala mana yeteneği (`addmanaX`, renk dağıtma penceresi). Garruk, Apex Predator −3 can kazancı (`remove.gainT`). Insidious Roots jeton menüsünde mana. X bedelli aktif yeteneklerde X tek kez sorulur (`actX` → `src.xv`). Jeton anahtar kelimeleri metinden (`token.kws` → `kw2`; Beast deathtouch).
+- Bilinen küçük eksikler: Exotic Orchard beş rengi de sunuyor; Myriad Landscape "aynı arazi türü" şartını denetlemiyor; Demolition Field / Assassin's Trophy sonrası bot arazi aramıyor; Coram'ın mezarlıktan oynatması yalnız kendi mezarlığın ve ana evrede.

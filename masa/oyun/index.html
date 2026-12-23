@@ -312,7 +312,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r34"></script>
+<script src="/assets/rules.js?v=r35"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1047,7 +1047,7 @@ async function runEffects(list,src){LASTRM=null;const sn=src&&src.n||'';if(sn)se
   else if(e.k==='gain'){G.life+=e.n;log(`+${e.n} ${L('can','life')} (${sn})`);save();render()}
   else if(e.k==='shuffle'){shuffle(G.z.lib);log(L('Kütüphane karıştırıldı','Library shuffled'));save()}
   else if(e.k==='token'&&e.toTarget&&LASTRM&&LASTRM!=='me'){const bb=(G.bots||[]).find(x=>x.id===LASTRM);const n=typeof e.n==='number'?e.n:1;if(bb){for(let i=0;i<n;i++)bb.z.bf.push({u:uid(),n:e.name,tok:true,pt:e.pt,s:bb.turn});log(`${n}× ${e.name} → ${bb.icon} ${bb.name} (${sn})`)}else log(`${sn}: ${L('jetonu hedefin sahibi yaratır (elle)','the target’s controller creates the token (manual)')}`);save();render()}
-  else if(e.k==='token'){const n0=e.each?await countEach(e.each,sn,e.name):e.n==='X'?((src&&src.xv)||parseInt(await askNum(L(`${sn}: kaç ${e.name} jetonu? (X)`,`${sn}: how many ${e.name} tokens? (X)`),'1'))||0):e.n===null?1:e.n;const tm=tokMul();const n=n0*tm;if(tm>1)log(`${sn}: ${L('jeton ikiye katlandı','tokens doubled')} ×${tm}`);for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn});setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i);if(!noncre){ETBP++;setTimeout(()=>{ETBP=Math.max(0,ETBP-1);const x=G&&G.z.bf.find(y=>y.u===nu);if(x&&isCre(x))fire('etbo',{c:x})},260+40*i)}}
+  else if(e.k==='token'){const n0=e.each?await countEach(e.each,sn,e.name):e.n==='X'?((src&&src.xv)||parseInt(await askNum(L(`${sn}: kaç ${e.name} jetonu? (X)`,`${sn}: how many ${e.name} tokens? (X)`),'1'))||0):e.n===null?1:e.n;const tm=tokMul();const n=n0*tm;if(tm>1)log(`${sn}: ${L('jeton ikiye katlandı','tokens doubled')} ×${tm}`);for(let i=0;i<Math.min(n,20);i++){const nu=uid();const noncre=/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold)\b/.test(e.name);G.z.bf.push(Object.assign({u:nu,n:e.name,tok:true,pt:noncre?'':e.pt,t:e.tapped,s:G.turn},e.kws&&e.kws.length?{kw2:e.kws.slice()}:{}));setTimeout(()=>FXo.token(nu,colsOf(sn)),40*i);if(!noncre){ETBP++;setTimeout(()=>{ETBP=Math.max(0,ETBP-1);const x=G&&G.z.bf.find(y=>y.u===nu);if(x&&isCre(x))fire('etbo',{c:x})},260+40*i)}}
     tokImg(e.name).then(ti=>{if(!ti)return;G.z.bf.filter(x=>x.tok&&x.n===e.name).forEach(x=>tokFix(x,ti));save();render()});log(`${n}× ${e.name} ${L('jetonu','token(s)')} (${sn})`);save();render()}
   else if(e.k==='scry'||e.k==='surveil'){const top=G.z.lib.slice(0,e.n);if(!top.length)continue;const r=await orderTop(`${e.k==='scry'?'Scry':'Surveil'} ${e.n} · ${sn}`,top,e.k);
     const keep=[],away=[];top.forEach((c,i)=>(r[i]==='top'?keep:away).push(c));G.z.lib.splice(0,top.length);G.z.lib.unshift(...keep);if(e.k==='scry')G.z.lib.push(...away);else away.forEach(c=>{c.milledT=G.turn;gyStamp(c,'lib');G.z.gy.push(c);setTimeout(()=>fire('gyput',{c}),0)});
