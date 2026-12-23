@@ -368,3 +368,9 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 ## Bot deste gücü (24 Aralık 2026)
 - `/api/import?precon=<f>&up=N` ve `upgrade()` destenin EDHREC sırası en kötü N arazi-dışı kartını çıkarır; yerine `staples(ci)` (Scryfall, EDHREC sırası; renk kimliği başına 12 sa bellek) listesinden temizlik %27, mana taşı %13, arazi arama %13 (yeşilse), kart çekme %13, 1 toplu temizlik, kalanı gücü 4+ ve bedeli 5- yaratık koyar. Counterspell alınmaz (botlar kullanamıyor). Yanıtta `up, upAdd, upCut`.
 - Masa: bot penceresinde "⚡ Güç" seçimi (`UI.bpow`: 0 / 12 / 22 / 99=Ultra / 100=Mega; varsayılan 12). Mega: `(`UI.bpow`: 0 / 12 / 22 / 99=Ultra; varsayılan 12)up=45&mega=1` → aynı kategoriler ama fiyat eşikli (usd>=3..10) kartlar. Ultra: up=30. Botlar her seviyede aynı kurallarla oynar (ek kart ya da arazi yok; kullanıcı isteği). Bot deste adına ⚡ eklenir, giren/çıkan kartlar "Ne oldu, neden?" listesine yazılır.
+
+## Akıllı botlar (24 Aralık 2026) — yalnız Ultra (bpow 99) ve Mega (100): `b.smart`
+- `botActivate(b,after)`: bedeli yalnız mana/{T} olan, etkisi `botFxText` ile uygulanabilen aktif yetenekler (turda kalıcı başına 1, en çok 5). Savaştan önce yalnız gücü <2 yaratıklar ve yaratık olmayanlar; savaştan sonra hepsi.
+- Aynı savaşta birden çok rakibe saldırı: `botAttackPlan(b,skip,usedC)` ilk hedeften sonra kalan yaratıklarla başka oyunculara (en çok 2 ek). Vigilance'lı yaratık ikinci kez saldırmaz (`usedC`).
+- `botRespond(b,atk,aid)`: saldırıya uğrayan akıllı botun elinde Instant yaratık temizliği ve açık manası varsa bloklardan önce en tehlikeli saldıranı hedefler (`b._force` → `botPickPerm`). Kullanıcı saldırısında ve bot→bot ana saldırısında.
+- `isInstRm`: akıllı bot Instant temizliği, masada büyük tehdit (güç ≥5, değer ≥5 ya da komutan) yoksa 2 tura kadar elinde tutar ve o kadar manayı açık bırakmaya çalışır (−30 puan).
