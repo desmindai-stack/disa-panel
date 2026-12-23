@@ -351,3 +351,9 @@ Yöntem: `__edh.lineReport(kart)` her oracle satırını motorun nasıl okuduğu
 ## Örnek desteler (23 Aralık 2026)
 - `assets/samples.js` → `window.EDHSamples {LIST, make(f), html(lang)}`. 10 resmi Commander hazır destesi (elf, ejderha, zombi, vampir, melek, dinozor, merfolk, korsan, sincap, Disa). `make` desteyi `/api/import?precon=` ile alır, `km-decks-v1`'e yazar (`sample:<dosya>` alanı; aynı örnek ikinci kez indirilmez), giriş varsa `decks` tablosuna upsert eder.
 - Gösterildiği yerler: `/masa/oyun/` tek kişilik başlangıç ekranı (deste yoksa ana seçenek, varsa açılır bölüm), çok oyunculu masa başlangıcı (`mpStart`: seçince `table_seats.deck_id` güncellenir), lobi `deckSel` (deste yoksa; `#dkbox` yerinde seçim kutusuna döner).
+
+## Bot zekâsı (23 Aralık 2026)
+- `botAttackPlan`: her rakip için beklenen hasar (kaçamayanların en büyükleri bloklanır varsayımı); ölümcülse hepsiyle girer (`plan.lethal`); değilse puan = hasar×2 + rakibin masa gücü×0.5 (+düşük can). Saldıran seçimi: bloklanamayan / güvenli / kârlı takas (%70) + kalabalık üstünlüğünde ucuz yaratıklar. Savunma: rakiplerin masa gücü ≥ canının %60'ı ise 1, ≥ canı ise 2 blokçu evde kalır.
+- `autoBlock` (bot savunurken, kullanıcı saldırısında da): öldürüp sağ kalan → sağ kalan duvar → değeri düşük yaratıkla takas → büyük saldırana çift blok → ölümcül ya da (can ≤20 ve hasar ≥ canın yarısı) ise ucuz yaratıkla feda. Yardımcılar: `cVal`, `diesTo` (deathtouch, first strike, indestructible).
+- `botEquip` (takılmamış ekipmanı Equip bedeliyle en güçlü yaratığa), `botWalkers` (turda bir sadakat yeteneği; sadakat `c.ct`), `botDiscard` (7'ye inerken fazla arazi / oynanamayan pahalı kart).
+- Hâlâ yok: botların anlık (instant) tepkisi, yaratıkların genel aktif yetenekleri, aynı turda birden çok rakibe saldırı.
