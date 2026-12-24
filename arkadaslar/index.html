@@ -33,6 +33,7 @@
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script src="/assets/presence.js"></script>
+<script src="/assets/chat.js?v=c1"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -81,6 +82,7 @@ function friendLi(id){const p=PR.online[id];const canInv=MYT&&(MYT.table_seats||
   return `<li style="flex-wrap:wrap"><span class="dot ${p?(p.table?'busy':''):'off'}"></span><span class="av" style="width:34px;height:34px;font-size:14px">${esc(nm(id)[0].toUpperCase())}</span>
     <div style="flex:1;min-width:140px"><b>${esc(nm(id))}</b><div class="mut" style="font-size:13px">${p&&p.deck?esc(p.deck)+' · ':''}${esc(where(p))}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">
+      <button class="btn sm" data-chat="dm:${id}" data-chat-name="${esc(nm(id))}">💬 ${L('Mesaj','Message')}</button>
       ${p&&p.table&&(!MYT||MYT.code!==p.table)?`<a class="btn sm pri" href="/masa/?kod=${encodeURIComponent(p.table)}">${L('Masasına katıl','Join table')}</a>`:''}
       ${p?`<button class="btn sm" data-a="inv" data-id="${id}" ${canInv?'':'disabled'} title="${MYT?'':L('Davet için önce Masalar’da masa kur','Host a table first to invite')}">✉️ ${L('Davet et','Invite')}</button>`:''}
       <button class="btn sm ghost" data-a="decks" data-id="${id}">🃏 ${L('Desteleri','Decks')}</button>

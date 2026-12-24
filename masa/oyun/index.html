@@ -314,6 +314,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
+<script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c1"></script>
 <script src="/assets/samples.js?v=x1"></script>
 <script src="/assets/rules.js?v=r40"></script>
 <script src="/assets/fx.js"></script>
@@ -427,7 +428,7 @@ function render(){document.documentElement.lang=UI.lang;{const h=document.queryS
   const top=z=>{const c=G.z[z][G.z[z].length-1];return c?(c.tok||!img(c.n)?`<div class="fb">${esc(c.n)}</div>`:`<img src="${img(c.n)}" alt="${esc(c.n)}">`):''};
   const lg=(MP.on?MP.tlog:G.log);
   $('app').innerHTML=`<div class="gw">
-   <div class="gbar ${GBM?'more':''}">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span><span class="turn mlife" title="${L('Canın','Your life')}">❤ ${G.life}</span>
+   <div class="gbar ${GBM?'more':''}">${MP.on?`<a class="btn sm ghost" href="/masa/">← ${L('Lobi','Lobby')}</a>`:''}<h1>${esc(MP.on&&MP.t?MP.t.name:G.deckName)}</h1>${MP.on&&MP.t?`<button class="btn sm voiceb ${MP.t.voice_code?'on':''}" data-a="voice" data-tip="${esc(TIPS().voice)}">🎙️ ${L('Sesli sohbet','Voice')}</button>`:''}${window.EDHAuth&&EDHAuth.user?`<button class="btn sm" data-chat="${MP.on&&TID?'masa:'+TID:''}" title="${L('Yazılı sohbet','Text chat')}">💬</button>`:''}<span class="turn">${L('Tur','Turn')} ${Math.max(1,G.turn)}</span><span class="turn mlife" title="${L('Canın','Your life')}">❤ ${G.life}</span>
      ${phaseH}
      <span class="sp"></span>${MP.on?`<button class="btn sm" data-a="hold" data-tip="${esc(TIPS().hold)}">✋ ${L('Dur','Wait')}</button>`:''}<button class="btn sm" data-a="token" data-tip="${esc(TIPS().token)}">${L('Jeton','Token')}</button><button class="btn sm" data-a="dice" data-tip="${esc(TIPS().dice)}">${L('Zar','Dice')}</button><button class="btn sm gmore" data-a="gmore" title="${L('Diğer düğmeler','More')}">☰</button><button class="btn sm sec" data-a="logall" data-tip="${esc(TIPS().log)}">📜</button><button class="btn sm ${G.man?'pri':''}" data-mtog="1" title="${L('Tam manuel masa: açıkken oyun kural uygulamaz, her şeyi sen yaparsın','Fully manual table: no rules are enforced, you do everything')}">🛠 ${G.man?L('Manuel açık','Manual on'):L('Manuel','Manual')}</button><button class="btn sm sec" data-a="manual" data-tip="${esc(TIPS().manual)}">⋯</button><button class="btn sm sec ${UI.tips==='off'?'':'on'}" data-a="tips" title="${L('Yardım ipuçlarını aç/kapat','Toggle help tips')}">❓</button><button class="btn sm" data-a="undo" ${H.length?'':'disabled'}>${L('Geri al','Undo')}</button><button class="btn sm ghost sec" data-a="fx" title="${L('Efektler','Effects')}">${UI.fx==='off'?'✨ '+L('kapalı','off'):'✨'}</button><button class="btn sm sec" data-a="snd" title="${L('Ses, müzik ve kural ayarları','Sound, music & rule settings')}">${(window.MUS&&MUS.settings.on)||(window.SND&&SND.settings.sfx)?'🔊':'🔇'}</button><button class="btn sm ghost danger sec" data-a="reset">${L('Yeni oyun','New game')}</button></div>
    ${manBar()}<div id="opps"></div>
@@ -732,7 +733,7 @@ async function initMP(){const A=window.EDHAuth;MP.sb=A&&A.sb;if(!MP.sb){MP.err=L
 async function loadTable(){const sb=MP.sb;
   const t=await sb.from('game_tables').select('id,code,name,host,max_players,voice_code,table_seats(user_id,seat,deck_id)').eq('id',TID).maybeSingle();
   if(!t.data){MP.err='notable';MP.ready=false;render();return}
-  MP.t=t.data;MP.seats=(t.data.table_seats||[]).sort((a,b)=>a.seat-b.seat);MP.me=MP.seats.find(s=>s.user_id===MP.uid);
+  MP.t=t.data;if(window.EDHChat&&TID)EDHChat.setContext('masa:'+TID);MP.seats=(t.data.table_seats||[]).sort((a,b)=>a.seat-b.seat);MP.me=MP.seats.find(s=>s.user_id===MP.uid);
   if(!MP.me){MP.err='noseat';MP.ready=false;render();return}
   const miss=MP.seats.map(s=>s.user_id).filter(id=>!MP.names[id]);
   if(miss.length){const p=await sb.from('profiles').select('id,username').in('id',miss);(p.data||[]).forEach(x=>MP.names[x.id]=x.username)}
