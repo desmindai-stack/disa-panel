@@ -442,3 +442,9 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 
 **Canlı test (pano, sentetik görüntü):** 16/16 kart adı doğru, 13/16 baskı doğru, kare başı ~0,2–0,3 sn. Tarama → koleksiyon, fiyat, içe/dışa aktarma gidiş-dönüş, deste değeri, fiyat değişimi, telefon görünümü geçti.
 **Test edilmedi:** gerçek telefon kamerası, iPhone Safari, girişli hesap eşitlemesi ve paylaşım linki (SQL + giriş gerekir), taranan kartı desteye ekleme.
+
+### Koleksiyon klasörleri (25 Aralık 2026)
+- Kartın üstünde klasör adı (`it.b`); aynı baskı birden çok klasörde ayrı adetle durabilir. Boş klasörler `COL.bn` (yalnız cihazda). SQL değişikliği yok.
+- Kartlar sekmesi: Klasör / Set / Tek liste görünümü; her grup başlığında kart sayısı ve değer. 📁 ile tek kart (adet seçerek), "Çoklu seç" ile toplu taşıma. Klasör: yeniden adlandır, listeyi kopyala, sil (kartlar Klasörsüz'e döner).
+- Tarama, kart ekle ve içe aktarmada hedef klasör seçilir; ManaBox CSV'deki "Binder Name" sütunu klasör olur.
+- Canlı test: klasör aç, tek/toplu taşıma, set görünümü geçti. Test edilmedi: girişli eşitleme.

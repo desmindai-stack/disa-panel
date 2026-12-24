@@ -31,7 +31,7 @@ dialog.kd{max-width:min(720px,94vw);width:100%}
 .prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:60vh;overflow:auto}.prs button{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;text-align:center;font-size:12px;color:inherit}.prs img{width:100%;border-radius:4px;display:block;margin-bottom:3px}
 .ac{border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto}.ac button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;color:inherit;cursor:pointer}.ac button:hover{background:var(--pan2)}
 textarea{width:100%;min-height:150px}
-@media(max-width:640px){.kv .big{font-size:28px}.r .pr .u{display:none}}
+@media(max-width:640px){.kv .big{font-size:28px}.r .pr .u{display:none}.r{gap:7px}.r img{width:34px}.r .nm{white-space:normal;line-height:1.2;font-size:14.5px}.r .sub .sn{display:none}.q{gap:3px}.q button{width:29px;height:29px}.q b{min-width:16px}.grp{padding:0 9px}.gact .btn{padding:4px 8px;font-size:12.5px;min-height:32px}}
 </style>
 </head>
 <body data-page="collection">
@@ -78,7 +78,7 @@ let NP=LS.get('km-np-v1',{d:'',p:{}});        /* deste fiyatları: ad → [usd,e
 let DH=LS.get('km-deckh-v1',{});              /* deste değer geçmişi: id → [{d,u,e}] */
 let RATE=LS.get('km-rate-v1',{r:0,t:0}),EUR=LS.get('km-rate-eur',{r:0});
 let OWNER=null,REMOTE=null,TAB='cards',Q='',SORT='val',LIMIT=120,BUSYP=null,OPEN=null,SHN='';
-let GRP=S.grp||'folder',OPENG=new Set(),SELM=false,SEL=new Set(),MV=null;
+let GRP=S.grp||'folder',OPENG=new Set(['folder:']),SELM=false,SEL=new Set(),MV=null;
 if(!S.cur)S.cur='TRY';
 const kOf=it=>it.id+(it.f?'|f':'')+(it.b?'|'+it.b:'');
 const imgOf=(id,size='small')=>`https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg`;
@@ -182,7 +182,7 @@ function paint(){shell();const ro=SHARED;
   const qi=$('q');if(qi){qi.value=Q;if(paint.focus){qi.focus();qi.setSelectionRange(Q.length,Q.length);paint.focus=0}}}
 function rowsSorted(){const q=Q.trim().toLowerCase();let a=COL.items.filter(it=>!q||(it.n||'').toLowerCase().includes(q)||(it.s||'').toLowerCase()===q||(it.sn||'').toLowerCase().includes(q));
   const v=it=>(conv(unit(it))||0);const f={val:(x,y)=>v(y)*y.q-v(x)*x.q,unit:(x,y)=>v(y)-v(x),name:(x,y)=>(x.n||'').localeCompare(y.n||''),set:(x,y)=>(x.s||'').localeCompare(y.s||'')||(parseInt(x.cn)||0)-(parseInt(y.cn)||0),new:(x,y)=>(y.t||0)-(x.t||0),qty:(x,y)=>y.q-x.q}[SORT];return a.sort(f)}
-function rowH(it,ro){const p=conv(unit(it));const k=esc(kOf(it));return `<div class="r">${SELM&&!ro?`<input type="checkbox" data-sel="${k}" ${SEL.has(kOf(it))?'checked':''} style="width:22px;height:22px;flex:none">`:''}<img src="${imgOf(it.id)}" alt="" loading="lazy" data-z="${it.id}"><div class="g"><div class="nm">${esc(it.n||'…')} ${it.f?'<span style="color:var(--gold)" title="Foil">✦</span>':''}</div><div class="sub">${esc((it.s||'').toUpperCase())}${it.cn?' #'+esc(it.cn):''}${GRP!=='set'&&it.sn?' · '+esc(it.sn):''}${GRP!=='folder'&&it.b?' · 📁 '+esc(it.b):''}</div></div>
+function rowH(it,ro){const p=conv(unit(it));const k=esc(kOf(it));return `<div class="r">${SELM&&!ro?`<input type="checkbox" data-sel="${k}" ${SEL.has(kOf(it))?'checked':''} style="width:22px;height:22px;flex:none">`:''}<img src="${imgOf(it.id)}" alt="" loading="lazy" data-z="${it.id}"><div class="g"><div class="nm">${esc(it.n||'…')} ${it.f?'<span style="color:var(--gold)" title="Foil">✦</span>':''}</div><div class="sub">${esc((it.s||'').toUpperCase())}${it.cn?' #'+esc(it.cn):''}${GRP!=='set'&&it.sn?'<span class="sn"> · '+esc(it.sn)+'</span>':''}${GRP!=='folder'&&it.b?' · 📁 '+esc(it.b):''}</div></div>
    <div class="pr"><b>${fmt(p==null?null:p*it.q)}</b>${it.q>1?`<div class="sub u">${it.q} × ${fmt(p)}</div>`:''}</div>${ro?`<b style="min-width:26px;text-align:center">×${it.q}</b>`:SELM?`<b style="min-width:26px;text-align:center">×${it.q}</b>`:`<div class="q"><button data-a="mv" data-k="${k}" title="${L('Klasöre taşı','Move to folder')}" aria-label="${L('Klasöre taşı','Move to folder')}">📁</button><button data-a="dec" data-k="${k}" aria-label="-">−</button><b>${it.q}</b><button data-a="inc" data-k="${k}" aria-label="+">+</button></div>`}</div>`}
 function groupsOf(a){const m=new Map();a.forEach(it=>{const k=GRP==='set'?(it.s||'?'):(it.b||'');if(!m.has(k))m.set(k,[]);m.get(k).push(it)});if(GRP==='folder'&&!Q.trim())folders().forEach(n=>{if(!m.has(n))m.set(n,[])});
   const g=[...m.entries()].map(([k,items])=>{const t=totals(items);return {k,items,n:t.n,v:conv({u:t.u,e:t.e})||0,name:GRP==='set'?((items[0].sn||k.toUpperCase())+' · '+k.toUpperCase()):(k||L('Klasörsüz','No folder'))}});
