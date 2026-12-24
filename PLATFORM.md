@@ -381,3 +381,7 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 - Necrogoyf: bakım atışı tur başında çekilen kartı kapsamaz, el boşsa atış yok, "Geç" düğmesi yok (`pickCards` `must`, `cleanupN(n,src,list,must)`).
 - Escape: sürgün bedeli büyüden (ve cascade'den) önce ödenir; büyü iptal olursa kartlar mezarlığa döner.
 - Canlı ölçüm (ben hiç oynamadan, 3 bot): Mega'da botlar birbirini de dövdü (tur 6'da bir bot 5 canda); Kâbus'ta tur 8'de ben 3 canda, botlar 40/40/37.
+
+## Kartlarıma bak paneli + mill tetikleri (24 Aralık 2026)
+- Tüm karar pencerelerinde (`askBox0` ve `dlgOpen`) altta "👁 Kartlarıma bak": `peekAdd`/`peekFill`; el, masa (arazisiz), mezarlık, komuta bölgesi küçük kartlar; tıklayınca kart metni (çeviri varsa Türkçe) pencerenin içinde. Pencere kapanmaz, oyun hamlesi yapılamaz.
+- `trigMillOnly(t)`: zorunlu, seçimsiz, yalnız mill yapan tetikler (Stitcher's Supplier ölünce) "sor" modunda da 2 sn sonra kendiliğinden uygulanır. Var olan `trigAuto` (hızlı mod) değişmedi.
