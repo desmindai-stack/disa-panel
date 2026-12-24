@@ -448,3 +448,10 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 - Kartlar sekmesi: Klasör / Set / Tek liste görünümü; her grup başlığında kart sayısı ve değer. 📁 ile tek kart (adet seçerek), "Çoklu seç" ile toplu taşıma. Klasör: yeniden adlandır, listeyi kopyala, sil (kartlar Klasörsüz'e döner).
 - Tarama, kart ekle ve içe aktarmada hedef klasör seçilir; ManaBox CSV'deki "Binder Name" sütunu klasör olur.
 - Canlı test: klasör aç, tek/toplu taşıma, set görünümü geçti. Test edilmedi: girişli eşitleme.
+
+## Ortak sohbet (25 Aralık 2026)
+- `assets/chat.js?v=c2` (app, koleksiyon, arkadaslar, masa, masa/oyun). Sağ altta 💬 düğmesi; oyun masasında düğme üst çubukta (`EDHCHAT_NOFAB`). `data-chat="genel|masa:<id>|dm:<uid>"` taşıyan her öğe o odayı açar. `/tara/` sayfasında yok (AGPL sınırı).
+- Odalar: `genel`, `masa:<masa id>` (yalnız o masada oturanlar), `dm:<uid>:<uid>` (yalnız kabul edilmiş arkadaşlar).
+- `sql/08_chat.sql`: chat_messages, chat_admins, chat_mutes, chat_blocks, chat_reports; tetikleyici: 10 sn'de 5 / dakikada 20 mesaj sınırı, susturma, engel, arkadaşlık kontrolü, 500 karakter; genel 30 gün, masa 7 gün sonra silinir. Yönetici = ilk kayıt olan hesap.
+- Mesaja dokun: sil (kendi / yönetici), bildir, engelle, 24 saat sustur (yönetici). Bildirimler `chat_reports` tablosunda; yönetici ekranı YOK, Supabase'den bakılır.
+- Test: yalnız sahte sunucu katmanıyla arayüz (oda sekmeleri, gönderme, hata, canlı mesaj, rozet, sil/bildir/sustur). **Gerçek Supabase ile hiç denenmedi** (panoda giriş yok): SQL, RLS, Realtime, hız sınırı kullanıcı testine bağlı.
