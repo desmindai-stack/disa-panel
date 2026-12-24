@@ -388,3 +388,7 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 
 ## Treasure ile ödeme (24 Aralık 2026)
 - `planFor`: arazi/taş yetmezse `treSrcs()` (tap'siz Treasure jetonları) en az sayıda eklenir; `applyPlan` kullanılan Treasure'ı kurban eder, log düşer. Menüde `💰×n` görünür, `availN` Treasure'ları sayar. Arazi yetiyorsa Treasure harcanmaz.
+
+## Savaş kaydı (24 Aralık 2026)
+- `G.cb={id,hit,n,lock}`, `cbId()` = tur + ek savaş sayısı. Bir savaşta: saldırılan oyuncu hedef listesinden çıkar, saldırmış yaratık (`c.atkC`, vigilance dahil) tekrar saldıramaz. Farklı oyunculara ayrı ayrı saldırı aynı savaşın parçası sayılır.
+- "attacks alone" / Exalted yalnız savaşın ilk bildiriminde tek saldıran varsa işler (`notAlone`); işlediyse o savaşta başka saldıran eklenemez (`lock`). Ek savaş (`G.xc`) yeni kayıt açar.
