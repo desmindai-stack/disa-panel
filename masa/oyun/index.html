@@ -696,10 +696,14 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* missing images: fetch from Scryfall once */
 const IMGQ=new Set();function pruneCards(){const ks=Object.keys(CARDS);if(ks.length<3200)return;const keep=new Set();if(G){const all=[G.z,...(G.bots||[]).map(b=>b.z)].flatMap(z=>Object.values(z).flat());all.forEach(c=>c&&c.n&&keep.add(c.n.toLowerCase()));(G.cmdN||[]).forEach(n=>keep.add(n.toLowerCase()));(G.bots||[]).forEach(b=>(b.cmdN||[]).forEach(n=>keep.add(n.toLowerCase())))}
   ks.filter(k=>!keep.has(k)&&!keep.has(k.split(' // ')[0])).sort((a,b)=>(CARDS[a].ts||0)-(CARDS[b].ts||0)).slice(0,ks.length-2400).forEach(k=>delete CARDS[k])}
-async function fillImages(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
+/* istekler sırayla gider (Scryfall hız sınırı); başarısız olursa artan aralıkla denemeye devam eder */
+let FILLQ=Promise.resolve();
+function fillImages(list){const p=FILLQ.then(()=>fillImages0(list));FILLQ=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,120)));return p}
+async function fillImages0(list){const names=[...new Set(list)].filter(n=>n&&!card(n)&&!IMGQ.has(n));if(!names.length)return;names.forEach(n=>IMGQ.add(n));
   try{for(let i=0;i<names.length;i+=75){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(n=>({name:n.split(' // ')[0]}))})}).then(r=>{if(!r.ok)throw new Error('scryfall '+r.status);return r.json()});
     for(const k of r.data||[]){const f=(k.card_faces||[])[0]||{};const iu=k.image_uris||f.image_uris||{};const s={n:k.name,c:k.mana_cost||f.mana_cost||'',cmc:k.cmc||0,t:k.type_line||f.type_line||'',o:k.oracle_text||f.oracle_text||'',loy:k.loyalty||f.loyalty||'',ci:k.color_identity||[],lay:k.layout||'',f:(k.card_faces||[]).map(x=>({n:x.name,c:x.mana_cost||'',t:x.type_line||'',o:x.oracle_text||'',img:(x.image_uris||{}).normal||'',pt:x.power!=null?x.power+'/'+x.toughness:'',loy:x.loyalty||''})),img:iu.normal||'',sm:iu.small||'',art:iu.art_crop||'',usd:null,pt:k.power!=null?k.power+'/'+k.toughness:'',ts:Date.now()};CARDS[k.name.toLowerCase()]=s;CARDS[k.name.split(' // ')[0].toLowerCase()]=s}}
-    pruneCards();LS.set('km-cards-v1',CARDS);render()}catch(e){names.forEach(n=>IMGQ.delete(n));fillImages.tries=(fillImages.tries||0)+1;if(fillImages.tries<6)setTimeout(()=>fillImages(names),2500*fillImages.tries);return}
+    pruneCards();LS.set('km-cards-v1',CARDS);render()}catch(e){names.forEach(n=>IMGQ.delete(n));fillImages.tries=(fillImages.tries||0)+1;if(fillImages.tries===3)toast(L('Kart bilgileri yavaş geliyor, tekrar deneniyor…','Card data is slow, retrying…'));if(fillImages.tries<60)setTimeout(()=>fillImages(names),Math.min(15000,2000*fillImages.tries));return}
+  fillImages.tries=0;
   names.filter(n=>!card(n)).forEach(n=>IMGQ.delete(n))}
 if(G&&!MP.on)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n));
 /* ---------- çok oyunculu ---------- */
@@ -885,7 +889,7 @@ async function castCard(u,o={}){if(MANU())return manCast(u,o.to?{to:o.to}:{});co
       if(/\bLand\b/.test(f.t)&&!/Instant|Sorcery/.test(f.t)){const why=timing(c,z);if(why){c.n=fn;delete c.fn;toast(why);return false}G.landN=G.landT===G.turn?(G.landN||1)+1:1;G.landT=G.turn;move(u,'bf');log(`🌱 ${f.n} (${L('arka yüz','back face')})`);save();render();return true}
       const r=await castCore(u,o);if(r===false)unFace(u);return r}}
   return castCore(u,o)}
-async function castCore(u,o={}){const [z,i]=find(u);if(!z)return;const c=G.z[z][i];const t=o.half?o.half.t:KT(c.n);const before=JSON.stringify(G);
+async function castCore(u,o={}){const [z,i]=find(u);if(!z)return;const c=G.z[z][i];if(!c.tok&&!card(c.n)){IMGQ.delete(c.n);fillImages([c.n]);toast(L('⏳ Kart bilgisi yükleniyor, birkaç saniye sonra tekrar dene.','⏳ Loading card data, try again in a few seconds.'));return false}const t=o.half?o.half.t:KT(c.n);const before=JSON.stringify(G);
   let half=o.half||null;if(!half&&/ \/\/ /.test(c.n)&&!o.free){const fs=await splitFaces(c.n);if(fs){half=await pickHalf(c.n,fs);if(!half)return false}}
   const OT=o.ovl?String(KO(c.n)).split('\n').filter(l=>!/^Overload/.test(l)).join('\n').replace(/\btarget\b/g,'each'):half?half.o:KO(c.n);
   let modes=null;const md=!isPerm(t)?RL.modal(OT):null;if(md){modes=await pickModes(c.n,md);if(!modes)return false}
