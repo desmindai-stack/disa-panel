@@ -63,7 +63,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const AU=window.EDHAuth;const sb=AU&&AU.sb;const me=()=>AU&&AU.user&&AU.user.id;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VIEW=(new URLSearchParams(location.search).get('u')||'');const SHARED=UUID.test(VIEW);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 
 /* ---------- veri ---------- */
@@ -86,7 +86,7 @@ const fmt=v=>v==null?'–':(S.cur==='TRY'?Math.round(v).toLocaleString('tr-TR'):
 function totals(items,P){let u=0,e=0,n=0,miss=0;items.forEach(it=>{const x=unit(it,P);n+=it.q;if(!x||(x.u==null&&x.e==null)){miss+=it.q;return}u+=(x.u||0)*it.q;e+=(x.e??(x.u!=null&&EUR.r?x.u*EUR.r:0))*it.q});return {u,e,n,miss}}
 function saveCol(local){COL.upd=Date.now();COL.dirty=1;if(!LS.set('km-col-v1',COL))toast(L('Tarayıcı deposu doldu; hesabına giriş yapıp koleksiyonu hesaba kaydet.','Browser storage is full; sign in to keep the collection in your account.'));if(!local)push()}
 function addItems(list){let k=0;list.forEach(x=>{if(!x||!x.id)return;const f=x.f?1:0;const it=COL.items.find(y=>y.id===x.id&&(y.f?1:0)===f);if(it)it.q+=x.q||1;else COL.items.push({id:x.id,n:x.n||'',s:x.s||'',sn:x.sn||'',cn:x.cn||'',r:x.r||'',q:x.q||1,f,t:Date.now()});k+=x.q||1;
-    if(x.usd!==undefined||x.eur!==undefined)PR.p[x.id]=[x.usd??null,x.usdf??null,x.eur??null,x.eurf??null]});LS.set('km-colp-v1',PR);saveCol();snapshot();return k}
+    if(x.usd!==undefined||x.eur!==undefined)PR.p[x.id]=[x.usd??null,x.usdf??null,x.eur??null,x.eurf??null]});LS.set('km-colp-v1',PR);saveCol();snapshot();autoPrices();return k}
 
 /* ---------- hesap eşitleme ---------- */
 let PT=0;
