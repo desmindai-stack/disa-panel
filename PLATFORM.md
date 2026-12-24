@@ -385,3 +385,6 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 ## Kartlarıma bak paneli + mill tetikleri (24 Aralık 2026)
 - Tüm karar pencerelerinde (`askBox0` ve `dlgOpen`) altta "👁 Kartlarıma bak": `peekAdd`/`peekFill`; el, masa (arazisiz), mezarlık, komuta bölgesi küçük kartlar; tıklayınca kart metni (çeviri varsa Türkçe) pencerenin içinde. Pencere kapanmaz, oyun hamlesi yapılamaz.
 - `trigMillOnly(t)`: zorunlu, seçimsiz, yalnız mill yapan tetikler (Stitcher's Supplier ölünce) "sor" modunda da 2 sn sonra kendiliğinden uygulanır. Var olan `trigAuto` (hızlı mod) değişmedi.
+
+## Treasure ile ödeme (24 Aralık 2026)
+- `planFor`: arazi/taş yetmezse `treSrcs()` (tap'siz Treasure jetonları) en az sayıda eklenir; `applyPlan` kullanılan Treasure'ı kurban eder, log düşer. Menüde `💰×n` görünür, `availN` Treasure'ları sayar. Arazi yetiyorsa Treasure harcanmaz.
