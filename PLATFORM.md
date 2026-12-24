@@ -412,3 +412,6 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 
 ## Bilinen eksikler
 Yığında hedef değiştirme (Deflecting Swat), botların büyüsüne tam yığın cevabı, zindan odaları ve Yüzük yetenekleri (sayaç var, etki elle), day/night dönüşümü (işaret var), Mutate, Bestow, Spree/Escalate/Bargain/Gift ek bedelleri, hideaway, kopya büyüde yeni hedef.
+
+## Arazi mezarlığa gitmesi (25 Aralık 2026)
+Manuel modda kart verisi yüklenmeden tıklanan kart (`KT` boş) kalıcı sayılmayıp mezarlığa gidiyordu; `manCast` artık veri gelmeden oynatmaz. Tap'li giren arazide açıklama mesajı çıkar.
