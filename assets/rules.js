@@ -212,6 +212,75 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/until end of turn, whenever a nontoken creature you control dies, create a number of (\d+)\/(\d+) ([a-z]+ )?([A-Z][a-z]+) creature tokens equal to that creature's power/i.exec(s))){for(let q=out.length-1;q>=0;q--)if(out[q].k==='token')out.splice(q,1);out.push({k:'diesTok',name:m[4],pt:m[1]+'/'+m[2]})}
   return out};
 /* ETB satırları ve aktif yetenekler */
+/* ---- ek etkiler (r37): R.effects çıktısını tamamlar ---- */
+const EF0=R.effects;
+R.effects=(text,name)=>{const out=EF0(text,name);const nm=(name||'').split(',')[0];const t=String(text||'');
+  const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/ ?\([^()]*\)/g,'').replace(/\bthis (?:creature|artifact|enchantment|land|permanent|Class|Aura|Equipment|Saga)\b/gi,'~').replace(/"[^"]*"/g,'""');let m;
+  const has=k=>out.some(x=>x.k===k);const drop=k=>{const i=out.findIndex(x=>x.k===k);if(i>=0)out.splice(i,1)};const N=x=>/^X$/i.test(x)?'X':R.num(x)||+x||1;
+  if((m=/untap up to (one|two|three|four|five|\d+) (lands|target lands|target creatures|target permanents|target artifacts)/i.exec(s)))out.push({k:'untapN',n:N(m[1]),what:m[2].replace('target ','').replace(/s$/,'')});
+  if(/untap all nonland permanents you control/i.test(s))out.push({k:'untapNL'});
+  if((m=/look at the top (two|three|four|five|\d+) cards of your library, then put them back in any order/i.exec(s)))out.push({k:'reorder',n:N(m[1])});
+  if((m=/each player draws (a|an|one|two|three|seven|X|\d+) cards?(, then discards (a|two|\d+) cards?)?/i.exec(s))&&!has('wheel')){drop('draw');out.push({k:'alldraw',n:N(m[1]),disc:m[3]?N(m[3]):0})}
+  if(/you and target opponent each draw a card/i.test(s)){drop('draw');out.push({k:'alldraw',n:1,one:1})}
+  if(/each player discards their hand, then draws cards equal to the greatest number/i.test(s)){drop('draw');out.push({k:'wheelmax'})}
+  if((m=/you get ((?:\{E\})+)/i.exec(s)))out.push({k:'pcount',c:'en',n:m[1].length/3});else if((m=/you get (one|two|three|four|five|six|X|\d+) \{E\}/i.exec(s)))out.push({k:'pcount',c:'en',n:N(m[1])});
+  if((m=/you get (an|one|two|three|\d+) experience counters?/i.exec(s)))out.push({k:'pcount',c:'xp',n:N(m[1])});
+  if((m=/(?:each opponent|each player|target player) gets (a|an|one|two|three|\d+) rad counters?/i.exec(s)))out.push({k:'note2',t:'rad'});
+  if(/the Ring tempts you/i.test(s))out.push({k:'ring'});
+  if(/you take the initiative/i.test(s))out.push({k:'initiative'});
+  if(/venture into the dungeon/i.test(s))out.push({k:'initiative',dun:1});
+  if((m=/\binvestigates?\b(?: (twice|three times))?/i.exec(s)))out.push({k:'token',n:/twice/.test(m[1]||'')?2:/three/.test(m[1]||'')?3:1,tapped:false,pt:'',name:'Clue',cre:false});
+  if((m=/(~|target creature you control|it|that creature) explores/i.exec(s)))out.push({k:'explore',to:/target/i.test(m[1])?'target':'self'});
+  if((m=/(~|target creature you control|it|that creature) connives?(?: (X|\d+))?/i.exec(s)))out.push({k:'connive',to:/target/i.test(m[1])?'target':'self',n:m[2]?N(m[2]):1});
+  if((m=/\bdiscover (X|\d+)/i.exec(s)))out.push({k:'discover',n:N(m[1])});
+  if(/\bpopulate\b/i.test(s))out.push({k:'populate'});
+  if((m=/\bamass (?:([A-Z][a-z]+) )?(X|\d+)/i.exec(s)))out.push({k:'amass',type:(m[1]||'Zombies').replace(/s$/,''),n:N(m[2])});
+  if((m=/^(?:.*?: )?(?:adapt|monstrosity) (X|\d+)/i.exec(s)))out.push({k:'adapt',n:N(m[1])});
+  if((m=/exile (up to one |two |another |any number of )?(?:other )?target ([a-z ,\/]*?(?:creature|artifact|permanent|land)s?[a-z ]*?)(?: you control| you own)?, then return (?:that card|it|those cards|them) to the battlefield/i.exec(s))){drop('remove');drop('regrow');out.push({k:'blink',what:/permanent/.test(m[2])?'permanent':/artifact/.test(m[2])&&/creature/.test(m[2])?'artifact or creature':/artifact/.test(m[2])?'artifact':/land/.test(m[2])&&!/creature/.test(m[2])?'land':'creature',n:/two/i.test(m[1]||'')?2:1})}
+  if(/~ fights (?:up to one )?(?:another )?(?:other )?target creature/i.test(s)){drop('fight');out.push({k:'fightself'})}
+  if((m=/(?:up to one )?target (creature[a-z0-9 ]*?|legendary creature) can't be blocked this turn/i.exec(s)))out.push({k:'unblock',what:'creature'});
+  else if(/(?:^|\. |, |and )(?:it|~|that creature) can't be blocked this turn/i.test(s))out.push({k:'unblock',self:1});
+  if(/you win the game/i.test(s)&&!/can't win|would win/i.test(s))out.push({k:'win'});
+  if(/take an extra turn after this one/i.test(s))out.push({k:'xturn',n:1});else if(/take two extra turns/i.test(s))out.push({k:'xturn',n:2});
+  if((m=/(each opponent|each player|target player|target opponent|that player) sacrifices (three|four|five|six|thirteen|X|\d+) (creature|nonland permanent|permanent|land)s?/i.exec(s))&&!has('edict'))out.push({k:'edict',who:/that/i.test(m[1])?'target opponent':m[1].toLowerCase(),n:m[2]==='X'?3:N(m[2])||13,what:m[3].toLowerCase()==='permanent'?'nonland permanent':m[3].toLowerCase()});
+  if(/that player sacrifices (?:a|an) creature/i.test(s)&&!has('edict'))out.push({k:'edict',who:'that',n:1,what:'creature'});
+  if((m=/(?:^|\. |, |then )sacrifice (a|an|another|two|three|\d+) (creature|land|permanent|artifact|nonland permanent|token)s?(?=[.,]|$)/i.exec(s))&&!/[Yy]ou may sacrifice/.test(s))out.push({k:'selfsac',n:/an?$|another/i.test(m[1])?1:N(m[1]),what:m[2].toLowerCase(),other:/another/i.test(m[1]),orSelf:/If you can't, sacrifice ~/i.test(s)});
+  if(/draw cards equal to the greatest power among creatures you control/i.test(s)){drop('draw');out.push({k:'drawX',x:'GP'})}
+  else if(/draw cards equal to the number of cards in your hand plus one/i.test(s))out.push({k:'drawX',x:'HAND1'});
+  else if((m=/draw cards equal to (?:its|that creature's|~'s) power/i.exec(s))&&!has('draw'))out.push({k:'draw',n:'CPOW'});
+  else if((m=/draws? (?:cards )?equal to the number of ([a-z ]+?)(?:\.|$)/i.exec(s))&&!has('draw')&&!has('drawEach'))out.push({k:'drawEach',each:m[1].replace(/s\b/,'').trim()});
+  if(/return all attacking creatures to their owner's hand/i.test(s))out.push({k:'bounceAtk'});
+  if(/put all creature cards from all graveyards onto the battlefield under your control/i.test(s))out.push({k:'allgy'});
+  if((m=/return all (land|creature|artifact|enchantment|permanent)(?: cards)? from your graveyard to the battlefield( tapped)?/i.exec(s))||(m=/return all (land|creature|artifact|enchantment|permanent) cards from your graveyard to (?:the battlefield)( tapped)?/i.exec(s)))out.push({k:'mygyall',what:m[1].toLowerCase(),tapped:!!m[2]});
+  if((m=/(?:target opponent|target player|that player|they) loses? (that much|\d+|X) life/i.exec(s))&&!has('hitThat')&&!has('selfloss'))out.push({k:'loseT',n:/that much/i.test(m[1])?'AMT':N(m[1]),that:/that player|they/i.test(m[0])});
+  if(/(?:target opponent|they) loses? that much life/i.test(s))drop('selfloss');
+  if(/each opponent loses that much life/i.test(s)&&!has('drain'))out.push({k:'drain',n:'AMT'});
+  if(/you gain (?:that much life|life equal to (?:that damage|the damage dealt))/i.test(s)&&!has('gain'))out.push({k:'gain',n:'AMT'});
+  if((m=/roll a d20\. Draw cards equal to the result/i.exec(s)))out.push({k:'d20draw'});
+  if((m=/(any number of|up to (?:one|two)|up to one) target ([a-z ]+?)(?: you control)? phases? out/i.exec(s))||(m=/target ([a-z ]+?)(?: you control)? phases out/i.exec(s))||(m=/all permanents you control phase out/i.exec(s)))out.push({k:'phase',all:/all permanents/i.test(m[0]),n:/any number/i.test(m[0])?99:1,mine:/you control/i.test(m[0])});
+  if((m=/(?:^|, |\. )(?:~|it) gets ([+-]\d+)\/([+-]\d+)(?: and gains ([a-z ,]+?))? until end of turn/i.exec(s))&&!has('pump')&&!has('pumpEq'))out.push({k:'pumpit',p:+m[1],t:+m[2],kws:m[3]||'',self:/~ gets/i.test(m[0])});
+  else if((m=/(?:^|, |: )(?:~|it) gains ([a-z ,]+?) until end of turn/i.exec(s))&&!has('grant'))out.push({k:'pumpit',p:0,t:0,kws:m[1],self:/~ gains/i.test(m[0])});
+  if(/double the power and toughness of each creature you control until end of turn/i.test(s))out.push({k:'dblall'});
+  if((m=/each creature you control with power (\d+) or greater gets \+(\d+)\/\+(\d+)(?: and gains ([a-z ,]+?))? until end of turn/i.exec(s)))out.push({k:'teampw',min:+m[1],p:+m[2],t:+m[3],kws:m[4]||''});
+  if((m=/another target creature you control gains haste and gets \+X\/\+X until end of turn, where X is that creature's power/i.exec(s)))out.push({k:'xenagos'});
+  if((m=/attach (?:it|that Equipment|~) to (?:up to one )?target (legendary )?creature you control/i.exec(s)))out.push({k:'attach',self:!/that Equipment/i.test(m[0])});
+  if((m=/put (any number of|up to (?:one|two)|a|an) ([A-Za-z]+(?: or [a-z]+)?)?\s?cards? (?:with [^.]*? )?from your hand onto the battlefield/i.exec(s))&&!has('landfromhand'))out.push({k:'handbf',n:/any/i.test(m[1])?99:/two/i.test(m[1])?2:1,f:R.searchFilter(m[2]||'permanent'),desc:m[2]||'permanent'});
+  if((m=/you may play (an|two|three) additional lands? this turn/i.exec(s)))out.push({k:'xland',n:/an/i.test(m[1])?1:N(m[1])});
+  if(/creatures? (?:your opponents control )?attacks? this turn if able/i.test(s))out.push({k:'note2',t:'attack'});
+  if((m=/you may cast (?:spells|sorcery spells) this turn as though they had flash/i.exec(s)))out.push({k:'flashT'});
+  if(/~ (?:can't|cannot) be sacrificed/i.test(s))drop('selfsac');
+  if((m=/(?:^|\. |, )untap (it|~|that creature)\.?$/i.exec(s))&&!has('untapself')&&!has('untapEq'))out.push({k:'untapit',self:/~/.test(m[1])});
+  if((m=/add an amount of mana of that color equal to your devotion to that color/i.exec(s)))out.push({k:'manaDev'});
+  else if((m=/add an amount of mana of that color equal to the number of creatures you control(?: of the chosen type)?/i.exec(s)))out.push({k:'manaCnt',ty:/chosen type/i.test(s)});
+  if((m=/add \{([WUBRG])\} for each ([a-z]+) counter on ~/i.exec(s)))out.push({k:'manaCtr',sym:m[1],kind:m[2]});
+  if((m=/(?:^|, )add ((?:\{[WUBRGC]\})+)\.?(?:\s|$)/i.exec(s))&&!has('addmana')&&!has('manaCtr')&&!has('manaEach')&&!/\{T\}[^.]*:/.test(s))out.push({k:'addmana',opts:[m[1].replace(/[{}]/g,'')]});
+  if((m=/you get an emblem with/i.exec(s)))out.push({k:'myemblem',txt:(/emblem with "([^"]+)"/i.exec(t)||[])[1]||''});
+  if((m=/put your commander into your hand from the command zone/i.exec(s)))out.push({k:'cmdhand'});
+  if(/put target card from a graveyard on top of its owner's library/i.test(s)&&!has('regrow'))out.push({k:'regrow',n:1,f:R.searchFilter(''),dest:'top',desc:'card'});
+  if((m=/exile the top (\d+|twenty|ten) cards of their library|defending player exiles the top (twenty|ten|\d+) cards/i.exec(s)))out.push({k:'oppexlib',n:20});
+  if((m=/destroy (?:each|all) (nonland permanent|creature|artifact|enchantment|permanent)s?(?:es)? with mana value (\d+|X) or less/i.exec(s))){drop('wipe');out.push({k:'wipemv',what:m[1].toLowerCase(),n:N(m[2])})}
+  if((m=/^manifest (?:dread|the top card of your library)/i.exec(s))||/, manifest (?:dread|the top card)/i.test(s))out.push({k:'manifest'});
+  return out};
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
   const head=lines[i].trim();const m=/^Choose (one or more|any number|up to (one|two|three)|one|two|three)/i.exec(head);const w=m[1].toLowerCase();const n=/one or more|any number/.test(w)?99:/up to/.test(w)?R.num(m[2]):R.num(w);
   const modes=[];for(let j=i+1;j<lines.length;j++){const l=lines[j].trim();if(!l.startsWith('•'))break;modes.push(l.replace(/^•\s*/,''))}if(!modes.length)return null;return {n,exact:!/up to|one or more|any number/.test(w),modes,head}};
