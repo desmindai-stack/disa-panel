@@ -351,7 +351,7 @@ const H=[];const snap=()=>{H.push(JSON.stringify(G));if(H.length>40)H.shift()};
 function log(m){G.log.unshift(`${L('Tur','T')}${G.turn}: ${m}`);G.log=G.log.slice(0,60);MP.log(`${L('Tur','T')}${G.turn}: ${m}`)}
 function newGame(d){const inst=n=>({u:uid(),n});const lib=[];d.cards.forEach(x=>{for(let i=0;i<x.q;i++)lib.push(inst(x.n))});
   G={man:UI.man?1:0,deckId:d.id,deckName:d.name,cmdN:d.cmd.slice(),turn:0,phase:'mull',kept:false,pool:{W:0,U:0,B:0,R:0,G:0,C:0},mullB:0,life:40,poison:0,tax:0,mull:0,cd:{},z:{lib:shuffle(lib),hand:[],bf:[],gy:[],ex:[],cmd:d.cmd.map(inst)},log:[]};
-  for(let i=0;i<7;i++){const c=G.z.lib.shift();if(c)G.z.hand.push(c)}log(L('Oyun başladı, 7 kart çekildi. Elini tut ya da mulligan yap.','Game started, drew 7. Keep or mulligan.'));save()}
+  for(let i=0;i<7;i++){const c=G.z.lib.shift();if(c)G.z.hand.push(c)}setTimeout(()=>{if(G)fillImages(Object.values(G.z).flat().filter(c=>!c.tok).map(c=>c.n))},0);log(L('Oyun başladı, 7 kart çekildi. Elini tut ya da mulligan yap.','Game started, drew 7. Keep or mulligan.'));save()}
 function find(u){for(const k in G.z){const i=G.z[k].findIndex(c=>c.u===u);if(i>=0)return [k,i]}return [null,-1]}
 function enterCounters(c){if(!c||c.tok||c._ec||!window.EDHR)return;const o=KO(c.n)||'';const m=/enters with (a|an|one|two|three|four|five|six|X|\d+) (?:additional )?\+1\/\+1 counters? on it(?: for each ([^.]+))?/i.exec(o);if(!m)return;c._ec=1;const base=m[1]==='X'?(c.xv||0):RL.num(m[1])||1;const mul=!m[2]?1:/sacrificed this way/i.test(m[2])?(c.hkN||0):eachCount(m[2]);delete c.hkN;const n=ctrN(base*mul);if(n){c.ct=(c.ct||0)+n;log(`${c.n}: +${n} ${L('sayaç','counters')}`)}}
 function move(u,to,opt={}){const [from,i]=find(u);if(!from)return;
@@ -654,7 +654,7 @@ document.addEventListener('click',e=>{
   if(d.tx){snap();G.tax=Math.max(0,G.tax+ +d.tx);save();render();return}
   const a=d.a;
   if(a==='start'){const ds=LS.get('km-decks-v1',[]);const dk=ds.find(x=>x.id===$('pick').value);if(!dk)return;
-    const miss=[...dk.cmd,...dk.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length)toast(L('Bazı kart görselleri eksik; önce deste sayfasını aç.','Some card images are missing; open the deck page first.'));newGame(dk);render();FXo.banner(L('Oyun başladı','Game on'),dk.name);setTimeout(()=>FXo.drawn(G.z.hand.map(c=>c.u)),400)}
+    const miss=[...dk.cmd,...dk.cards.map(x=>x.n)].filter(n=>!card(n));if(miss.length)toast(L('Eksik kart bilgileri yükleniyor…','Loading missing card data…'));newGame(dk);render();FXo.banner(L('Oyun başladı','Game on'),dk.name);setTimeout(()=>FXo.drawn(G.z.hand.map(c=>c.u)),400)}
   else if(a==='turn'){const hb=handSet();const tp=G.z.bf.filter(c=>c.t).map(c=>c.u);snap();G.turn++;G.z.bf.forEach(c=>c.t=false);const c=G.z.lib.shift();if(c)G.z.hand.push(c);G.mull=0;log(L('Yeni tur: hepsi çözüldü, 1 kart çekildi','New turn: untapped, drew 1'));save();render();FXo.banner(L('Tur ','Turn ')+G.turn,L('Untap · Bakım · Kart çek','Untap · Upkeep · Draw'));tp.forEach(u=>FXo.rot(u,90,0));setTimeout(()=>FXo.drawn(newHand(hb)),500)}
   else if(a==='draw')draw(1);
   else if(a==='next')nextPhase();
@@ -1402,7 +1402,7 @@ function fire2(ev,ctx){if(G&&ev==='olose'&&myTurn())G.oLost=G.turn;if(!G||!G.kep
     if(ev==='ydraw'){if(/first|second|third/i.test(m[1])){const w=/first/i.test(m[1])?1:/second/i.test(m[1])?2:3;if(!(ctx.b<w&&ctx.b+ctx.n>=w))return}else x=ctx.n;amt=null}
     if(ev==='odraw'){if(/they lose|that player loses|deals \d+ damage to (?:that player|them)/i.test(s))return;if(/second/i.test(m[1])){if(!(ctx.b<2&&ctx.b+ctx.n>=2))return}else x=ctx.n;if(/except the first one/i.test(s)&&ctx.step)x-=1;if(/if it isn't that player's turn/i.test(s)&&ACTIVE===ctx.id)return;if(x<1)return;amt=null}
     if(ev==='olose'&&/during your turn/i.test(s)&&!myTurn())return;
-    if(ev==='ocre'){if(/you control enter/i.test(s))return;if(/one or more/i.test(s)){}else x=1;if(/with power (\d+) or greater/i.test(s)&&pw_(ctx.c)<+RegExp.$1)return}
+    if(ev==='ocre'){if(/you control enter|its controller may draw a card if its power/i.test(s))return;if(/one or more/i.test(s)){}else x=1;if(/with power (\d+) or greater/i.test(s)&&pw_(ctx.c)<+RegExp.$1)return}
     if(ev==='ytok'){if(/one or more/i.test(s))x=1;else x=ctx.n;amt=null}
     if(ev==='ysac'||ev==='ygy'){const w=m[1].toLowerCase();const t=ctx.c.tok?(/\//.test(ctx.c.pt||'')?'Creature Token ':'Artifact Token ')+ctx.c.n:KT(ctx.c.n);if(ctx.c===c&&/another/i.test(s.split(',')[0]))return;if(!/^permanent/.test(w)&&!w.split(' or ').some(q=>new RegExp('\\b'+q.trim()+'\\b','i').test(t)))return;amt=null}
     if(ev==='ydisc'){const w=(m[1]||'').trim();if(w&&!typOk(w==='creature'||w==='land'||w==='nonland'?w:'',ctx.c.n))return;if(w==='nonland'&&isLandT(KT(ctx.c.n)))return}
