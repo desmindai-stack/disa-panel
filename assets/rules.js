@@ -251,7 +251,7 @@ R.effects=(text,name)=>{const out=EF0(text,name);const nm=(name||'').split(',')[
   else if((m=/draws? (?:cards )?equal to the number of ([a-z ]+?)(?:\.|$)/i.exec(s))&&!has('draw')&&!has('drawEach'))out.push({k:'drawEach',each:m[1].replace(/s\b/,'').trim()});
   if(/return all attacking creatures to their owner's hand/i.test(s))out.push({k:'bounceAtk'});
   if(/put all creature cards from all graveyards onto the battlefield under your control/i.test(s))out.push({k:'allgy'});
-  if((m=/return all (land|creature|artifact|enchantment|permanent)(?: cards)? from your graveyard to the battlefield( tapped)?/i.exec(s))||(m=/return all (land|creature|artifact|enchantment|permanent) cards from your graveyard to (?:the battlefield)( tapped)?/i.exec(s)))out.push({k:'mygyall',what:m[1].toLowerCase(),tapped:!!m[2]});
+  if((m=/return all ([A-Z][a-z]+) (creature|permanent) cards from your graveyard to the battlefield( tapped)?/.exec(s.replace(/^R/,'r'))))out.push({k:'mygyall',sub:m[1],what:m[2],tapped:!!m[3]});else if((m=/return all (land|creature|artifact|enchantment|permanent)(?: cards)? from your graveyard to the battlefield( tapped)?/i.exec(s))||(m=/return all (land|creature|artifact|enchantment|permanent) cards from your graveyard to (?:the battlefield)( tapped)?/i.exec(s)))out.push({k:'mygyall',what:m[1].toLowerCase(),tapped:!!m[2]});
   if((m=/(?:target opponent|target player|that player|they) loses? (that much|\d+|X) life/i.exec(s))&&!has('hitThat')&&!has('selfloss'))out.push({k:'loseT',n:/that much/i.test(m[1])?'AMT':N(m[1]),that:/that player|they/i.test(m[0])});
   if(/(?:target opponent|they) loses? that much life/i.test(s))drop('selfloss');
   if(/each opponent loses that much life/i.test(s)&&!has('drain'))out.push({k:'drain',n:'AMT'});

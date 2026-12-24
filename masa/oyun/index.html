@@ -315,7 +315,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r39"></script>
+<script src="/assets/rules.js?v=r40"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1013,7 +1013,7 @@ function orderTop(title,cards,mode){/* mode scry: üst/alt, surveil: üst/mezarl
 /* hedefler: [{owner,c,label}] */
 function enchOf(o){const m=/^Enchant ([^\n(]+)/im.exec(o||'');return m?m[1].trim().replace(/\.$/,''):null}
 function enchList(c){const w0=enchOf(KO(c.n))||'creature';const yc=/you control/i.test(w0),oc=/an opponent controls|opponent controls/i.test(w0);const kind=w0.replace(/ (?:you|an opponent|opponents?) controls?/i,'');return targetsFor(kind).filter(x=>!x.remote&&x.c.u!==c.u&&(!yc||x.owner==='me')&&(!oc||x.owner!=='me'))}
-function targetsFor(what,incPlayers,noHex){const T=[];const ok=x=>{const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);let w=what||'';
+function targetsFor(what,incPlayers,noHex){const T=[];const subs=[...String(what||'').replace(/^[A-Z][a-z]+ (?=target )/,'').matchAll(/(?<!non-?)\b([A-Z][a-z]+)\b/g)].map(m=>m[1]).filter(q=>!/^(Creature|Artifact|Enchantment|Planeswalker|Land|Permanent|Battle|Target|Up|Each|All|Another|Nonland|Noncreature|Token|Legendary)s?$/.test(q)).map(q=>({Elves:'Elf',Wolves:'Wolf',Dwarves:'Dwarf',Mercenaries:'Mercenary',Allies:'Ally'})[q]||q.replace(/s$/,''));const ok=x=>{if(subs.length&&!subs.some(q=>x.tok?new RegExp('\\b'+q+'\\b').test(x.n+' '+(x.tl||'')):new RegExp('\\b'+q+'\\b').test(KT(x.n))||hasType(x,q)))return false;const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);let w=what||'';
     const full=t+' '+(x.tok?(x.n||'')+' '+(x.tl||''):'')+' '+(x.ctype||'');const nons=[...w.matchAll(/\bnon-?([A-Za-z]+)\b/g)].map(m=>m[1]).filter(v=>!/^land$/i.test(v)||!/nonland permanent/.test(w));
     for(const v of nons){if(/^token$/i.test(v)){if(x.tok)return false}else if(new RegExp('\\b'+v+'s?\\b','i').test(full))return false}
     w=w.replace(/\bnon-?(?!land permanent)[A-Za-z]+\b/g,'');const tys=[...new Set((w.match(/creature|artifact|enchantment|planeswalker|land|battle/gi)||[]).map(v=>v.toLowerCase()))];
@@ -1548,7 +1548,7 @@ async function runFx2(e,sn,src){const done=()=>{save();render();return 1};let x;
   case 'drawX':{const n=e.x==='GP'?Math.max(0,...G.z.bf.filter(isCre).map(pw_)):G.z.hand.length+1;log(`${sn}: ${n} ${L('kart','card(s)')}`);await draw(n);return done()}
   case 'bounceAtk':{const ls=(G.bots||[]).flatMap(b=>b.z.bf.filter(c=>c.t&&isCre(c)&&ACTIVE===b.id).map(c=>[b,c]));ls.forEach(([b,c])=>killCard(b.id,c,'hand'));log(`${sn}: ${ls.length} ${L('saldıran ele döndü','attackers bounced')}`);return done()}
   case 'allgy':{G.z.gy.filter(c=>/Creature/.test(KT(c.n))).forEach(c=>move(c.u,'bf'));(G.bots||[]).forEach(b=>{b.z.gy.filter(c=>/Creature/.test(KT(c.n))).forEach(c=>{b.z.gy.splice(b.z.gy.indexOf(c),1);c.s=G.turn;G.z.bf.push(c);log(`${c.n} (${b.name}) → ${L('senin masana','your battlefield')}`)})});return done()}
-  case 'mygyall':G.z.gy.filter(c=>e.what==='permanent'?isPerm(KT(c.n)):new RegExp(e.what,'i').test(KT(c.n))).forEach(c=>{move(c.u,'bf');if(e.tapped)c.t=true});log(`${sn}: ${L('mezarlıktan toplu dönüş','returned from graveyard')}`);return done();
+  case 'mygyall':G.z.gy.filter(c=>(!e.sub||hasType(c,e.sub))&&(e.what==='permanent'?isPerm(KT(c.n)):new RegExp(e.what,'i').test(KT(c.n)))).forEach(c=>{move(c.u,'bf');if(e.tapped)c.t=true});log(`${sn}: ${L('mezarlıktan toplu dönüş','returned from graveyard')}`);return done();
   case 'loseT':{let id=e.that&&src&&src.to;if(!id){const ps=playersList(false);if(!ps.length)return 1;const r=ps.length===1?{p:ps[0]}:await pickTarget(`${sn}: ${e.n} ${L('can kaybettir','life loss')}`,[],ps);if(!r||!r.p)return 0;id=r.p.id}loseLife(id,e.n==='X'?(+(await askNum('X?','1'))||0):e.n,sn);return done()}
   case 'd20draw':{const n=1+Math.floor(Math.random()*20);log(`🎲 d20 = ${n} (${sn})`);toast('🎲 d20 = '+n);await draw(n);return done()}
   case 'phase':{if(e.all){G.z.bf.forEach(c=>{c.st=[...new Set([...(c.st||[]),'phase'])];c.phT=G.turn});log(`${sn}: ${L('bütün kalıcıların phase out','all your permanents phased out')}`);return done()}const ls=targetsFor('nonland permanent').filter(t=>!t.remote&&(!e.mine||t.owner==='me')).map(t=>t.c);const r=await pickCards(sn,L('Phase out olacakları seç','Choose what phases out'),ls,{max:e.n,min:0,btn:'Phase out'});(r||[]).forEach(c=>{c.st=[...new Set([...(c.st||[]),'phase'])];c.phT=G.turn});return done()}
