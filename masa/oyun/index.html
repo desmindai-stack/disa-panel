@@ -301,7 +301,7 @@ body.menuopen .zprev{display:none!important}
 <body>
 <header class="top"><div class="w">
   <a class="brand" href="/"><i></i>EDHPod</a>
-  <nav class="nav" id="nav"><a href="/app/" data-k="decks">Destelerim</a><a href="/app/#/yeni" data-k="add">Deste ekle</a><a href="/masa/" class="on" data-k="tables">Masalar</a><a href="/arkadaslar/" data-k="friends">Arkadaşlar</a></nav>
+  <nav class="nav" id="nav"><a href="/app/" data-k="decks">Destelerim</a><a href="/app/#/yeni" data-k="add">Deste ekle</a><a href="/koleksiyon/" data-k="col">Koleksiyon</a><a href="/masa/" class="on" data-k="tables">Masalar</a><a href="/arkadaslar/" data-k="friends">Arkadaşlar</a></nav>
   <span class="sp"></span>
   <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
 </div></header>
@@ -414,7 +414,7 @@ const ptMod=(pt,n)=>{const [p,t]=pt.split('/');return isNaN(+p)?pt:`${+p+n}/${+t
 const row=c=>{const k=card(c.n);const t=c.tok?'Creature':(k?k.t:'');return /\bLand\b/.test(t)&&!/Creature/.test(t)?'land':/Creature/.test(t)&&!(c.imp>0)&&!(!c.tok&&godOff(c))?'cre':'oth'};
 function render(){document.documentElement.lang=UI.lang;{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px')}
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
-  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
+  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
   if(!G||(MP.on&&!MP.ready)){document.body.classList.remove('ingame');startScreen();try{paintTrig()}catch(e){}return}
   document.body.classList.add('ingame');if(!G.cmdN)G.cmdN=G.z.cmd.map(c=>c.n).concat(MP.deck?MP.deck.cmd:[]);const BT=G.bots&&G.bots.length;const alive=BT?G.bots.filter(b=>!b.dead).length:0;
   ensureRules();const rows={cre:[],oth:[],land:[]};const attOn=c=>c.att&&G.z.bf.some(x=>x.u===c.att&&row(x)==='cre');

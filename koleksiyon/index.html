@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b100c">
+<title>Koleksiyon · EDHPod</title>
+<meta property="og:title" content="EDHPod · Koleksiyon"><meta property="og:description" content="Magic kart koleksiyonu: güncel değer, desteler, fiyat takibi."><meta property="og:image" content="https://edhpod.vercel.app/assets/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/edhpod.css">
+<style>
+#main .card{margin-top:14px}
+.kv{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}.kv .big{font:900 34px/1 Cinzel,serif;color:var(--gold)}.kv .sm{color:var(--mut);font-size:13.5px}
+.delta.up{color:var(--grn)}.delta.dn{color:var(--red)}
+.acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:var(--pan);color:var(--mut);padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}.tabs button.on{color:var(--ink);border-color:var(--gold);background:var(--pan2)}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.flt input,.flt select{flex:1;min-width:150px}
+.r{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.r img{width:40px;border-radius:3px;flex:none;cursor:zoom-in}.r .g{flex:1;min-width:0}.r .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .sub{font-size:12.5px;color:var(--mut)}
+.r .pr{text-align:right;white-space:nowrap;font-size:13.5px}.r .pr b{color:var(--gold)}
+.q{display:flex;align-items:center;gap:4px}.q button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--pan2);font-weight:800;cursor:pointer;color:inherit}.q b{min-width:22px;text-align:center}
+.dk{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:10px 12px;margin-top:10px}.dk .hd{display:flex;gap:10px;align-items:center;cursor:pointer}.dk .hd img{width:64px;height:46px;object-fit:cover;border-radius:8px;flex:none}.dk .nm{font-weight:700}
+.meter{height:6px;border-radius:4px;background:var(--pan3);overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;background:var(--grn)}
+.spark{width:100%;height:70px;display:block;margin-top:10px}
+.gel{border-color:var(--gold)!important;background:#2a2412!important}
+dialog.kd{max-width:min(720px,94vw);width:100%}
+.prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:60vh;overflow:auto}.prs button{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;text-align:center;font-size:12px;color:inherit}.prs img{width:100%;border-radius:4px;display:block;margin-bottom:3px}
+.ac{border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto}.ac button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 10px;color:inherit;cursor:pointer}.ac button:hover{background:var(--pan2)}
+textarea{width:100%;min-height:150px}
+@media(max-width:640px){.kv .big{font-size:28px}.r .pr .u{display:none}}
+</style>
+</head>
+<body data-page="collection">
+<header class="top"><div class="w">
+  <a class="brand" href="/"><i></i>EDHPod</a>
+  <nav class="nav" id="nav">
+    <a href="/app/" data-k="decks">Destelerim</a>
+    <a href="/app/#/yeni" data-k="add">Deste ekle</a>
+    <a href="/koleksiyon/" class="on" data-k="col">Koleksiyon</a>
+    <a href="/masa/" data-k="tables">Masalar</a>
+    <a href="/arkadaslar/" data-k="friends">Arkadaşlar</a>
+  </nav>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="user" id="user"></div>
+</div></header>
+<main id="main"><div class="w"><div class="empty" style="margin-top:30px">…</div></div></main>
+<footer><div class="w" id="foot"></div></footer>
+<dialog id="dlg" class="kd"></dialog>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/auth.js"></script>
+<script src="/assets/presence.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const S=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>S.lang==='en'?b:a;const saveUI=()=>LS.set('km-ui-v1',Object.assign(LS.get('km-ui-v1',{}),{lang:S.lang,cur:S.cur}));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+const AU=window.EDHAuth;const sb=AU&&AU.sb;const me=()=>AU&&AU.user&&AU.user.id;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VIEW=(new URLSearchParams(location.search).get('u')||'');const SHARED=UUID.test(VIEW);
+const today=()=>new Date().toISOString().slice(0,10);
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+
+/* ---------- veri ---------- */
+let COL=LS.get('km-col-v1',{items:[],pub:false,upd:0,base:null,dirty:0});   /* items: {id,n,s,sn,cn,r,q,f,t} */
+let PR=LS.get('km-colp-v1',{d:'',p:{}});      /* p[id]=[usd,usdFoil,eur,eurFoil] */
+let PB=LS.get('km-colb-v1',null);            /* karşılaştırma için eski fiyatlar */
+let HIST=LS.get('km-colh-v1',[]);            /* [{d,u,e,n}] */
+let NP=LS.get('km-np-v1',{d:'',p:{}});        /* deste fiyatları: ad → [usd,eur,img] */
+let DH=LS.get('km-deckh-v1',{});              /* deste değer geçmişi: id → [{d,u,e}] */
+let RATE=LS.get('km-rate-v1',{r:0,t:0}),EUR=LS.get('km-rate-eur',{r:0});
+let OWNER=null,REMOTE=null,TAB='cards',Q='',SORT='val',LIMIT=120,BUSYP=null,OPEN=null,SHN='';
+if(!S.cur)S.cur='TRY';
+const kOf=it=>it.id+(it.f?'|f':'');
+const imgOf=(id,size='small')=>`https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg`;
+const lname=n=>String(n).split(' // ')[0].toLowerCase();
+function unit(it,P){const a=(P||PR).p[it.id];if(!a)return null;const u=it.f?(a[1]??a[0]):(a[0]??a[1]);const e=it.f?(a[3]??a[2]):(a[2]??a[3]);return {u,e}}
+function conv(x){if(!x)return null;if(S.cur==='EUR')return x.e!=null?x.e:(x.u!=null&&EUR.r?x.u*EUR.r:null);if(x.u==null)return x.e!=null&&EUR.r?(S.cur==='TRY'?x.e/EUR.r*RATE.r:x.e/EUR.r):null;return S.cur==='TRY'?x.u*(RATE.r||0):x.u}
+const SYM={TRY:' TL',USD:' $',EUR:' €'};
+const fmt=v=>v==null?'–':(S.cur==='TRY'?Math.round(v).toLocaleString('tr-TR'):v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+SYM[S.cur];
+function totals(items,P){let u=0,e=0,n=0,miss=0;items.forEach(it=>{const x=unit(it,P);n+=it.q;if(!x||(x.u==null&&x.e==null)){miss+=it.q;return}u+=(x.u||0)*it.q;e+=(x.e??(x.u!=null&&EUR.r?x.u*EUR.r:0))*it.q});return {u,e,n,miss}}
+function saveCol(local){COL.upd=Date.now();COL.dirty=1;if(!LS.set('km-col-v1',COL))toast(L('Tarayıcı deposu doldu; hesabına giriş yapıp koleksiyonu hesaba kaydet.','Browser storage is full; sign in to keep the collection in your account.'));if(!local)push()}
+function addItems(list){let k=0;list.forEach(x=>{if(!x||!x.id)return;const f=x.f?1:0;const it=COL.items.find(y=>y.id===x.id&&(y.f?1:0)===f);if(it)it.q+=x.q||1;else COL.items.push({id:x.id,n:x.n||'',s:x.s||'',sn:x.sn||'',cn:x.cn||'',r:x.r||'',q:x.q||1,f,t:Date.now()});k+=x.q||1;
+    if(x.usd!==undefined||x.eur!==undefined)PR.p[x.id]=[x.usd??null,x.usdf??null,x.eur??null,x.eurf??null]});LS.set('km-colp-v1',PR);saveCol();snapshot();return k}
+
+/* ---------- hesap eşitleme ---------- */
+let PT=0;
+function push(){if(SHARED||!sb||!me()||REMOTE===false)return;clearTimeout(PT);PT=setTimeout(async()=>{const r=await sb.from('collections').upsert({owner:me(),items:COL.items,hist:HIST.slice(-400),is_public:!!COL.pub,updated_at:new Date().toISOString()}).select('updated_at').maybeSingle();
+    if(r.error){if(/collections|relation|schema cache|PGRST205|42P01/i.test(r.error.message+(r.error.code||''))){REMOTE=false}else toast(L('Hesaba kaydedilemedi: ','Could not save to your account: ')+r.error.message);return}
+    REMOTE=true;COL.base=r.data&&r.data.updated_at;COL.dirty=0;COL.owner=me();LS.set('km-col-v1',COL);paintSync()},900)}
+async function pull(){if(SHARED||!sb||!me())return;const r=await sb.from('collections').select('*').eq('owner',me()).maybeSingle();
+  if(r.error){REMOTE=false;paintSync();return}REMOTE=true;const d=r.data;
+  if(COL.owner&&COL.owner!==me()){COL={items:[],pub:false,upd:0,base:null,dirty:0};HIST=[]}
+  if(!d){COL.owner=me();if(COL.items.length)push();paintSync();return}
+  const same=COL.base===d.updated_at;
+  if(same){if(COL.dirty)push()}
+  else if(!COL.dirty||!COL.items.length){COL.items=d.items||[];COL.pub=!!d.is_public;COL.base=d.updated_at;COL.dirty=0;if((d.hist||[]).length>HIST.length){HIST=d.hist;LS.set('km-colh-v1',HIST)}}
+  else{const m=new Map((d.items||[]).map(x=>[kOf(x),x]));COL.items.forEach(x=>{const y=m.get(kOf(x));if(!y)m.set(kOf(x),x);else y.q=Math.max(y.q,x.q)});COL.items=[...m.values()];COL.pub=!!d.is_public;toast(L('Bu cihazdaki ve hesabındaki koleksiyon birleştirildi','Merged this device with your account'));COL.owner=me();LS.set('km-col-v1',COL);push()}
+  COL.owner=me();LS.set('km-col-v1',COL);paint();autoPrices()}
+async function loadShared(){if(!sb){OWNER=false;paint();return}const r=await sb.from('collections').select('*').eq('owner',VIEW).maybeSingle();if(r.error||!r.data){OWNER=false;paint();return}
+  COL={items:r.data.items||[],pub:true};HIST=r.data.hist||[];OWNER=VIEW;PR={d:'',p:{}};PB=null;const p=await sb.from('profiles').select('username').eq('id',VIEW).maybeSingle();SHN=(p.data&&p.data.username)||'';paint();refreshPrices(true)}
+function paintSync(){const el=$('sync');if(!el)return;el.innerHTML=SHARED?'':!me()?`<a href="/app/#/giris">${L('Giriş yap','Sign in')}</a>: ${L('koleksiyon hesabına kaydedilir, her cihazda açılır.','the collection is saved to your account and opens on every device.')}`:REMOTE===false?L('Koleksiyon şimdilik yalnız bu cihazda saklanıyor.','The collection is stored on this device only for now.'):COL.dirty?L('Hesaba kaydediliyor…','Saving to your account…'):'✓ '+L('Hesabına kayıtlı','Saved to your account')}
+
+/* ---------- fiyatlar (Scryfall: TCGplayer $ ve Cardmarket €, günde bir yenilenir) ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pf=x=>x==null?null:parseFloat(x);
+async function sfCollection(identifiers,onProg){const out=[],nf=[];for(let i=0;i<identifiers.length;i+=75){onProg&&onProg(i,identifiers.length);let r=null;for(let t=0;t<4&&!r;t++){try{const q=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifiers:identifiers.slice(i,i+75)})});if(q.status===429){await sleep(1500*(t+1));continue}r=await q.json()}catch(e){await sleep(1200)}}
+    if(!r)throw new Error('scryfall');out.push(...(r.data||[]));nf.push(...(r.not_found||[]));await sleep(520)}onProg&&onProg(identifiers.length,identifiers.length);return {data:out,nf}}
+const priceArr=k=>{const p=k.prices||{};return [pf(p.usd),pf(p.usd_foil??p.usd_etched),pf(p.eur),pf(p.eur_foil)]};
+async function rates(){if(Date.now()-(RATE.t||0)<12*3600e3&&EUR.r)return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};EUR={r:x.rates.EUR};LS.set('km-rate-v1',RATE);LS.set('km-rate-eur',EUR)}}catch(e){}}
+function snapshot(){if(SHARED)return;const t=totals(COL.items);if(!t.n&&!HIST.length)return;const d=today();const e={d,u:+t.u.toFixed(2),e:+t.e.toFixed(2),n:t.n};const i=HIST.findIndex(x=>x.d===d);if(i>=0)HIST[i]=e;else HIST.push(e);HIST=HIST.slice(-400);LS.set('km-colh-v1',HIST)}
+async function refreshPrices(force){if(BUSYP)return BUSYP;const ids=[...new Set(COL.items.map(x=>x.id))];if(!ids.length){PR.d=today();return}
+  BUSYP=(async()=>{try{await rates();const r=await sfCollection(ids.map(id=>({id})),(i,n)=>{const el=$('pst');if(el)el.textContent=L(`Fiyatlar güncelleniyor… ${Math.min(i,n)}/${n}`,`Updating prices… ${Math.min(i,n)}/${n}`)});
+      const old=PR;const np={};r.data.forEach(k=>{np[k.id]=priceArr(k);const its=COL.items.filter(x=>x.id===k.id);its.forEach(it=>{if(!it.n){it.n=k.name;it.s=k.set;it.sn=k.set_name;it.cn=k.collector_number;it.r=(k.rarity||'')[0]}})});
+      if(!SHARED&&old.d&&old.d!==today()&&Object.keys(old.p).length&&(!PB||days(PB.d,today())>=14||days(PB.d,old.d)<=0)){PB=old;LS.set('km-colb-v1',PB)}
+      PR={d:today(),p:np};if(!SHARED){LS.set('km-colp-v1',PR);LS.set('km-col-v1',COL);snapshot();if(me()&&REMOTE)push()}
+    }catch(e){toast(L('Fiyatlar alınamadı, biraz sonra tekrar dene.','Could not load prices, try again shortly.'))}finally{BUSYP=null;paint()}})();paint();return BUSYP}
+function autoPrices(){if(!SHARED&&COL.items.length&&(PR.d!==today()||COL.items.some(x=>!PR.p[x.id])))refreshPrices()}
+/* desteler: kart adına göre fiyat (Scryfall'ın varsayılan baskısı) */
+const decks=()=>LS.get('km-decks-v1',[]);
+const dnames=d=>[...d.cmd.map(n=>({n,q:1})),...(d.cards||[])];
+let BUSYD=null;
+async function refreshDecks(){if(BUSYD)return BUSYD;const names=[...new Set(decks().flatMap(d=>dnames(d).map(x=>lname(x.n))))];const need=NP.d===today()?names.filter(n=>!NP.p[n]):names;if(!need.length){deckSnap();return}
+  BUSYD=(async()=>{try{await rates();const r=await sfCollection(need.map(n=>({name:n})),(i,n)=>{const el=$('dst');if(el)el.textContent=L(`Deste fiyatları… ${Math.min(i,n)}/${n}`,`Deck prices… ${Math.min(i,n)}/${n}`)});
+      if(NP.d!==today())NP={d:today(),p:{}};r.data.forEach(k=>{const a=priceArr(k);const v=[a[0]??a[1],a[2]??a[3],k.id];NP.p[lname(k.name)]=v;(k.card_faces||[]).slice(0,1).forEach(f=>NP.p[lname(f.name)]=v)});need.forEach(n=>{if(!NP.p[n])NP.p[n]=[null,null,'']});LS.set('km-np-v1',NP);deckSnap()}catch(e){}finally{BUSYD=null;paint()}})();return BUSYD}
+function deckVal(d){let u=0,e=0,n=0,own=0,miss=[],mu=0;const have=new Map();COL.items.forEach(it=>{const k=lname(it.n);have.set(k,(have.get(k)||0)+it.q)});
+  dnames(d).forEach(x=>{const p=NP.p[lname(x.n)]||[];n+=x.q;u+=(p[0]||0)*x.q;e+=(p[1]??((p[0]||0)*(EUR.r||0)))*x.q;const basic=/^(plains|island|swamp|mountain|forest|wastes)$/i.test(x.n);const h=Math.min(x.q,basic?x.q:(have.get(lname(x.n))||0));own+=h;if(h<x.q){miss.push({n:x.n,q:x.q-h,u:p[0],e:p[1],id:p[2]});mu+=(p[0]||0)*(x.q-h)}});
+  return {u,e,n,own,miss,mu}}
+function deckSnap(){if(NP.d!==today())return;decks().forEach(d=>{const v=deckVal(d);const a=DH[d.id]||(DH[d.id]=[]);const e={d:today(),u:+v.u.toFixed(2),e:+v.e.toFixed(2)};const i=a.findIndex(x=>x.d===e.d);if(i>=0)a[i]=e;else a.push(e);DH[d.id]=a.slice(-200)});LS.set('km-deckh-v1',DH)}
+
+/* ---------- görünüm ---------- */
+function shell(){$('foot').innerHTML=`<span>EDHPod · ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır. Kart verisi ve fiyatlar: Scryfall.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site. Card data and prices: Scryfall.')}</span>`;
+  document.querySelectorAll('#nav a').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(t&&a.firstChild)a.firstChild.textContent=t});
+  if(window.EDHPres&&EDHPres.badge)EDHPres.badge();document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
+  $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="/app/#/giris">${L('Giriş','Sign in')}</a>`}
+function chg(now,then){if(then==null||!then||now==null)return '';const d=now-then;if(Math.abs(d)<0.005)return '';const p=d/then*100;return `<span class="delta ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))} (${p>0?'+':''}${p.toFixed(1)}%)</span>`}
+const hv=h=>S.cur==='EUR'?h.e:S.cur==='TRY'?h.u*(RATE.r||0):h.u;
+function spark(hist){if(!hist||hist.length<2)return '';const v=hist.map(hv);const mn=Math.min(...v),mx=Math.max(...v);const W=600,H=70,pad=6;const X=i=>pad+i*(W-2*pad)/(v.length-1),Y=y=>H-pad-(mx===mn?.5:(y-mn)/(mx-mn))*(H-2*pad);
+  const pts=v.map((y,i)=>`${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${L('Değer geçmişi','Value history')}"><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="mut" style="font-size:12px;display:flex;justify-content:space-between"><span>${hist[0].d}</span><span>${hist[hist.length-1].d}</span></div>`}
+function histBase(hist,n){if(!hist||hist.length<2)return null;const t=hist[hist.length-1].d;let b=null;for(const h of hist){if(days(h.d,t)>=n)b=h}return b||(n<=7?null:hist[0])}
+function incoming(){const q=LS.get('km-scan-v1',null);return q&&q.items&&q.items.length?q:null}
+function paint(){shell();const ro=SHARED;
+  if(SHARED&&OWNER===false){$('main').innerHTML=`<div class="w"><div class="empty" style="margin-top:30px">${L('Bu koleksiyon paylaşılmıyor ya da bulunamadı.','This collection is not shared or was not found.')}</div></div>`;return}
+  if(SHARED&&OWNER===null){$('main').innerHTML=`<div class="w"><div class="empty" style="margin-top:30px"><span class="load"></span></div></div>`;return}
+  const T=totals(COL.items);const tv=conv({u:T.u,e:T.e});const uniq=COL.items.length;const b7=histBase(HIST,7),b30=histBase(HIST,30);const inc=!ro&&incoming();
+  const ds=ro?[]:decks();
+  let h=`<div class="w"><h1 style="font-size:26px;margin:18px 0 0">${ro?esc(SHN||'')+' · ':''}${L('Koleksiyon','Collection')}</h1>`;
+  if(inc){const n=inc.items.reduce((a,x)=>a+x.q,0);h+=`<div class="card gel"><b>📷 ${n} ${L('kart tarandı','cards scanned')}</b><p class="help" style="margin:4px 0 10px">${esc(inc.items.slice(0,6).map(x=>x.n).join(', '))}${inc.items.length>6?'…':''}</p><div class="acts2" style="margin-top:0"><button class="btn pri" data-a="in-col">${L('Koleksiyona ekle','Add to collection')}</button>${ds.length?`<button class="btn" data-a="in-deck">${L('Bir desteye ekle','Add to a deck')}</button>`:''}<a class="btn" href="/tara/">${L('Taramaya devam et','Keep scanning')}</a><button class="btn ghost" data-a="in-drop">${L('Vazgeç','Discard')}</button></div></div>`}
+  h+=`<div class="card"><div class="kv"><div><div class="sm">${L('Toplam değer','Total value')}</div><div class="big">${fmt(tv)}</div></div>
+      <div class="sm">${T.n} ${L('kart','cards')} · ${uniq} ${L('farklı','unique')}${T.miss?` · ${T.miss} ${L('fiyatsız','unpriced')}`:''}</div>
+      <div class="sm">${b7?L('7 gün','7 days')+': '+(chg(hv(HIST[HIST.length-1]),hv(b7))||'–'):''}${b30&&b30!==b7?' · '+L('30 gün','30 days')+': '+(chg(hv(HIST[HIST.length-1]),hv(b30))||'–'):''}</div>
+      <span class="sp" style="flex:1"></span><div class="seg" id="cur">${['TRY','USD','EUR'].map(c=>`<button data-cur="${c}" class="${S.cur===c?'on':''}">${c==='TRY'?'TL':c==='USD'?'$':'€'}</button>`).join('')}</div></div>
+     ${spark(HIST)}
+     <p class="help" style="margin:10px 0 0" id="pst">${BUSYP?L('Fiyatlar güncelleniyor…','Updating prices…'):PR.d?L(`Fiyatlar: ${PR.d}. Kaynak: TCGplayer ($) ve Cardmarket (€), Scryfall üzerinden; günde bir yenilenir.${S.cur==='TRY'?' TL, günlük dolar kuruyla hesaplanır ('+(RATE.r?RATE.r.toFixed(2):'?')+').':''}`,`Prices: ${PR.d}. Source: TCGplayer ($) and Cardmarket (€) via Scryfall; refreshed daily.${S.cur==='TRY'?' TL uses the daily USD rate ('+(RATE.r?RATE.r.toFixed(2):'?')+').':''}`):L('Fiyatlar henüz alınmadı.','Prices not loaded yet.')}</p>
+     ${ro?'':`<div class="acts2"><a class="btn pri" href="/tara/">📷 ${L('Kart tara','Scan cards')}</a><button class="btn" data-a="add">➕ ${L('Kart ekle','Add card')}</button><button class="btn" data-a="imp">⬆ ${L('İçe aktar','Import')}</button><button class="btn" data-a="exp" ${uniq?'':'disabled'}>⬇ ${L('Dışa aktar / paylaş','Export / share')}</button><button class="btn" data-a="refresh" ${uniq&&!BUSYP?'':'disabled'}>↻ ${L('Fiyatları güncelle','Update prices')}</button></div><p class="help" style="margin:8px 0 0" id="sync"></p>`}</div>`;
+  h+=`<div class="tabs">${[['cards',L('Kartlar','Cards')+' · '+uniq],...(ro?[]:[['decks',L('Destelerim','My decks')+' · '+ds.length]]),['mov',L('Fiyatı değişenler','Price movers')]].map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(TAB==='cards')h+=cardsH(ro);else if(TAB==='decks')h+=decksH(ds);else h+=moversH();
+  $('main').innerHTML=h+'</div>';paintSync();
+  const qi=$('q');if(qi){qi.value=Q;if(paint.focus){qi.focus();qi.setSelectionRange(Q.length,Q.length);paint.focus=0}}}
+function rowsSorted(){const q=Q.trim().toLowerCase();let a=COL.items.filter(it=>!q||(it.n||'').toLowerCase().includes(q)||(it.s||'').toLowerCase()===q||(it.sn||'').toLowerCase().includes(q));
+  const v=it=>(conv(unit(it))||0);const f={val:(x,y)=>v(y)*y.q-v(x)*x.q,unit:(x,y)=>v(y)-v(x),name:(x,y)=>(x.n||'').localeCompare(y.n||''),set:(x,y)=>(x.s||'').localeCompare(y.s||'')||(parseInt(x.cn)||0)-(parseInt(y.cn)||0),new:(x,y)=>(y.t||0)-(x.t||0),qty:(x,y)=>y.q-x.q}[SORT];return a.sort(f)}
+function rowH(it,ro){const p=conv(unit(it));return `<div class="r"><img src="${imgOf(it.id)}" alt="" loading="lazy" data-z="${it.id}"><div class="g"><div class="nm">${esc(it.n||'…')} ${it.f?'<span style="color:var(--gold)" title="Foil">✦</span>':''}</div><div class="sub">${esc((it.s||'').toUpperCase())}${it.cn?' #'+esc(it.cn):''}${it.sn?' · '+esc(it.sn):''}</div></div>
+   <div class="pr"><b>${fmt(p==null?null:p*it.q)}</b>${it.q>1?`<div class="sub u">${it.q} × ${fmt(p)}</div>`:''}</div>${ro?`<b style="min-width:26px;text-align:center">×${it.q}</b>`:`<div class="q"><button data-a="dec" data-k="${kOf(it)}" aria-label="-">−</button><b>${it.q}</b><button data-a="inc" data-k="${kOf(it)}" aria-label="+">+</button></div>`}</div>`}
+function cardsH(ro){if(!COL.items.length)return `<div class="empty" style="margin-top:14px">${ro?L('Koleksiyon boş.','The collection is empty.'):L('Koleksiyonun boş. Kartlarını kamerayla tara, elle ekle ya da başka bir uygulamadan (ManaBox, Moxfield…) içe aktar.','Your collection is empty. Scan cards with the camera, add them by hand, or import from another app (ManaBox, Moxfield…).')}</div>`;
+  const a=rowsSorted();return `<div class="flt"><input type="search" id="q" placeholder="${L('Kart ya da set ara…','Search card or set…')}"><select id="sort">${[['val',L('Toplam değere göre','By total value')],['unit',L('Birim fiyata göre','By unit price')],['name',L('Ada göre','By name')],['set',L('Sete göre','By set')],['new',L('Son eklenen','Recently added')],['qty',L('Adede göre','By quantity')]].map(([k,t])=>`<option value="${k}" ${SORT===k?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div class="card" style="padding-top:6px">${a.slice(0,LIMIT).map(it=>rowH(it,ro)).join('')||`<p class="mut">${L('Eşleşen kart yok.','No matching cards.')}</p>`}${a.length>LIMIT?`<div style="text-align:center;margin-top:10px"><button class="btn" data-a="more">${L(`Daha fazla göster (${a.length-LIMIT})`,`Show more (${a.length-LIMIT})`)}</button></div>`:''}</div>`}
+function decksH(ds){if(!ds.length)return `<div class="empty" style="margin-top:14px">${L('Henüz desten yok.','No decks yet.')} <a href="/app/#/yeni">${L('Deste ekle','Add a deck')}</a></div>`;
+  const ready=NP.d===today()||Object.keys(NP.p).length;return `<p class="help" style="margin:12px 0 0" id="dst">${BUSYD?L('Deste fiyatları alınıyor…','Loading deck prices…'):L('Deste değeri, her kartın en yaygın baskısının fiyatıyla hesaplanır. “Sende var” koleksiyonundaki kartlara göre sayılır; temel araziler var kabul edilir.','Deck value uses the most common printing of each card. “Owned” counts cards in your collection; basic lands are assumed owned.')}</p>`+
+  ds.map(d=>{const v=deckVal(d);const cur=conv({u:v.u,e:v.e});const hs=DH[d.id]||[];const b=histBase(hs,7);const art=NP.p[lname(d.cmd[0]||'')];const pct=v.n?Math.round(v.own/v.n*100):0;const op=OPEN===d.id;
+    return `<div class="dk"><div class="hd" data-open="${esc(d.id)}">${art&&art[2]?`<img src="https://cards.scryfall.io/art_crop/front/${art[2][0]}/${art[2][1]}/${art[2]}.jpg" alt="">`:''}<div style="flex:1;min-width:0"><div class="nm">${esc(d.name)}</div><div class="mut" style="font-size:13px">${esc(d.cmd.join(' + '))}</div><div class="meter"><i style="width:${pct}%"></i></div><div class="mut" style="font-size:12.5px;margin-top:3px">${L('Sende var','Owned')}: ${v.own}/${v.n} (%${pct})${v.miss.length?' · '+L('eksikler','missing')+': '+fmt(conv({u:v.mu,e:null})):''}</div></div>
+       <div style="text-align:right"><div style="font-weight:800;color:var(--gold);font-size:17px">${ready?fmt(cur):'…'}</div><div style="font-size:12.5px">${b&&hs.length?chg(hv(hs[hs.length-1]),hv(b)):''}</div></div></div>
+     ${op?`<div style="margin-top:10px">${spark(hs)}<div class="acts2"><a class="btn sm" href="/app/#/deste/${esc(d.id)}">${L('Desteyi aç','Open deck')}</a><button class="btn sm" data-a="dk-copy" data-id="${esc(d.id)}">📋 ${L('Listeyi kopyala','Copy list')}</button><button class="btn sm" data-a="dk-miss" data-id="${esc(d.id)}" ${v.miss.length?'':'disabled'}>🛒 ${L('Eksikleri kopyala','Copy missing')}</button>${d.pub?`<button class="btn sm" data-a="dk-link" data-id="${esc(d.id)}">🔗 ${L('Paylaşım linki','Share link')}</button>`:''}</div>
+        ${v.miss.length?`<div style="margin-top:8px"><b style="font-size:13.5px">${L('Eksik kartlar','Missing cards')} · ${v.miss.reduce((a,x)=>a+x.q,0)}</b>${v.miss.sort((x,y)=>(y.u||0)-(x.u||0)).slice(0,60).map(x=>`<div class="r">${x.id?`<img src="${imgOf(x.id)}" alt="" loading="lazy" data-z="${x.id}">`:''}<div class="g"><div class="nm">${x.q>1?x.q+'× ':''}${esc(x.n)}</div></div><div class="pr"><b>${fmt(conv({u:x.u,e:x.e}))}</b></div></div>`).join('')}</div>`:`<p class="chip ok" style="margin-top:10px">${L('Bu destenin bütün kartları sende ✓','You own every card in this deck ✓')}</p>`}</div>`:''}</div>`}).join('')}
+function moversH(){if(!PB||!PR.d||PB.d===PR.d)return `<div class="empty" style="margin-top:14px">${L('Fiyat değişimini göstermek için en az iki farklı günün fiyatı gerekir. Yarın tekrar bak; koleksiyon değeri her gün kaydedilir.','Price changes need prices from at least two different days. Check back tomorrow; the value is recorded daily.')}</div>`;
+  const a=COL.items.map(it=>{const n=conv(unit(it)),o=conv(unit(it,PB));return n!=null&&o!=null&&o>0?{it,n,o,d:n-o}:null}).filter(Boolean).filter(x=>Math.abs(x.d)>=(S.cur==='TRY'?5:0.1));
+  const up=a.filter(x=>x.d>0).sort((x,y)=>y.d-x.d).slice(0,25),dn=a.filter(x=>x.d<0).sort((x,y)=>x.d-y.d).slice(0,25);
+  const row=x=>`<div class="r"><img src="${imgOf(x.it.id)}" alt="" loading="lazy" data-z="${x.it.id}"><div class="g"><div class="nm">${esc(x.it.n)} ${x.it.f?'✦':''}</div><div class="sub">${fmt(x.o)} → ${fmt(x.n)}</div></div><div class="pr">${chg(x.n,x.o)}</div></div>`;
+  return `<p class="help" style="margin:12px 0 0">${L(`${PB.d} tarihinden bugüne birim fiyatı değişen kartların.`,`Your cards whose unit price changed since ${PB.d}.`)}</p><div class="grid2" style="margin-top:0"><div class="card"><b>▲ ${L('Yükselenler','Risers')}</b>${up.map(row).join('')||`<p class="mut">–</p>`}</div><div class="card"><b>▼ ${L('Düşenler','Fallers')}</b>${dn.map(row).join('')||`<p class="mut">–</p>`}</div></div>`}
+
+/* ---------- pencereler ---------- */
+const D=()=>$('dlg');const head=t=>`<div class="row" style="justify-content:space-between;margin-bottom:10px;background:none;border:0;padding:0;min-height:0"><h2 style="margin:0;font-size:21px">${t}</h2><button class="btn sm" data-a="close">✕</button></div>`;
+let AT=0;
+function addDlg(){const d=D();d.innerHTML=head('➕ '+L('Kart ekle','Add card'))+`<input type="search" id="aq" placeholder="${L('Kart adı yaz…','Type a card name…')}" autocomplete="off"><div class="ac" id="acl" hidden></div><div id="apr" style="margin-top:10px"></div>`;d.showModal();const i=$('aq');i.focus();
+  i.oninput=()=>{clearTimeout(AT);const v=i.value.trim();if(v.length<2){$('acl').hidden=true;return}AT=setTimeout(async()=>{try{const r=await fetch('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(v)).then(r=>r.json());$('acl').hidden=false;$('acl').innerHTML=(r.data||[]).slice(0,12).map(n=>`<button data-an="${esc(n)}">${esc(n)}</button>`).join('')||`<button disabled>${L('Bulunamadı','Not found')}</button>`}catch(e){}},220)}}
+async function printDlg(name){$('acl').hidden=true;$('apr').innerHTML=`<p class="mut"><span class="load"></span> ${L('Baskılar yükleniyor…','Loading printings…')}</p>`;let all=[],u='https://api.scryfall.com/cards/search?unique=prints&order=released&q='+encodeURIComponent('!"'+name+'" game:paper');
+  try{for(let i=0;i<3&&u;i++){const r=await fetch(u).then(r=>r.json());all=all.concat(r.data||[]);u=r.has_more?r.next_page:null;await sleep(120)}}catch(e){}
+  if(!all.length){$('apr').innerHTML=`<p class="mut">${L('Baskı bulunamadı.','No printings found.')}</p>`;return}printDlg.all=all;
+  $('apr').innerHTML=`<label class="row" style="gap:8px;background:none;border:0;padding:0;min-height:0;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="afoil"> ✦ Foil</label><p class="help" style="margin:0 0 8px">${L('Elindeki baskıya dokun: koleksiyona 1 adet eklenir.','Tap your printing: one copy is added.')}</p><div class="prs">${all.map((c,i)=>{const iu=c.image_uris||(c.card_faces&&c.card_faces[0].image_uris)||{};const p=c.prices||{};return `<button data-pi="${i}"><img src="${iu.small||''}" alt="" loading="lazy">${esc(c.set.toUpperCase())} #${esc(c.collector_number)}<br><span style="color:var(--gold)">${p.usd?p.usd+' $':p.usd_foil?p.usd_foil+' $ ✦':'–'}</span></button>`}).join('')}</div>`}
+const fromSf=(k,q,f)=>{const a=priceArr(k);const fin=k.finishes||[];if(f&&!fin.includes('foil')&&!fin.includes('etched'))f=0;if(!f&&fin.length&&!fin.includes('nonfoil'))f=1;return {id:k.id,n:k.name,s:k.set,sn:k.set_name,cn:k.collector_number,r:(k.rarity||'')[0],q:q||1,f:f?1:0,usd:a[0],usdf:a[1],eur:a[2],eurf:a[3]}};
+function impDlg(){const d=D();d.innerHTML=head('⬆ '+L('İçe aktar','Import'))+`<p class="help" style="margin:0 0 8px">${L('ManaBox, Moxfield, Archidekt, Deckbox ya da Dragon Shield’den dışa aktardığın CSV dosyasını seç; ya da kart listesini yapıştır (örnek: “2 Sol Ring (CMM) 400”).','Choose the CSV you exported from ManaBox, Moxfield, Archidekt, Deckbox or Dragon Shield; or paste a card list (e.g. “2 Sol Ring (CMM) 400”).')}</p>
+   <input type="file" id="ifile" accept=".csv,.txt,text/csv,text/plain" style="margin-bottom:8px"><textarea id="itxt" placeholder="1 Disa the Restless (M3C) 2&#10;1 Tarmogoyf&#10;…"></textarea><p id="imsg" class="help" style="margin:8px 0"></p><div class="row" style="justify-content:flex-end;background:none;border:0;padding:0;min-height:0"><button class="btn pri" data-a="imp-go">${L('İçe aktar','Import')}</button></div>`;d.showModal();
+  $('ifile').onchange=async e=>{const f=e.target.files[0];if(f)$('itxt').value=await f.text()}}
+function csvRows(t){const rows=[];let row=[],f='',q=false;const semi=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length;const sep=semi?';':',';for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep||c==='\t'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function parseImport(t){t=t.replace(/^\uFEFF/,'');const rows=csvRows(t);const h=rows.length>1?rows[0].map(x=>x.trim().toLowerCase()):[];const col=re=>h.findIndex(x=>re.test(x));const ni=col(/^(name|card name|card|kart|kart adı)$/);
+  if(ni>=0){const qi=col(/^(quantity|qty|count|amount|adet|miktar)$/),si=col(/^(set code|edition code|set|edition|set_code)$/),ci=col(/^(collector number|card number|collector_number|number)$/),fi=col(/^(foil|finish|printing)$/),ii=col(/^(scryfall id|scryfall_id|scryfallid)$/);
+    return rows.slice(1).map(r=>({n:(r[ni]||'').trim(),q:Math.max(1,parseInt(r[qi])||1),s:si>=0?(r[si]||'').trim().toLowerCase():'',cn:ci>=0?(r[ci]||'').trim():'',f:fi>=0&&/foil|etched|true|yes|1/i.test(r[fi]||'')&&!/non-?foil|normal/i.test(r[fi]||'')?1:0,id:ii>=0&&UUID.test((r[ii]||'').trim())?(r[ii]||'').trim().toLowerCase():''})).filter(x=>x.n||x.id)}
+  return t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^(commander|deck|sideboard|companion|maybeboard|about|name )/i.test(l)&&!/^\/\//.test(l)).map(l=>{const m=/^(?:(\d+)\s*x?\s+)?(.+?)(?:\s+\(([A-Za-z0-9]{2,6})\)(?:\s+([A-Za-z0-9★†-]+))?)?(\s+\*[FE]\*)?\s*$/.exec(l);if(!m)return null;return {q:Math.max(1,+m[1]||1),n:m[2].trim(),s:(m[3]||'').toLowerCase(),cn:m[3]?(m[4]||''):'',f:m[5]?1:0,id:''}}).filter(x=>x&&x.n)}
+async function impGo(){const list=parseImport($('itxt').value||'');if(!list.length){$('imsg').textContent=L('Okunacak kart bulunamadı.','No cards found.');return}const msg=$('imsg');
+  const ids=list.map(x=>x.id?{id:x.id}:x.s&&x.cn?{set:x.s,collector_number:x.cn}:x.s?{name:x.n.split(' // ')[0],set:x.s}:{name:x.n.split(' // ')[0]});
+  try{const r=await sfCollection(ids,(i,n)=>msg.textContent=L(`Kartlar eşleştiriliyor… ${Math.min(i,n)}/${n}`,`Matching cards… ${Math.min(i,n)}/${n}`));
+    const byId=new Map(),bySc=new Map(),byNs=new Map(),byN=new Map();r.data.forEach(k=>{byId.set(k.id,k);bySc.set(k.set+'|'+k.collector_number,k);const nn=lname(k.name);byNs.set(nn+'|'+k.set,k);if(!byN.has(nn))byN.set(nn,k);(k.card_faces||[]).forEach(f=>{if(!byN.has(lname(f.name)))byN.set(lname(f.name),k)})});
+    let miss=list.filter(x=>!(x.id&&byId.get(x.id))&&!(x.s&&x.cn&&bySc.get(x.s+'|'+x.cn))&&!(x.s&&byNs.get(lname(x.n)+'|'+x.s))&&!byN.get(lname(x.n)));
+    if(miss.length){const r2=await sfCollection(miss.filter(x=>x.n).map(x=>({name:x.n.split(' // ')[0]})),()=>{});r2.data.forEach(k=>{const nn=lname(k.name);if(!byN.has(nn))byN.set(nn,k);(k.card_faces||[]).forEach(f=>{if(!byN.has(lname(f.name)))byN.set(lname(f.name),k)})})}
+    const out=[],bad=[];list.forEach(x=>{const k=(x.id&&byId.get(x.id))||(x.s&&x.cn&&bySc.get(x.s+'|'+x.cn))||(x.s&&byNs.get(lname(x.n)+'|'+x.s))||byN.get(lname(x.n));if(k)out.push(fromSf(k,x.q,x.f));else bad.push(x.n)});
+    const n=addItems(out);D().close();TAB='cards';paint();toast(L(`${n} kart eklendi`,`${n} cards added`)+(bad.length?L(` · ${bad.length} bulunamadı: `,` · ${bad.length} not found: `)+bad.slice(0,4).join(', '):''))}
+  catch(e){msg.textContent=L('Scryfall’a ulaşılamadı, tekrar dene.','Could not reach Scryfall, try again.')}}
+const RAR={c:'common',u:'uncommon',r:'rare',m:'mythic',s:'special',b:'bonus'};
+const csvq=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function exportText(kind){const it=COL.items.slice().sort((x,y)=>(x.n||'').localeCompare(y.n||''));
+  if(kind==='manabox')return ['Name,Set code,Set name,Collector number,Foil,Rarity,Quantity,ManaBox ID,Scryfall ID,Purchase price,Misprint,Altered,Condition,Language,Purchase price currency',...it.map(x=>[x.n,(x.s||'').toUpperCase(),x.sn,x.cn,x.f?'foil':'normal',RAR[x.r]||'',x.q,'',x.id,'','false','false','near_mint','en',''].map(csvq).join(','))].join('\n');
+  if(kind==='moxfield')return ['"Count","Tradelist Count","Name","Edition","Condition","Language","Foil","Tags","Last Modified","Collector Number","Alter","Proxy","Purchase Price"',...it.map(x=>[x.q,0,x.n,x.s,'Near Mint','English',x.f?'foil':'','','',x.cn,'False','False',''].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  if(kind==='prices')return ['Name,Set,Collector number,Foil,Quantity,Unit USD,Unit EUR,Unit TRY,Total USD,Scryfall ID,Price date',...it.map(x=>{const p=unit(x)||{};return [x.n,(x.s||'').toUpperCase(),x.cn,x.f?'foil':'',x.q,p.u??'',p.e??'',p.u!=null&&RATE.r?Math.round(p.u*RATE.r):'',p.u!=null?(p.u*x.q).toFixed(2):'',x.id,PR.d].map(csvq).join(',')})].join('\n');
+  return it.map(x=>`${x.q} ${x.n}${x.s?` (${x.s.toUpperCase()})${x.cn?' '+x.cn:''}`:''}${x.f?' *F*':''}`).join('\n')}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||L('Kopyalandı','Copied'))}catch(e){const d=D();d.innerHTML=head(L('Kopyala','Copy'))+`<textarea readonly>${esc(t)}</textarea>`;d.showModal();d.querySelector('textarea').select()}}
+const shareUrl=()=>location.origin+'/koleksiyon/?u='+me();
+function expDlg(){const d=D();const can=me()&&REMOTE;d.innerHTML=head('⬇ '+L('Dışa aktar / paylaş','Export / share'))+`
+   <b>🔗 ${L('Paylaşım linki','Share link')}</b>
+   ${can?`<p class="help" style="margin:4px 0 8px">${COL.pub?L('Koleksiyonun bu linke sahip herkese açık (yalnız görüntüleme).','Anyone with this link can view your collection (read only).'):L('Link açıkken, linke sahip herkes koleksiyonunu ve güncel değerini görür. İstediğin an kapatırsın.','While the link is on, anyone with it can see your collection and its value. Turn it off any time.')}</p>
+     ${COL.pub?`<div class="row" style="gap:8px;background:none;border:0;padding:0;min-height:0;flex-wrap:nowrap"><input type="text" readonly value="${esc(shareUrl())}" style="flex:1"><button class="btn sm pri" data-a="sh-copy">${L('Kopyala','Copy')}</button></div><button class="btn sm" data-a="sh-off" style="margin-top:8px">🔒 ${L('Paylaşımı kapat','Stop sharing')}</button>`:`<button class="btn pri" data-a="sh-on">${L('Paylaşım linki oluştur','Create share link')}</button>`}`
+    :`<p class="help" style="margin:4px 0 8px">${me()?L('Paylaşım linki için koleksiyonun hesabına kaydedilmiş olmalı.','The collection must be saved to your account for a share link.'):L('Paylaşım linki için giriş yap.','Sign in to get a share link.')}</p>`}
+   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+   <b>📄 ${L('Dosya olarak','As a file')}</b><p class="help" style="margin:4px 0 8px">${L('Seçtiğin uygulamanın “Import / İçe aktar” bölümüne yüklenir.','Upload it in the “Import” section of the app you choose.')}</p>
+   <div class="acts2" style="margin-top:0"><button class="btn" data-a="ex" data-k="manabox">ManaBox (CSV)</button><button class="btn" data-a="ex" data-k="moxfield">Moxfield / Archidekt (CSV)</button><button class="btn" data-a="ex" data-k="prices">${L('Fiyatlı liste (CSV)','List with prices (CSV)')}</button><button class="btn" data-a="ex" data-k="text">📋 ${L('Metin listesi kopyala','Copy text list')}</button></div>`;if(!d.open)d.showModal()}
+function deckText(d,only){return (only||dnames(d)).map(x=>`${x.q} ${x.n}`).join('\n')}
+function pickDeck(){const ds=decks().filter(d=>!d.owner||d.owner===me());const d=D();d.innerHTML=head(L('Hangi desteye eklensin?','Add to which deck?'))+ds.map(x=>`<button class="btn" style="display:flex;width:100%;justify-content:flex-start;margin-bottom:6px" data-a="in-deck-go" data-id="${esc(x.id)}">${esc(x.name)} <span class="mut" style="margin-left:auto;font-weight:400">${esc(x.cmd[0]||'')}</span></button>`).join('')+`<label class="row" style="gap:8px;background:none;border:0;padding:0;min-height:0;margin-top:8px;cursor:pointer"><input type="checkbox" id="alsoCol" checked> ${L('Koleksiyona da ekle','Also add to the collection')}</label>`;d.showModal()}
+function toDeck(id,also){const q=incoming();if(!q)return;const a=decks();const d=a.find(x=>x.id===id);if(!d)return;let n=0,skip=0;q.items.forEach(x=>{const nm=x.n;if(!nm)return;if(d.cmd.includes(nm)||d.cards.some(c=>c.n===nm)){const basic=/^(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(nm);if(basic){d.cards.find(c=>c.n===nm).q+=x.q;n+=x.q}else skip++;return}d.cards.push({n:nm,q:/^(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(nm)?x.q:1});n++});
+  d.updated=Date.now();LS.set('km-decks-v1',a);if(sb&&me()&&d.remote)sb.from('decks').upsert({id:d.id,name:d.name,commanders:d.cmd,cards:d.cards,is_public:d.pub===true}).then(r=>{if(r.error)toast(r.error.message)});
+  if(also)addItems(q.items);localStorage.removeItem('km-scan-v1');D().close();TAB=also?'cards':'decks';OPEN=id;paint();refreshDecks();toast(L(`${n} kart “${d.name}” destesine eklendi`,`${n} cards added to “${d.name}”`)+(skip?L(` · ${skip} kart zaten destedeydi`,` · ${skip} already in the deck`):''))}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click',async e=>{const t=e.target;
+  const lg=t.closest('[data-lg]');if(lg){S.lang=lg.dataset.lg;saveUI();paint();return}
+  const cu=t.closest('[data-cur]');if(cu){S.cur=cu.dataset.cur;saveUI();paint();return}
+  const tb=t.closest('[data-tab]');if(tb){TAB=tb.dataset.tab;LIMIT=120;paint();if(TAB==='decks')refreshDecks();return}
+  const op=t.closest('[data-open]');if(op&&!t.closest('[data-a]')){OPEN=OPEN===op.dataset.open?null:op.dataset.open;paint();return}
+  const an=t.closest('[data-an]');if(an){$('aq').value=an.dataset.an;printDlg(an.dataset.an);return}
+  const pi=t.closest('[data-pi]');if(pi&&printDlg.all){const k=printDlg.all[+pi.dataset.pi];const it=fromSf(k,1,$('afoil')&&$('afoil').checked);addItems([it]);toast(`+1 ${it.n} (${it.s.toUpperCase()})${it.f?' ✦':''}`);paint();return}
+  const z=t.closest('[data-z]');if(z&&!t.closest('[data-a]')){const d=D();d.innerHTML=`<img src="${imgOf(z.dataset.z,'normal')}" alt="" style="width:100%;max-width:360px;border-radius:14px;display:block;margin:0 auto"><div style="text-align:center;margin-top:10px"><button class="btn sm" data-a="close">✕</button></div>`;d.showModal();return}
+  const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='close'){D().close();return}
+  if(a==='inc'||a==='dec'){const it=COL.items.find(x=>kOf(x)===b.dataset.k);if(!it)return;it.q+=a==='inc'?1:-1;if(it.q<=0){if(!confirm(L(`${it.n} koleksiyondan çıkarılsın mı?`,`Remove ${it.n} from the collection?`))){it.q=1;return}COL.items.splice(COL.items.indexOf(it),1)}saveCol();snapshot();paint();return}
+  if(a==='more'){LIMIT+=200;paint();return}if(a==='add'){addDlg();return}if(a==='imp'){impDlg();return}if(a==='imp-go'){b.disabled=true;await impGo();b.disabled=false;return}if(a==='exp'){expDlg();return}
+  if(a==='refresh'){refreshPrices(true);return}
+  if(a==='ex'){const k=b.dataset.k;if(k==='text'){copy(exportText('text'),L('Liste kopyalandı','List copied'));return}download(`edhpod-koleksiyon-${k}-${today()}.csv`,exportText(k));toast(L('Dosya indirildi','File downloaded'));return}
+  if(a==='sh-on'||a==='sh-off'){COL.pub=a==='sh-on';saveCol();expDlg();return}if(a==='sh-copy'){copy(shareUrl(),L('Link kopyalandı','Link copied'));return}
+  if(a==='in-col'){const q=incoming();if(!q)return;const n=addItems(q.items);localStorage.removeItem('km-scan-v1');TAB='cards';SORT='new';paint();toast(L(`${n} kart koleksiyona eklendi`,`${n} cards added to the collection`));return}
+  if(a==='in-drop'){if(confirm(L('Taranan kartlar silinsin mi?','Discard the scanned cards?'))){localStorage.removeItem('km-scan-v1');paint()}return}
+  if(a==='in-deck'){pickDeck();return}if(a==='in-deck-go'){toDeck(b.dataset.id,$('alsoCol').checked);return}
+  const dk=decks().find(x=>x.id===b.dataset.id);if(!dk)return;
+  if(a==='dk-copy'){copy(deckText(dk),L('Deste listesi kopyalandı','Deck list copied'));return}if(a==='dk-miss'){copy(deckText(dk,deckVal(dk).miss),L('Eksik kartlar kopyalandı','Missing cards copied'));return}if(a==='dk-link'){copy(location.origin+'/app/#/deste/'+dk.id,L('Link kopyalandı','Link copied'));return}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;LIMIT=120;paint.focus=1;paint()}});
+document.addEventListener('change',e=>{if(e.target.id==='sort'){SORT=e.target.value;paint()}});
+/* başka sekmede tarama bitince */
+addEventListener('storage',e=>{if(e.key==='km-scan-v1'&&!SHARED)paint()});
+
+/* ---------- başlat ---------- */
+rates().then(()=>paint());
+if(SHARED){paint();if(AU)AU.on(()=>{shell()});loadShared()}
+else{paint();autoPrices();if(AU)AU.on(()=>{paint();if(me())pull()});else paintSync()}
+window.__col={get COL(){return COL},get PR(){return PR},get HIST(){return HIST},addItems,exportText,parseImport,refreshPrices,refreshDecks,deckVal,totals};
+}
+</script>
+</body>
+</html>

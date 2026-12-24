@@ -18,6 +18,7 @@
   <nav class="nav" id="nav">
     <a href="/app/" data-k="decks">Destelerim</a>
     <a href="/app/#/yeni" data-k="add">Deste ekle</a>
+    <a href="/koleksiyon/" data-k="col">Koleksiyon</a>
     <a href="/masa/" data-k="tables">Masalar</a>
     <a href="/arkadaslar/" class="on" data-k="friends">Arkadaşlar</a>
   </nav>
@@ -46,7 +47,7 @@ let FR=[],NAMES={},MYT=null,DECKS={},OPEN=null,Q='',RES=null,LOADED=false,ERR=''
 const link=()=>location.origin+'/arkadaslar/?ekle='+me();
 
 function shell(){$('foot').innerHTML=`<span>EDHPod · ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site.')}</span>`;
-  document.querySelectorAll('#nav a').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(a.firstChild)a.firstChild.textContent=t});
+  document.querySelectorAll('#nav a').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(a.firstChild)a.firstChild.textContent=t});
   if(PR.badge)PR.badge();
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
   $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="/app/#/giris" data-keep>${L('Giriş','Sign in')}</a>`}

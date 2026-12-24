@@ -1,0 +1,21 @@
+EDHPod kart tarayıcı (/tara/) — kaynak ve lisans bilgisi
+=========================================================
+
+Bu klasördeki tarayıcı sayfası, kart tanıma için CollectorVision projesini kullanır:
+  https://github.com/HanClinto/CollectorVision   (© HanClinto, AGPL-3.0)
+
+cv/ klasörü
+  - scanner.worker.mjs, lib/collectorvision-catalog-v2.mjs : CollectorVision examples/web_scanner,
+    commit 5b562f4. Tek değişiklik: "__BUILD_ID__" yer tutucusu commit kimliğiyle değiştirildi.
+  - assets/models/detector.onnx (Cornelius 2.12), assets/models/milo.onnx (Milo 1.0.0):
+    CollectorVision collector_vision/weights, değiştirilmedi.
+  - sounds/scan.wav : CollectorVision, değiştirilmedi.
+  - vendor/onnxruntime-web : onnxruntime-web 1.24.3 (MIT, Microsoft).
+  - Kart kataloğu tarayıcıda CollectorVision'ın canlı Catalog v2 yayınından indirilir.
+
+Lisans: bu klasörün tamamı (index.html dahil) GNU Affero General Public License v3.0
+ile sunulur; metni cv/LICENSE dosyasındadır. Kaynak kodun tamamı bu adreste olduğu gibi
+(küçültülmeden) yayınlanır: /tara/index.html, /tara/cv/...
+
+Kart verileri ve görselleri: Scryfall (https://scryfall.com). Magic: The Gathering,
+Wizards of the Coast'a aittir. Bu site hayran yapımıdır, ücretsizdir.

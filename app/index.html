@@ -17,6 +17,7 @@
   <nav class="nav" id="nav">
     <a href="#/" data-r="">Destelerim</a>
     <a href="#/yeni" data-r="yeni">Deste ekle</a>
+    <a href="/koleksiyon/" data-r="koleksiyon">Koleksiyon</a>
     <a href="/masa/" data-r="masalar">Masalar</a>
     <a href="/arkadaslar/" data-r="arkadaslar">Arkadaşlar</a>
   </nav>
@@ -497,7 +498,7 @@ let AUTHMAIL='',AUTHERR='';
 function route(){if(/error_code=|error=access_denied/.test(location.hash)){AUTHERR=1;history.replaceState(null,'',location.pathname+'#/kod')}const h=location.hash.replace(/^#\/?/,'');const [r,arg]=h.split('/');
   document.documentElement.lang=S.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
-  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),masalar:L('Masalar','Tables'),arkadaslar:L('Arkadaşlar','Friends')}[a.dataset.r]});if(window.EDHPres)EDHPres.badge();
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),koleksiyon:L('Koleksiyon','Collection'),masalar:L('Masalar','Tables'),arkadaslar:L('Arkadaşlar','Friends')}[a.dataset.r]});if(window.EDHPres)EDHPres.badge();
   $('user').innerHTML=AU&&AU.user?`<a class="av" href="#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="#/giris">${L('Giriş','Sign in')}</a>`;
   $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'||r==='kod'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
   $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;

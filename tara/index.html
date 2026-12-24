@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- EDHPod kart tarayıcı. Lisans: AGPL-3.0 (bkz. KAYNAK.txt). Kart tanıma: CollectorVision (HanClinto). -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b100c">
+<title>Kart tara · EDHPod</title>
+<style>
+:root{color-scheme:dark;--bg:#0b100c;--pan:#141b15;--pan2:#1a231b;--pan3:#212c22;--ink:#ece6d4;--mut:#9aa08c;--line:#27332a;--acc:#ec6e33;--gold:#f1c56c;--grn:#7cc45e;--red:#ff8a73}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:10px 12px calc(96px + env(safe-area-inset-bottom))}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hd h1{font-size:19px;margin:0;flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--pan2);padding:9px 14px;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);min-height:42px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{min-height:34px;padding:5px 10px;font-size:13.5px}.btn.on{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.5}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh;margin:0 auto;border:1px solid var(--line)}
+@media(min-width:700px){.stage{aspect-ratio:4/3}}
+.stage video,.stage canvas,.stage img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage canvas{pointer-events:none}
+.st{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.pill{background:#000b;border:1px solid #ffffff2a;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
+.pill.ok{border-color:var(--grn);color:var(--grn)}.pill.warn{border-color:var(--gold);color:var(--gold)}
+.cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;background:#0b100cf2}
+.cover p{margin:8px 0;color:var(--mut);font-size:14px}.bar{height:8px;border-radius:6px;background:var(--pan3);overflow:hidden;margin:10px 0;width:240px;max-width:70vw}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.flash{position:absolute;inset:0;border:5px solid var(--grn);border-radius:16px;opacity:0;pointer-events:none}.flash.go{animation:fl .5s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.last{display:flex;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0;min-height:86px}
+.last img{width:50px;border-radius:4px;flex:none}.last .nm{font-weight:700;font-size:15.5px;line-height:1.2}.last .sub{color:var(--mut);font-size:12.5px}.last .pr{color:var(--gold);font-weight:700;white-space:nowrap}
+.q{display:flex;align-items:center;gap:6px}.q button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-weight:800;cursor:pointer}.q b{min-width:20px;text-align:center}
+.ask{background:#2a2412;border:1px solid var(--gold);border-radius:14px;padding:10px;margin:8px 0}
+.lst{margin-top:10px}.it{display:flex;gap:9px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}.it img{width:34px;border-radius:3px}.it .g{flex:1;min-width:0}.it .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .sub{font-size:12px;color:var(--mut)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#0b100cf5;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.foot .tot{flex:1;max-width:420px;font-size:13.5px;color:var(--mut)}.foot .tot b{color:var(--gold);font-size:16px}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:min(680px,94vw);padding:14px}dialog::backdrop{background:#000a}
+.prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:64vh;overflow:auto}.prs button{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;text-align:center;font-size:12px}.prs img{width:100%;border-radius:4px;display:block;margin-bottom:3px}.prs button.on{border-color:var(--gold)}
+.lic{font-size:12px;color:var(--mut);margin-top:18px;text-align:center}.lic a{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:9px 14px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><a class="btn sm" href="/koleksiyon/" id="back">←</a><h1 id="ttl">Kart tara</h1><button class="btn sm" id="bHelp">?</button></div>
+  <div class="stage" id="stage">
+    <video id="vid" playsinline muted></video><img class="still" id="still" alt="" hidden><canvas id="ov"></canvas><div class="flash" id="flash"></div>
+    <div class="st"><span class="pill" id="status">…</span><span class="pill" id="cnt" hidden></span></div>
+    <div class="cover" id="cover"></div>
+  </div>
+  <div class="tools">
+    <button class="btn sm on" id="bQuick"></button><button class="btn sm" id="bFoil"></button><button class="btn sm" id="bTorch" hidden>🔦</button><button class="btn sm on" id="bSnd">🔊</button>
+    <label class="btn sm" id="lFile"><span id="tFile"></span><input type="file" id="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div id="ask"></div>
+  <div class="last" id="last"></div>
+  <div class="lst" id="lst"></div>
+  <p class="lic" id="lic"></p>
+</div>
+<div class="foot"><div class="tot" id="tot"></div><button class="btn pri" id="bDone"></button></div>
+<dialog id="dlg"></dialog><div class="toast" id="toast"></div>
+<script type="module">
+const BUILD='5b562f4';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const UI=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>UI.lang==='en'?b:a;
+const RATE=LS.get('km-rate-v1',{r:0});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
+/* eşikler: AUTO üstü kendiliğinden eklenir; MIN–AUTO arası "bu mu?" diye sorulur */
+const TH={min:0.5,auto:0.6};
+const SES=LS.get('km-scan-v1',{t:Date.now(),items:[]});            /* oturum: sayfa kapansa da kalır */
+const OPT=Object.assign({quick:1,foil:0,snd:1},LS.get('km-scan-opt',{}));
+const save=()=>{SES.t=Date.now();LS.set('km-scan-v1',SES)};const saveOpt=()=>LS.set('km-scan-opt',OPT);
+const snd=new Audio('cv/sounds/scan.wav');
+const imgOf=(id,size='small')=>`https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg`;
+const money=it=>{const u=it.f?(it.usdf??it.usd):(it.usd??it.usdf);if(u==null)return '–';return RATE.r?Math.round(u*RATE.r).toLocaleString('tr-TR')+' TL · '+u.toFixed(2)+' $':u.toFixed(2)+' $'};
+const val=it=>{const u=it.f?(it.usdf??it.usd):(it.usd??it.usdf);return (u||0)*it.q};
+
+/* ---------- arayüz ---------- */
+function texts(){$('ttl').textContent=L('Kart tara','Scan cards');$('bQuick').textContent='⚡ '+L('Hızlı mod','Quick mode');$('bFoil').textContent='✦ Foil';$('tFile').textContent='🖼 '+L('Fotoğraftan','From photo');
+  $('bDone').textContent=L('Bitir ve kaydet','Finish and save');$('bQuick').classList.toggle('on',!!OPT.quick);$('bFoil').classList.toggle('on',!!OPT.foil);$('bSnd').classList.toggle('on',!!OPT.snd);
+  $('lic').innerHTML=L('Kart tanıma','Card recognition')+': <a href="https://github.com/HanClinto/CollectorVision" target="_blank" rel="noopener">CollectorVision</a> (AGPL-3.0) · <a href="KAYNAK.txt">'+L('kaynak ve lisans','source and license')+'</a> · '+L('kart verisi ve fiyatlar','card data and prices')+': <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a><br>'+L('Görüntü telefonundan çıkmaz; tanıma bu cihazda yapılır.','Images never leave your device; recognition runs here.')}
+function status(t,cls){const s=$('status');s.textContent=t;s.className='pill'+(cls?' '+cls:'')}
+function paint(){const n=SES.items.reduce((a,x)=>a+x.q,0);const v=SES.items.reduce((a,x)=>a+val(x),0);
+  $('tot').innerHTML=n?`<b>${n}</b> ${L('kart','cards')} · <b>${RATE.r?Math.round(v*RATE.r).toLocaleString('tr-TR')+' TL':v.toFixed(2)+' $'}</b>`:L('Henüz kart yok','No cards yet');$('bDone').disabled=!n;
+  const c=$('cnt');c.hidden=!n;c.textContent=n+' '+L('kart','cards');
+  const it=SES.items[0];
+  $('last').innerHTML=it?`<img src="${imgOf(it.id)}" alt="" data-z="${it.id}"><div style="flex:1;min-width:0"><div class="nm">${esc(it.n||'…')} ${it.f?'<span style="color:var(--gold)">✦</span>':''}</div><div class="sub">${esc((it.sn||it.s||'').toString())}${it.cn?' · #'+esc(it.cn):''}</div><div class="pr">${money(it)}</div>
+     <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="prn" data-k="0">${L('Baskıyı değiştir','Change printing')}</button><button class="btn sm" data-a="foil" data-k="0">✦ ${it.f?L('Foil değil','Not foil'):'Foil'}</button></div></div>
+     <div class="q"><button data-a="dec" data-k="0">−</button><b>${it.q}</b><button data-a="inc" data-k="0">+</button></div>`
+   :`<div class="sub" style="padding:6px">${L('Kartı kameraya göster. Tanınınca “bip” sesiyle listeye eklenir. Aynı karttan bir tane daha eklemek için + düğmesine bas ya da kartı çekip yenisini göster.','Show a card to the camera. It is added with a beep. For another copy, press + or remove the card and show the next one.')}</div>`;
+  $('lst').innerHTML=SES.items.slice(1).map((x,i)=>`<div class="it"><img src="${imgOf(x.id)}" alt="" loading="lazy" data-z="${x.id}"><div class="g"><div class="nm">${esc(x.n||'…')} ${x.f?'<span style="color:var(--gold)">✦</span>':''}</div><div class="sub">${esc((x.s||'').toUpperCase())}${x.cn?' #'+esc(x.cn):''} · ${money(x)}</div></div><div class="q"><button data-a="dec" data-k="${i+1}">−</button><b>${x.q}</b><button data-a="inc" data-k="${i+1}">+</button></div></div>`).join('')}
+
+/* ---------- Scryfall ---------- */
+let SQ=Promise.resolve();const sfq=u=>{const p=SQ.then(()=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null));SQ=p.then(()=>new Promise(r=>setTimeout(r,110)));return p};
+function fill(it,k){it.n=k.name;it.s=k.set;it.sn=k.set_name;it.cn=k.collector_number;it.r=(k.rarity||'')[0]||'';it.oid=k.oracle_id||(k.card_faces&&k.card_faces[0]&&k.card_faces[0].oracle_id)||it.oid;const p=k.prices||{};const f=x=>x==null?null:parseFloat(x);it.usd=f(p.usd);it.usdf=f(p.usd_foil??p.usd_etched);it.eur=f(p.eur);it.eurf=f(p.eur_foil);it.fin=k.finishes||[];if(it.f&&!it.fin.includes('foil')&&!it.fin.includes('etched'))it.f=0;if(!it.f&&it.fin.length&&!it.fin.includes('nonfoil'))it.f=1}
+async function enrich(it){const k=await sfq('https://api.scryfall.com/cards/'+it.id);if(k&&k.id){fill(it,k);save();paint()}}
+function addCard(id,oid,name,foil){const f=foil?1:0;let it=SES.items.find(x=>x.id===id&&x.f===f);if(it){it.q++;SES.items.splice(SES.items.indexOf(it),1);SES.items.unshift(it)}else{it={id,oid,n:name||'',q:1,f,t:Date.now()};SES.items.unshift(it);enrich(it)}
+  save();paint();const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');if(OPT.snd){try{snd.currentTime=0;snd.play().catch(()=>{})}catch(e){}}if(navigator.vibrate)navigator.vibrate(35);return it}
+async function printings(k){const it=SES.items[k];if(!it)return;const d=$('dlg');d.innerHTML=`<p>${L('Baskılar yükleniyor…','Loading printings…')}</p>`;d.showModal();
+  const q=it.oid?'oracleid:'+it.oid:'!"'+it.n+'"';let all=[],u='https://api.scryfall.com/cards/search?unique=prints&order=released&q='+encodeURIComponent(q+' game:paper');for(let i=0;i<3&&u;i++){const r=await sfq(u);if(!r)break;all=all.concat(r.data||[]);u=r.has_more?r.next_page:null}
+  if(!all.length){d.innerHTML=`<p>${L('Baskılar alınamadı.','Could not load printings.')}</p><button class="btn" data-a="close">OK</button>`;return}
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>${esc(it.n)} · ${all.length} ${L('baskı','printings')}</b><button class="btn sm" data-a="close">✕</button></div><div class="prs">${all.map((c,i)=>{const iu=c.image_uris||(c.card_faces&&c.card_faces[0].image_uris)||{};const p=c.prices||{};return `<button data-pi="${i}" class="${c.id===it.id?'on':''}"><img src="${iu.small||''}" alt="" loading="lazy">${esc(c.set.toUpperCase())} #${esc(c.collector_number)}<br><span style="color:var(--gold)">${p.usd?p.usd+' $':p.usd_foil?p.usd_foil+' $ ✦':'–'}</span></button>`}).join('')}</div>`;
+  d.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const c=all[+b.dataset.pi];const dup=SES.items.find(x=>x!==it&&x.id===c.id&&x.f===it.f);if(dup){dup.q+=it.q;SES.items.splice(SES.items.indexOf(it),1)}else{it.id=c.id;fill(it,c)}save();paint();d.close()})}
+
+/* ---------- tanıma ---------- */
+let W=null,READY=false,BUSY=false,RUN=false,stream=null,cand=null,candN=0,candBest=null,lastKey=null,gone=true,emptyN=0,ASK=null,STILL=false;
+const prog={};
+function cover(html){const c=$('cover');c.hidden=!html;c.innerHTML=html||''}
+function loadingH(){const d=prog.detector||0,e=prog.embedder||0,cat=prog.catalog||0;const pct=Math.round((d*.15+e*.15+cat*.7)*100);
+  return `<div><div style="font-size:34px">🃏</div><b>${L('Tarayıcı hazırlanıyor','Preparing the scanner')}</b><div class="bar"><i style="width:${Math.max(4,pct)}%"></i></div><p>${prog.catalog===undefined||cat>=1?L('Tanıma modeli yükleniyor…','Loading the recognition model…'):L('Kart kataloğu iniyor… İlk seferde yaklaşık 40 MB; sonra telefonda saklanır.','Downloading the card catalog… About 40 MB the first time; cached afterwards.')}</p></div>`}
+function boot(){cover(loadingH());W=new Worker('cv/scanner.worker.mjs?v='+BUILD,{type:'module'});
+  W.onmessage=({data:d})=>{if(d.type==='progress'){if(d.stage&&typeof d.ratio==='number'){prog[d.stage]=d.ratio;if(!READY)cover(loadingH())}return}
+    if(d.type==='ready'){READY=true;window.__cv={rows:d.catalogRows,ver:d.catalogVersion,threads:d.numThreads};afterReady();return}
+    if(d.type==='error'){BUSY=false;console.error('cv',d.message);if(!READY)cover(`<div><b>${L('Tarayıcı yüklenemedi','The scanner could not load')}</b><p>${esc(d.message)}</p><button class="btn" onclick="location.reload()">${L('Tekrar dene','Retry')}</button></div>`);else loop();return}
+    if(d.type==='result'){BUSY=false;onResult(d);loop()}};
+  W.onerror=e=>{console.error(e);if(!READY)cover(`<div><b>${L('Tarayıcı yüklenemedi','The scanner could not load')}</b><p>${esc(e.message||'')}</p><button class="btn" onclick="location.reload()">${L('Tekrar dene','Retry')}</button></div>`)};
+  fetch('cv/assets/manifest.json').then(r=>r.json()).then(manifest=>W.postMessage({type:'init',manifest,assetBasePath:new URL('cv/assets',location.href).href,enableWebGpu:false,rotationInvariant:true,minCornerConfidence:0.02,catalogMode:'v2'}))}
+function afterReady(){if(stream){cover('');status(L('Kart bekleniyor','Waiting for a card'));RUN=true;loop()}else cover(`<div><div style="font-size:34px">📷</div><b>${L('Hazır','Ready')}</b><p>${L('Kamerayı başlat, kartı düz bir zemine koy ve kameraya göster.','Start the camera and show a card on a flat surface.')}</p><button class="btn pri" id="bCam">${L('Kamerayı başlat','Start camera')}</button><p id="camErr" style="color:var(--red)"></p></div>`)}
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});const v=$('vid');v.srcObject=stream;await v.play();$('still').hidden=true;STILL=false;
+    const tr=stream.getVideoTracks()[0];const caps=tr.getCapabilities?tr.getCapabilities():{};if(caps.torch){const b=$('bTorch');b.hidden=false;b.onclick=()=>{b.classList.toggle('on');tr.applyConstraints({advanced:[{torch:b.classList.contains('on')}]}).catch(()=>{})}}
+    if(READY){cover('');status(L('Kart bekleniyor','Waiting for a card'));RUN=true;loop()}}
+  catch(e){const m=e&&e.name==='NotAllowedError'?L('Kamera izni verilmedi. Tarayıcı ayarlarından bu site için kameraya izin ver ya da “Fotoğraftan” düğmesini kullan.','Camera permission denied. Allow the camera for this site or use “From photo”.'):L('Kamera açılamadı. “Fotoğraftan” düğmesiyle fotoğraf çekip okutabilirsin.','Could not open the camera. Use “From photo” instead.');const el=$('camErr');if(el)el.textContent=m;else toast(m)}}
+async function loop(){if(!RUN||!READY||BUSY||STILL||document.hidden||ASK)return;const v=$('vid');if(!v.videoWidth){setTimeout(loop,200);return}
+  try{BUSY=true;const bmp=await createImageBitmap(v);W.postMessage({type:'frame',bitmap:bmp,captureRequested:false},[bmp])}catch(e){BUSY=false;setTimeout(loop,300)}}
+function drawCorners(r,ok){const cv=$('ov');const box=cv.getBoundingClientRect();cv.width=box.width;cv.height=box.height;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!r||!r.cornersValid||!r.corners)return;
+  const src=STILL?$('still'):$('vid');const sw=STILL?src.naturalWidth:src.videoWidth,sh=STILL?src.naturalHeight:src.videoHeight;if(!sw)return;const sc=Math.max(cv.width/sw,cv.height/sh);const ox=(cv.width-sw*sc)/2,oy=(cv.height-sh*sc)/2;
+  x.beginPath();r.corners.forEach(([px,py],i)=>{const X=ox+px*sw*sc,Y=oy+py*sh*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.lineWidth=3;x.strokeStyle=ok?'#7cc45e':'#f1c56c';x.stroke()}
+function onResult(r){window.__last=r;const good=r.cardPresent&&r.cornersValid;drawCorners(r,good&&r.score>=TH.auto);
+  if(!good){emptyN++;if(emptyN>=2){gone=true;cand=null;candN=0}status(L('Kart bekleniyor','Waiting for a card'));return}emptyN=0;
+  if(!(r.score>=TH.min)){cand=null;candN=0;status(L('Tanınmadı: yaklaştır, parlamayı azalt','Not recognized: move closer, reduce glare'),'warn');return}
+  const key=r.secondaryId||r.cardId;if(cand===key){candN++;if(r.score>candBest.score)candBest=r}else{cand=key;candN=1;candBest=r}
+  if(candN<(STILL?1:2)){status((r.cardName||'…')+' ?');return}
+  if(lastKey===key&&!gone){status('✓ '+(r.cardName||'')+' · '+L('sıradaki kartı göster','show the next card'),'ok');return}
+  const b=candBest;cand=null;candN=0;
+  if(b.score<TH.auto||!OPT.quick){askConfirm(b,key);return}
+  commit(b,key)}
+function commit(b,key){lastKey=key;gone=false;addCard(b.cardId,b.secondaryId||null,b.cardName||'',OPT.foil);status('✓ '+(b.cardName||''),'ok')}
+function askConfirm(b,key){ASK={b,key};$('ask').innerHTML=`<div class="ask"><div style="display:flex;gap:10px;align-items:center"><img src="${imgOf(b.cardId)}" alt="" style="width:62px;border-radius:4px"><div style="flex:1"><b>${esc(b.cardName||'')}</b><div style="font-size:13px;color:var(--mut)">${b.score<TH.auto?L('Emin değilim. Bu kart mı?','Not sure. Is this the card?'):L('Bu kart mı?','Is this the card?')}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1" data-a="yes">✓ ${L('Evet, ekle','Yes, add')}</button><button class="btn" style="flex:1" data-a="no">✕ ${L('Hayır','No')}</button></div></div>`;status(L('Onay bekleniyor','Waiting for your answer'),'warn')}
+function endAsk(yes){const a=ASK;ASK=null;$('ask').innerHTML='';if(a){if(yes)commit(a.b,a.key);else{lastKey=a.key;gone=false;status(L('Atlandı','Skipped'))}}loop()}
+/* fotoğraftan: kamera yoksa ya da tek kare okutmak için */
+async function fromFile(f){if(!f)return;if(!READY){toast(L('Tarayıcı hâlâ yükleniyor','Still loading'));return}const url=URL.createObjectURL(f);const im=$('still');await new Promise(r=>{im.onload=r;im.src=url});im.hidden=false;STILL=true;cover('');cand=null;lastKey=null;gone=true;
+  const bmp=await createImageBitmap(im);BUSY=true;status(L('Okunuyor…','Reading…'));W.postMessage({type:'frame',bitmap:bmp,captureRequested:false},[bmp])}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');const z=e.target.closest('[data-z]');
+  if(e.target.id==='bCam'){startCam();return}
+  if(z&&!b){const d=$('dlg');d.innerHTML=`<img src="${imgOf(z.dataset.z,'normal')}" alt="" style="width:100%;max-width:340px;border-radius:12px;display:block;margin:0 auto"><div style="text-align:center;margin-top:8px"><button class="btn sm" data-a="close">✕</button></div>`;d.showModal();return}
+  if(!b)return;const a=b.dataset.a,k=+b.dataset.k;const it=SES.items[k];
+  if(a==='close'){$('dlg').close();return}if(a==='yes'){endAsk(true);return}if(a==='no'){endAsk(false);return}
+  if(a==='inc'&&it){it.q++}else if(a==='dec'&&it){it.q--;if(it.q<=0){SES.items.splice(k,1);if(k===0){lastKey=null}}}else if(a==='foil'&&it){const nf=it.f?0:1;if(nf&&it.fin&&it.fin.length&&!it.fin.includes('foil')&&!it.fin.includes('etched')){toast(L('Bu baskının foil sürümü yok','This printing has no foil version'));return}const dup=SES.items.find(x=>x!==it&&x.id===it.id&&x.f===nf);if(dup){dup.q+=it.q;SES.items.splice(k,1)}else it.f=nf}else if(a==='prn'){printings(k);return}
+  save();paint()});
+$('bQuick').onclick=()=>{OPT.quick=OPT.quick?0:1;saveOpt();texts();toast(OPT.quick?L('Hızlı mod: emin olduğu kartları sormadan ekler','Quick mode: adds confident matches without asking'):L('Her kartı eklemeden önce sorar','Asks before adding each card'))};
+$('bFoil').onclick=()=>{OPT.foil=OPT.foil?0:1;saveOpt();texts();toast(OPT.foil?L('Bundan sonra taranan kartlar foil sayılır','Next scans are counted as foil'):L('Foil kapalı','Foil off'))};
+$('bSnd').onclick=()=>{OPT.snd=OPT.snd?0:1;saveOpt();texts()};
+$('file').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
+$('bDone').onclick=()=>{save();location.href='/koleksiyon/#gelen'};
+$('bHelp').onclick=()=>{const d=$('dlg');d.innerHTML=`<b>${L('İyi tarama için','For good scans')}</b><ul style="padding-left:18px;line-height:1.6"><li>${L('Kartı düz, tek renk bir zemine koy.','Put the card on a flat, plain surface.')}</li><li>${L('Işık parlamasın; kılıflı kartta telefonu biraz eğ.','Avoid glare; tilt the phone a little for sleeved cards.')}</li><li>${L('Kartın tamamı kadrajda olsun.','Keep the whole card in view.')}</li><li>${L('Yeşil çerçeve: tanındı. Sarı: emin değil, sorar.','Green outline: recognized. Yellow: unsure, it asks.')}</li><li>${L('Yanlış baskı çıkarsa “Baskıyı değiştir”e bas.','Wrong printing? Use “Change printing”.')}</li></ul><button class="btn" data-a="close">OK</button>`;d.showModal()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
+addEventListener('resize',()=>drawCorners(window.__last,false));
+/* fiyatı eksik kalan oturum kartlarını tamamla */
+SES.items.filter(x=>!x.s).forEach(enrich);
+texts();paint();status(L('Yükleniyor','Loading'));boot();
+if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'camera'}).then(p=>{if(p.state==='granted')startCam()}).catch(()=>{})}
+window.__scan={SES,fromFile,get ready(){return READY}};
+</script>
+</body>
+</html>

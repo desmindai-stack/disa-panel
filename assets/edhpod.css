@@ -135,7 +135,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 @media(max-width:860px){.grid2,.panels,.lob{grid-template-columns:1fr}.mod{grid-template-columns:1fr}.mod img{max-width:300px;margin:0 auto;display:block}}
 @media(max-width:640px){
  .top .w{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px;min-height:0}
- .nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(4,1fr)}
+ .nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(5,1fr)}
  .nav a{text-align:center;background:var(--pan);border:1px solid var(--line)}
  .brand{font-size:17px}
  .hero{padding:30px 0 10px}
@@ -289,3 +289,4 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
 .nav a{position:relative}.nbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--acc);color:#fff;font:700 11px/1 Inter,sans-serif;vertical-align:2px}
 @media(max-width:640px){.nav a{font-size:13px;padding:8px 4px;text-align:center}.nbadge{margin-left:3px}}
 .box2{background:var(--pan2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+@media(max-width:640px){.nav a{font-size:12px;padding:8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

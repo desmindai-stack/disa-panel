@@ -17,6 +17,7 @@
   <nav class="nav" id="nav">
     <a href="/app/" data-k="decks">Destelerim</a>
     <a href="/app/#/yeni" data-k="add">Deste ekle</a>
+    <a href="/koleksiyon/" data-k="col">Koleksiyon</a>
     <a href="/masa/" class="on" data-k="tables">Masalar</a>
     <a href="/arkadaslar/" data-k="friends">Arkadaşlar</a>
   </nav>
@@ -90,7 +91,7 @@ function track(force){if(!CH||!me())return;const t=myTable();const s=mySeat(t);
 // ---- çizim
 function header(){document.documentElement.lang=S.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
-  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
+  document.querySelectorAll('#nav a').forEach(a=>a.textContent={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k]);if(window.EDHPres)EDHPres.badge();
   $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<button class="btn sm" data-a="login">${L('Giriş','Sign in')}</button>`;
   $('foot').innerHTML=L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering © Wizards of the Coast LLC.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.')}
 function shell(){const key=S.lang+'|'+!!me();if(SHELL===key)return;SHELL=key;
