@@ -143,19 +143,20 @@ const hv=h=>S.cur==='EUR'?h.e:S.cur==='TRY'?h.u*(RATE.r||0):h.u;
 function spark(hist){if(!hist||hist.length<2)return '';const v=hist.map(hv);const mn=Math.min(...v),mx=Math.max(...v);const W=600,H=70,pad=6;const X=i=>pad+i*(W-2*pad)/(v.length-1),Y=y=>H-pad-(mx===mn?.5:(y-mn)/(mx-mn))*(H-2*pad);
   const pts=v.map((y,i)=>`${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${L('Değer geçmişi','Value history')}"><polyline points="${pts}" fill="none" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="mut" style="font-size:12px;display:flex;justify-content:space-between"><span>${hist[0].d}</span><span>${hist[hist.length-1].d}</span></div>`}
 function histBase(hist,n){if(!hist||hist.length<2)return null;const t=hist[hist.length-1].d;let b=null;for(const h of hist){if(days(h.d,t)>=n)b=h}return b||(n<=7?null:hist[0])}
+function priceMove(){if(!PB||!PR.d||PB.d===PR.d)return null;let n=0,o=0,k=0;COL.items.forEach(it=>{const a=conv(unit(it)),b=conv(unit(it,PB));if(a!=null&&b!=null){n+=a*it.q;o+=b*it.q;k++}});return k?{n,o}:null}
 function incoming(){const q=LS.get('km-scan-v1',null);return q&&q.items&&q.items.length?q:null}
 function paint(){shell();const ro=SHARED;
   if(SHARED&&OWNER===false){$('main').innerHTML=`<div class="w"><div class="empty" style="margin-top:30px">${L('Bu koleksiyon paylaşılmıyor ya da bulunamadı.','This collection is not shared or was not found.')}</div></div>`;return}
   if(SHARED&&OWNER===null){$('main').innerHTML=`<div class="w"><div class="empty" style="margin-top:30px"><span class="load"></span></div></div>`;return}
-  const T=totals(COL.items);const tv=conv({u:T.u,e:T.e});const uniq=COL.items.length;const b7=histBase(HIST,7),b30=histBase(HIST,30);const inc=!ro&&incoming();
+  const T=totals(COL.items);const tv=conv({u:T.u,e:T.e});const uniq=COL.items.length;const pm=priceMove();const inc=!ro&&incoming();
   const ds=ro?[]:decks();
   let h=`<div class="w"><h1 style="font-size:26px;margin:18px 0 0">${ro?esc(SHN||'')+' · ':''}${L('Koleksiyon','Collection')}</h1>`;
   if(inc){const n=inc.items.reduce((a,x)=>a+x.q,0);h+=`<div class="card gel"><b>📷 ${n} ${L('kart tarandı','cards scanned')}</b><p class="help" style="margin:4px 0 10px">${esc(inc.items.slice(0,6).map(x=>x.n).join(', '))}${inc.items.length>6?'…':''}</p><div class="acts2" style="margin-top:0"><button class="btn pri" data-a="in-col">${L('Koleksiyona ekle','Add to collection')}</button>${ds.length?`<button class="btn" data-a="in-deck">${L('Bir desteye ekle','Add to a deck')}</button>`:''}<a class="btn" href="/tara/">${L('Taramaya devam et','Keep scanning')}</a><button class="btn ghost" data-a="in-drop">${L('Vazgeç','Discard')}</button></div></div>`}
   h+=`<div class="card"><div class="kv"><div><div class="sm">${L('Toplam değer','Total value')}</div><div class="big">${fmt(tv)}</div></div>
       <div class="sm">${T.n} ${L('kart','cards')} · ${uniq} ${L('farklı','unique')}${T.miss?` · ${T.miss} ${L('fiyatsız','unpriced')}`:''}</div>
-      <div class="sm">${b7?L('7 gün','7 days')+': '+(chg(hv(HIST[HIST.length-1]),hv(b7))||'–'):''}${b30&&b30!==b7?' · '+L('30 gün','30 days')+': '+(chg(hv(HIST[HIST.length-1]),hv(b30))||'–'):''}</div>
+      <div class="sm">${pm?L(`Fiyat değişimi (${PB.d} → bugün)`,`Price change (${PB.d} → today)`)+': '+(chg(pm.n,pm.o)||L('değişmedi','no change')):''}</div>
       <span class="sp" style="flex:1"></span><div class="seg" id="cur">${['TRY','USD','EUR'].map(c=>`<button data-cur="${c}" class="${S.cur===c?'on':''}">${c==='TRY'?'TL':c==='USD'?'$':'€'}</button>`).join('')}</div></div>
-     ${spark(HIST)}
+     ${HIST.length>1?`<div class="sm" style="color:var(--mut);font-size:12.5px;margin-top:10px">${L('Koleksiyon değeri (eklediğin ve çıkardığın kartlar dahil)','Collection value (including cards you add and remove)')}</div>`:''}${spark(HIST)}
      <p class="help" style="margin:10px 0 0" id="pst">${BUSYP?L('Fiyatlar güncelleniyor…','Updating prices…'):PR.d?L(`Fiyatlar: ${PR.d}. Kaynak: TCGplayer ($) ve Cardmarket (€), Scryfall üzerinden; günde bir yenilenir.${S.cur==='TRY'?' TL, günlük dolar kuruyla hesaplanır ('+(RATE.r?RATE.r.toFixed(2):'?')+').':''}`,`Prices: ${PR.d}. Source: TCGplayer ($) and Cardmarket (€) via Scryfall; refreshed daily.${S.cur==='TRY'?' TL uses the daily USD rate ('+(RATE.r?RATE.r.toFixed(2):'?')+').':''}`):L('Fiyatlar henüz alınmadı.','Prices not loaded yet.')}</p>
      ${ro?'':`<div class="acts2"><a class="btn pri" href="/tara/">📷 ${L('Kart tara','Scan cards')}</a><button class="btn" data-a="add">➕ ${L('Kart ekle','Add card')}</button><button class="btn" data-a="imp">⬆ ${L('İçe aktar','Import')}</button><button class="btn" data-a="exp" ${uniq?'':'disabled'}>⬇ ${L('Dışa aktar / paylaş','Export / share')}</button><button class="btn" data-a="refresh" ${uniq&&!BUSYP?'':'disabled'}>↻ ${L('Fiyatları güncelle','Update prices')}</button></div><p class="help" style="margin:8px 0 0" id="sync"></p>`}</div>`;
   h+=`<div class="tabs">${[['cards',L('Kartlar','Cards')+' · '+uniq],...(ro?[]:[['decks',L('Destelerim','My decks')+' · '+ds.length]]),['mov',L('Fiyatı değişenler','Price movers')]].map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div>`;
@@ -204,9 +205,13 @@ async function impGo(){const list=parseImport($('itxt').value||'');if(!list.leng
   const ids=list.map(x=>x.id?{id:x.id}:x.s&&x.cn?{set:x.s,collector_number:x.cn}:x.s?{name:x.n.split(' // ')[0],set:x.s}:{name:x.n.split(' // ')[0]});
   try{const r=await sfCollection(ids,(i,n)=>msg.textContent=L(`Kartlar eşleştiriliyor… ${Math.min(i,n)}/${n}`,`Matching cards… ${Math.min(i,n)}/${n}`));
     const byId=new Map(),bySc=new Map(),byNs=new Map(),byN=new Map();r.data.forEach(k=>{byId.set(k.id,k);bySc.set(k.set+'|'+k.collector_number,k);const nn=lname(k.name);byNs.set(nn+'|'+k.set,k);if(!byN.has(nn))byN.set(nn,k);(k.card_faces||[]).forEach(f=>{if(!byN.has(lname(f.name)))byN.set(lname(f.name),k)})});
-    let miss=list.filter(x=>!(x.id&&byId.get(x.id))&&!(x.s&&x.cn&&bySc.get(x.s+'|'+x.cn))&&!(x.s&&byNs.get(lname(x.n)+'|'+x.s))&&!byN.get(lname(x.n)));
-    if(miss.length){const r2=await sfCollection(miss.filter(x=>x.n).map(x=>({name:x.n.split(' // ')[0]})),()=>{});r2.data.forEach(k=>{const nn=lname(k.name);if(!byN.has(nn))byN.set(nn,k);(k.card_faces||[]).forEach(f=>{if(!byN.has(lname(f.name)))byN.set(lname(f.name),k)})})}
-    const out=[],bad=[];list.forEach(x=>{const k=(x.id&&byId.get(x.id))||(x.s&&x.cn&&bySc.get(x.s+'|'+x.cn))||(x.s&&byNs.get(lname(x.n)+'|'+x.s))||byN.get(lname(x.n));if(k)out.push(fromSf(k,x.q,x.f));else bad.push(x.n)});
+    const nm=(k,x)=>k&&(!x.n||lname(k.name)===lname(x.n)||(k.card_faces||[]).some(f=>lname(f.name)===lname(x.n)))?k:null;
+    const find=x=>(x.id&&byId.get(x.id))||nm(x.s&&x.cn&&bySc.get(x.s+'|'+x.cn),x)||(x.s&&byNs.get(lname(x.n)+'|'+x.s))||byN.get(lname(x.n));
+    const index=k=>{const nn=lname(k.name);if(!byNs.has(nn+'|'+k.set))byNs.set(nn+'|'+k.set,k);if(!byN.has(nn))byN.set(nn,k);(k.card_faces||[]).forEach(f=>{if(!byN.has(lname(f.name)))byN.set(lname(f.name),k)})};
+    let miss=list.filter(x=>x.n&&!find(x));
+    if(miss.some(x=>x.s)){const r1=await sfCollection(miss.filter(x=>x.s).map(x=>({name:x.n.split(' // ')[0],set:x.s})),()=>{});r1.data.forEach(index);miss=list.filter(x=>x.n&&!find(x))}
+    if(miss.length){const r2=await sfCollection(miss.map(x=>({name:x.n.split(' // ')[0]})),()=>{});r2.data.forEach(index)}
+    const out=[],bad=[];list.forEach(x=>{const k=find(x);if(k)out.push(fromSf(k,x.q,x.f));else bad.push(x.n)});
     const n=addItems(out);D().close();TAB='cards';paint();toast(L(`${n} kart eklendi`,`${n} cards added`)+(bad.length?L(` · ${bad.length} bulunamadı: `,` · ${bad.length} not found: `)+bad.slice(0,4).join(', '):''))}
   catch(e){msg.textContent=L('Scryfall’a ulaşılamadı, tekrar dene.','Could not reach Scryfall, try again.')}}
 const RAR={c:'common',u:'uncommon',r:'rare',m:'mythic',s:'special',b:'bonus'};
