@@ -279,6 +279,9 @@ R.effects=(text,name)=>{const out=EF0(text,name);const nm=(name||'').split(',')[
   if(/put target card from a graveyard on top of its owner's library/i.test(s)&&!has('regrow'))out.push({k:'regrow',n:1,f:R.searchFilter(''),dest:'top',desc:'card'});
   if((m=/exile the top (\d+|twenty|ten) cards of their library|defending player exiles the top (twenty|ten|\d+) cards/i.exec(s)))out.push({k:'oppexlib',n:20});
   if((m=/destroy (?:each|all) (nonland permanent|creature|artifact|enchantment|permanent)s?(?:es)? with mana value (\d+|X) or less/i.exec(s))){drop('wipe');out.push({k:'wipemv',what:m[1].toLowerCase(),n:N(m[2])})}
+  {const rm=out.find(x=>x.k==='remove');if(rm&&new RegExp(rm.what.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"s? (?:an opponent controls|you don't control|your opponents control)",'i').test(s))rm.opp=true}
+  if((m=/(destroy|return|exile) each ((?:nonland )?[a-z]+) you don't control/i.exec(s))){drop('wipe');out.push({k:'massopp',how:/exile/i.test(m[1])?'ex':/return/i.test(m[1])?'hand':'gy',what:m[2].toLowerCase()})}
+  else if(/^destroy each creature\.? ?/i.test(s)&&!has('wipe'))out.push({k:'wipe',how:'gy',what:'creatures'});
   if((m=/^manifest (?:dread|the top card of your library)/i.exec(s))||/, manifest (?:dread|the top card)/i.test(s))out.push({k:'manifest'});
   return out};
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;

@@ -315,7 +315,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r37"></script>
+<script src="/assets/rules.js?v=r38"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1103,7 +1103,7 @@ async function runEffects(list,src){LASTRM=null;const sn=src&&src.n||'';if(sn)se
   else if(e.k==='regrow'){const pool=(e.any?[...G.z.gy,...(G.bots||[]).flatMap(b=>b.z.gy)]:G.z.gy).filter(c=>RL.matches(e.f,KT(c.n))&&c!==src);const pick=await pickCards(`♻ ${sn}`,`${L('Mezarlığından','From your graveyard')}: <b>${esc(e.desc)}</b> → ${e.dest==='hand'?L('ele','to hand'):e.dest==='top'?L('kütüphanenin üstüne','on top of library'):L('masaya','onto battlefield')}`,pool,{max:e.n,skip:src&&src.act?'✕ '+L('İptal','Cancel'):null});if(!pick.length&&!applied&&src&&src.act)return CANCEL;
     pick.forEach(c=>{let i=G.z.gy.indexOf(c);if(i<0){const b=(G.bots||[]).find(x=>x.z.gy.includes(c));if(b){b.z.gy.splice(b.z.gy.indexOf(c),1);c.u=uid();G.z.gy.push(c);i=G.z.gy.length-1}else return}G.z.gy.splice(i,1);setTimeout(()=>fire('gyleave',{c}),0);if(e.lifeMV){const lv=cmcOf(c.n);G.life-=lv;log(`${sn}: −${lv} ${L('can','life')}`)}if(e.dest==='hand')G.z.hand.push(c);else if(e.dest==='top')G.z.lib.unshift(c);else{c.s=G.turn;c.t=e.dest==='bft';delete c._ec;enterCounters(c);G.z.bf.push(c);setTimeout(()=>onEnter(c,'gy'),0)}});if(pick.length)log(`♻ ${sn}: ${pick.map(c=>c.n).join(', ')}`);save();render()}
   else if(e.k==='landfromhand'){const pool=G.z.hand.filter(c=>isLandT(KT(c.n)));const pick=await pickCards(sn,L('Elinden masaya bir arazi koyabilirsin.','You may put a land from your hand onto the battlefield.'),pool,{max:1});pick.forEach(c=>{const i=G.z.hand.indexOf(c);G.z.hand.splice(i,1);c.s=G.turn;c.t=!!e.tapped;G.z.bf.push(c)});save();render()}
-  else if(e.k==='remove'){let stop=false;for(let rk=0;rk<(e.n||1)&&!stop;rk++){const r=await pickTarget(`${sn}: ${e.how==='ex'?L('sürgün et','exile'):e.how==='hand'?L('ele geri','bounce'):L('yok et','destroy')} · ${e.what}${e.n>1?` (${rk+1}/${e.n})`:''}`,targetsFor(e.what));if(!(r&&r.t)){if(!applied&&rk===0)return CANCEL;stop=true;continue}const nm0=r.t.c.n;LASTRM=r.t.owner;if(e.gainT){const gt=Math.max(0,tg_(r.t.c));G.life+=gt;log(`${sn}: +${gt} ${L('can','life')}`)}removePerm(r.t.owner,r.t.c,e.how,sn);if(e.same){targetsFor(e.what,false,true).filter(t=>!t.remote&&t.c.n===nm0&&t.c!==r.t.c).forEach(t=>removePerm(t.owner,t.c,e.how,sn))}applied=true}}
+  else if(e.k==='remove'){let stop=false;for(let rk=0;rk<(e.n||1)&&!stop;rk++){const r=await pickTarget(`${sn}: ${e.how==='ex'?L('sürgün et','exile'):e.how==='hand'?L('ele geri','bounce'):L('yok et','destroy')} · ${e.what}${e.n>1?` (${rk+1}/${e.n})`:''}`,targetsFor(e.what).filter(t=>!e.opp||t.owner!=='me'));if(!(r&&r.t)){if(!applied&&rk===0)return CANCEL;stop=true;continue}const nm0=r.t.c.n;LASTRM=r.t.owner;if(e.gainT){const gt=Math.max(0,tg_(r.t.c));G.life+=gt;log(`${sn}: +${gt} ${L('can','life')}`)}removePerm(r.t.owner,r.t.c,e.how,sn);if(e.same){targetsFor(e.what,false,true).filter(t=>!t.remote&&t.c.n===nm0&&t.c!==r.t.c).forEach(t=>removePerm(t.owner,t.c,e.how,sn))}applied=true}}
   else if(e.k==='wipe'){let tpId=null;if(e.tp){const r0=await pickTarget(`${sn}: ${L('hangi oyuncunun kalıcıları?','whose permanents?')}`,[],playersList(e.tp!=='opponent'));if(!r0||!r0.p){if(!applied)return CANCEL;continue}tpId=r0.p.id}const all=targetsFor(e.what,false,true).filter(t=>!(e.notMine&&t.owner==='me')&&(!tpId||t.owner===tpId));const ok=await choose(sn,L(`${all.length} kalıcı etkilenecek (${e.what}).`,`${all.length} permanents affected (${e.what}).`),[['go',L('Uygula','Apply')],['no',L('Vazgeç','Cancel')]]);
     if(ok==='go'){all.filter(t=>!t.remote).forEach(t=>removePerm(t.owner,t.c,e.how,sn));if(MP.on&&MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:'*',how:'wipe',what:e.what,dest:e.how,from:myName(),src:sn,except:MP.uid}})}}
   else if(e.k==='dmg'){const cre=/creature|any target|planeswalker/.test(e.to)?targetsFor(/any target/.test(e.to)?'creature or planeswalker':e.to.replace('target ','')):[];const pl=/any target|player|opponent/.test(e.to)?playersList(!/opponent/.test(e.to)):[];
@@ -1378,7 +1378,7 @@ const EV2={
   ygain:/^Whenever you gain life/i, ylose:/^Whenever you lose life/i, olose:/^Whenever an opponent loses life/i,
   ocre:/^Whenever (?:a|another|one or more) (?:nontoken )?creatures?(?: an opponent controls| your opponents control)? enters?/i,
   oland:/^Whenever a land an opponent controls enters/i,
-  ytok:/^Whenever (?:you create (?:a|an|one or more)|one or more tokens(?: you control)? enter|a token(?: you control)? enters)/i,
+  ytok:/^Whenever (?:you create (?:or sacrifice )?(?:a|an|one or more)|one or more tokens(?: you control)? enter|a token(?: you control)? enters)/i,
   ytokgo:/^Whenever a token you control leaves the battlefield/i,
   yart:/^Whenever (?:~ or )?(an|another|one or more)(?: other)?(?: nontoken)? artifacts?(?: you control)? enters?/i,
   yench:/^Whenever (?:~ or )?(an|another|one or more)(?: other)?(?: nontoken)? enchantments?(?: you control)? enters?/i,
