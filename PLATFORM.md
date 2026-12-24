@@ -431,7 +431,7 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 - `vercel.json`: `/tara/` için COOP same-origin + COEP credentialless (çok iş parçacıklı WASM).
 - Kamera → 2 kare üst üste aynı kart + skor ≥0,6 → sormadan ekler (hızlı mod); 0,5–0,6 arası ya da hızlı mod kapalıyken sorar. Foil, baskı değiştir, adet, fotoğraftan okutma.
 - Sitenin geri kalanıyla yalnız `localStorage` `km-scan-v1` üzerinden konuşur. Lisans sınırı bu; tarayıcı kodunu başka sayfaya KOPYALAMA.
-- Yapılacak: yazardan ücretsiz (ticari olmayan) lisans istemek — kullanıcı onayı bekliyor.
+- Lisans isteği gönderildi: github.com/HanClinto/CollectorVision/issues/72 (25 Aralık 2026, desmindai-stack hesabından). Yanıt bekleniyor; gelene kadar AGPL düzeni aynen kalır. Yazar benzer isteklerde Fastweb-Single dedektörünü önermiş (telefonda daha hızlı) — lisans gelince değerlendir.
 
 **/koleksiyon/** (bizim kod)
 - `km-col-v1` (kartlar: Scryfall baskı id, adet, foil), `km-colp-v1` (günlük fiyat), `km-colb-v1` (karşılaştırma tabanı, ≥14 günde yenilenir), `km-colh-v1` (günlük değer), `km-np-v1` + `km-deckh-v1` (deste fiyat/geçmiş).
