@@ -282,6 +282,11 @@ R.effects=(text,name)=>{const out=EF0(text,name);const nm=(name||'').split(',')[
   {const rm=out.find(x=>x.k==='remove');if(rm&&new RegExp(rm.what.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"s? (?:an opponent controls|you don't control|your opponents control)",'i').test(s))rm.opp=true}
   if((m=/(destroy|return|exile) each ((?:nonland )?[a-z]+) you don't control/i.exec(s))){drop('wipe');out.push({k:'massopp',how:/exile/i.test(m[1])?'ex':/return/i.test(m[1])?'hand':'gy',what:m[2].toLowerCase()})}
   else if(/^destroy each creature\.? ?/i.test(s)&&!has('wipe'))out.push({k:'wipe',how:'gy',what:'creatures'});
+  if((m=/(?:it|~) deals damage equal to its power to (any target|target creature|target player|target opponent|each opponent)/i.exec(s))&&!has('dmg'))out.push({k:'dmg',n:'CPOW',to:m[1].toLowerCase()});
+  if((m=/you may gain (\d+) life/i.exec(s))&&!has('gain'))out.push({k:'gain',n:+m[1]});
+  if(/each other player sacrifices a creature/i.test(s)&&!has('edict'))out.push({k:'edict',who:'each opponent',n:1,what:'creature'});
+  if(/exile that card from your graveyard/i.test(s))out.push({k:'exthat'});
+  if((m=/deals (\d+) damage to (?:them|that player)/i.exec(s))&&!has('dmg')&&!has('hitThat'))out.push({k:'loseT',n:+m[1],that:true});
   if((m=/^manifest (?:dread|the top card of your library)/i.exec(s))||/, manifest (?:dread|the top card)/i.test(s))out.push({k:'manifest'});
   return out};
 R.modal=(oracle)=>{const lines=String(oracle||'').split('\n');const i=lines.findIndex(l=>/^Choose (one|two|three|one or more|any number|up to (one|two|three))( or both| that hasn't been chosen)?\s*[—-]/i.test(l.trim()));if(i<0)return null;
