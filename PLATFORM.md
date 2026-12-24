@@ -421,3 +421,24 @@ Manuel modda kart verisi yüklenmeden tıklanan kart (`KT` boş) kalıcı sayıl
 - Demo sayfasında 20 yapay bozulmuş kartla deneme (gerçek kamera DEĞİL): sonuçlar sohbette; kare başı ~355 ms (PC, WASM).
 - Scryfall: kart verisi paywall arkasına konamaz; toplu veri günlük; görseller bozulmadan gösterilir.
 - Sohbet: Supabase Realtime (ücretsiz: 200 eşzamanlı bağlantı, ayda 2 milyon mesaj, 100 mesaj/sn). Plan: sql/07_chat.sql (genel oda + arkadaş DM + masa sohbeti), kötüye kullanım: hız sınırı, şikâyet, engelle, admin sil/sustur.
+
+## Kart tarama + Koleksiyon + fiyat takibi (25 Aralık 2026)
+
+Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırada.
+
+**/tara/** (AGPL-3.0 bölümü; ayrı tutulur, küçültülmez, `KAYNAK.txt` + `cv/LICENSE`)
+- CollectorVision (HanClinto) commit 5b562f4: `cv/scanner.worker.mjs`, katalog v2 (canlı yayından iner, IndexedDB'de saklanır, ~115 bin baskı), ONNX Runtime 1.24.3, modeller `cv/assets/models`.
+- `vercel.json`: `/tara/` için COOP same-origin + COEP credentialless (çok iş parçacıklı WASM).
+- Kamera → 2 kare üst üste aynı kart + skor ≥0,6 → sormadan ekler (hızlı mod); 0,5–0,6 arası ya da hızlı mod kapalıyken sorar. Foil, baskı değiştir, adet, fotoğraftan okutma.
+- Sitenin geri kalanıyla yalnız `localStorage` `km-scan-v1` üzerinden konuşur. Lisans sınırı bu; tarayıcı kodunu başka sayfaya KOPYALAMA.
+- Yapılacak: yazardan ücretsiz (ticari olmayan) lisans istemek — kullanıcı onayı bekliyor.
+
+**/koleksiyon/** (bizim kod)
+- `km-col-v1` (kartlar: Scryfall baskı id, adet, foil), `km-colp-v1` (günlük fiyat), `km-colb-v1` (karşılaştırma tabanı, ≥14 günde yenilenir), `km-colh-v1` (günlük değer), `km-np-v1` + `km-deckh-v1` (deste fiyat/geçmiş).
+- Fiyat: Scryfall `/cards/collection` (75'lik, 520 ms arayla), günde bir. TL = USD × günlük kur.
+- Sekmeler: Kartlar, Destelerim (değer, sende var/eksik, eksikleri kopyala), Fiyatı değişenler.
+- İçe aktar: ManaBox / Moxfield / Archidekt CSV + metin listesi (set+numara ad ile doğrulanır). Dışa aktar: ManaBox CSV, Moxfield CSV, fiyatlı CSV, metin.
+- Hesap: `sql/07_collections.sql` (tablo `collections`). Çalıştırılmadıysa koleksiyon yalnız cihazda kalır, paylaşım linki `/koleksiyon/?u=<uid>` çalışmaz.
+
+**Canlı test (pano, sentetik görüntü):** 16/16 kart adı doğru, 13/16 baskı doğru, kare başı ~0,2–0,3 sn. Tarama → koleksiyon, fiyat, içe/dışa aktarma gidiş-dönüş, deste değeri, fiyat değişimi, telefon görünümü geçti.
+**Test edilmedi:** gerçek telefon kamerası, iPhone Safari, girişli hesap eşitlemesi ve paylaşım linki (SQL + giriş gerekir), taranan kartı desteye ekleme.
