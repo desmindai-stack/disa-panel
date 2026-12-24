@@ -127,7 +127,10 @@ const dnames=d=>[...d.cmd.map(n=>({n,q:1})),...(d.cards||[])];
 let BUSYD=null;
 async function refreshDecks(){if(BUSYD)return BUSYD;const names=[...new Set(decks().flatMap(d=>dnames(d).map(x=>lname(x.n))))];const need=NP.d===today()?names.filter(n=>!NP.p[n]):names;if(!need.length){deckSnap();return}
   BUSYD=(async()=>{try{await rates();const r=await sfCollection(need.map(n=>({name:n})),(i,n)=>{const el=$('dst');if(el)el.textContent=L(`Deste fiyatları… ${Math.min(i,n)}/${n}`,`Deck prices… ${Math.min(i,n)}/${n}`)});
-      if(NP.d!==today())NP={d:today(),p:{}};r.data.forEach(k=>{const a=priceArr(k);const v=[a[0]??a[1],a[2]??a[3],k.id];NP.p[lname(k.name)]=v;(k.card_faces||[]).slice(0,1).forEach(f=>NP.p[lname(f.name)]=v)});need.forEach(n=>{if(!NP.p[n])NP.p[n]=[null,null,'']});LS.set('km-np-v1',NP);deckSnap()}catch(e){}finally{BUSYD=null;paint()}})();return BUSYD}
+      if(NP.d!==today())NP={d:today(),p:{}};r.data.forEach(k=>{const a=priceArr(k);const v=[a[0]??a[1],a[2]??a[3],k.id];NP.p[lname(k.name)]=v;(k.card_faces||[]).slice(0,1).forEach(f=>NP.p[lname(f.name)]=v)});need.forEach(n=>{if(!NP.p[n])NP.p[n]=[null,null,'']});
+      /* varsayılan baskının fiyatı yoksa: fiyatı olan en ucuz baskı */
+      const nul=need.filter(n=>NP.p[n][0]==null&&NP.p[n][2]).slice(0,25);for(const n of nul){try{const q=await fetch('https://api.scryfall.com/cards/search?unique=prints&order=usd&dir=asc&q='+encodeURIComponent('!"'+n+'" usd>0 game:paper')).then(r=>r.ok?r.json():null);const k=q&&q.data&&q.data[0];if(k){const a=priceArr(k);NP.p[n]=[a[0]??a[1],a[2]??a[3]??NP.p[n][1],NP.p[n][2]]}}catch(e){}await sleep(130)}
+      LS.set('km-np-v1',NP);deckSnap()}catch(e){}finally{BUSYD=null;paint()}})();return BUSYD}
 function deckVal(d){let u=0,e=0,n=0,own=0,miss=[],mu=0;const have=new Map();COL.items.forEach(it=>{const k=lname(it.n);have.set(k,(have.get(k)||0)+it.q)});
   dnames(d).forEach(x=>{const p=NP.p[lname(x.n)]||[];n+=x.q;u+=(p[0]||0)*x.q;e+=(p[1]??((p[0]||0)*(EUR.r||0)))*x.q;const basic=/^(plains|island|swamp|mountain|forest|wastes)$/i.test(x.n);const h=Math.min(x.q,basic?x.q:(have.get(lname(x.n))||0));own+=h;if(h<x.q){miss.push({n:x.n,q:x.q-h,u:p[0],e:p[1],id:p[2]});mu+=(p[0]||0)*(x.q-h)}});
   return {u,e,n,own,miss,mu}}
