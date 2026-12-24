@@ -392,3 +392,23 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 ## Savaş kaydı (24 Aralık 2026)
 - `G.cb={id,hit,n,lock}`, `cbId()` = tur + ek savaş sayısı. Bir savaşta: saldırılan oyuncu hedef listesinden çıkar, saldırmış yaratık (`c.atkC`, vigilance dahil) tekrar saldıramaz. Farklı oyunculara ayrı ayrı saldırı aynı savaşın parçası sayılır.
 - "attacks alone" / Exalted yalnız savaşın ilk bildiriminde tek saldıran varsa işler (`notAlone`); işlediyse o savaşta başka saldıran eklenemez (`lock`). Ek savaş (`G.xc`) yeni kayıt açar.
+
+## Kural paketi r37–r40 (24 Aralık 2026 gece)
+Ölçüm (`__edh.lineReport`, EDHREC ilk 2.100 kart, 4.322 satır): otomatik/yarı otomatik 1.878 → 2.160; eşleşmeyen tetik 277 → 113; "elle" 121 → 93. 1.466 "statik" satırın çoğu mana/tap'li girme gibi zaten işlenen satırlar; ayrı ayrı sayılmadı.
+- **Olay tetikleri** `EV2` + `fire2(ev,ctx)`: rakip büyüsü (ocast), oyuncu büyüsü (pcast), kart çekme (ydraw/odraw, 2. kart), can (ygain/ylose/olose), rakip yaratık/arazi girişi, jeton, artifact/enchantment girişi, kurban, discard, masadan mezarlığa, ana evre başı (m1), rakip bakımı/tur sonu, saldırıya uğrama. `evWatch()` her render sonunda can ve masa farkından olay üretir; G nesnesi değişince (geri al, yeni oyun) sessiz eşitlenir.
+- "unless that player pays {N}": `botTax` (bot artan manası varsa öder); gerçek oyuncuda "ödedi mi?" sorulur. "only once each turn": `onceOk`. "you may pay {N}. If you do": `PAYIF`. "When you cast this spell": castCore. `Whenever you cast a <tür> spell` artık türü süzer.
+- **Bedeller**: Convoke, Improvise, Delve (`castHelp`/`helpPlan`), Affinity, Undaunted, koşullu indirim; `altCosts`/`castAlt`: Evoke, Dash, Blitz, Warp, Spectacle, Overload, Morph/Disguise, Suspend, pitch (Force of Will), Flare. Storm, Rebound, Jump-start, Pact bedeli.
+- **Kalıcılar**: Saga (`sagaStep`), Class (`KOL`, `classUp`), cumulative upkeep, echo, vanishing/fading (`upkExtra`), phase in, City's blessing, mana artıranlar (`manaPlus`), Propaganda türü saldırı vergisi (`atkTax`).
+- **Savaş**: bot planeswalker'ına saldırı (hedef `pw|bot|u`, `PWATK`), botlar senin planeswalker'ına saldırır; kaçınma (`evades`: can't be blocked, fear, intimidate, skulk, shadow, horsemanship, landwalk).
+- Tur sonu: "Turu bitir" ana evreden basılsa da end step tetikleri çalışır (`G.endF`). Ekstra tur `G.xt`.
+- Yeni etki türleri `runFx2` (rules.js sonunda ikinci `R.effects` sarmalayıcısı). Oyuncu sayaçları `G.pc` (energy, experience, rad, ring, zindan) + `pcDlg`.
+- Düzeltmeler: "destroy all Humans" her şeyi yok ediyordu (`targetsFor` tür süzgeci); yeni oyunda önbellekte olmayan kart verisi hiç yüklenmiyordu (newGame → fillImages, istekler sıralı, vazgeçmeden tekrar); verisi gelmemiş kart oynanınca mezarlığa gidiyordu (castCore koruması); kısa adlı efsaneler (Loran) tanınmıyordu (`KO`).
+
+## Tam manuel (Pro) masa (24 Aralık 2026)
+- `G.man` / `MANU()`; tercih `UI.man` (başlangıç ekranında kutu, oyunda 🛠 düğmesi, istenen an geçiş). Açıkken: ödeme, zamanlama, tetik, giriş etkisi, SBA, legend rule, madness sorusu, tur başı untap/çekme yok. `UI.manut`: oto untap + çek (varsayılan kapalı).
+- Sol tık tap/oyna, sağ tık `manMenu`, sürükle-bırak, klavye kısayolları (⌨ ? penceresi), evre çubuğu tıklanır, bot kartı menüsü `manOppMenu`, bot canı `data-olf`.
+- Çok oyunculu: rakipten gelen otomatik etki (`applyFx`) manuel oyuncuya önce sorulur; `pub()` `man` bayrağını yayar, rakip kutusunda 🛠 görünür. GERÇEK ÇOK OYUNCULU TEST EDİLMEDİ (giriş gerekir).
+- Botlar kendi turunu ve savaş hasarını yine otomatik yapar.
+
+## Bilinen eksikler
+Yığında hedef değiştirme (Deflecting Swat), botların büyüsüne tam yığın cevabı, zindan odaları ve Yüzük yetenekleri (sayaç var, etki elle), day/night dönüşümü (işaret var), Mutate, Bestow, Spree/Escalate/Bargain/Gift ek bedelleri, hideaway, kopya büyüde yeni hedef.
