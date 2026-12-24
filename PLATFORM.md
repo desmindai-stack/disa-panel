@@ -374,3 +374,10 @@ Her kart canlıda senaryo ile denendi (yaklaşık 90 senaryo). Bulunan ve düzel
 - Aynı savaşta birden çok rakibe saldırı: `botAttackPlan(b,skip,usedC)` ilk hedeften sonra kalan yaratıklarla başka oyunculara (en çok 2 ek). Vigilance'lı yaratık ikinci kez saldırmaz (`usedC`).
 - `botRespond(b,atk,aid)`: saldırıya uğrayan akıllı botun elinde Instant yaratık temizliği ve açık manası varsa bloklardan önce en tehlikeli saldıranı hedefler (`b._force` → `botPickPerm`). Kullanıcı saldırısında ve bot→bot ana saldırısında.
 - `isInstRm`: akıllı bot Instant temizliği, masada büyük tehdit (güç ≥5, değer ≥5 ya da komutan) yoksa 2 tura kadar elinde tutar ve o kadar manayı açık bırakmaya çalışır (−30 puan).
+
+## Kâbus seviyesi + kart düzeltmeleri (24 Aralık 2026)
+- `bpow=101` "☠ Kâbus": Mega desteler + `b.smart` + `b.hunt`. `hunt`: insan oyuncu hayattayken `botAttackPlan` yalnız insanlara saldırır, `botPickPerm`/`bestTarget` insan kalıcılarına +60 puan verir (`huntB`, `isHum`). "each opponent" etkileri (`foesOf`) değişmedi.
+- Mega kart çekme kotası %9 → %16 (api/import.js), istemci `mega=3`.
+- Necrogoyf: bakım atışı tur başında çekilen kartı kapsamaz, el boşsa atış yok, "Geç" düğmesi yok (`pickCards` `must`, `cleanupN(n,src,list,must)`).
+- Escape: sürgün bedeli büyüden (ve cascade'den) önce ödenir; büyü iptal olursa kartlar mezarlığa döner.
+- Canlı ölçüm (ben hiç oynamadan, 3 bot): Mega'da botlar birbirini de dövdü (tur 6'da bir bot 5 canda); Kâbus'ta tur 8'de ben 3 canda, botlar 40/40/37.
