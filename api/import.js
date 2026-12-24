@@ -66,7 +66,7 @@ async function staples(ci,mega){const key=(ci.slice().sort().join('')||'c')+(meg
   if(Object.values(v).reduce((a,x)=>a+x.length,0)>=20)STAP[key]={t:Date.now(),v};return v}
 async function upgrade(d,n,mega){n=Math.max(0,Math.min(48,n|0));const info=d._info||{};const ci=d._ci||[];if(!n)return d;const st=await staples(ci,mega);
   const have=new Set([...d.commanders,...d.cards.map(c=>c.n)]);const k=x=>Math.max(1,Math.round(n*x));/* mega: daha az temizlik, daha çok yaratık (45 kartta temizlik bolluğu botların birbirinin masasını silmesine yol açıyordu) */
-  const quota=mega?[['removal',k(.13)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.11):0],['draw',k(.09)],['wipe',1]]:[['removal',k(.27)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.13):0],['draw',k(.13)],['wipe',1]];
+  const quota=mega?[['removal',k(.13)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.11):0],['draw',k(.16)],['wipe',1]]:[['removal',k(.27)],['rocks',k(.13)],['ramp',ci.includes('G')?k(.13):0],['draw',k(.13)],['wipe',1]];
   const add=[];const take=(arr,q)=>{for(const c of arr){if(q<=0||add.length>=n)break;if(have.has(c.name)||/Conspiracy|Attraction|Stickers/.test(c.type_line||''))continue;have.add(c.name);add.push(c.name);q--}};
   quota.forEach(([g,q])=>take(st[g]||[],q));take(st.beat||[],n-add.length);
   /* çıkarılacaklar: arazi olmayan, EDHREC sırası en kötü kartlar */
