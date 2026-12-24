@@ -415,3 +415,9 @@ Yığında hedef değiştirme (Deflecting Swat), botların büyüsüne tam yığ
 
 ## Arazi mezarlığa gitmesi (25 Aralık 2026)
 Manuel modda kart verisi yüklenmeden tıklanan kart (`KT` boş) kalıcı sayılmayıp mezarlığa gidiyordu; `manCast` artık veri gelmeden oynatmaz. Tap'li giren arazide açıklama mesajı çıkar.
+
+## Araştırma: kamerayla kart tarama + ortak sohbet (25 Aralık 2026) — ONAY BEKLİYOR, kod yok
+- Tarama: tarayıcıda çalışan açık kaynak CollectorVision (HanClinto; Cornelius köşe + Milo gömme, ONNX WASM; ~9,6 MB model + ~28 MB katalog + kimlikler, önbelleğe alınır). Lisans AGPL-3.0; ticari lisans ayrı; ticari olmayan projeye sahibi ücretsiz izin veriyor (issue #66). Sitemizin kaynağı AGPL değil → kullanmadan önce izin/lisans netleşmeli.
+- Demo sayfasında 20 yapay bozulmuş kartla deneme (gerçek kamera DEĞİL): sonuçlar sohbette; kare başı ~355 ms (PC, WASM).
+- Scryfall: kart verisi paywall arkasına konamaz; toplu veri günlük; görseller bozulmadan gösterilir.
+- Sohbet: Supabase Realtime (ücretsiz: 200 eşzamanlı bağlantı, ayda 2 milyon mesaj, 100 mesaj/sn). Plan: sql/07_chat.sql (genel oda + arkadaş DM + masa sohbeti), kötüye kullanım: hız sınırı, şikâyet, engelle, admin sil/sustur.
