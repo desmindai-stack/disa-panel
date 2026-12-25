@@ -456,3 +456,9 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 - Mesaja dokun: sil (kendi / yönetici), bildir, engelle, 24 saat sustur (yönetici). Bildirimler `chat_reports` tablosunda; yönetici ekranı YOK, Supabase'den bakılır.
 - Test: yalnız sahte sunucu katmanıyla arayüz (oda sekmeleri, gönderme, hata, canlı mesaj, rozet, sil/bildir/sustur). **Gerçek Supabase ile hiç denenmedi** (panoda giriş yok): SQL, RLS, Realtime, hız sınırı kullanıcı testine bağlı.
 - 25 Aralık 08:55 (İstanbul): `07_collections` ve `08_chat` SQL'leri çalıştırıldı. Girişsiz doğrulandı: 5 sohbet tablosu + `collections` var, girişsiz okuma 0 satır, girişsiz yazma tetikleyicide reddediliyor (`auth`), `chat_can` girişsize kapalı. Girişli akış (gönderme, canlı mesaj, hız sınırı, özel mesaj, koleksiyon eşitleme, paylaşım linki) kullanıcı testini bekliyor.
+
+## Okunur kartlar (26 Aralık 2026)
+- `#prev` önizlemesi artık her kartta çalışır: el, masa, bot kartları, seçim / saldırı / blok / mezarlık pencereleri. `popover="manual"` ile pencerelerin üstünde açılır; fare kartın olduğu tarafın tersine konur. Büyük görsel + altında ad, güncel güç/dayanıklılık, tür ve kart metni (Türkçe çevirisi önbellekteyse o).
+- Seçim pencereleri: kartlar 110 → 150 px, pencere 1240 px'e kadar, `miniC` güncel G/D rozeti basar (`ppOf`).
+- Dokunmatik / dar ekran: kartların köşesinde 🔍; kartı seçmeden büyütür, başka yere dokununca kapanır.
+- Test (masaüstü pano): hedef penceresinde 8 kart, rozetler, fareyle önizleme sol/sağ. Dokunmatik 🔍 yolu gerçek telefonda denenmedi.
