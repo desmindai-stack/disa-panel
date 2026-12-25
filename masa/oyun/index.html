@@ -62,7 +62,8 @@ body{background:radial-gradient(1400px 700px at 50% 30%,#1c3320 0,#10200f 55%,#0
 .hand .c:hover{transform:translateY(-14px) scale(1.06)}
 .hand.over{outline:2px solid var(--acc)}
 .zprev{position:fixed;right:16px;top:64px;width:340px;z-index:30;pointer-events:none;display:none;filter:drop-shadow(0 20px 40px #000)}
-.zprev[popover]{inset:auto;margin:0;border:0;padding:0;background:none;overflow:visible;color:var(--ink)}
+.zprev[popover]{inset:auto;top:64px;right:16px;margin:0;border:0;padding:0;background:none;overflow:visible;color:var(--ink)}
+.zprev::backdrop{display:none!important;background:none!important;backdrop-filter:none!important}
 .zprev.l{right:auto!important;left:16px!important}.zprev.r{left:auto!important;right:16px!important}
 .zprev.mid{left:50%!important;right:auto!important;top:5vh!important;transform:translateX(-50%);pointer-events:auto}
 .zpt{margin-top:8px;background:#17110bf7;border:1px solid #c9964a88;border-radius:12px;padding:10px 12px;font:15px/1.45 Inter,system-ui,sans-serif;max-height:38vh;overflow:hidden}
