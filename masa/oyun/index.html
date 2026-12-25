@@ -61,7 +61,17 @@ body{background:radial-gradient(1400px 700px at 50% 30%,#1c3320 0,#10200f 55%,#0
 .hand .c{width:96px}
 .hand .c:hover{transform:translateY(-14px) scale(1.06)}
 .hand.over{outline:2px solid var(--acc)}
-.zprev{position:fixed;right:16px;top:84px;width:280px;z-index:30;pointer-events:none;display:none;filter:drop-shadow(0 20px 40px #000)}
+.zprev{position:fixed;right:16px;top:64px;width:340px;z-index:30;pointer-events:none;display:none;filter:drop-shadow(0 20px 40px #000)}
+.zprev[popover]{inset:auto;margin:0;border:0;padding:0;background:none;overflow:visible;color:var(--ink)}
+.zprev.l{right:auto!important;left:16px!important}.zprev.r{left:auto!important;right:16px!important}
+.zprev.mid{left:50%!important;right:auto!important;top:5vh!important;transform:translateX(-50%);pointer-events:auto}
+.zpt{margin-top:8px;background:#17110bf7;border:1px solid #c9964a88;border-radius:12px;padding:10px 12px;font:15px/1.45 Inter,system-ui,sans-serif;max-height:38vh;overflow:hidden}
+.zpt:empty{display:none}.zpt .zn{font-weight:700;font-size:16px;display:flex;justify-content:space-between;gap:8px}.zpt .zty{color:var(--mut);font-size:13px;margin:2px 0 6px}.zpt .zpp{color:var(--gold);font-weight:800;font-size:18px;white-space:nowrap}.zpt .zox{white-space:pre-line}
+.pickg .pk small{font-size:13px}dialog .c .pt{font-size:14px;padding:1px 6px;bottom:6px;right:6px}.pk .c,.atk .c,.blk .c{position:relative}
+.zb{display:none;position:absolute;right:4px;top:4px;z-index:3;width:34px;height:34px;border-radius:50%;background:#000c;border:1px solid #fff5;place-items:center;font-size:16px;cursor:zoom-in}
+@media(hover:none),(max-width:899px){.zb{display:grid}}
+@media(min-width:900px){.pickg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;max-height:64vh!important}.viewer .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.blkg,.atkg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}
+ dialog#dlg:has(.pickg),dialog#dlg:has(.atkg),dialog#dlg:has(.blkg){max-width:min(1240px,96vw)!important}.pv{width:96px!important}}
 .zprev img{width:100%;border-radius:4.8%/3.5%}
 .menu{position:fixed;z-index:40;background:#141b15f7;border:1px solid #3a4a3c;border-radius:14px;padding:6px;min-width:210px;box-shadow:0 20px 50px -10px #000;display:none;backdrop-filter:blur(8px)}
 .menu.on{display:block;animation:pop .15s ease-out}
@@ -259,7 +269,6 @@ dialog.zoomd{max-width:820px}
  .side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .side .life{grid-column:1/-1}
  .oseats{grid-template-columns:1fr}
- .zprev{display:none!important}
  .c{width:66px}.hand .c{width:72px}
  .c.tapped{margin:0 12px}
  .gw{padding-bottom:150px}
@@ -306,7 +315,7 @@ body.menuopen .zprev{display:none!important}
   <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
 </div></header>
 <div id="app"></div>
-<div class="zprev" id="prev"><img alt=""></div>
+<div class="zprev" id="prev" popover="manual"><img alt=""><div class="zpt"></div></div>
 <div class="menu" id="menu"></div>
 <dialog id="dlg" class="viewer"></dialog>
 <div class="toast" id="toast"></div>
@@ -479,7 +488,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-smp]
 
 /* ---------- menus ---------- */
 function menuEl(){let m=document.getElementById('menu');if(!m){m=document.createElement('div');m.id='menu';m.className='menu';document.body.appendChild(m)}return m}
-function openMenu(x,y,title,items){const m=menuEl();const pv=$('prev');if(pv)pv.style.display='none';document.body.classList.add('menuopen');const dl=$('dlg');if(dl.open&&m.parentElement!==dl)dl.appendChild(m);else if(!dl.open&&m.parentElement!==document.body)document.body.appendChild(m);m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
+function openMenu(x,y,title,items){const m=menuEl();prevHide();document.body.classList.add('menuopen');const dl=$('dlg');if(dl.open&&m.parentElement!==dl)dl.appendChild(m);else if(!dl.open&&m.parentElement!==document.body)document.body.appendChild(m);m.innerHTML=`<b>${esc(title)}</b>`+items.filter((it,i,a)=>!(it==='-'&&(i===0||a[i-1]==='-'||i===a.length-1))).map(it=>it==='-'?'<div class="sep"></div>':it[2]==='off'?`<div class="moff">${esc(it[1])}</div>`:`<button data-mi="${it[0]}" class="${it[0]==='more'?'more':''}">${esc(it[1])}</button>`).join('');
   m.classList.add('on');openMenu.pos=[x,y,title];const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';openMenu.items=items}
 const closeMenu=()=>{const m=menuEl();m.classList.remove('on');document.body.classList.remove('menuopen');if(m.parentElement!==document.body)document.body.appendChild(m)};
 /* kart büyüt + metni oku (kendi ve rakip kartları) */
@@ -687,11 +696,28 @@ document.addEventListener('click',e=>{
   else if(a==='voice'&&MP.t){navigator.clipboard&&navigator.clipboard.writeText(MP.t.voice_code).catch(()=>{});toast(L('Oda kodu kopyalandı. Açılan Holycord penceresinde kodu yapıştır, Join room de.','Room code copied, paste it in Holycord.'));(innerWidth>=900?window.open('https://app.holycord.com/','holycord','popup,width=430,height=780,left='+(screen.availWidth-450)+',top=40'):window.open('https://app.holycord.com/','_blank'))}});
 document.addEventListener('input',e=>{if(e.target.id==='vq'&&viewer.cur){const q=e.target.value,p=e.target.selectionStart;viewer(viewer.cur.zone,viewer.cur.list(),viewer.cur.title,q);const i=$('vq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 /* hover preview (desktop) */
-document.addEventListener('mouseover',e=>{const p=$('prev');const o=e.target.closest('.oc[data-n],.lchip[data-n]');if(o&&innerWidth>=900){const src=img(o.dataset.n,true);if(src){p.querySelector('img').src=src;p.style.display='block'}return}const c=e.target.closest('.c[data-u]');if(!c||innerWidth<900){p.style.display='none';return}const [z,i]=find(c.dataset.u);if(!z)return;const it=G.z[z][i];const src=it.tok?it.img:img(it.n,true);if(!src){p.style.display='none';return}p.querySelector('img').src=src;p.style.display='block'});
-document.addEventListener('mouseout',e=>{if(e.target.closest('.c[data-u],.oc,.lchip'))$('prev').style.display='none'});
+let PREVK='',PREVSTICK=false;
+function prevHide(){const p=$('prev');PREVK='';PREVSTICK=false;p.style.display='none';p.classList.remove('mid');try{if(p.matches(':popover-open'))p.hidePopover()}catch(e){}}
+function prevShow(el,o,stick){const p=$('prev');if(!o||(!o.src&&!o.n)){prevHide();return}const key=(o.n||'')+'|'+(o.pp||'')+'|'+(stick?1:0);const r=el.getBoundingClientRect();
+  const side=stick?'mid':(r.left+r.width/2>innerWidth/2?'l':'r');
+  if(key!==PREVK){PREVK=key;const k=o.n?card(o.n):null;const im=p.querySelector('img');if(o.src){im.src=o.src;im.style.display=''}else im.style.display='none';
+    const tr=UI.lang!=='en'&&window.EDHTr&&k&&k.o?EDHTr.get(k.n):null;const pp=o.pp||(k&&k.pt&&/Creature/.test(k.t||'')?k.pt:'');
+    p.querySelector('.zpt').innerHTML=o.n?`<div class="zn"><span>${esc(o.n)}</span>${pp?`<span class="zpp">${esc(pp)}</span>`:''}</div>${k?`<div class="zty">${pipH(k.c||'')} ${esc(k.t||'')}</div>`:''}${k&&k.o?`<div class="zox">${pipH(tr||k.o)}</div>`:''}`:''}
+  const w=stick?Math.min(320,innerWidth*0.86,(innerHeight*0.9-innerHeight*0.38)/1.394):Math.max(200,Math.min(340,(innerHeight-80-innerHeight*0.30)/1.394));p.style.width=Math.round(w)+'px';
+  p.classList.remove('l','r','mid');p.classList.add(side);PREVSTICK=!!stick;p.style.display='block';
+  try{if(p.showPopover){if(p.matches(':popover-open'))p.hidePopover();p.showPopover()}}catch(e){}}
+function prevInfo(el){if(el.dataset.u){const [z,i]=find(el.dataset.u);if(!z)return null;const it=G.z[z][i];return {n:it.n,src:it.tok?it.img:img(it.n,true),pp:z==='bf'?ppOf(it):''}}
+  const im=el.querySelector('img');const n=el.dataset.n||el.dataset.pn||(im&&im.alt)||'';if(!n&&!im)return null;const big=n&&card(n)?img(n,true):'';const pt=el.querySelector('.pt');return {n,src:big||(im&&im.src)||'',pp:pt?pt.textContent.trim():''}}
+const PREVSEL='.c[data-u],.c[data-n],.oc[data-n],.lchip[data-n],.cmdchip[data-n],dialog .c,dialog .pv,#trigc [data-zn],#feed [data-zn]';
+document.addEventListener('mouseover',e=>{if(PREVSTICK)return;if(innerWidth<900||!(e.target instanceof Element)){return}const c=e.target.closest(PREVSEL);if(!c){if(PREVK)prevHide();return}
+  if(c.dataset.zn){const n=c.dataset.zn;prevShow(c,{n,src:card(n)?img(n,true):''});return}const o=prevInfo(c);if(o)prevShow(c,o);else prevHide()});
+document.addEventListener('mouseout',e=>{if(PREVSTICK)return;if(e.target instanceof Element&&e.target.closest(PREVSEL)&&!(e.relatedTarget instanceof Element&&e.relatedTarget.closest(PREVSEL)))prevHide()});
+/* dokunmatik: seçim pencerelerinde 🔍 kartı seçmeden büyütür; başka yere dokununca kapanır */
+document.addEventListener('click',e=>{if(!(e.target instanceof Element))return;const z=e.target.closest('[data-zb]');if(z){e.preventDefault();e.stopPropagation();const c=z.closest('.c');const o=c&&prevInfo(c);if(o)prevShow(c,o,true);return}if(PREVSTICK){e.preventDefault();e.stopPropagation();prevHide()}},true);
+addEventListener('scroll',()=>{if(PREVK&&!PREVSTICK)prevHide()},true);
 /* drag & drop (desktop) */
 let dragU=null;
-document.addEventListener('dragstart',e=>{const c=e.target.closest('.c[data-u]');if(!c)return;dragU=c.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragU);closeMenu();$('prev').style.display='none'});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.c[data-u]');if(!c)return;dragU=c.dataset.u;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragU);closeMenu();prevHide()});
 document.addEventListener('dragover',e=>{const t=e.target.closest('[data-drop]');if(t&&dragU){e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==t&&x.classList.remove('over'));t.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const t=e.target.closest('[data-drop]');if(t&&!t.contains(e.relatedTarget))t.classList.remove('over')});
 document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop]');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(!t||!dragU)return;e.preventDefault();const [z]=find(dragU);if(z!==t.dataset.drop)move(dragU,t.dataset.drop);dragU=null});
@@ -997,7 +1023,8 @@ function dlgOpen(html,bind){return new Promise(res=>{const start=()=>{const d=$(
     d.classList.remove('zoomd');d.style.maxWidth='';d.innerHTML=html+`<i hidden data-dq="${tok}"></i>`;peekAdd(d);d.oncancel=e=>{e.preventDefault()};if(!d.open)d.showModal();bind(d,v=>{if(fin)return;d.oncancel=null;if(d.querySelector(`[data-dq="${tok}"]`))d.close();done(v)})};
   if(!DCUR)return start();const iv=setInterval(()=>{if(!DCUR){clearInterval(iv);start();return}const d=$('dlg');if(!G||!d.open||!d.querySelector(`[data-dq="${DCUR.tok}"]`))DCUR.done(null)},120)})}
 function choose(title,text,opts){return dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">${esc(title)}</h2><p class="help" style="margin:0 0 12px">${esc(text)}</p><div class="row" style="gap:8px;justify-content:flex-end">${opts.map(([k,l],i)=>`<button class="btn ${i?'':'pri'}" data-ch="${k}">${esc(l)}</button>`).join('')}</div>`,(d,done)=>d.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>done(b.dataset.ch)))}
-const miniC=c=>{const src=c.tok?c.img:img(c.n);return `<div class="c">${!src?`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`:`<img src="${src}" alt="${esc(c.n)}">`}</div>`};
+const ppOf=c=>{try{if(!c||!isCre(c))return '';if(!c.tok&&!(card(c.n)||{}).pt)return '';const a=ptv(c,0),b=ptv(c,1);return isNaN(a)||isNaN(b)?'':a+'/'+b}catch(e){return ''}};
+const miniC=c=>{const src=c.tok?c.img:img(c.n);const pp=ppOf(c);return `<div class="c" data-pn="${esc(c.n)}">${!src?`<div class="fb">${esc(c.n)}${c.tok&&c.pt?'<br>'+esc(c.pt):''}</div>`:`<img src="${src}" alt="${esc(c.n)}">`}${pp?`<span class="pt">${pp}</span>`:''}<span class="zb" data-zb role="button" aria-label="${L('Büyüt','Zoom')}">🔍</span></div>`};
 function pickCards(title,help,list,{max=1,min=0,btn,skip,must}={}){return dlgOpen(`<h2 style="margin:0 0 6px;font-size:22px">${esc(title)}</h2><p class="help" style="margin:0 0 10px">${help}</p>
   ${list.length>10?`<input type="text" id="pq" placeholder="${L('Ara…','Search…')}" style="margin-bottom:10px">`:''}
   <div class="pickg">${list.map((c,i)=>`<label class="pk" data-nm="${esc(c.n.toLowerCase())}"><input type="checkbox" value="${i}">${miniC(c)}<small>${esc(c.n)}</small></label>`).join('')||`<p class="mut">${L('Uygun kart yok.','No matching card.')}</p>`}</div>
@@ -2226,7 +2253,7 @@ function blockDlg(plan){return new Promise(res=>{const d=$('dlg');const mine=G.z
   const P=c=>c.p!=null?c.p:pw_(c),T=c=>c.tg!=null?c.tg:tg_(c);const inc=plan.atk.reduce((s,a)=>s+P(a.c),0);const sel={};
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">⚔ ${esc(b.icon+' '+b.name)} ${L('sana saldırıyor!','attacks you!')}</h2></div>
    <p class="help" style="margin:0 0 10px">${L('Gelen hasar','Incoming')}: <b style="color:var(--red)">${inc}</b> · ${L('Can','Life')}: <b>${G.life}</b>. ${L('Her saldıranın altında bloklayacak yaratıklarına dokun. Bir yaratığın birden çok blokçusu olabilir; menace için en az 2 gerekir.','Tap your blockers under each attacker. Several can block one attacker; menace needs 2+.')}</p>
-   <div class="blkg">${plan.atk.map((a,i)=>`<div class="blk"><div class="c">${a.c.tok&&!a.c.img?`<div class="fb">${esc(a.c.n)}</div>`:`<img src="${a.c.tok?a.c.img:img(a.c.n)}" alt="${esc(a.c.n)}">`}<span class="pt">${P(a.c)}/${T(a.c)}</span></div>
+   <div class="blkg">${plan.atk.map((a,i)=>`<div class="blk"><div class="c">${a.c.tok&&!a.c.img?`<div class="fb">${esc(a.c.n)}</div>`:`<img src="${a.c.tok?a.c.img:img(a.c.n)}" alt="${esc(a.c.n)}">`}<span class="pt">${P(a.c)}/${T(a.c)}</span><span class="zb" data-zb role="button">🔍</span></div>
       <small>${KWS.filter(w=>kw(a.c,w)).join(' · ')||'&nbsp;'}</small>
       <div class="bch" data-ai="${i}">${mine.filter(m=>canBlock(m,a.c)).map(m=>`<button data-bu="${m.u}">${esc(m.n)} ${pw_(m)}/${tg_(m)}</button>`).join('')}${tapd.filter(m=>canBlock(Object.assign({},m,{t:false}),a.c)).map(m=>`<button disabled title="${L('Tap’li yaratık blok yapamaz','Tapped creatures can’t block')}" style="opacity:.45">↷ ${esc(m.n)} (${L('tap’li','tapped')})</button>`).join('')}${!mine.some(m=>canBlock(m,a.c))&&!tapd.length?`<span class="mut" style="font-size:12px">${L('Bloklayamazsın','Can’t block')}</span>`:''}</div></div>`).join('')}</div>
    ${mine.length?'':`<p class="mut">${L('Bloklayacak (tap’li olmayan) yaratığın yok.','You have no untapped creatures to block with.')}</p>`}${tapd.length?`<p class="help" style="margin:4px 0 0">↷ ${L('Tap’li yaratıklar blok yapamaz (saldırdıysan ya da elle tap’lediysen). Yeni giren yaratıklar tap’li girmez; sadece o tur saldıramaz.','Tapped creatures can’t block (attacked or tapped by hand). New creatures don’t enter tapped; they just can’t attack that turn.')}</p>`:''}<p class="help" id="blkw" style="color:var(--red)"></p>
@@ -2277,7 +2304,7 @@ function attackDlg(){const CB=cbNow();let mine=G.z.bf.filter(c=>MANU()?isCre(c)&
   d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:22px">⚔ ${L('Saldır','Attack')}</h2><button class="btn sm" data-a="vclose">✕</button></div>
    ${mine.length?`<p class="help" style="margin:0 0 10px">${L('Saldıracak yaratıklarını seç, sonra hedef oyuncuyu seç. Bu tur masaya giren yaratıklar (haste yoksa) saldıramaz.','Pick attackers, then the target. Creatures that entered this turn can’t attack (unless haste).')}${CB.n>0?'<br><b>'+L('Aynı savaşın devamı: daha önce saldırdığın oyuncular ve saldırmış yaratıklar listede yok.','Same combat: players you already attacked and creatures that already attacked are not listed.')+'</b>':''}</p>
    ${GOADED.length?`<div style="margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid #ff8a4c;background:#ec6e331f;font-size:14px;line-height:1.45"><b>🎯 Goad (${L('kışkırtma','goad')})</b><br>${[...new Set(GOADED.map(goadBy))].map(g=>{const cs=GOADED.filter(c=>goadBy(c)===g);const src=[...new Set(cs.map(c=>(c.goad&&c.goad.src)||(attachedBonus(c).by||[]).join(', ')).filter(Boolean))].join(', ');return L(`<b>${esc(nameOf(g))}</b>${src?` (${esc(src)})`:''} şu yaratıklarını kışkırttı: ${esc(cs.map(c=>c.n).join(', '))}.`,`<b>${esc(nameOf(g))}</b>${src?` (${esc(src)})`:''} goaded: ${esc(cs.map(c=>c.n).join(', '))}.`)}).join('<br>')}<br>${L('Kural: kışkırtılan yaratık bu savaşta saldırmak zorunda ve kışkırtan oyuncuya saldıramaz (başka rakip varsa). Kışkırtanın bir sonraki turunda biter.','Rule: a goaded creature must attack this combat and can’t attack the player who goaded it (if another opponent exists). It ends on the goader’s next turn.')}</div>`:''}
-   <div class="atkg">${mine.map(c=>`<label class="atk"><input type="checkbox" value="${c.u}" checked><div class="c">${c.tok&&!c.img?`<div class="fb">${esc(c.n)}</div>`:`<img src="${c.tok?c.img:img(c.n)}" alt="${esc(c.n)}">`}<span class="pt">${pw_(c)}/${tg_(c)}</span></div><small class="gnote" style="display:block;min-height:15px;font-size:11.5px;color:#ffb37a;text-align:center"></small></label>`).join('')}</div>
+   <div class="atkg">${mine.map(c=>`<label class="atk"><input type="checkbox" value="${c.u}" checked><div class="c">${c.tok&&!c.img?`<div class="fb">${esc(c.n)}</div>`:`<img src="${c.tok?c.img:img(c.n)}" alt="${esc(c.n)}">`}<span class="pt">${pw_(c)}/${tg_(c)}</span><span class="zb" data-zb role="button">🔍</span></div><small class="gnote" style="display:block;min-height:15px;font-size:11.5px;color:#ffb37a;text-align:center"></small></label>`).join('')}</div>
    <div class="row" style="gap:6px;margin-top:6px;background:none;border:0;padding:0;min-height:0"><button class="btn sm" type="button" id="atkAll">✓ ${L('Hepsi','All')}</button><button class="btn sm" type="button" id="atkNone">✕ ${L('Hiçbiri','None')}</button></div>
    <div id="atot" aria-live="polite" style="margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,190,120,.45);background:rgba(255,190,120,.08);font-size:15px;line-height:1.4"></div>
    <label style="margin-top:12px">${L('Hedef','Target')}</label><div class="fl" id="atgt">${foes.map((b,i)=>`<button data-tg="${b.id}" class="${i===0?'on':''}">${esc(b.icon+' '+b.name)} · ♥ ${b.life}</button>`).join('')}</div>
