@@ -484,3 +484,10 @@ Eklenen genel kurallar: bu tur kazanılan can sayacı (`G.lg`), "if you gained N
 Canlı senaryo testi GEÇTİ: The Gaffer, Gwaihir (uçma + tur sonu kuş), Gollum (tur sonu can kaybı), Frodo (Yüzük, taşıyıcı), Sam (Food {1}), Bilbo (+1 can), Prize Pig, Treebeard (sayaç), Motivated Pony (+3/+3 ve untap), Rapacious Guest (Food + ayrılınca can kaybı), Feasting Hobbit (Devour Food), Great Oak Guardian, Assemble the Entmoot (X = kazanılan can), Lobelia (giriş sürgünü, iki mod), Call for Unity.
 Eklendi ama DENENMEDİ: Shire Shirriff (jeton kurban et → sürgün), Well of Lost Dreams (X öde X çek), Banquet Guests (2X sayaç), Toxic Deluge (X can bedeli), Feasting Hobbit'in bloklanma kuralı.
 YAPILMADI: Field-Tested Frying Pan'in tırnak içindeki can kazanma tetiği, Gwaihir kuş jetonunun kendi saldırı tetiği, Hithlain Rope (kurban edilemez + el değiştirme), Landroval çoklu hedef bildirimiyle, Frodo'nun Yüzük'ten gelen ek yetenekleri (ayartma sayısına göre taşıyıcıya gelen yetenekler).
+
+## Kalıcı katalog (26 Aralık 2026, SQL BEKLİYOR)
+- Amaç: hazır deste listeleri ve kart verisi dış kaynağa (MTGJSON, Scryfall) bağlı kalmasın.
+- `sql/09_catalog.sql`: `precon_decks` (f, name, set_code, year, commanders, cards, info, ci) ve `card_data` (name, oracle_id, data). Herkes okur, yalnız sunucu (SUPABASE_SECRET_KEY) yazar.
+- `api/import.js`: `?precon=` önce veritabanına bakar, yoksa MTGJSON; `?precons=1` MTGJSON kesilirse veritabanındaki listeyi verir; `?sync=<1-6>&from=<sıra>` o aralıktaki desteleri ve kartlarını yazar; `?stat=1` sayıları verir.
+- Yapılacak (SQL çalışınca): panodan `?sync=5&from=0,5,10…` ile 208 desteyi doldur, `?stat=1` ile doğrula. Sonraki adım: masa kart verisini önce `card_data`'dan okusun.
+- Doğrulandı: sunucu anahtarı çalışıyor, tablo yokken eski yol bozulmadı.
