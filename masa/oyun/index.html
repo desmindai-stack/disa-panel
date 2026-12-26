@@ -1271,7 +1271,7 @@ async function activate(u,idx){const c=G.z.bf.find(x=>x.u===u);if(!c)return;cons
   if(ab.rmc){const have=(c.cts||{})[ab.rmc.kind]||0;if(have<ab.rmc.n){G=JSON.parse(before);H.pop();save();render();return toast(L(`Yeterli ${ab.rmc.kind} sayacı yok (${have}/${ab.rmc.n}). Sayaçlar kartın tetiğiyle gelir.`,`Not enough ${ab.rmc.kind} counters (${have}/${ab.rmc.n}).`))}c.cts[ab.rmc.kind]=have-ab.rmc.n;if(!c.cts[ab.rmc.kind])delete c.cts[ab.rmc.kind];log(`${c.n}: −${ab.rmc.n} ${ab.rmc.kind} ${L('sayacı (bedel)','counter (cost)')}`)}
   let abBody=ab.body;if(ab.modes&&ab.modes.length){const pk=await choose(c.n,L('Hangi mod?','Which mode?'),ab.modes.map((m,i)=>[String(i),m]));if(pk==null){G=JSON.parse(before);H.pop();save();render();return toast(L('İptal edildi: bedel geri verildi.','Cancelled: cost refunded.'))}abBody=ab.modes[+pk]}
   let sacPow=0;if(ab.sacOther){const [w,what]=ab.sacOther.split('|');const another=/another/i.test(w);const need=/two/i.test(w)?2:/three/i.test(w)?3:1;const wt=(what||'').toLowerCase();
-    const okT=x=>wt.includes('permanent')?true:wt.includes('creature')?isCre(x):new RegExp(wt.replace(/s$/,''),'i').test(x.tok?x.n:KT(x.n));
+    const okT=x=>wt.includes('permanent')?true:wt.includes('creature')?isCre(x):new RegExp(wt.replace(/s$/,''),'i').test(x.tok?tokTy(x):KT(x.n));
     const picked=[];for(let k=0;k<need;k++){const pool=G.z.bf.filter(x=>(!another||x.u!==c.u)&&okT(x)&&!picked.includes(x)).map(x=>({owner:'me',c:x,who:L('Sen','You')}));
       if(!pool.length){G=JSON.parse(before);H.pop();save();render();return toast(L(`Kurban edecek uygun kalıcın yok (${what}).`,`Nothing to sacrifice (${what}).`))}
       const r=await pickTarget(`${c.n}: ${L('kurban et','sacrifice')} · ${what}${need>1?` (${k+1}/${need})`:''}`,pool);if(!r||!r.t){G=JSON.parse(before);H.pop();save();render();return toast(L('İptal edildi: bedel geri verildi.','Cancelled: cost refunded.'))}picked.push(r.t.c)}
@@ -1473,6 +1473,7 @@ function evWatch(){if(!G||!G.kept||G.phase==='mull'||MANU()){EW=null;return}cons
   if(!G.bless&&G.z.bf.length>=10&&G.z.bf.some(c=>!c.tok&&/^Ascend\b/m.test(KO(c.n)))){G.bless=1;log('🌆 '+L('City’s blessing kazandın (10+ kalıcı)','You have the city’s blessing (10+ permanents)'))}
   if(q.length)setTimeout(()=>{if(G===cur.G)q.forEach(([e,c])=>fire2(e,c))},0);if(lpx)fresh=true;if(fresh)setTimeout(()=>{if(G===cur.G)render()},0)}
 /* ===== Kart özel kuralları (deste deste eklenir). 1. deste: Food and Fellowship (LTC) ===== */
+const tokTy=x=>x.n+(/^(Treasure|Clue|Food|Blood|Map|Powerstone|Gold|Junk|Shard|Incubator|Thopter|Servo|Construct|Myr)\b/.test(x.n)?' Artifact':'')+(x.pt?' Creature':'');
 const lgKey=()=>G.turn+':'+(ACTIVE||'me');
 const lgNow=()=>G&&G.lg&&G.lg.k===lgKey()?G.lg.n:0;
 const NUMW2={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7};
