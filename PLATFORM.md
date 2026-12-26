@@ -462,3 +462,8 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 - Seçim pencereleri: kartlar 110 → 150 px, pencere 1240 px'e kadar, `miniC` güncel G/D rozeti basar (`ppOf`).
 - Dokunmatik / dar ekran: kartların köşesinde 🔍; kartı seçmeden büyütür, başka yere dokununca kapanır.
 - Test (masaüstü pano): hedef penceresinde 8 kart, rozetler, fareyle önizleme sol/sağ. Dokunmatik 🔍 yolu gerçek telefonda denenmedi.
+
+## Tek bildirimde birden çok oyuncuya saldırı (26 Aralık 2026)
+- Saldırı penceresinde (2+ rakip, 2+ saldıran varken) her kartın altında hedef listesi (`[data-at]`). `atkGo()` hedefe göre gruplar, `doAttack({us,tg,total})` ile sırayla çözer. `total>1` ise "tek başına saldırı" / Exalted işlemez, `CB.lock` kurulmaz.
+- Tek yaratık seçiliyken ve masada alone/Exalted kaynağı varken toplam satırında uyarı çıkar.
+- Canlı test (3 bot): 3 yaratık 3 ayrı bota → 38/38/37, kilit yok; Exalted kaynağı + 2 yaratık 2 hedef → bonus yok, üçüncü hedefe devam edilebiliyor. Goad ile çoklu hedef ve gerçek çok oyunculu masa denenmedi.
