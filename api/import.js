@@ -4,6 +4,23 @@
 // GET ?precon=<dosya adı> → {name, commanders, cards}
 const UA={'User-Agent':'EDHPod/1.0 (+https://edhpod.vercel.app)','Accept':'application/json'};
 let PRE=null,PRE_T=0;
+/* Kalıcı katalog (Supabase): precon_decks + card_data. Tablo yoksa ya da anahtar yoksa sessizce atlanır. */
+const SB_URL='https://zvrwrcwriutjtvifltua.supabase.co';
+const SK=()=>process.env.SUPABASE_SECRET_KEY;
+const sbH=()=>({apikey:SK(),Authorization:'Bearer '+SK(),'Content-Type':'application/json'});
+async function sbGet(path){if(!SK())throw new Error('nokey');const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:sbH()});if(!r.ok)throw new Error('db '+r.status+' '+(await r.text()).slice(0,120));return r.json()}
+async function sbUpsert(table,rows,conflict){if(!SK())throw new Error('nokey');const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+conflict,{method:'POST',headers:{...sbH(),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!r.ok)throw new Error('db '+r.status+' '+(await r.text()).slice(0,120))}
+const fromRow=r=>({name:r.name,commanders:r.commanders||[],cards:r.cards||[],source:'precon',_info:r.info||{},_ci:r.ci||[]});
+async function dbPrecon(f){try{const r=await sbGet('precon_decks?f=eq.'+encodeURIComponent(f)+'&select=*');return r&&r[0]?fromRow(r[0]):null}catch(e){return null}}
+async function dbSavePrecon(f,d,meta){await sbUpsert('precon_decks',[{f,name:d.name||f,set_code:(meta&&meta.s)||'',year:(meta&&meta.y)||'',commanders:d.commanders||[],cards:d.cards||[],info:d._info||{},ci:d._ci||[],fetched_at:new Date().toISOString()}],'f')}
+const slimCard=k=>{const iu=k.image_uris||((k.card_faces||[])[0]||{}).image_uris||{};return {id:k.id,oracle_id:k.oracle_id||((k.card_faces||[])[0]||{}).oracle_id||null,name:k.name,layout:k.layout||'',mana_cost:k.mana_cost||'',cmc:k.cmc||0,type_line:k.type_line||'',oracle_text:k.oracle_text||'',colors:k.colors||[],color_identity:k.color_identity||[],keywords:k.keywords||[],power:k.power??null,toughness:k.toughness??null,loyalty:k.loyalty??null,edhrec_rank:k.edhrec_rank||null,set:k.set||'',collector_number:k.collector_number||'',image:iu.normal||'',legal:(k.legalities||{}).commander||'',
+  faces:(k.card_faces||[]).map(x=>({name:x.name,mana_cost:x.mana_cost||'',type_line:x.type_line||'',oracle_text:x.oracle_text||'',power:x.power??null,toughness:x.toughness??null,loyalty:x.loyalty??null,image:(x.image_uris||iu).normal||''}))}};
+async function saveCards(names){names=[...new Set(names.map(n=>String(n).split(' // ')[0]))];let n=0,miss=[];for(let i=0;i<names.length;i+=75){let j=null;for(let k=0;k<4&&!j;k++){const r=await fetch('https://api.scryfall.com/cards/collection',{method:'POST',headers:{...UA,'Content-Type':'application/json'},body:JSON.stringify({identifiers:names.slice(i,i+75).map(x=>({name:x}))})});if(r.status===429){await new Promise(z=>setTimeout(z,700*(k+1)));continue}if(!r.ok)throw new Error('scryfall '+r.status);j=await r.json()}
+    if(!j)throw new Error('scryfall busy');const rows=(j.data||[]).map(k=>({name:k.name,oracle_id:k.oracle_id||null,data:slimCard(k),fetched_at:new Date().toISOString()}));if(rows.length){await sbUpsert('card_data',rows,'name');n+=rows.length}miss=miss.concat((j.not_found||[]).map(x=>x.name));await new Promise(z=>setTimeout(z,110))}return {n,miss}}
+/* ?sync=<adet>&from=<sıra> → o aralıktaki hazır desteleri ve kartlarını kataloğa yazar (yalnız herkese açık veri; tekrar çağrılabilir) */
+async function syncBatch(from,count){const l=await precons();const part=l.slice(from,from+count);const done=[],err=[];let cards=0,miss=[];
+  for(const m of part){try{const d=await precon(m.f,true);await dbSavePrecon(m.f,d,m);const r=await saveCards([...d.commanders,...d.cards.map(c=>c.n)]);cards+=r.n;miss=miss.concat(r.miss);done.push(m.f)}catch(e){err.push(m.f+': '+String(e.message||e).slice(0,90))}}
+  return {total:l.length,from,next:from+part.length,done,cards,miss:[...new Set(miss)].slice(0,40),err}}
 async function archidekt(id){const r=await fetch(`https://archidekt.com/api/decks/${id}/`,{headers:UA});if(!r.ok)throw new Error('archidekt '+r.status);const j=await r.json();
   const skip=new Set((j.categories||[]).filter(c=>c.includedInDeck===false).map(c=>c.name));const cmd=[],cards=[];
   for(const c of j.cards||[]){const n=c.card&&c.card.oracleCard&&c.card.oracleCard.name;if(!n)continue;const cats=c.categories||[];if(cats.some(x=>skip.has(x)))continue;
@@ -12,9 +29,9 @@ async function archidekt(id){const r=await fetch(`https://archidekt.com/api/deck
 async function moxfield(id){const r=await fetch(`https://api2.moxfield.com/v3/decks/all/${id}`,{headers:UA});if(!r.ok)throw new Error('moxfield '+r.status);const j=await r.json();const b=j.boards||{};
   const list=x=>Object.values((x&&x.cards)||{}).map(c=>({n:c.card&&c.card.name,q:c.quantity||1})).filter(c=>c.n);
   return {name:j.name||'Moxfield',commanders:list(b.commanders).map(c=>c.n),cards:[...list(b.mainboard),...list(b.companions)],source:'moxfield'}}
-async function precons(){if(PRE&&Date.now()-PRE_T<12*3600e3)return PRE;const r=await fetch('https://mtgjson.com/api/v5/DeckList.json',{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);const j=await r.json();
+async function precons(){if(PRE&&Date.now()-PRE_T<12*3600e3)return PRE;let j;try{const r=await fetch('https://mtgjson.com/api/v5/DeckList.json',{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);j=await r.json()}catch(e){/* dış kaynak yoksa katalogdaki liste */const rows=await sbGet('precon_decks?select=f,name,set_code,year&order=year.desc,name.asc');if(!rows.length)throw e;PRE=rows.map(x=>({f:x.f,n:x.name,s:x.set_code,y:x.year}));PRE_T=Date.now();return PRE}
   PRE=(j.data||[]).filter(d=>/Commander Deck/i.test(d.type||'')).map(d=>({f:d.fileName,n:d.name,s:d.code,y:(d.releaseDate||'').slice(0,4)})).sort((a,b)=>(b.y||'').localeCompare(a.y||'')||a.n.localeCompare(b.n));PRE_T=Date.now();return PRE}
-async function precon(f){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');const r=await fetch(`https://mtgjson.com/api/v5/decks/${f}.json`,{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);const d=(await r.json()).data||{};
+async function precon(f,fresh){if(!/^[A-Za-z0-9_\-]+$/.test(f))throw new Error('bad');if(!fresh){const c=await dbPrecon(f);if(c)return c}const r=await fetch(`https://mtgjson.com/api/v5/decks/${f}.json`,{headers:UA});if(!r.ok)throw new Error('mtgjson '+r.status);const d=(await r.json()).data||{};
   const sum=a=>{const m={};(a||[]).forEach(c=>{m[c.name]=(m[c.name]||0)+(c.count||1)});return Object.entries(m).map(([n,q])=>({n,q}))};
   const info={};(d.mainBoard||[]).forEach(c=>{info[c.name]={rank:c.edhrecRank||null,cmc:c.manaValue||0,type:c.type||''}});const ci=[...new Set((d.commander||[]).flatMap(c=>c.colorIdentity||[]))];
   return {name:d.name,commanders:sum(d.commander).map(c=>c.n),cards:sum(d.mainBoard).filter(c=>!(d.commander||[]).some(x=>x.name===c.n)),source:'precon',_info:info,_ci:ci}}
@@ -76,6 +93,8 @@ async function upgrade(d,n,mega){n=Math.max(0,Math.min(48,n|0));const info=d._in
 const pub=d=>{const o=Object.assign({},d);delete o._info;delete o._ci;return o};
 module.exports=async(req,res)=>{
   try{const q=req.query||{};
+    if(q.sync){const out=await syncBatch(Math.max(0,parseInt(q.from)||0),Math.max(1,Math.min(6,parseInt(q.sync)||3)));res.setHeader('Cache-Control','no-store');res.status(200).json(out);return}
+    if(q.stat){let a=null,b=null,e='';try{a=(await sbGet('precon_decks?select=f')).length;const r=await fetch(SB_URL+'/rest/v1/card_data?select=name',{method:'HEAD',headers:{...sbH(),Prefer:'count=exact',Range:'0-0'}});b=parseInt((r.headers.get('content-range')||'').split('/')[1])||0}catch(x){e=String(x.message||x).slice(0,120)}res.setHeader('Cache-Control','no-store');res.status(200).json({decks:a,cards:b,err:e});return}
     if(q.precons){const l=await precons();res.setHeader('Cache-Control','s-maxage=43200, stale-while-revalidate=86400');res.status(200).json(l);return}
     const up=Math.max(0,Math.min(48,parseInt(q.up)||0));
     if(q.random){let d=await randomDeck();res.setHeader('Cache-Control','no-store');res.status(200).json(pub(d));return}
