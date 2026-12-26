@@ -467,3 +467,20 @@ Karar: ücretsiz, sitenin içinde. Sohbet (ortak oda) henüz yapılmadı, sırad
 - Saldırı penceresinde (2+ rakip, 2+ saldıran varken) her kartın altında hedef listesi (`[data-at]`). `atkGo()` hedefe göre gruplar, `doAttack({us,tg,total})` ile sırayla çözer. `total>1` ise "tek başına saldırı" / Exalted işlemez, `CB.lock` kurulmaz.
 - Tek yaratık seçiliyken ve masada alone/Exalted kaynağı varken toplam satırında uyarı çıkar.
 - Canlı test (3 bot): 3 yaratık 3 ayrı bota → 38/38/37, kilit yok; Exalted kaynağı + 2 yaratık 2 hedef → bonus yok, üçüncü hedefe devam edilebiliyor. Goad ile çoklu hedef ve gerçek çok oyunculu masa denenmedi.
+
+## Deste deste kural çalışması (26 Aralık 2026'da başladı)
+Kullanıcı isteği: hazır desteleri sırayla al, her kartın aksiyonu ve tetiği uygulanabilir ve takip edilebilir olsun. "Hobbit" = Food and Fellowship (LTC) olarak yorumlandı.
+
+**Yöntem (her deste için aynı):**
+1. Panoda `/api/import?precon=<dosya>` ile desteyi `claude-test` olarak yükle, oyunu başlat, kart verisi inince her kart için `__edh.lineReport(ad)` çalıştır.
+2. `giriş:∅`, `aktif:∅`, `mod:∅`, `TETİK-YOK`, `ELLE:∅`, `statik?` satırlarını listele; "ok" görünenleri de metinle karşılaştır (ayrıştırıcı eşleşmesi doğru etki demek değildir).
+3. Genel kalıp ise kural motoruna, karta özgüyse `CXL` tablosuna (masa/oyun, "Kart özel kuralları") ekle. Kancalar: `cxFor` (tetik), `cxEtb` (giriş), `cxAct` (etkinleştirme), `ltbFire`, `devourAsk`, `ifOk` (eğer şartları), `tokCost`.
+4. Her eklenen kuralı canlıda senaryoyla dene, sonucu buraya yaz.
+
+**Sıra:** LTC (Food and Fellowship ✅, Riders of Rohan, Elven Council, The Hosts of Mordor) → örnek deste listesindeki 10 deste → bot seçeneklerindeki desteler → kalan hazır desteler (toplam 208) yeniden eskiye.
+
+### 1. Food and Fellowship (LTC) — 87 kart
+Eklenen genel kurallar: bu tur kazanılan can sayacı (`G.lg`), "if you gained N or more life this turn" ve "if you don't control a X" şartları tetik anında denetlenir (şart yoksa tetik çıkmaz, varsa seçimsizler kendiliğinden çözülür); "kazandığın can kadar" (that many) tetikleri; can kazanımını artıran statik (+1); "When ~ leaves the battlefield" tetikleri; Devour; saldıran yaratığa uçma verme; "… adlı yaratığın savaş hasarı verdiği rakipler" kaydı (`G.hitBy`); Food'un bu tur girip girmediği; sayaç başına anthem; "gücü daha düşük yaratıklar bloklayamaz"; "enters with twice X"; jeton eserlerin (Food, Treasure…) kurban bedelinde eser sayılması; Food yeteneğini ucuzlatan kart.
+Canlı senaryo testi GEÇTİ: The Gaffer, Gwaihir (uçma + tur sonu kuş), Gollum (tur sonu can kaybı), Frodo (Yüzük, taşıyıcı), Sam (Food {1}), Bilbo (+1 can), Prize Pig, Treebeard (sayaç), Motivated Pony (+3/+3 ve untap), Rapacious Guest (Food + ayrılınca can kaybı), Feasting Hobbit (Devour Food), Great Oak Guardian, Assemble the Entmoot (X = kazanılan can), Lobelia (giriş sürgünü, iki mod), Call for Unity.
+Eklendi ama DENENMEDİ: Shire Shirriff (jeton kurban et → sürgün), Well of Lost Dreams (X öde X çek), Banquet Guests (2X sayaç), Toxic Deluge (X can bedeli), Feasting Hobbit'in bloklanma kuralı.
+YAPILMADI: Field-Tested Frying Pan'in tırnak içindeki can kazanma tetiği, Gwaihir kuş jetonunun kendi saldırı tetiği, Hithlain Rope (kurban edilemez + el değiştirme), Landroval çoklu hedef bildirimiyle, Frodo'nun Yüzük'ten gelen ek yetenekleri (ayartma sayısına göre taşıyıcıya gelen yetenekler).
