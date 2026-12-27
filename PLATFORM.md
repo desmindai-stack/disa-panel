@@ -554,3 +554,9 @@ CXL: selftydies ("Whenever ~ or another (nontoken) <Tür> (you control) dies"), 
 Canlıda geçenler: Bad Moon, Death Baron, Lord of the Undead, Cemetery Reaper, Undead Warchief, Soulless One (22/22), Diregraf Colossus (sayaç + büyü tetiği), Army of the Damned (13 jeton), Headless Rider, Undead Augur, Vengeful Dead, Noxious Ghoul, Marchesa's Decree (olay elle), Wight of Precinct Six.
 Denenmedi: Gisa'nın X düzeltmesi (yetenek çalışıyor, X önceden soruluyordu).
 Yapılmadı: Cryptbreaker ikinci yetenek (üç Zombie tap), Gravecrawler mezarlıktan oynama, Zul Ashur, Josu Vess kicker, Kalitas yer değiştirme, God-Eternal Bontu kütüphaneye dönüş, flashback, Consumed by Greed gift, Razorlash Transmogrant.
+
+### 8. Keen Engineering (FDC) — 27 Aralık 2026
+
+Genel: `anthem` "Other artifact creatures you control get" ve "Colorless creatures you control get" (önceki hâlde artifact olmayanlara da veriyordu / hiç vermiyordu); `starVal` artifact sayımına jetonlar dahil; `abilsOf` + `activate` "Tap N untapped <Tür>s you control: …" bedeli (`tapN`; Shimmer Dragon, Whirler Rogue, Cryptbreaker); cxSpell All Is Dust.
+Canlıda geçenler: Sai (Thopter), Master of Etherium (9/9), Chief of the Foundry, Forsaken Monument (+2/+2 ve can), Psychosis Crawler (*/* ve çekince can kaybı), Broodstar, Shimmer Dragon (iki artifact tap → kart), All Is Dust.
+Yapılmadı: Myr Battlesphere, Steel Hellkite, Mazemind Tome sürgünü, Graaz, Darksteel Juggernaut saldırı zorunluluğu, Duplicant, Misleading Signpost, Forsaken Monument ek {C}, Shimmer Dragon şartlı hexproof, Fall from Favor.
