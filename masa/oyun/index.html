@@ -326,7 +326,7 @@ body.menuopen .zprev{display:none!important}
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c2"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r48"></script>
+<script src="/assets/rules.js?v=r49"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1063,6 +1063,7 @@ function enchOf(o){const m=/^Enchant ([^\n(]+)/im.exec(o||'');return m?m[1].trim
 function enchList(c){const w0=enchOf(KO(c.n))||'creature';const yc=/you control/i.test(w0),oc=/an opponent controls|opponent controls/i.test(w0);const kind=w0.replace(/ (?:you|an opponent|opponents?) controls?/i,'');return targetsFor(kind).filter(x=>!x.remote&&x.c.u!==c.u&&(!yc||x.owner==='me')&&(!oc||x.owner!=='me'))}
 function targetsFor(what,incPlayers,noHex){const T=[];const subs=[...String(what||'').replace(/^[A-Z][a-z]+ (?=target )/,'').matchAll(/(?<!non-?)\b([A-Z][a-z]+)\b/g)].map(m=>m[1]).filter(q=>!/^(Creature|Artifact|Enchantment|Planeswalker|Land|Permanent|Battle|Target|Up|Each|All|Another|Nonland|Noncreature|Token|Legendary)s?$/.test(q)).map(q=>({Elves:'Elf',Wolves:'Wolf',Dwarves:'Dwarf',Mercenaries:'Mercenary',Allies:'Ally'})[q]||q.replace(/s$/,''));const ok=x=>{if(subs.length&&!subs.some(q=>x.tok?new RegExp('\\b'+q+'\\b').test(x.n+' '+(x.tl||'')):new RegExp('\\b'+q+'\\b').test(KT(x.n))||hasType(x,q)))return false;const t=x.tok?(/\//.test(x.pt||'')?'Creature':'Token'):KT(x.n);let w=what||'';
     const full=t+' '+(x.tok?(x.n||'')+' '+(x.tl||''):'')+' '+(x.ctype||'');const nons=[...w.matchAll(/\bnon-?([A-Za-z]+)\b/g)].map(m=>m[1]).filter(v=>!/^land$/i.test(v)||!/nonland permanent/.test(w));
+    {let q;if(/\buntapped\b/i.test(w)&&x.t)return false;if(/\btapped\b/i.test(w)&&!x.t)return false;if(/\bwithout flying\b/i.test(w)&&kw(x,'Flying'))return false;if(/\bwith flying\b/i.test(w)&&!kw(x,'Flying'))return false;if((q=/with (power|toughness|mana value) (\d+) or (less|greater)/i.exec(w))){const v=/power/i.test(q[1])?pw_(x):/tough/i.test(q[1])?tg_(x):(x.tok&&!x.cp?0:cmcOf(x.n));if(q[3].toLowerCase()==='less'?v>+q[2]:v<+q[2])return false}w=w.replace(/ with(?:out)? .*$/i,'')}
     const CLR={white:'W',blue:'U',black:'B',red:'R',green:'G'};const isCol=z=>x.tok&&!x.cp?x.col===z:((card(x.n)||{}).c||'').includes(z);{const pc=/(?:^|target |another )(white|blue|black|red|green) /i.exec(w);if(pc&&!isCol(CLR[pc[1].toLowerCase()]))return false}
     for(const v of nons){if(CLR[v.toLowerCase()]){if(isCol(CLR[v.toLowerCase()]))return false;continue}if(/^token$/i.test(v)){if(x.tok)return false}else if(new RegExp('\\b'+v+'s?\\b','i').test(full))return false}
     w=w.replace(/\bnon-?(?!land permanent)[A-Za-z]+\b/g,'');const tys=[...new Set((w.match(/creature|artifact|enchantment|planeswalker|land|battle/gi)||[]).map(v=>v.toLowerCase()))];
