@@ -546,3 +546,11 @@ Genel: "Whenever another … enters, put a +1/+1 counter on it" sayacı giren ka
 Canlıda geçenler: Dungrove Elder, Surrak and Goreclaw, Verdant Sun's Avatar, Clifftop Lookout, Ghalta (bedel 0), Ripjaw Raptor (enrage), Regal Imperiosaur, Garruk's Uprising.
 Denenmedi: Loot yeteneği, Pugnacious Hammerskull, Elder Gargaroth modları, Rishkar's Expertise.
 Yapılmadı: Rishkar's Expertise bedelsiz oynatma, Rhonas saldırı şartı, Challenger Troll blok kısıtı, Kenrith's Transformation, Yeva flash, Tangleweave Armor X, Collective Resistance escalate.
+
+### 7. Wretched Ranks (FDC) — 27 Aralık 2026
+
+Genel: `anthem` küresel "<Renk|Tür> creatures get +N/+N" (Bad Moon, Lord of the Undead; bütün masalar), "other Zombies you control" küçük harfle yazılınca kart kendine de veriyordu (Death Baron); jetonlar rengini taşır (`col`, rules.js r44); "Create thirteen …" sayı kelimeleri; `starVal` "number of <Tür>s on the battlefield plus … cards in all graveyards" (Soulless One); yetenekte "X is the sacrificed creature's power" (Ghoulcaller Gisa).
+CXL: selftydies ("Whenever ~ or another (nontoken) <Tür> (you control) dies"), nontyminus (Noxious Ghoul), atklose (Marchesa's Decree).
+Canlıda geçenler: Bad Moon, Death Baron, Lord of the Undead, Cemetery Reaper, Undead Warchief, Soulless One (22/22), Diregraf Colossus (sayaç + büyü tetiği), Army of the Damned (13 jeton), Headless Rider, Undead Augur, Vengeful Dead, Noxious Ghoul, Marchesa's Decree (olay elle), Wight of Precinct Six.
+Denenmedi: Gisa'nın X düzeltmesi (yetenek çalışıyor, X önceden soruluyordu).
+Yapılmadı: Cryptbreaker ikinci yetenek (üç Zombie tap), Gravecrawler mezarlıktan oynama, Zul Ashur, Josu Vess kicker, Kalitas yer değiştirme, God-Eternal Bontu kütüphaneye dönüş, flashback, Consumed by Greed gift, Razorlash Transmogrant.
