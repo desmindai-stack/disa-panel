@@ -485,7 +485,7 @@ Canlı senaryo testi GEÇTİ: The Gaffer, Gwaihir (uçma + tur sonu kuş), Gollu
 Eklendi ama DENENMEDİ: Shire Shirriff (jeton kurban et → sürgün), Well of Lost Dreams (X öde X çek), Banquet Guests (2X sayaç), Toxic Deluge (X can bedeli), Feasting Hobbit'in bloklanma kuralı.
 YAPILMADI: Field-Tested Frying Pan'in tırnak içindeki can kazanma tetiği, Gwaihir kuş jetonunun kendi saldırı tetiği, Hithlain Rope (kurban edilemez + el değiştirme), Landroval çoklu hedef bildirimiyle, Frodo'nun Yüzük'ten gelen ek yetenekleri (ayartma sayısına göre taşıyıcıya gelen yetenekler).
 
-Eksik kapatma (27 Aralık gece): canlıda geçti: Shire Shirriff, Well of Lost Dreams, Banquet Guests (2X), Toxic Deluge (can bedeli iki kez alınıyordu, düzeltildi), Landroval, Hithlain Rope (kart çek + sağdaki oyuncuya geçer), Gwaihir jetonu ve Frying Pan için sonraki satıra bak.
+Eksik kapatma (27 Aralık gece): canlıda geçti: Shire Shirriff, Well of Lost Dreams, Banquet Guests (2X), Toxic Deluge (can bedeli iki kez alınıyordu, düzeltildi), Landroval, Hithlain Rope (kart çek + sağdaki oyuncuya geçer), Gwaihir'in kuş jetonu ve saldırı tetiği, Field-Tested Frying Pan (Halfling jetonuna takılma, can kazanınca +X/+X). Kalan: Frodo'nun Yüzük ek yetenekleri, Feasting Hobbit blok kuralı (gerçek bot bloğunda).
 
 ## Kalıcı katalog (26 Aralık 2026; 27 Aralık 16:20 İstanbul'da DOLDURULDU)
 - Amaç: hazır deste listeleri ve kart verisi dış kaynağa (MTGJSON, Scryfall) bağlı kalmasın.
