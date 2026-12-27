@@ -539,3 +539,10 @@ Genel: `staticKw` genişledi ("Other Angels you control get +1/+1 and have lifel
 CXL: typedies ("Whenever an Angel you control dies"), typeorent ("Whenever another Angel or Cleric you control enters"), cmdent/cmdatk ("Whenever your commander / a commander you control enters or attacks"). cxSpell: "You and target opponent each draw N".
 Canlıda geçenler: Giada (1,2,3,5,6,7 sayaç), Bishop of Wings (iki tetik), Righteous Valkyrie (can + +2/+2), Lyra (anthem + lifelink), Always Watching, Angel of Vitality (+1 can, 25 can bonusu), Sephara (indestructible), Angelic Field Marshal (Lieutenant + vigilance), Exemplar of Light, Norn's Choirmaster, Tome of Legends (saldırı tetiği), Secret Rendezvous, Vanquisher's Banner.
 Yapılmadı: Angelic Sleuth, Metropolis Reformer, Firemane Commando ikinci tetik, Herald of War indirimi, Angelic Destiny geri dönüşü, Tome of Legends giriş sayacı, Sephara alternatif bedeli, Serra Avenger zamanlama kısıtı, Herald of Eternal Dawn.
+
+### 6. Tramplesaurus Rex (FDC) — 27 Aralık 2026
+
+Genel: "Whenever another … enters, put a +1/+1 counter on it" sayacı giren karta koyar (önceden tetikleyen karta konuyordu: Surrak and Goreclaw) ve "It gains haste" uygulanır; `starVal` "equal to the number of <Tür>s you control" (Dungrove Elder 0/0 olup ölüyordu); `costReduce` "X is the total power of creatures you control" (Ghalta); evWatch hasar izleme → "Enrage / Whenever this creature is dealt damage" (yaratık hasardan ölürse tetik kaçar); cxEtb Clifftop Lookout; cxAct Loot; CXL enttough (Verdant Sun's Avatar), stunatk (Pugnacious Hammerskull).
+Canlıda geçenler: Dungrove Elder, Surrak and Goreclaw, Verdant Sun's Avatar, Clifftop Lookout, Ghalta (bedel 0), Ripjaw Raptor (enrage), Regal Imperiosaur, Garruk's Uprising.
+Denenmedi: Loot yeteneği, Pugnacious Hammerskull, Elder Gargaroth modları, Rishkar's Expertise.
+Yapılmadı: Rishkar's Expertise bedelsiz oynatma, Rhonas saldırı şartı, Challenger Troll blok kısıtı, Kenrith's Transformation, Yeva flash, Tangleweave Armor X, Collective Resistance escalate.
