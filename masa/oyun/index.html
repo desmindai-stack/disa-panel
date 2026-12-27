@@ -326,7 +326,7 @@ body.menuopen .zprev{display:none!important}
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c2"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r54"></script>
+<script src="/assets/rules.js?v=r55"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1986,7 +1986,7 @@ const LX=[
  [/^For each opponent, gain control of up to one target creature that player controls until end of turn\. Untap those creatures\. They gain haste until end of turn(.*)$/i,async(sn,u,m)=>{for(const b of (G.bots||[]).filter(x=>!x.dead)){const l=b.z.bf.filter(isCre).map(c=>({owner:b.id,c,who:b.name}));if(!l.length)continue;const r=await pickTarget(`${sn}: ${b.name} ${L('kontrolü al','gain control')}`,l);if(!r||!r.t)continue;const x=r.t.c;b.z.bf.splice(b.z.bf.indexOf(x),1);x.stolenFrom=b.id;x.t=false;x.s=G.turn;x.tkw=[...new Set([...(x.tkw||[]),'Haste'])];G.z.bf.push(x);log(`${sn}: ${x.n}`)}if(/Ring tempts/i.test(m[1]))await runEffects(RL.effects('The Ring tempts you.',sn),{n:sn,u})}],
  [/^Exile the top card of each player's library\. Until the end of your next turn, you may play those cards/i,async sn=>{const xs=[];const a=G.z.lib.shift();if(a)xs.push(a);(G.bots||[]).filter(b=>!b.dead).forEach(b=>{const x=b.z.lib.shift();if(x){x.note=b.name;xs.push(x)}});xs.forEach(x=>{x.imp2=G.turn+1;G.z.ex.push(x)});log(`${sn}: ${xs.map(x=>x.n).join(', ')} ${L('sürgünden oynanabilir','playable from exile')}`)}],
  [/^You may discard your hand and draw cards equal to the damage dealt to target opponent this turn/i,async sn=>{const m=(G.olN&&G.olN.k===lgKey()&&G.olN.m)||{};const id=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];const k=id?m[id]:0;if(!k||!await askYN(L(`${sn}: elini atıp ${k} kart çek?`,`Discard your hand and draw ${k}?`),L('Evet','Yes'),L('Hayır','No')))return;G.z.hand.slice().forEach(x=>move(x.u,'gy',{noMad:1}));draw(k,1)}],
- [/^Destroy up to X target artifacts/i,async sn=>{const g=await pickUpTo(`${sn}: ${L('yok et','destroy')}`,XV0||0,targetsFor('artifact'));g.forEach(t=>outTo(t,'gy'))}],
+ [/^Destroy up to X target artifacts/i,async sn=>{const g=await pickUpTo(`${sn}: ${L('yok et','destroy')}`,XV0||0,targetsFor('artifact'));g.forEach(t=>outTo(t,'gy'));log(`${sn}: ${g.map(t=>t.c.n).join(', ')||'—'} ${L('yok edildi','destroyed')}`)}],
  [/^You may have it deal X damage to target creature, where X is the number of ([A-Z][a-z]+?)s on the battlefield/i,async(sn,u,m)=>{const k=[G.z.bf,...(G.bots||[]).map(b=>b.z.bf)].flat().filter(x=>tyHas(x,m[1])).length;const r=await pickTarget(`${sn}: ${k} ${L('hasar','damage')}`,targetsFor('creature'));if(r&&r.t&&k)dealDmg(r.t.owner,r.t.c,k,sn)}],
  [/^Each instant and sorcery card in your graveyard gains flashback until end of turn/i,async sn=>{G.pifT=G.turn;log(`${sn}: ${L('mezarlıktaki instant ve sorcery’ler bu tur flashback ile oynanır (karta dokun)','instants and sorceries in your graveyard have flashback this turn')}`)}],
  [/^Remove target attacking creature you control from combat and untap it/i,async sn=>{const r=await pickTarget(sn,mineT(x=>x.atkT===G.turn));if(r&&r.t){r.t.c.t=false;log(`${sn}: ${r.t.c.n} untap`)}}],
