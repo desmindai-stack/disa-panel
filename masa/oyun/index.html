@@ -1536,6 +1536,9 @@ function oppLose(id,n,src){const b=(G.bots||[]).find(x=>x.id===id);if(b){b.life-
 async function pickOpp(sn,txt){const ps=playersList(false);if(!ps.length)return null;if(ps.length===1)return ps[0].id;const k=await choose(sn,txt,ps.map(p=>[p.id,p.label]));return k||null}
 const CXL=[
  /* --- 22-28. desteler ve Hosts of Mordor --- */
+ {id:'zadask',ev:'cast',re:/casts? an instant or sorcery spell that targets only ~/i,cond:()=>false,run:async()=>{}},/* kopyalar spCopies içinde */
+ {id:'zadas2',ev:'pcast',re:/casts? an instant or sorcery spell that targets only ~/i,cond:()=>false,run:async()=>{}},
+ {id:'zadas3',ev:'ocast',re:/casts? an instant or sorcery spell that targets only ~/i,cond:()=>false,run:async()=>{}},
  {id:'prepcd',ev:'combatdmg',auto:1,re:/^Whenever one or more creatures? you control deal combat damage to a player, ~ becomes prepared/i,cond:(c,ctx)=>!!(ctx&&ctx.pd&&ctx.pd.some(e=>e&&e.n>0)),desc:prepD,run:async t=>setPrep(t.u)},
  {id:'preptk',ev:'combatdmg',auto:1,re:/whenever one or more creature tokens you control deal combat damage to a player, ~ becomes prepared/i,cond:(c,ctx)=>!!(ctx&&ctx.pd&&ctx.pd.some(e=>e&&e.n>0&&(G.z.bf.find(x=>x.u===e.u)||{}).tok)),desc:prepD,run:async t=>setPrep(t.u)},
  {id:'prepat',ev:'attack',auto:1,re:/^Whenever you attack with two or more creatures, ~ becomes prepared/i,cond:(c,ctx)=>!!(ctx&&(G.atkU||[]).length>=2),desc:prepD,run:async t=>setPrep(t.u)},
