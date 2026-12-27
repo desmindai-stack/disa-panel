@@ -12,7 +12,7 @@
   const T={stopped:'',busy:false,done:0,left:0};const subs=[];let emitT=null;
   const emit=()=>{clearTimeout(emitT);emitT=setTimeout(()=>subs.forEach(f=>{try{f(T)}catch(e){console.error(e)}}),150)};
   T.on=f=>subs.push(f);
-  T.get=k=>MEM[k]||null;T.src=k=>SRC[k]||'';
+  T.get=k=>{const h=window.KART_TR&&window.KART_TR[k];return h?h.t:MEM[k]||null};T.src=k=>SRC[k]||'';
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   function protect(text,names){const map=[];let s=text.replace(/(\{[^}]+\})+/g,m=>{map.push(m);return '{K'+(map.length-1)+'}'});
     (names||[]).filter(Boolean).sort((a,b)=>b.length-a.length).forEach(n=>{s=s.replace(new RegExp('\\b'+esc(n)+'\\b','g'),m=>{map.push(m);return '{K'+(map.length-1)+'}'})});

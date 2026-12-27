@@ -643,6 +643,11 @@ Yazıldı, denenmedi: Brazen Borrower ve Troll of Khazad-dûm blok kısıtı, Co
 Yapılmadı: Exchange of Words, Psychic Battle, Misleading Signpost. Lord of the Nazgûl'ün Ring-bearer korunması (botlarda Ring-bearer yok, etkisiz).
 Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi seçmez); Shared Fate'te bot aldığı kartı eline koyar.
 
+## Maha destesi (27 Aralık gece)
+- Kurallar: `baseTou` ("Creatures your opponents control have base toughness N"), genel eksi statikler (All / Other / Creature tokens / Nonblack / chosen type / enchanted player), `Enchant player` (`c.encP`), `botDying` (render sonrası bot SBA), undying + "return it to the battlefield tapped", Extort, Entwine, Multikicker, "costs {N} less if it targets a legendary", Kalitas sürgünü, Caged Sun manası, elden "Discard this card:" yetenekleri (CHRE), −1/−1 sayacı bedeli.
+- Rakip yaratıkların o anki güç/dayanıklılığı küçük kartta (`opT`); büyütmede "(basılı X/Y)".
+- `assets/kart-tr.js`: elle yazılmış Türkçe metin + notlar (68 kart). `EDHTr.get` önce buna bakar; masada büyütmede ve deste sayfasında "Detay" olarak çıkar.
+
 ## Tek tıkla deste ekleme linki (27 Aralık 2026)
 `/app/#/yeni/<liste>` → `/listeler/<liste>.txt` dosyasını okuyup önizlemeye getirir; kaydetmek kullanıcının tıklamasıyla olur, giriş yoksa girişten sonra aynı sayfaya döner. İlk satır `# Ad` deste adıdır. İlk liste: `maha` (Maha, Its Feathers Night, 100 kart).
 - Yalıtılmış test alanı: `disa-panel.vercel.app/test/iso.html` bir kez açılınca o tarayıcıda eski adres yönlendirmez; testler kullanıcının edhpod oturumu ve desteleriyle aynı depoyu paylaşmaz.
