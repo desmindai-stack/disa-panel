@@ -627,3 +627,12 @@ Bilinen sınır: aynı anda ölen birden çok yaratıkta, tetikleyen kart da öl
 
 
 Duman testi: botlarla 3 tam tur oynandı, konsol hatası yok (27 Aralık 2026).
+
+### 22–28 ve 3: eksik kapatma turu — 27 Aralık 2026 (kurallar r55)
+
+Yukarıdaki "Denenmedi" ve "Yapılmadı" satırlarının güncel hali budur.
+Altyapı: **Room** kapıları (`c.dr`, `roomOpen`, menüde 🚪), **Bestow** (`c.best`), **Replicate** (`c.rpl`), **Gift**, **Start your engines / Max speed** (`G.spd`), kütüphanenin üstünden oynama (`topCast`, kütüphane menüsü), takılı karttan **korunma** (`protOf` artık Aura/Equipment'a bakar), `noC` (yaratık olmaktan çıkaran Auralar), "sana saldıramaz" süzgeci (`noMe` — vow'lu yaratık artık başka rakiplere saldırabilir), sayaçlı saldırı vergisi (Nils), çekiş değiştirenler (`drawSub`: Notion Thief, Shared Fate), `patk` (bot başka rakibe saldırınca), "3+ yaratıkla bloklanır" (`need3`), `{X}:` bedelli yetenekler.
+Canlıda geçti — 22: Galazeth manası, Thunderclap Drake, Mirrorwing Dragon, Leitmotif'in kendi kopyası. 23: Owlin kopyası, Unbound Flourishing, Fractal Harness, Forgotten Ancient, Tanazir, Kami manası, Perplexing Test. 24: Eriette, Nils, Flickering Ward (korunma ve ele dönme), Gift of Immortality, Songbirds' Blessing, Bestow, Replicate. 25: Woe Strider (sayaçla escape). 26: Conspicuous Snoop (üstten oynama izni), Howlsquad hızı ve manası, Sazacap's Brew (Gift), Harmonize, Great Train Heist (Untap ve Treasure seçenekleri çalışmadan önce düzeltildi). 27: Dazzling Theater / Prop Room, Vorinclex arazi kilidi. 28: Void Winnower blok kısıtı, Imprisoned in the Moon, Skyclave Apparition, Vesuvan Drifter, Mirage Mirror, Soothsaying, Space Beleren −1, Aminatou −6, Shared Fate, Aeon Engine, Fatespinner, Aboleth Spawn, Aerial Extortionist. 3: Notion Thief, Treasure Nabber, Rampaging War Mammoth cycling (hedef ve bedel).
+Yazıldı, denenmedi: Brazen Borrower ve Troll of Khazad-dûm blok kısıtı, Combat Calligrapher ve Firemane (bot saldırısında), Fallen Ideal kurban yeteneği, Swift Reconfiguration, Space Beleren +1/−5, Great Train Heist Treasure'ı (düzeltme sonrası), Snoop'un üstteki Goblin'in yeteneğini alması, Void Winnower'ın bota büyü yasağı, Shielded by Faith tetiği.
+Yapılmadı: Exchange of Words, Psychic Battle, Misleading Signpost. Lord of the Nazgûl'ün Ring-bearer korunması (botlarda Ring-bearer yok, etkisiz).
+Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi seçmez); Shared Fate'te bot aldığı kartı eline koyar.
