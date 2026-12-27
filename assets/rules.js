@@ -314,7 +314,7 @@ R.addOpts=body=>{const m=/Add (.+?)\./i.exec(body);if(!m)return null;if(/any col
 R.speed=(type,oracle)=>/\bInstant\b/.test(type||'')||/\bFlash\b/.test((oracle||'').split('\n')[0]||'')?'instant':'sorcery';
 
 /* jetona verilen tırnaklı yetenek ('token with "When this token dies, …"') yaratılırken çalışmaz; jetonun üzerinde saklanır (e.ab) */
-{const prev=R.effects;R.effects=(text,name)=>{let s=String(text||'').replace(/target ([a-z]+) that player controls/gi,'target $1 an opponent controls');if(!/token/i.test(s)||!/"/.test(s))return prev(s,name);const ab=[];
+{const p0=R.effects;const prev=(s,n)=>{const o=p0(s,n);if(/target player loses \d+ life/i.test(s))o.forEach((e,i)=>{if(e.k==='selfloss')o[i]={k:'loseT',n:e.n,that:false}});return o};R.effects=(text,name)=>{let s=String(text||'').replace(/target ([a-z]+) that player controls/gi,'target $1 an opponent controls');if(!/token/i.test(s)||!/"/.test(s))return prev(s,name);const ab=[];
   s=s.replace(/(tokens?\b[^".]*?),? (?:with|that has|that have) ((?:[a-z ,]+?,? and )?)"([^"]+)"/gi,(m,a,k,q)=>{ab.push(q);return a+(k?' with '+k.replace(/,? and $/,''):'')+(/\.$/.test(q)?'.':'')}).replace(/(?:It|They|That token|Those tokens) (?:has|have) "([^"]+)"\.?/g,(m,q)=>{ab.push(q);return ''});
   const out=prev(s,name);if(ab.length)out.forEach(e=>{if(e.k==='token')e.ab=ab.join('\n')});return out}}
 
