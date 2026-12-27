@@ -1884,6 +1884,7 @@ async function pickUpTo(sn,n,list){const got=[];for(let i=0;i<n;i++){const l=lis
 /* [kalıp, uygulama(kart adı, u, eşleşme)] */
 const LX=[
  /* --- 22-28. desteler ve Hosts of Mordor --- */
+ [/^You gain X life and put X \+1\/\+1 counters on target creature you control, where X is the sacrificed creature's power/i,async sn=>{const k=LASTP;const r=await pickTarget(`${sn}: +${k} ${L('sayaç','counters')}`,mineT());if(!r||!r.t)return;G.life+=k;r.t.c.ct=(r.t.c.ct||0)+ctrN(k);log(`${sn}: +${k} ${L('can','life')}, ${r.t.c.n} +${k}`)}],
  [/^Create a token that's a copy of this creature\.?$/i,async(sn,u)=>{const c=anyC(u);if(!c)return;copyTok(c.n);log(`🪞 ${sn}: ${L('kendi kopyası','copy of itself')}`)}],
  [/^[^.]{1,40}? deals X damage to each (creature(?: and each planeswalker| and planeswalker)?)( your opponents control| you don't control)?, where X is the number of spells you've cast this turn/i,async(sn,u,m)=>{const k=(G.sc&&G.sc.t===scKey())?G.sc.k:1;const f=x=>isCre(x)||/planeswalker/i.test(m[1])&&/Planeswalker/.test(x.tok?'':KT(x.n));if(!m[2])[...G.z.bf].filter(f).forEach(x=>dealDmg('me',x,k,sn));(G.bots||[]).filter(b=>!b.dead).forEach(b=>[...b.z.bf].filter(f).forEach(x=>dealDmg(b.id,x,k,sn)));log(`${sn}: X=${k}`)}],
  [/^(?:This creature|~|[A-Z][^.]{1,30}?) becomes prepared/,async(sn,u)=>setPrep(u)],
