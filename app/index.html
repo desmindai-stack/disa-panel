@@ -105,6 +105,9 @@ function csvToList(t){const rows=csvRows(t);if(rows.length<2)return null;const h
     if(/side|maybe|token|considering/.test(b))continue;if(/commander/.test(b))out.cmd.push(n);else out.deck.push({n,q})}
   return out}
 function parseList(txt){if(/^[^\n]*(name|card name)[^\n]*[,;\t]/i.test(txt)){const c=csvToList(txt);if(c&&(c.cmd.length||c.deck.length))return c}let sec='deck';const cmd=[],deck=[];
+  // tek satıra yapışan liste: "1 A 1 B 32 Swamp" → satırlara böl
+  txt=String(txt).replace(/[\u200b-\u200d\ufeff]/g,'').replace(/^```\w*\s*$/gm,'').replace(/```/g,'');
+  if(txt.trim().split(/\r?\n/).length<4&&(txt.match(/(^|\s)\d{1,2}x?\s+[A-Z]/g)||[]).length>5)txt=txt.replace(/\s+(\d{1,2}x?\s+(?=[A-Z]))/g,'\n$1').replace(/\s+(Commander|Deck|Sideboard)\s*(?=\n|$)/g,'\n$1');
   for(let raw of txt.split(/\r?\n/)){let l=raw.trim();if(!l){if(sec==='cmd'&&cmd.length)sec='deck';continue}
     const h=l.replace(/^\/\/\s*/,'').replace(/[:]$/,'').toLowerCase();
     if(/^(commander|commanders|komutan)$/.test(h)){sec='cmd';continue}
@@ -113,6 +116,7 @@ function parseList(txt){if(/^[^\n]*(name|card name)[^\n]*[,;\t]/i.test(txt)){con
     if(l.startsWith('//')||l.startsWith('#'))continue;
     if(sec==='skip')continue;
     let m=l.match(/^(\d+)\s*x?\s+(.+)$/i);let q=1,n=l;if(m){q=+m[1];n=m[2]}
+    else if(m=l.match(/^(\d{1,2})x?([A-Z][a-z].+)$/)){q=+m[1];n=m[2]}else if(m=l.match(/^(.+?)\s+[x×*]\s*(\d{1,2})$/i)||l.match(/^((?:Snow-Covered )?(?:Plains|Island|Swamp|Mountain|Forest|Wastes))\s*[(:]?\s*(\d{1,2})\)?$/i)){n=m[1];q=+m[2]}
     n=n.replace(/\s+\*[A-Z]+\*\s*$/,'').replace(/\s+\([A-Za-z0-9]{2,6}\)\s*[\w-]*\s*$/,'').replace(/\s+\[[^\]]+\]\s*[\w-]*$/,'').replace(/\s+#.*$/,'').trim();
     if(/\*CMDR\*|\(commander\)/i.test(l)){cmd.push(n.replace(/\s*\*CMDR\*/i,'').trim());continue}
     (sec==='cmd'?cmd:deck).push({n,q})}
