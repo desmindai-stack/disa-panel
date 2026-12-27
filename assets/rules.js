@@ -154,7 +154,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/draw a card for each ([^.]+)/i.exec(s))&&!/discarded/i.test(m[1]))out.push({k:'drawEach',each:m[1].trim()});
   if((m=/each opponent loses life equal to the number of ([^.]+)/i.exec(s)))out.push({k:'drainEach',each:m[1].replace(/s\b/g,'').trim()});
   if((m=/until end of turn, (?:this (?:land|artifact|creature)|~) becomes an? (\d+)\/(\d+) ([^.]*?)creature(?: with ([a-z ,]+?(?: and [a-z]+)?))?(?=[."]| that| until| with ")/i.exec(s)))out.push({k:'animate',pt:m[1]+'/'+m[2],kws:m[4]||''});
-  if((m=/put (a|an|one|two|three|X|\d+) \+1\/\+1 counters? on (this creature|~|it|this permanent)(?:[.,]|$)/i.exec(s))&&!out.some(x=>x.k==='ctr'))out.push({k:'ctr',n:R.num(m[1])||1,opt:/you may put/i.test(s),to:'self'});
+  if((m=/put (a|an|one|two|three|four|five|six|seven|X|\d+) \+1\/\+1 counters? on (this creature|~|it|this permanent)(?:[.,]|$| and | for each)/i.exec(s))&&!out.some(x=>x.k==='ctr'))out.push({k:'ctr',n:R.num(m[1])||1,opt:/you may put/i.test(s),to:'self'});
   if(/untap (each|all) other creatures? you control/i.test(s))out.push({k:'untapAll',other:true});else if(/untap (each|all) creatures? you control/i.test(s))out.push({k:'untapAll',other:false});
   if(/reveal cards from the top of your library until you reveal a basic land card\. put that card into your hand and all other cards revealed this way into your graveyard/i.test(s))out.push({k:'hermit'});
   if(/(?:you may )?mill that many cards/i.test(s)&&!out.some(x=>x.k==='mill'))out.push({k:'mill',n:'AMT'});
