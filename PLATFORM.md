@@ -645,6 +645,7 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 
 ## Maha destesi (27 Aralık gece)
 - Kurallar: `baseTou` ("Creatures your opponents control have base toughness N"), genel eksi statikler (All / Other / Creature tokens / Nonblack / chosen type / enchanted player), `Enchant player` (`c.encP`), `botDying` (render sonrası bot SBA), undying + "return it to the battlefield tapped", Extort, Entwine, Multikicker, "costs {N} less if it targets a legendary", Kalitas sürgünü, Caged Sun manası, elden "Discard this card:" yetenekleri (CHRE), −1/−1 sayacı bedeli.
+- `pickType(title,{foe|gy|def})` ve `pickCardName(title)`: tür/kart adı artık yazılmaz, listeden seçilir; geçersiz ad kabul edilmez. Yeni tür soran kartlar da bunu kullanmalı.
 - `doomMark`: durum tabanlı ölümler aynı anda (704.3); Maha ölürken 1 dayanıklılıkla ölecek rakipler de ölür. Toplu hasar önce rakip masalara işlenir.
 - `Pay {E}` bedeli `G.pc.en` sayacından düşer; "Sacrifice another X or Y" bedeli; "You lose life equal to that permanent's mana value"; Diabolic Servitude çıkışı.
 - Rakip yaratıkların o anki güç/dayanıklılığı küçük kartta (`opT`); büyütmede "(basılı X/Y)".
