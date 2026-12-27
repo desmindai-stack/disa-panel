@@ -415,10 +415,10 @@ const gyAll=()=>[...(G?G.z.gy:[]),...(G&&G.bots||[]).flatMap(b=>b.z.gy),...(MP.o
 const TYPES=['Artifact','Battle','Creature','Enchantment','Instant','Kindred','Tribal','Land','Planeswalker','Sorcery'];
 function gyTypes(){const ts=new Set();gyAll().forEach(c=>{const t=(card(c.n)||{}).t||'';TYPES.forEach(x=>{if(t.includes(x))ts.add(x==='Tribal'?'Kindred':x)})});return [...ts]}
 function starVal(n){const k=card(n);const o=(k&&k.o)||((card('Tarmogoyf')||{}).o)||'card types among cards in all graveyards';const gy=gyAll();
+  if(/power is equal to the greatest mana value among noncreature permanents you control and noncreature cards in your graveyard/i.test(o))return G?Math.max(0,...G.z.bf.filter(x=>!x.tok&&!/Creature/.test(KT(x.n))).concat(G.z.gy.filter(x=>!/Creature/.test(KT(x.n)))).map(x=>cmcOf(x.n))):0;
   if(/creature cards in (all graveyards|your graveyard)/i.test(o))return gy.filter(c=>/Creature/.test((card(c.n)||{}).t||'')).length;
   {const zm=/the number of ([A-Z][a-z]+?)s on the battlefield plus the number of \1 cards in all graveyards/.exec(o);if(zm&&G){const re=new RegExp('\\b'+zm[1]+'\\b');const all=[G.z.bf,...(G.bots||[]).filter(b=>!b.dead).map(b=>b.z.bf)].flat();return all.filter(c=>c.tok?c.n.includes(zm[1]):re.test(KT(c.n))).length+gy.filter(c=>re.test(KT(c.n))).length}}
   {const sm=/equal to the number of ([A-Z][a-z]+?)s you control/.exec(o);if(sm)return G?G.z.bf.filter(c=>c.tok?c.n.includes(sm[1]):new RegExp('\\b'+sm[1]+'\\b').test(KT(c.n))).length:0}
-  if(/power is equal to the greatest mana value among noncreature permanents you control and noncreature cards in your graveyard/i.test(o))return G?Math.max(0,...G.z.bf.filter(x=>!x.tok&&!/Creature/.test(KT(x.n))).concat(G.z.gy.filter(x=>!/Creature/.test(KT(x.n)))).map(x=>cmcOf(x.n))):0;
   if(/number of cards in your hand/i.test(o))return G?G.z.hand.length:0;if(/number of lands you control/i.test(o))return G?G.z.bf.filter(c=>isLandT(KT(c.n))).length:0;
   if(/number of creatures you control/i.test(o))return G?G.z.bf.filter(isCre).length:0;if(/number of cards in (your|all) graveyards?/i.test(o))return /all/.test(o)?gy.length:(G?G.z.gy.length:0);
   if(/number of artifacts you control/i.test(o))return G?G.z.bf.filter(c=>/Artifact/.test(c.tok?tokTy(c):KT(c.n))).length:0;
