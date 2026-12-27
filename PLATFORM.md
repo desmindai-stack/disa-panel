@@ -504,6 +504,8 @@ Canlı senaryo testi GEÇTİ: Éowyn (şart yokken tetik yok / 2 jeton / 6 Human
 Eklendi ama DENENMEDİ: Crown of Gondor'un monarch tetiği, Denethor'un yeteneği, Fiend Hunter geri dönüşü, Faramir tur sonu jetonları, Court of Ire.
 YAPILMADI: Champions of Minas Tirith (rakip X ödemezse saldıramaz), Harsh Mentor, Flamerush Rider (kopya jeton), Marshal's Anthem (multikicker), Heirloom Blade, Humble Defector (el değiştirme), Verge Rangers, Lost to Legend, Herald's Horn, Fealty to the Realm, Selfless Squire (hasar önleme), Bastion Protector'ın indestructible kısmı, Call for Aid'in "o oyuncuya saldıramazsın" kısıtı, Shared Animosity doğrulaması.
 
+Eksik kapatma (27 Aralık gece), canlıda geçti: Crown of Gondor, Denethor, Fiend Hunter (geri dönüş), Faramir jetonları, Court of Ire (monarch'ta 7 hasar; önceden hep 2 idi), Champions of Minas Tirith (gerçek bot turunda), Flamerush Rider, Marshal's Anthem (Multikicker), Heirloom Blade, Humble Defector, Verge Rangers, Lost to Legend, Selfless Squire (hasar önleme + sayaç), Bastion Protector. Kodlandı, denenmedi: Call for Aid "o oyuncuya saldıramazsın". Yapılmadı: Harsh Mentor, Fealty to the Realm (kontrol geçişi), Flamerush Rider'ın Dash'i.
+
 ### 3. Elven Council (LTC) — 27 Aralık 2026
 
 Konu: oylama (Will of the council / Council's dilemma / Secret council), scry, Elf sayaçları.
@@ -526,6 +528,8 @@ Canlıda geçenler: Galadriel (eşitlik → guidance), Erestor, Model of Unity, 
 Denenmedi: Galadriel dominion kolu (Yüzük + sayaç), Sail embark kolu, Plea time kolu, Círdan'da oy almayanın kalıcı koyması, botun stun'dan çıkışı, gerçek bot saldırısında Mirkwood Trapper.
 
 Yapılmadı: Mirkwood Trapper ikinci yetenek (başkasına saldırana +2/+0), Gandalf Westward Voyager (rakip üst kart açma), Radagast ward {1}, Inscription of Abundance kicker, Mystic Confluence (üç mod), Miracle, Undaunted, Islandcycling, Lignify, Elrond "sahibine saldıramaz" kısıtı, Trap/Elrond/Círdan'da botların akıllı oyu (şimdilik rastgele ya da basit tercih).
+
+Eksik kapatma (27 Aralık gece), canlıda geçti: Mirkwood Trapper (iki yetenek), Gandalf Westward Voyager, Radagast (jeton + ward), Lignify, Inscription of Abundance kicker, Mystic Confluence (üç seçim, tekrar edilebilir), Elrond (alınan yaratık sahibine saldıramaz işareti). Kalan: Trap/Elrond/Círdan'da botların akıllı oyu, Galadriel dominion, Sail embark, Plea time kolları.
 
 ### 4. Reign of Dragons (FDC) — 27 Aralık 2026
 
