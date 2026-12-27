@@ -529,7 +529,7 @@ Denenmedi: Galadriel dominion kolu (Yüzük + sayaç), Sail embark kolu, Plea ti
 
 Yapılmadı: Mirkwood Trapper ikinci yetenek (başkasına saldırana +2/+0), Gandalf Westward Voyager (rakip üst kart açma), Radagast ward {1}, Inscription of Abundance kicker, Mystic Confluence (üç mod), Miracle, Undaunted, Islandcycling, Lignify, Elrond "sahibine saldıramaz" kısıtı, Trap/Elrond/Círdan'da botların akıllı oyu (şimdilik rastgele ya da basit tercih).
 
-Eksik kapatma (27 Aralık gece), canlıda geçti: Mirkwood Trapper (iki yetenek), Gandalf Westward Voyager, Radagast (jeton + ward), Lignify, Inscription of Abundance kicker, Mystic Confluence (üç seçim, tekrar edilebilir), Elrond (alınan yaratık sahibine saldıramaz işareti). Kalan: Trap/Elrond/Círdan'da botların akıllı oyu, Galadriel dominion, Sail embark, Plea time kolları.
+Eksik kapatma (27 Aralık gece), canlıda geçti: Mirkwood Trapper (iki yetenek), Gandalf Westward Voyager, Radagast (jeton + ward), Lignify, Inscription of Abundance kicker, Mystic Confluence (üç seçim, tekrar edilebilir), Elrond (alınan yaratık sahibine saldıramaz işareti). Galadriel dominion ve Sail embark kolları da geçti. Kalan: botların akıllı oyu, Plea for Power time kolu (oylamada çoğunluk çıkmadı).
 
 ### 4. Reign of Dragons (FDC) — 27 Aralık 2026
 
