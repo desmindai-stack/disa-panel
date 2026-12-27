@@ -578,3 +578,5 @@ Denenmedi: Slithermuse, Cream of the Crop, Cavalier ölüm etkisi, Faeburrow Eld
 Yapılmadı — 10: Impulsivity, Muldrotha, Descendants' Fury, Realmwalker, Springleaf Parade manası. 11: Teferi's Reproach, Tamiyo, Serra's Emissary, Darksteel Angel, Shark Typhoon cycling, Plan for All Outcomes (empower), Windcrag Siege Mardu, Venser kopya modu, Jace'in saldırı vergisi. 12: She-Hulk blok sayacı, Captain Marvel, Scarlet Witch, Quicksilver, Jocasta, Vision, Thor +1 hasar, Gift of Immortality, Captain Mar-Vell flash.
 
 - Tarmogoyf jetonu: destede Tarmogoyf kartı yoksa türü (Lhurgoyf) bilinmiyor, Pyrogoyf tetiklenmiyordu (hazır Graveyard Overdrive destesi). `TKTY` ile düzeltildi.
+
+- Canlı test aracı: `test/harness.js` (H.load / H.start / T.cast / T.act / T.atk / T.report / H.clean).
