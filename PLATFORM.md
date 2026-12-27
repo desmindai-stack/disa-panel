@@ -560,3 +560,11 @@ Yapılmadı: Cryptbreaker ikinci yetenek (üç Zombie tap), Gravecrawler mezarl�
 Genel: `anthem` "Other artifact creatures you control get" ve "Colorless creatures you control get" (önceki hâlde artifact olmayanlara da veriyordu / hiç vermiyordu); `starVal` artifact sayımına jetonlar dahil; `abilsOf` + `activate` "Tap N untapped <Tür>s you control: …" bedeli (`tapN`; Shimmer Dragon, Whirler Rogue, Cryptbreaker); cxSpell All Is Dust.
 Canlıda geçenler: Sai (Thopter), Master of Etherium (9/9), Chief of the Foundry, Forsaken Monument (+2/+2 ve can), Psychosis Crawler (*/* ve çekince can kaybı), Broodstar, Shimmer Dragon (iki artifact tap → kart), All Is Dust.
 Yapılmadı: Myr Battlesphere, Steel Hellkite, Mazemind Tome sürgünü, Graaz, Darksteel Juggernaut saldırı zorunluluğu, Duplicant, Misleading Signpost, Forsaken Monument ek {C}, Shimmer Dragon şartlı hexproof, Fall from Favor.
+
+### 9. Blight Curse (ECC) — 27 Aralık 2026
+
+Yeni altyapı: `mctSeen/mctWatch` — bütün masalarda −1/−1 sayaç artışını izler (evWatch + ölüm anında `killCard`/`move` içinden eşzamanlı), `hadM` (son 5 sn içinde −1/−1 sayaçlı öldü), `mctPick`. `enterCounters` "enters with N -1/-1 counters". `abilsOf` "Put a -1/-1 counter on this creature: …" / "Remove a -1/-1 counter from this creature: …" bedelleri (`mcost`).
+CXL: mctself (Dusk Urchins), mctnonblack (Midnight Banshee), mctdies (The Scorpion God, Dread Tiller), mctoppdies (Necroskitter, The Reaper). cxAct: "Put a -1/-1 counter on another target creature", "Untap this creature". cxEtb: The Reaper girişi.
+Canlıda geçenler: Auntie Ool (kendi yaratığında kart, rakipte can kaybı), Hapatra, Wickersmith's Tools, Carnifex Demon (iki sayaçla giriş), The Scorpion God (yetenek + ölüm tetiği), Necroskitter (rakip yaratığı alma), Devoted Druid, Grim Poppet, Midnight Banshee.
+Denenmedi: Dusk Urchins saldırı sayacı, The Reaper girişi ve geri alma, Dread Tiller, Flourishing Defenses.
+Yapılmadı: Ward—Blight, Eventide's Shadow, Aberrant Return, Puca's Covenant, Ferrafor, Tree of Perdition, Vraska −2/−9, Puppeteer Clique, Archfiend of Ifnir, Glissa modları, Everlasting Torment, Kulrath Knight, Burning Curiosity blight bedeli, Scorpion God ele dönüş.
