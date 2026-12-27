@@ -326,7 +326,7 @@ body.menuopen .zprev{display:none!important}
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
 <script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c2"></script>
 <script src="/assets/samples.js?v=x1"></script>
-<script src="/assets/rules.js?v=r42"></script>
+<script src="/assets/rules.js?v=r43"></script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/sound.js?v=s4"></script>
 <script src="/assets/music.js?v=m3"></script>
@@ -1148,7 +1148,7 @@ async function runEffects(list,src){LASTRM=null;{const tx=String((src&&src.line)
   else if(e.k==='remove'){let stop=false;for(let rk=0;rk<(e.n||1)&&!stop;rk++){const r=await pickTarget(`${sn}: ${e.how==='ex'?L('sürgün et','exile'):e.how==='hand'?L('ele geri','bounce'):L('yok et','destroy')} · ${e.what}${e.n>1?` (${rk+1}/${e.n})`:''}`,targetsFor(e.what).filter(t=>!e.opp||t.owner!=='me'));if(!(r&&r.t)){if(!applied&&rk===0)return CANCEL;stop=true;continue}const nm0=r.t.c.n;LASTRM=r.t.owner;if(e.how==='ex')CXLAST={owner:r.t.owner,c:r.t.c};if(e.gainT){const gt=Math.max(0,tg_(r.t.c));G.life+=gt;log(`${sn}: +${gt} ${L('can','life')}`)}removePerm(r.t.owner,r.t.c,e.how,sn);if(e.same){targetsFor(e.what,false,true).filter(t=>!t.remote&&t.c.n===nm0&&t.c!==r.t.c).forEach(t=>removePerm(t.owner,t.c,e.how,sn))}applied=true}}
   else if(e.k==='wipe'){let tpId=null;if(e.tp){const r0=await pickTarget(`${sn}: ${L('hangi oyuncunun kalıcıları?','whose permanents?')}`,[],playersList(e.tp!=='opponent'));if(!r0||!r0.p){if(!applied)return CANCEL;continue}tpId=r0.p.id}const all=targetsFor(e.what,false,true).filter(t=>!(e.notMine&&t.owner==='me')&&(!tpId||t.owner===tpId));const ok=await choose(sn,L(`${all.length} kalıcı etkilenecek (${e.what}).`,`${all.length} permanents affected (${e.what}).`),[['go',L('Uygula','Apply')],['no',L('Vazgeç','Cancel')]]);
     if(ok==='go'){all.filter(t=>!t.remote).forEach(t=>removePerm(t.owner,t.c,e.how,sn));if(MP.on&&MP.ch)MP.ch.send({type:'broadcast',event:'fx',payload:{to:'*',how:'wipe',what:e.what,dest:e.how,from:myName(),src:sn,except:MP.uid}})}}
-  else if(e.k==='dmg'){const cre=/creature|any target|planeswalker/.test(e.to)?targetsFor(/any target/.test(e.to)?'creature or planeswalker':e.to.replace('target ','')):[];const pl=/any target|player|opponent/.test(e.to)?playersList(!/opponent/.test(e.to)):[];
+  else if(e.k==='dmg'){const cre=(/creature|any target|planeswalker/.test(e.to)?targetsFor(/any target/.test(e.to)?'creature or planeswalker':e.to.replace('target ','')):[]).filter(x=>!e.opp||x.owner!=='me');const pl=/any target|player|opponent/.test(e.to)?playersList(!/opponent/.test(e.to)):[];
     if(/each opponent/.test(e.to)){playersList(false).forEach(p=>dmgPlayer(p.id,e.n,sn));save();render();continue}
     const r=await pickTarget(`${sn}: ${e.n} ${L('hasar','damage')}`,cre,pl);if(!r){if(!applied)return CANCEL;continue}if(r.p)dmgPlayer(r.p.id,e.n,sn);
     else if(r.t){if(r.t.remote){MP.ch&&MP.ch.send({type:'broadcast',event:'fx',payload:{to:r.t.owner,cu:r.t.c.u,how:'dmg',n:e.n,from:myName(),src:sn}})}else dealDmg(r.t.owner,r.t.c,e.n,sn,kwN(sn,'Deathtouch'))}applied=true;save();render()}

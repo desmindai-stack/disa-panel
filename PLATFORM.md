@@ -524,3 +524,11 @@ Canlıda geçenler: Galadriel (eşitlik → guidance), Erestor, Model of Unity, 
 Denenmedi: Galadriel dominion kolu (Yüzük + sayaç), Sail embark kolu, Plea time kolu, Círdan'da oy almayanın kalıcı koyması, botun stun'dan çıkışı, gerçek bot saldırısında Mirkwood Trapper.
 
 Yapılmadı: Mirkwood Trapper ikinci yetenek (başkasına saldırana +2/+0), Gandalf Westward Voyager (rakip üst kart açma), Radagast ward {1}, Inscription of Abundance kicker, Mystic Confluence (üç mod), Miracle, Undaunted, Islandcycling, Lignify, Elrond "sahibine saldıramaz" kısıtı, Trap/Elrond/Círdan'da botların akıllı oyu (şimdilik rastgele ya da basit tercih).
+
+### 4. Reign of Dragons (FDC) — 27 Aralık 2026
+
+Genel düzeltmeler: "another nontoken <Tür> enters" tür denetimi (Lathliss bir Saga girince tetikleniyordu); "Each <Tür> you control enters with an additional +1/+1 counter" (Dragonstorm Globe; kart kendine sayaç koyuyordu); tetiklerde "where X is the number of <şey>" sayımı (`runEffects` başı); "deals N damage to each creature and each opponent" (rules.js `oppP`); "target creature an opponent/defending player controls" yalnız rakip yaratıkları gösterir (rules.js `opp`, r43); `ATKH` saldırı kancası (hedef + saldırana ekleme); `KOL` seçilen modu okur (Siege kartları: "choose Khans or Dragons").
+CXL: typeatk ("Whenever a <Tür> you control attacks", saldıran tür sayısı kadar), dethrone, nogi, lieutatk (+ `anthem` Lieutenant +N/+N), packdragon (Minion of the Mighty), horn (Herald's Horn upkeep), discdraw (saga). cxSpell: "deals N damage to each non-<Tür> creature". evWatch: flying ile girene haste (Dragon Tempest).
+Canlıda geçenler: Dragonstorm Globe, Dragon Tempest (X=1,2,3… ve haste), Lathliss, Crucible of Fire, The Elder Dragon War I-II-III, Breath Weapon, Outpost Siege (seçim + Khans), Utvara Hellkite (7 saldıran Dragon → 7 jeton), Scourge of the Throne (dethrone artı/eksi durum), Nogi, Tyrant's Familiar, Minion of the Mighty (Parapet Thrasher saldırır halde girdi), Herald's Horn (yalnız "almadı" kolu).
+Denenmedi: Outpost Siege Dragons modu, Atsushi ölüm modları, Herald's Horn "aldı" kolu, Tyrant's Familiar hedef süzgeci (r43 sonrası).
+Yapılmadı: Parapet Thrasher, Thunderbreak Regent, Leyline Tyrant, Spit Flame, Breaching Dragonstorm, Thundermane Dragon, Cursed Mirror, Goddric.
