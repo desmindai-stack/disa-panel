@@ -485,9 +485,13 @@ Canlı senaryo testi GEÇTİ: The Gaffer, Gwaihir (uçma + tur sonu kuş), Gollu
 Eklendi ama DENENMEDİ: Shire Shirriff (jeton kurban et → sürgün), Well of Lost Dreams (X öde X çek), Banquet Guests (2X sayaç), Toxic Deluge (X can bedeli), Feasting Hobbit'in bloklanma kuralı.
 YAPILMADI: Field-Tested Frying Pan'in tırnak içindeki can kazanma tetiği, Gwaihir kuş jetonunun kendi saldırı tetiği, Hithlain Rope (kurban edilemez + el değiştirme), Landroval çoklu hedef bildirimiyle, Frodo'nun Yüzük'ten gelen ek yetenekleri (ayartma sayısına göre taşıyıcıya gelen yetenekler).
 
-## Kalıcı katalog (26 Aralık 2026, SQL BEKLİYOR)
+## Kalıcı katalog (26 Aralık 2026; 27 Aralık 16:20 İstanbul'da DOLDURULDU)
 - Amaç: hazır deste listeleri ve kart verisi dış kaynağa (MTGJSON, Scryfall) bağlı kalmasın.
 - `sql/09_catalog.sql`: `precon_decks` (f, name, set_code, year, commanders, cards, info, ci) ve `card_data` (name, oracle_id, data). Herkes okur, yalnız sunucu (SUPABASE_SECRET_KEY) yazar.
 - `api/import.js`: `?precon=` önce veritabanına bakar, yoksa MTGJSON; `?precons=1` MTGJSON kesilirse veritabanındaki listeyi verir; `?sync=<1-6>&from=<sıra>` o aralıktaki desteleri ve kartlarını yazar; `?stat=1` sayıları verir.
 - Yapılacak (SQL çalışınca): panodan `?sync=5&from=0,5,10…` ile 208 desteyi doldur, `?stat=1` ile doğrula. Sonraki adım: masa kart verisini önce `card_data`'dan okusun.
 - Doğrulandı: sunucu anahtarı çalışıyor, tablo yokken eski yol bozulmadı.
+- 27 Aralık: SQL çalıştırıldı, `?sync` ile 208 deste yazıldı. Doğrulama (veritabanından sayım): 208 deste, 6.638 kart, destelerdeki 17.404 kart satırının hepsinin verisi var, eksik 0, boş deste 0.
+- Masa artık kart verisini önce `card_data`'dan okur (`fillFromDb`), bulamadığını Scryfall'dan. Canlı test: boş önbellekle Riders of Rohan açıldı, 84/84 kart 2 veritabanı isteğiyle geldi, Scryfall'a toplu istek 0.
+- Yeni set çıkınca: `?sync=4&from=0…` yeniden çalıştırılır (tekrar çalıştırmak zararsız). Kullanıcı destelerindeki katalog dışı kartlar hâlâ Scryfall'dan gelir ve veritabanına yazılmaz.
+- Deste deste kural çalışması: sıradaki Riders of Rohan. Rapor alındı; ana eksik Monarch kuralları (monarch'ın tur sonu kart çekmesi, hasarla el değiştirmesi, "if you're the monarch" şartları), Aragorn, Champions of Minas Tirith, Gimli, Faramir, Crown of Gondor, Frontline Medic (Battalion), Selfless Squire, Flamerush Rider, Call for Aid, Taunt from the Rampart, Marshal's Anthem, flashback satırları. Kullanıcı sırayı kendisi söyleyecek.
