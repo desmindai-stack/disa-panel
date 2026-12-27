@@ -639,3 +639,4 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 
 ## Tek tıkla deste ekleme linki (27 Aralık 2026)
 `/app/#/yeni/<liste>` → `/listeler/<liste>.txt` dosyasını okuyup önizlemeye getirir; kaydetmek kullanıcının tıklamasıyla olur, giriş yoksa girişten sonra aynı sayfaya döner. İlk satır `# Ad` deste adıdır. İlk liste: `maha` (Maha, Its Feathers Night, 100 kart).
+- Yalıtılmış test alanı: `disa-panel.vercel.app/test/iso.html` bir kez açılınca o tarayıcıda eski adres yönlendirmez; testler kullanıcının edhpod oturumu ve desteleriyle aynı depoyu paylaşmaz.
