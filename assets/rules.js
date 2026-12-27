@@ -218,7 +218,9 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
 /* ETB satırları ve aktif yetenekler */
 /* ---- ek etkiler (r37): R.effects çıktısını tamamlar ---- */
 const EF0=R.effects;
-R.effects=(text,name)=>{const out=EF0(text,name);const nm=(name||'').split(',')[0];const t=String(text||'');
+R.effects=(text,name)=>{text=String(text||'').replace(/(\+1\/\+1 counters?) on (?:him|her)\b/g,'$1 on it').replace(/Target player gains (\d+) life/g,'You gain $1 life').replace(/greatest power among non-Human creatures/g,'greatest power among creatures');const out=EF0(text,name);
+  for(const l of text.split('\n')){let q;if(!out.some(x=>/pump|tgkw/.test(x.k))&&(q=/(?:^|[.,•] ?|then )(?:[Uu]p to one )?(another |[Aa]nother )?[Tt]arget ((?:(?:legendary|attacking|artifact) )?(?:creature|[A-Z][a-z]+))( you control| an opponent controls| you don't control)? gains ([a-z ,]+?) until end of turn/.exec(l))&&/flying|haste|trample|lifelink|deathtouch|indestructible|hexproof|menace|vigilance|first strike|double strike|reach|shroud/.test(q[4]))out.push({k:'tgkw',what:q[2],other:!!q[1],mine:/you control/.test(q[3]||''),opp:/opponent|don't/.test(q[3]||''),kws:q[4]});
+    if((q=/(?:^|[•,] ?)[Yy]ou may put an? (?:([A-Z][a-z]+) )?(creature|permanent) card from your hand onto the battlefield\.?$/.exec(l))&&!out.some(x=>x.k==='handbf')&&q[1])out.push({k:'handty',ty:q[1]||'',cre:q[2]==='creature'})}const nm=(name||'').split(',')[0];const t=String(text||'');
   const s=(nm?t.replace(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),'~'):t).replace(/ ?\([^()]*\)/g,'').replace(/\bthis (?:creature|artifact|enchantment|land|permanent|Class|Aura|Equipment|Saga)\b/gi,'~').replace(/"[^"]*"/g,'""');let m;
   const has=k=>out.some(x=>x.k===k);const drop=k=>{const i=out.findIndex(x=>x.k===k);if(i>=0)out.splice(i,1)};const N=x=>/^X$/i.test(x)?'X':R.num(x)||+x||1;
   if((m=/untap up to (one|two|three|four|five|\d+) (lands|target lands|target creatures|target permanents|target artifacts)/i.exec(s)))out.push({k:'untapN',n:N(m[1]),what:m[2].replace('target ','').replace(/s$/,'')});
