@@ -636,3 +636,6 @@ Canlıda geçti — 22: Galazeth manası, Thunderclap Drake, Mirrorwing Dragon, 
 Yazıldı, denenmedi: Brazen Borrower ve Troll of Khazad-dûm blok kısıtı, Combat Calligrapher ve Firemane (bot saldırısında), Fallen Ideal kurban yeteneği, Swift Reconfiguration, Space Beleren +1/−5, Great Train Heist Treasure'ı (düzeltme sonrası), Snoop'un üstteki Goblin'in yeteneğini alması, Void Winnower'ın bota büyü yasağı, Shielded by Faith tetiği.
 Yapılmadı: Exchange of Words, Psychic Battle, Misleading Signpost. Lord of the Nazgûl'ün Ring-bearer korunması (botlarda Ring-bearer yok, etkisiz).
 Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi seçmez); Shared Fate'te bot aldığı kartı eline koyar.
+
+## Tek tıkla deste ekleme linki (27 Aralık 2026)
+`/app/#/yeni/<liste>` → `/listeler/<liste>.txt` dosyasını okuyup önizlemeye getirir; kaydetmek kullanıcının tıklamasıyla olur, giriş yoksa girişten sonra aynı sayfaya döner. İlk satır `# Ad` deste adıdır. İlk liste: `maha` (Maha, Its Feathers Night, 100 kart).

@@ -225,6 +225,10 @@ async function getPre(f){$('res').innerHTML=`<div class="card"><span class="load
   try{const r=await fetch('/api/import?precon='+encodeURIComponent(f));const j=await r.json();if(!r.ok)throw j;preview({cmd:j.commanders||[],deck:j.cards},j.name)}
   catch(e){$('res').innerHTML=`<span class="chip bad">${L('Deste getirilemedi, tekrar dene','Could not load the deck, try again')}</span>`}}
 async function pickCmd(n){try{await resolve([n])}catch(e){}const d={id:newId(),created:Date.now(),name:n.split(',')[0],cmd:[n],cards:[]};Store.save(d);toast(L('Boş deste açıldı; şimdi kart ekle ya da öneri al.','Empty deck created; add cards or get suggestions.'));location.hash='#/deste/'+d.id}
+// #/yeni/<liste>: /listeler/<liste>.txt önizlemeye gelir, kaydetmek kullanıcının tıklamasıyla
+async function getList(k){if(!/^[a-z0-9-]{1,40}$/.test(k)||!$('res'))return;
+  try{const r=await fetch('/listeler/'+k+'.txt',{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();preview(parseList(t),(t.match(/^#\s*(.+)/)||[])[1]||'')}
+  catch(e){$('res').innerHTML=`<span class="chip bad">${L('Liste bulunamadı','List not found')}</span>`}}
 function saveDeck(){if(!PEND)return;if($('dn2')&&$('dn2').value.trim())PEND.name=$('dn2').value.trim();const sel=$('cmdSel');if(sel){const c=sel.value;if(!PEND.cmd.includes(c)){const i=PEND.cards.findIndex(x=>x.n===c);if(i>=0){PEND.cards[i].q>1?PEND.cards[i].q--:PEND.cards.splice(i,1)}if(PEND.cmd[0])PEND.cards.push({n:PEND.cmd[0],q:1});PEND.cmd=[c]}}
   const d={id:newId(),created:Date.now(),...PEND};Store.save(d);PEND=null;location.hash='#/deste/'+d.id}
 async function demo(){const p=parseList(PRECON);toast(L('Örnek deste yükleniyor…','Loading the sample deck…'));try{await resolve([...p.cmd,...p.deck.map(x=>x.n)])}catch(e){toast(L('Bağlantı hatası','Connection error'));return}
@@ -502,6 +506,7 @@ function route(){if(/error_code=|error=access_denied/.test(location.hash)){AUTHE
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r||''));a.textContent={'':L('Destelerim','My decks'),yeni:L('Deste ekle','Add deck'),koleksiyon:L('Koleksiyon','Collection'),masalar:L('Masalar','Tables'),arkadaslar:L('Arkadaşlar','Friends')}[a.dataset.r]});if(window.EDHPres)EDHPres.badge();
   $('user').innerHTML=AU&&AU.user?`<a class="av" href="#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="#/giris">${L('Giriş','Sign in')}</a>`;
   $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'||r==='kod'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
+  if(r==='yeni'&&arg){if(sb&&!(AU&&AU.user)){try{sessionStorage.setItem('edhpod-next','/app/#/yeni/'+arg)}catch(x){}}else setTimeout(()=>getList(arg),0)}
   $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
