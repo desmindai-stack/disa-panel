@@ -8,7 +8,7 @@ Deck
 1 Night of Souls' Betrayal
 1 Kaervek, the Spiteful
 1 Plague Spitter
-1 Thrashing Wumpus
+1 Undying Malice
 1 Curse of Death's Hold
 1 Virulent Plague
 1 Doomwake Giant
@@ -31,7 +31,7 @@ Deck
 1 Sheoldred's Edict
 1 Withering Torment
 1 Hero's Downfall
-1 Price of Fame
+1 Feign Death
 1 Tragic Slip
 1 Feed the Swarm
 1 Bile Blight
@@ -40,7 +40,7 @@ Deck
 1 Promise of Power
 1 Underworld Connections
 1 Erebos, Bleak-Hearted
-1 Phyrexian Rager
+1 Mask of Avacyn
 1 Foreboding Fruit
 1 Damnable Pact
 1 Syphon Mind
@@ -51,7 +51,7 @@ Deck
 1 Worn Powerstone
 1 Wayfarer's Bauble
 1 Solemn Simulacrum
-1 Hedron Archive
+1 Kaya's Ghostform
 1 Commander's Sphere
 1 Caged Sun
 1 Burnished Hart

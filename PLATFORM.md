@@ -648,6 +648,7 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 - `pickType(title,{foe|gy|def})` ve `pickCardName(title)`: tür/kart adı artık yazılmaz, listeden seçilir; geçersiz ad kabul edilmez. Yeni tür soran kartlar da bunu kullanmalı.
 - Masaya giren kart yeni nesnedir: `mct/tmp/dmg/wy/_em/_en/_ms/doom` `move`'da silinir (eskiden −1/−1 sayaçları komutanla birlikte geri geliyordu).
 - `ptNote`/`ptWhy`: dayanıklılığı hangi kartın ne kadar değiştirdiği; ölüm penceresinde ve üstüne gelince önizlemede.
+- `botAsk`: bot, oyuncunun kalıcısını hedefleyen ya da masayı temizleyen bir büyü/yetenek/tetik/planeswalker kullanınca çözülmeden önce cevap penceresi (elden instant/flash, hedefliyse masadaki yetenekler). Hedef `b._force`, boşa giderse `b._fiz`; `botDone` temizler. `botRespond` artık async.
 - Botlar hedef kurallarına uyar: `botCanTgt` (Hexproof, Shroud, Protection, phase), `targetsFor` ile "mana value/power/nonblack…" şartı, `botWard`/`botWardPlan` (Ward: mana, can, kart atma, kurban). Ödeyemezse o kartı hedeflemez; `wardOf` verilen Ward'ı da görür (Other … you control have ward, Equipped creature has ward). Oyuncu tarafında Ward—Discard / Ward—Sacrifice sorulur.
 - `doomMark`: durum tabanlı ölümler aynı anda (704.3); Maha ölürken 1 dayanıklılıkla ölecek rakipler de ölür. Toplu hasar önce rakip masalara işlenir.
 - `Pay {E}` bedeli `G.pc.en` sayacından düşer; "Sacrifice another X or Y" bedeli; "You lose life equal to that permanent's mana value"; Diabolic Servitude çıkışı.
