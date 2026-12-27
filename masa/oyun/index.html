@@ -1813,8 +1813,9 @@ const LX=[
  [/^Double the number of \+1\/\+1 counters on it\.?$/i,async(sn,u)=>{const x=G.z.bf.find(y=>y.u===u);if(x&&x.ct){x.ct+=ctrN(x.ct);log(`${sn}: +1/+1 ×2 → ${x.ct}`)}}]
 ];
 const cap1=z=>String(z||'').replace(/^./,x=>x.toUpperCase());
-const LINEX={test:l=>LINEX0.test(l)||LX.some(x=>x[0].test(l))};
-async function lineX(sn,u,l){let m;for(const [re,fn] of LX)if((m=re.exec(l))){await fn(sn,u,m);save();render();sba();botSba();return true}
+const noRem=l=>String(l||'').replace(/ ?\([^()]*\)/g,'').trim();
+const LINEX={test:l0=>{const l=noRem(l0);return LINEX0.test(l)||LX.some(x=>x[0].test(l))}};
+async function lineX(sn,u,l){l=noRem(l);let m;for(const [re,fn] of LX)if((m=re.exec(l))){await fn(sn,u,m);save();render();sba();botSba();return true}
   if((m=/^For each opponent, (tap|destroy|(?:.{1,40}? deals (\d+) damage to)) up to one target (nonartifact )?creature that player controls/i.exec(l))){const got=[];for(const b of (G.bots||[]).filter(x=>!x.dead)){const list=b.z.bf.filter(x=>isCre(x)&&!(m[3]&&/Artifact/.test(x.tok?tokTy(x):KT(x.n)))&&!kw(x,'Hexproof')&&!kw(x,'Shroud')).map(x=>({owner:b.id,c:x,who:b.icon+' '+b.name}));if(!list.length)continue;const r=await pickTarget(`${sn}: ${b.name}`,list);if(!r||!r.t)continue;const x=r.t.c;got.push(x);if(/^tap/i.test(m[1]))x.t=true;else if(/^destroy/i.test(m[1]))killCard(b.id,x,'gy');else dealDmg(b.id,x,+m[2],sn)}
     if(/Goad those creatures/i.test(l))got.forEach(x=>{x.goad={by:'me',t:G.turn}});log(`${sn}: ${got.map(x=>x.n).join(', ')||'—'}`);save();render();botSba();return true}
   if((m=/^For each opponent, you (create .+)$/i.exec(l))){const k=(G.bots||[]).filter(x=>!x.dead).length||1;for(let i=0;i<k;i++)await runEffects(RL.effects(m[1],sn),{n:sn,u});return true}
