@@ -501,3 +501,26 @@ Eklenen genel kurallar: "if you're the monarch" / "if there is no monarch" şart
 Canlı senaryo testi GEÇTİ: Éowyn (şart yokken tetik yok / 2 jeton / 6 Human'da kart), Gimli, Faramir, Théoden, Aragorn (monarch iken blok yok), Frontline Medic, Frontier Warmonger, Combat Celebrant (exert + ek savaş), Banishing Light (sürgün → geri dönüş), Palace Jailer (rakip monarch olunca geri dönüş), Taunt from the Rampart, Forth Eorlingas! (hasar sonrası monarch), Call for Aid, Bastion Protector (+2/+2), Dearly Departed, Éomer (3 sayaç, monarch, gücü kadar hasar), Gilraen (blink), Door of Destinies, Archivist of Gondor (monarch 2 kart), Lossarnach Captain.
 Eklendi ama DENENMEDİ: Crown of Gondor'un monarch tetiği, Denethor'un yeteneği, Fiend Hunter geri dönüşü, Faramir tur sonu jetonları, Court of Ire.
 YAPILMADI: Champions of Minas Tirith (rakip X ödemezse saldıramaz), Harsh Mentor, Flamerush Rider (kopya jeton), Marshal's Anthem (multikicker), Heirloom Blade, Humble Defector (el değiştirme), Verge Rangers, Lost to Legend, Herald's Horn, Fealty to the Realm, Selfless Squire (hasar önleme), Bastion Protector'ın indestructible kısmı, Call for Aid'in "o oyuncuya saldıramazsın" kısıtı, Shared Animosity doğrulaması.
+
+### 3. Elven Council (LTC) — 27 Aralık 2026
+
+Konu: oylama (Will of the council / Council's dilemma / Secret council), scry, Elf sayaçları.
+
+Yeni altyapı (masa/oyun/index.html, "Kart özel kuralları" bloğu):
+- `voteRun(sn,opts,{secret,bot})`: oyuncu seçer, botlar rastgele ya da `bot(b)` tercihine göre oy verir, sonuç günlüğe ve toast'a yazılır, ardından `voteDone` çalışır.
+- `voteDone`: "Whenever players finish voting" (Erestor of the Council, Model of Unity).
+- `cirdanVote`, `cxScry` ("Whenever you scry" — Celeborn), `allHands`.
+- CXL: galadriel, cirdan (saldırı), atkme2 (Mirkwood Trapper), flyall (Song of Eärendil III).
+- cxSpell: Travel Through Caradhras, Plea for Power, Sail into the West, Trap the Trespassers (stun), Raise the Palisade, Devastation Tide, Genesis Wave.
+- cxEtb: Elrond of the White Council, Círdan. cxAct: Haldir.
+- evWatch: Arwen (giren yaratığa Arwen'in toughness'ı kadar sayaç; giren kartın kendi statiği sayılmaz).
+- enterCounters: Realm Seekers (X = bütün ellerdeki kart sayısı).
+- Bot untap: stun sayacı varsa untap yerine sayaç düşer.
+- rules.js r41: "Create A token and B token" iki jetonu da üretir (önceden yalnız ilki); `with flying` yalnız ait olduğu jetona yazılır.
+- KO: virgülsüz efsanevi adlarda ilk kelime tam ada çevrilir (Legolas Greenleaf → "Legolas").
+
+Canlıda geçenler: Galadriel (eşitlik → guidance), Erestor, Model of Unity, Celeborn, Círdan (giriş + saldırı tetiği), Elrond, Arwen, Haldir, Realm Seekers, Legolas, Radagast, Song of Eärendil I-II-III, Travel Through Caradhras, Plea for Power, Sail into the West (return), Trap the Trespassers, Raise the Palisade, Devastation Tide, Genesis Wave (giriş etkileriyle), Mirkwood Trapper (olay elle tetiklenerek).
+
+Denenmedi: Galadriel dominion kolu (Yüzük + sayaç), Sail embark kolu, Plea time kolu, Círdan'da oy almayanın kalıcı koyması, botun stun'dan çıkışı, gerçek bot saldırısında Mirkwood Trapper.
+
+Yapılmadı: Mirkwood Trapper ikinci yetenek (başkasına saldırana +2/+0), Gandalf Westward Voyager (rakip üst kart açma), Radagast ward {1}, Inscription of Abundance kicker, Mystic Confluence (üç mod), Miracle, Undaunted, Islandcycling, Lignify, Elrond "sahibine saldıramaz" kısıtı, Trap/Elrond/Círdan'da botların akıllı oyu (şimdilik rastgele ya da basit tercih).
