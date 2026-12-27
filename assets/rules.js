@@ -124,7 +124,7 @@ R.effects=(text,name)=>{const t=String(text||'');const out=[];let m;const nm=(na
   if((m=/target creature( you control)? gets ([+-]\d+|\+X)\/([+-]\d+|\+X)(?: and gains ([a-z ,]+?))? until end of turn/i.exec(s)))out.push({k:'pump',p:/X/.test(m[2])?'X':+m[2],t:/X/.test(m[3])?'X':+m[3],mine:!!m[1],...(m[4]?{kws:m[4]}:{})});
   if((m=/creatures you control gain ([a-z ,]+?) and get \+X\/\+X until end of turn, where X is the number of creatures you control/i.exec(s)))out.push({k:'teamkw',kws:m[1],p:'NC',t:'NC'});
   else if((m=/creatures you control gain ([a-z ,]+?) and get \+X\/\+X, where X is the greatest power among creatures you control/i.exec(s)))out.push({k:'teamkw',kws:m[1],p:'GP',t:'GP'});
-  else if((m=/(?:^|\. )([A-Z][a-z]+s|Elves|Goblins|Zombies) you control get \+(\d+)\/\+(\d+)(?: and gain ([a-z ,]+?))? until end of turn/.exec(s)))out.push({k:'teamkw',type:m[1]==='Elves'?'Elf':m[1].replace(/s$/,''),kws:m[4]||'',p:+m[2],t:+m[3]});
+  else if((m=/(?:^|\. )((?!Creatures\b)[A-Z][a-z]+s|Elves|Goblins|Zombies) you control get \+(\d+)\/\+(\d+)(?: and gain ([a-z ,]+?))? until end of turn/.exec(s)))out.push({k:'teamkw',type:m[1]==='Elves'?'Elf':m[1].replace(/s$/,''),kws:m[4]||'',p:+m[2],t:+m[3]});
   else if((m=/(creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?) until end of turn/i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
   else if((m=/creatures you control get \+(\d+)\/\+(\d+) until end of turn/i.exec(s)))out.push({k:'teamkw',kws:'',p:+m[1],t:+m[2]});
   else if((m=/until end of turn, (creatures|permanents) you control (?:get \+(\d+)\/\+(\d+) and )?gain ([a-z ,]+?)\./i.exec(s)))out.push({k:'teamkw',all:m[1]==='permanents',kws:m[4],p:+(m[2]||0),t:+(m[3]||0)});
