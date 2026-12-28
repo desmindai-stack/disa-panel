@@ -656,6 +656,11 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 - Rakip yaratıkların o anki güç/dayanıklılığı küçük kartta (`opT`); büyütmede "(basılı X/Y)".
 - `assets/kart-tr.js`: elle yazılmış Türkçe metin + notlar (68 kart). `EDHTr.get` önce buna bakar; masada büyütmede ve deste sayfasında "Detay" olarak çıkar.
 
+## Masa efektleri, diyar sesi, müzik (28 Aralık)
+- `assets/fx2.js` (`EDHFX` üstüne): `strike` (saldırı izleri, `fxStrike` resolveCombat başında), `beam`/`mineOut`/`oppOut` (ölüm + kaynağından ışın, `fxSrc` KC'den), `wave` (700 ms'de 4+ ölüm), `spell` (büyü çemberi; castCore 780 ms bekler), `circle`, `table` (deste rengine göre zerreler, can ≤10 kırmızı kenar). Hepsi ✨ ayarına ve prefers-reduced-motion'a uyar.
+- `sound.js`: `mana(renkler)`, `strike`, `wipe`; diyar sesi `amb` = auto/W/U/B/R/G/off, `av` düzeyi; `SND.deck(ci)`.
+- `music.js`: 7 albüm; `vids:[]` çok parçalı albüm. Yalnız resmî kanal ya da resmî MTG şarkısı olarak yayımlananlar. ⏮⏭ parça atlar.
+
 ## Resimli rehber
 `/rehber/maha/`: kart resimli taktik sayfası (resimler Scryfall collection API, `kart-tr.js` notları). Maha destesinin sayfasında düğmesi var. Yeni deste rehberi aynı kalıpla `/rehber/<ad>/`.
 
