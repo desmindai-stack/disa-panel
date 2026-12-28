@@ -21,7 +21,7 @@ section{padding-top:52px;scroll-margin-top:60px}
 section>h2{font-size:clamp(24px,3.6vw,33px);margin:0 0 6px;color:#fbe9c0}
 section>p{margin:0 0 18px;max-width:66ch;color:#cfc8b2}
 .c{display:block;padding:0;border:0;background:none;cursor:pointer;width:100%;max-width:var(--cw,170px);text-align:center;border-radius:4.8%/3.5%}
-.c img,.c .ph{width:100%;aspect-ratio:488/680;border-radius:4.8%/3.5%;display:block;box-shadow:0 10px 26px -10px #000;background:var(--pan3);object-fit:cover}
+.c img,.c .ph{width:100%;height:auto;aspect-ratio:488/680;border-radius:4.8%/3.5%;display:block;box-shadow:0 10px 26px -10px #000;background:var(--pan3);object-fit:cover}
 .c .ph{display:grid;place-items:center;padding:10px;font-size:13px;color:var(--mut)}
 .c small{display:block;margin-top:7px;font-size:13px;line-height:1.3;color:#cfc8b2}
 .c:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
@@ -30,17 +30,17 @@ section>p{margin:0 0 18px;max-width:66ch;color:#cfc8b2}
 .hand .c{--cw:none;flex:1 1 0;min-width:0;margin-right:-3.2%}
 .hand .c small{display:none}
 .two{display:grid;gap:30px}
-.two h3,.tl h3,.combo h3,.foe h3{margin:0 0 8px;font-size:18px}
+.two h3,.tl h3,.kmb h3,.foe h3{margin:0 0 8px;font-size:18px}
 .ok h3{color:var(--grn)}.no h3{color:var(--red)}
 .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
 .tl .n{font-family:Cinzel,serif;font-weight:900;color:var(--gold);font-size:19px;margin-bottom:8px}
 .tl p{font-size:15px;margin:10px 0 0;color:#cfc8b2}
-.combo{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,370px) 1fr;gap:28px;align-items:center}
+.kmb{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,370px) 1fr;gap:28px;align-items:center}
 .eq{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center;text-align:center}
 .eq b{font-size:28px;color:var(--gold);font-weight:600}
 .eq.three{grid-template-columns:1fr 20px 1fr 20px 1fr}
-.combo h3{font-size:21px;color:var(--gold)}
-.combo p,.foe p{margin:0 0 8px;max-width:52ch}
+.kmb h3{font-size:21px;color:var(--gold)}
+.kmb p,.foe p{margin:0 0 8px;max-width:52ch}
 .mana{font-weight:700}
 .row3{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:18px}
 .why{display:grid;gap:26px}
@@ -63,7 +63,7 @@ dialog::backdrop{background:#000b}
 .z .tx{white-space:pre-line;background:#ddd3b6;color:#1d1a12;border-radius:8px;padding:12px 14px;margin-bottom:12px}
 .z p{margin:0 0 9px;font-size:15px}
 .z .x{color:#ffb37a}
-@media(max-width:760px){.lead2{grid-template-columns:1fr;gap:20px;padding-top:24px}.lead2 .c{--cw:230px;margin:0 auto}.tl{grid-template-columns:1fr 1fr}.combo{grid-template-columns:1fr;gap:16px}.foe{grid-template-columns:1fr}.why>div{grid-template-columns:1fr}.z{grid-template-columns:1fr}.z img{max-width:240px;margin:0 auto;display:block}.danger>div{grid-template-columns:92px 1fr}.row3{grid-template-columns:repeat(3,1fr);gap:12px}.top .nav a:not(:nth-child(1)):not(:nth-child(4)){display:none}}
+@media(max-width:760px){.lead2{grid-template-columns:1fr;gap:20px;padding-top:24px}.lead2 .c{--cw:230px;margin:0 auto}.tl{grid-template-columns:1fr 1fr}.kmb{grid-template-columns:1fr;gap:16px}.foe{grid-template-columns:1fr}.why>div{grid-template-columns:1fr}.z{grid-template-columns:1fr}.z img{max-width:240px;margin:0 auto;display:block}.danger>div{grid-template-columns:92px 1fr}.row3{grid-template-columns:repeat(3,1fr);gap:12px}.top .nav a:not(:nth-child(1)):not(:nth-child(4)){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -85,11 +85,11 @@ dialog::backdrop{background:#000b}
 <div class="tl"><div><div class="n">2. tur</div><div data-c="Charcoal Diamond"></div><p>Bir tur öne geçersin.</p></div><div><div class="n">3. tur</div><div data-c="Night of Souls' Betrayal"></div><p>4 manan var. Kilidin ilk yarısı.</p></div><div><div class="n">4. tur</div><div data-c="Maha, Its Feathers Night"></div><p>5 manan var. Bonussuz bütün rakip yaratıklar anında ölür.</p></div><div><div class="n">5. tur</div><div data-c="Mask of Avacyn"></div><p>2 mana oyna, 3 mana tak: 5. Maha 7/7 olur, rakipler hedefleyemez.</p></div></div></section>
 
 <section id="kombo"><h2>Beş kombo</h2><p>Adlarını ezberle; masada "Kilit mi, Düğme mi?" diye düşünmen yeter.</p>
-<div class="combo"><div class="eq"><div data-c="Night of Souls' Betrayal"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Kilit</h3><p>Rakip yaratıklar 1 − 1 = 0. Yeni gelen de girer girmez ölür.</p><p class="mana">4 + 5 mana, iki ayrı turda olabilir.</p><p>Kaervek, the Spiteful aynı işi görür. Bu kilitte Maha'nın kendisi 5/4 olur.</p></div></div>
-<div class="combo"><div class="eq"><div data-c="Pestilence"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Düğme</h3><p>Siyah 1 mana öde, bütün rakip yaratıklar ölsün.</p><p class="mana">Pestilence masadayken 6 mana: Maha + 1.</p><p>Aynı turda en çok 4 kez bas; beşincisi Maha'yı öldürür. Her basış sana da 1 vurur.</p></div></div>
-<div class="combo"><div class="eq"><div data-c="Make Obsolete"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Tuzak</h3><p>Maha masada, 3 manan açık. Rakip kalabalıkla saldırınca oyna: hepsi ölür, senin yaratıklarına bir şey olmaz.</p><p>Cower in Fear aynısı.</p></div></div>
-<div class="combo"><div class="eq three"><div data-c="Kalitas, Traitor of Ghet"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div><b>+</b><div data-c="Nausea"></div></div><div><h3>Ordu</h3><p>Ölen her jeton olmayan rakip yaratık sana bir 2/2 Zombie verir.</p><p class="mana">Kalitas ve Maha masadayken Nausea 2 mana.</p></div></div>
-<div class="combo"><div class="eq"><div data-c="Undying Malice"></div><b>+</b><div data-c="Mutilate"></div></div><div><h3>Küllerinden</h3><p>Önce Malice'ı Maha'ya oyna, sonra Mutilate. Herkes ölür, Maha 7/6 olarak geri döner.</p><p class="mana">1 + 4 mana. Maha'yı mezarlıkta bırak, komuta bölgesine alma.</p></div></div></section>
+<div class="kmb"><div class="eq"><div data-c="Night of Souls' Betrayal"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Kilit</h3><p>Rakip yaratıklar 1 − 1 = 0. Yeni gelen de girer girmez ölür.</p><p class="mana">4 + 5 mana, iki ayrı turda olabilir.</p><p>Kaervek, the Spiteful aynı işi görür. Bu kilitte Maha'nın kendisi 5/4 olur.</p></div></div>
+<div class="kmb"><div class="eq"><div data-c="Pestilence"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Düğme</h3><p>Siyah 1 mana öde, bütün rakip yaratıklar ölsün.</p><p class="mana">Pestilence masadayken 6 mana: Maha + 1.</p><p>Aynı turda en çok 4 kez bas; beşincisi Maha'yı öldürür. Her basış sana da 1 vurur.</p></div></div>
+<div class="kmb"><div class="eq"><div data-c="Make Obsolete"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div></div><div><h3>Tuzak</h3><p>Maha masada, 3 manan açık. Rakip kalabalıkla saldırınca oyna: hepsi ölür, senin yaratıklarına bir şey olmaz.</p><p>Cower in Fear aynısı.</p></div></div>
+<div class="kmb"><div class="eq three"><div data-c="Kalitas, Traitor of Ghet"></div><b>+</b><div data-c="Maha, Its Feathers Night"></div><b>+</b><div data-c="Nausea"></div></div><div><h3>Ordu</h3><p>Ölen her jeton olmayan rakip yaratık sana bir 2/2 Zombie verir.</p><p class="mana">Kalitas ve Maha masadayken Nausea 2 mana.</p></div></div>
+<div class="kmb"><div class="eq"><div data-c="Undying Malice"></div><b>+</b><div data-c="Mutilate"></div></div><div><h3>Küllerinden</h3><p>Önce Malice'ı Maha'ya oyna, sonra Mutilate. Herkes ölür, Maha 7/6 olarak geri döner.</p><p class="mana">1 + 4 mana. Maha'yı mezarlıkta bırak, komuta bölgesine alma.</p></div></div></section>
 
 <section id="olmuyor"><h2>Yaratık ölmüyorsa</h2><p>1 hasar ya da −1/−1 yetmediğinde şunlara bak.</p>
 <div class="why"><div><div><h3>+1/+1 sayacı ya da ekipmanı var</h3><p>Dayanıklılık 1'in üstüne çıkar. Daha büyük eksi gerekir.</p></div><div class="row3" data-r="Harvester of Misery|Languish|Bile Blight"></div></div>
@@ -109,9 +109,9 @@ dialog::backdrop{background:#000b}
 <ol class="st"><li>Ghostform'u Whispersilk Cloak'tan <b>önce</b> tak. Cloak takılıyken Maha'yı sen de hedefleyemezsin.</li><li>Geri getiren kart kullandıysan Maha'yı komuta bölgesine alma.</li><li>Maha öldüyse hemen yeniden oynama. İkinci sefer 7 mana; yine ortağını bekle.</li></ol></section>
 
 <section id="bitir"><h2>Oyunu bitir</h2><p>Masa boşaldıktan sonra uzatma.</p>
-<div class="combo"><div class="eq"><div data-c="Caged Sun"></div><b>+</b><div data-c="Exsanguinate"></div></div><div><h3>Güneş</h3><p>Caged Sun'da siyahı seç, Swamp'lar iki kat mana verir. 8 Swamp ile X = 14: her rakip 14 can kaybeder.</p></div></div>
-<div class="combo"><div class="eq"><div data-c="Gray Merchant of Asphodel"></div><b>+</b><div data-c="Gravedigger"></div></div><div><h3>Tüccar</h3><p>Masandaki siyah mana simgesi sayısı kadar her rakipten can alırsın. Gravedigger ile eline alıp bir daha oyna.</p></div></div>
-<div class="combo"><div class="eq"><div data-c="Maha, Its Feathers Night"></div><b>+</b><div data-c="Whispersilk Cloak"></div></div><div><h3>Dört vuruş</h3><p>Aynı rakibe 6 + 6 + 6 + 6 = 24. Komutan hasarında 21 yeter, bloklayamazlar.</p></div></div></section>
+<div class="kmb"><div class="eq"><div data-c="Caged Sun"></div><b>+</b><div data-c="Exsanguinate"></div></div><div><h3>Güneş</h3><p>Caged Sun'da siyahı seç, Swamp'lar iki kat mana verir. 8 Swamp ile X = 14: her rakip 14 can kaybeder.</p></div></div>
+<div class="kmb"><div class="eq"><div data-c="Gray Merchant of Asphodel"></div><b>+</b><div data-c="Gravedigger"></div></div><div><h3>Tüccar</h3><p>Masandaki siyah mana simgesi sayısı kadar her rakipten can alırsın. Gravedigger ile eline alıp bir daha oyna.</p></div></div>
+<div class="kmb"><div class="eq"><div data-c="Maha, Its Feathers Night"></div><b>+</b><div data-c="Whispersilk Cloak"></div></div><div><h3>Dört vuruş</h3><p>Aynı rakibe 6 + 6 + 6 + 6 = 24. Komutan hasarında 21 yeter, bloklayamazlar.</p></div></div></section>
 
 <section id="dikkat"><h2>Maha'yı kendin öldürme</h2><p>Bu iki kart Maha'yı da vurur.</p>
 <div class="danger"><div><div data-c="Mutilate"></div><div><h3>5 Swamp varsa Maha da ölür</h3><p>Maha yokken ya da Undying Malice ile oyna.</p></div></div><div><div data-c="Massacre Girl"></div><div><h3>4 yaratık ölürse Maha da ölür</h3><p>Oynamadan önce masadaki küçük yaratıkları say.</p></div></div></div>
