@@ -2808,7 +2808,7 @@ function attachedBonus(c){const out={p:0,t:0,kws:[],by:[],toxic:0,dbl:1,goadBy:n
     if((m=/(?:Equipped|Enchanted) creature (?:gets [^.]*? and |[^."]*? and )?(?:has|gains) ([^.(]+)/i.exec(l))){const hs=m[1].replace(/"[^"]*"?/g,'');KWS.forEach(k=>{if(new RegExp('\\b'+k+'\\b','i').test(hs))out.kws.push(k)})}
     const lq=l.replace(/"[^"]*"?/g,'');
     if((m=/(?:Equipped|Enchanted) creature gets ([+-]\d+|[+-]X)\/([+-]\d+|[+-]X),? where X is ([^.]+)/i.exec(lq))){const k=eachCount(m[3].replace(/^the number of /i,''),bf);const v=z=>/X/.test(z)?(z[0]==='-'?-k:k):+z;out.p+=v(m[1]);out.t+=v(m[2])}
-    if((m=/(?:Equipped|Enchanted) creature (?:has|is [^.]*?with) base power and toughness (\d+)\/(\d+)/i.exec(lq)))out.base=[+m[1],+m[2]];
+    if((m=/(?:Equipped|Enchanted) creature (?:loses all [^.]*? and )?(?:has|is [^.]*?with) base power and toughness (\d+)\/(\d+)/i.exec(lq)))out.base=[+m[1],+m[2]];
     if((m=/^As long as (?:equipped|enchanted) creature is legendary, it (?:has|gets) ([^.]+)/i.exec(lq))&&/Legendary/.test(KT(c.n))){const z=/([+-]\d+)\/([+-]\d+)/.exec(m[1]);if(z){out.p+=+z[1];out.t+=+z[2]}KWS.forEach(k=>{if(new RegExp('\\b'+k+'\\b','i').test(m[1]))out.kws.push(k)})}
     if(/As long as it's legendary, it gets an additional \+(\d+)\/\+(\d+)/i.test(lq)&&/Legendary/.test(KT(c.n))){const z=/additional \+(\d+)\/\+(\d+)/i.exec(lq);out.p+=+z[1];out.t+=+z[2]}
     if(/(?:Equipped|Enchanted) creature (?:[^.]*\b(?:has|and|,) )?can't be blocked(?! except| by| as long)/i.test(lq)||/^(?:Equipped|Enchanted) creature can't be blocked\.?$/i.test(lq))out.kws.push("can't be blocked");
