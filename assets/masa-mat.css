@@ -94,3 +94,7 @@ body.ingame:not(.feedcol):has(#musp) .hand .in{padding-left:242px!important}
 .ingame .side .cmdz{padding:5px 10px}.ingame .side .cmdz img{width:36px!important}
 .ingame .side .life2 .mrow{margin-top:5px}.ingame .side #cdbox{padding:6px 10px;flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
 }
+@media(min-width:900px){
+.ingame .side .manab:has(.pip){flex-wrap:wrap;row-gap:5px}.ingame .side .manab:has(.pip) .row{flex:1 0 100%}
+body.ingame.feedcol .side .logb{display:none}.ingame .side #cdbox{flex:0 0 auto;max-height:150px}
+}
