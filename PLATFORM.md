@@ -674,3 +674,14 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 - `#feed`: ≥1280px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
 - Rakip kutusu ızgara: solda büyük kalıcılar, sağda araziler; üst şerit komutanın renk kimliği (`ciGrad`).
 - Dikkat: `.fl` genel bir sınıf (flex); panelde `display:block` ile ezildi.
+
+## 4–5–6 eksik kapatma turu — 28 Aralık 2026
+Yukarıdaki 4., 5. ve 6. deste bölümlerindeki "Denenmedi / Yapılmadı" satırlarının güncel hali budur.
+Genel altyapı (bütün desteler):
+- **Savaş hasarı işlenir**: `combatCalc` artık `dmg` döndürür, `markDmg` sağ kalanlara `c.dmg` yazar (önceden savaş hasarı hiç işaretlenmiyordu; Enrage savaşta tetiklenmiyor, aynı turdaki hasarlar toplanmıyordu). `dmgDie`: hasardan ölen yaratığın "is dealt damage" tetiği. `botEot`: her bot turunun sonunda bütün masalarda tmp/tkw/dmg silinir.
+- **"loses all abilities"**: `noAb(c)` / `nabN(ad)`; KOL, kw, abilsOf, srcsOf, wardOf, botTrig, tyHas/hasType buna bakar (önceden okunuyor ama uygulanmıyordu).
+- **Blok tetikleri**: `blkTrig` ("Whenever ~ attacks or blocks / blocks"), `blockDlg` → `blockDlg0` sarmalayıcısı.
+- `DEFP`: "defending player controls" hedefleri yalnız saldırılan oyuncudan. `poolEnd()`: "You don't lose unspent red mana". `lvbFire`: "Whenever a creature you control leaves the battlefield" (jetonlar dahil). `tgtTrig`: bot kalıcını hedefleyince tetik. `meHex`/`foesT`: "You have hexproof". `noLose`: "You can't lose the game". `celOf`/`celN`: Celebration. `topCast` "with power N or greater" + haste (`topH`). `gypay`: Dragon girince mezarlıktan ele. `subCast`: büyü çözülürken başka büyü. `oneBlk`, `cantAB`, Escalate (mana), renge/türe göre flash, `hurtP`.
+Canlıda geçti — 4: Outpost Siege Dragons, Atsushi (Treasure), Herald's Horn "aldı", Tyrant's Familiar hedefi, Parapet Thrasher, Thunderbreak Regent, Leyline Tyrant (iki yetenek), Spit Flame, Breaching Dragonstorm, Thundermane Dragon, Goddric. 5: Angelic Sleuth, Metropolis Reformer, Firemane Commando, Herald of War, Angelic Destiny, Tome of Legends, Sephara alternatif bedel, Serra Avenger, Herald of Eternal Dawn, Archangel of Tithes (saldırı ve blok vergisi), Seraph of the Sword, Metallic Mimic türü, Merchant of Truth. 6: Rishkar's Expertise, Rhonas, Challenger Troll, Kenrith's Transformation, Yeva, Tangleweave Armor, Collective Resistance (Escalate), Loot, Hammerskull, Elder Gargaroth (blok), Ripjaw Raptor (savaşta), Goreclaw, Paradise Druid, Rishkar manası.
+Denenmedi: Reformer'ın hasardan ölürken can kazandırması (düzeltme sonrası, aynı yol Ripjaw'da geçti), senin blok pencerende tek blok sınırı uyarısı, Escalate'in mana dışı bedelleri (yapılmadı).
+Sıradaki: 7. Wretched Ranks.
