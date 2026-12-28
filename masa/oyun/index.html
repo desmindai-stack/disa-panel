@@ -307,7 +307,7 @@ body.menuopen .zprev{display:none!important}
 .gbar .gmore{display:none}
 @media(max-width:599px){.ingame .gbar .sec{display:none}.ingame .gbar.more .sec{display:inline-flex}.ingame .gbar .gmore{display:inline-flex}.ingame .gbar.more .gmore{background:var(--acc);color:#fff}}
 </style>
-<link rel="stylesheet" href="/assets/masa-theme.css?v=t3">
+<link rel="stylesheet" href="/assets/masa-theme.css?v=t3"><link rel="stylesheet" href="/assets/masa-mat.css?v=1">
 </head>
 <body>
 <header class="top"><div class="w">
@@ -330,7 +330,7 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/rules.js?v=r55"></script>
 <script src="/assets/fx.js?v=2"></script><script src="/assets/fx2.js?v=2"></script>
 <script src="/assets/sound.js?v=s5"></script>
-<script src="/assets/music.js?v=m5"></script>
+<script src="/assets/music.js?v=m6"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
 <script>
 {
@@ -825,12 +825,13 @@ const ocH=(c,cls='')=>{c=liveC(c);const src=c.tok?(c.img||''):img(c.n);return `<
 /* rakip yaratığın o anki güç/dayanıklılığı; basılı değerden farklıysa renkli */
 function opT(c){if((c.st||[]).includes('face'))return '';const v=ppOf(c);if(!v)return '';const b=String(c.tok&&!c.cp?c.pt||'':(card(c.n)||{}).pt||'').split('/').map(Number),n=v.split('/').map(Number);const d=isNaN(b[1])?0:n[0]+n[1]-b[0]-b[1];return `<span class="pt opt ${d<0?'dn':d>0?'up':''}">${v}${c.dmg?` <i>−${c.dmg}</i>`:''}</span>`}
 const cmdNames=p=>p.cmdN||[];
+const ciGrad=ci=>{const M={W:'#f3e2a4',U:'#4d9fe0',B:'#8a62ad',R:'#e2542a',G:'#4fae5a'};const c=ci.map(k=>M[k]).filter(Boolean);return c.length?`linear-gradient(90deg,${c.length>1?c.join(','):c[0]+','+c[0]})`:'#aab3ba'};
 function tileH(p,id,o){const nm=o.name;const myKey=o.myKey;
   if(!p||!p.on)return `<div class="opp"><div class="oh"><span class="dot ${o.online?'':'off'}"></span><b>${esc(nm)}</b><span class="dk">${o.online?L('hazırlanıyor…','getting ready…'):L('bağlı değil','not connected')}</span></div></div>`;
   const mine=(p.cd||{})[myKey]||0;const dead=p.dead||p.life<=0||p.poison>=10||Object.values(p.cd||{}).some(v=>v>=21);
   const nonland=p.bf.filter(c=>c.tok||!isLand(c.n));const lands={};p.bf.filter(c=>!c.tok&&isLand(c.n)).forEach(c=>{const k=lands[c.n]||(lands[c.n]={q:0,t:0});k.q++;if(c.t)k.t++});
   const cm=p.cmd[0]||p.cmdN&&p.cmdN[0];const ck=cm&&card(cm);const av=ck&&(ck.art||ck.sm);
-  return `<div class="opp ${dead?'dead':''} ${o.active?'active':''}" data-pu="${id}"><div class="oh">${av?`<span class="oav" style="background-image:url('${av}')"></span>`:`<span class="oav l">${esc((nm||'?')[0])}</span>`}
+  return `<div class="opp ${dead?'dead':''} ${o.active?'active':''}" data-pu="${id}" style="--oc:${ciGrad([...new Set([...(p.cmdN||[]),...(p.cmd||[])].flatMap(n=>((card(n)||{}).ci)||[]))])}"><div class="oh">${av?`<span class="oav" style="background-image:url('${av}')"></span>`:`<span class="oav l">${esc((nm||'?')[0])}</span>`}
       <div class="onm"><b>${o.bot?esc(o.icon)+' ':`<span class="dot ${o.online?'':'off'}"></span> `}${esc(nm)}</b><span class="dk">${esc(p.deck||'')}</span></div><span class="ol">${dead?'☠':'♥ '+p.life}</span>${p.man?`<span title="${L('Tam manuel oynuyor','Playing fully manual')}">🛠</span>`:''}${MANU()&&!MP.on&&!dead?`<span class="olf">${['-5','-1','1','5'].map(n=>`<button data-olf="${id}|${n}">${+n>0?'+'+n:n}</button>`).join('')}</span>`:''}</div>
       <div class="ost">${p.cmd.length?p.cmd.map(n=>`<button class="cmdchip" data-n="${esc(n)}" title="${L('Komutan komuta bölgesinde (henüz oynanmadı)','Commander is in the command zone (not cast yet)')}">👑 ${L('komuta bölgesinde','in command zone')}${p.tax?` · ${L('vergi','tax')} +${p.tax*2}`:''}</button>`).join(''):''}<span title="${L('El','Hand')}">✋ ${p.nh}</span><span title="${L('Kütüphane','Library')}">📚 ${p.nl}</span><button data-ogy="${id}" data-z="gy">⚰ ${p.gy.length}</button><button data-ogy="${id}" data-z="ex">⛔ ${p.ex.length}</button>${p.poison?`<span>☠ ${p.poison}</span>`:''}${mine?`<span>⚔ ${L('komutanın','your cmdr')}: ${mine}</span>`:''}${o.active?`<b style="color:var(--acc)">${L('oynuyor…','playing…')}</b>`:''}${dead?`<b style="color:var(--red)">${L('elendi','out')}</b>`:''}</div>
       <div class="obf">${nonland.map(c=>ocH(c,(p.cmdN||[]).includes(c.n)||(cmdNames(p)).includes(c.n)?'cm':'')).join('')||`<span class="mut" style="font-size:12px">${L('Masada kalıcı yok','No permanents yet')}</span>`}</div>
@@ -842,7 +843,7 @@ function fitOpps(){if(innerWidth<900)return;document.querySelectorAll('.ingame #
 function paintOpps(){const box=$('opps');if(!box||!G)return;setTimeout(fitOpps,0);const PREV=MP.prev||(MP.prev={});const list=oppList();
   const free=MP.on&&MP.ready?MP.t.max_players-MP.seats.length:0;const n=list.length+free+(!MP.on&&!list.length?1:0);
   box.style.gridTemplateColumns=`repeat(${Math.max(1,n)},minmax(0,1fr))`;box.classList.toggle('mini',!MP.on&&!list.length);
-  if(FXo.table){const cc=[...new Set((G.cmdN||[]).flatMap(n=>((card(n)||{}).ci)||[]))];FXo.table({life:G.life,ci:cc});window.SND&&SND.deck&&SND.deck(cc)}
+  if(FXo.table){const cc=[...new Set((G.cmdN||[]).flatMap(n=>((card(n)||{}).ci)||[]))];FXo.table({life:G.life,ci:cc});window.SND&&SND.deck&&SND.deck(cc);document.body.dataset.mat=UI.mat&&UI.mat!=='auto'?UI.mat:cc.length===1?cc[0]:cc.length?(cc.includes('G')?'G':cc.includes('B')?'B':cc[0]):'C'}if(!$('feed'))setTimeout(paintFeed,0);
   box.innerHTML=list.map(x=>tileH(x.p,x.id,x.o)).join('')
    +Array.from({length:free},()=>`<div class="oseat-empty">${L('Boş koltuk · kod','Empty seat · code')} <b style="margin-left:6px;color:var(--gold);letter-spacing:.15em">${esc(MP.t.code)}</b></div>`).join('')
    +(!MP.on&&!list.length?`<div class="oseat-empty botcta"><b style="color:var(--ink)">🤖 ${L('Botlarla oyna','Play against bots')}</b><span>${L('Elf, ejderha, zombi… 1–3 bot masaya otursun.','Elves, dragons, zombies… seat 1–3 bots.')}</span><button class="btn sm pri" data-a="botdlg">${L('Bot ekle','Add bots')}</button></div>`:'');
@@ -2903,9 +2904,17 @@ function tokMul(bf){bf=bf||G.z.bf;let k=1;statLines(bf).forEach(({l})=>{if(/(?:t
 function howling(){if(!G)return 0;let k=0;[G.z.bf,...(G.bots||[]).filter(b=>!b.dead).map(b=>b.z.bf)].forEach(bf=>bf.forEach(c=>{if(c.tok)return;String(KO(c.n)).split('\n').forEach(l=>{if(/At the beginning of each player's draw step, (?:if [^,]+, )?that player draws an additional card/i.test(l)&&!(/if this artifact is untapped/i.test(l)&&c.t))k++})}));return k}
 const botShowMode=()=>UI.botshow||'step';
 function feedPush(x){FEED.unshift(Object.assign({t:Date.now()},x));FEED.length=Math.min(FEED.length,40);paintFeed()}
-function paintFeed(){let el=$('feed');if(!el){el=document.createElement('div');el.id='feed';document.body.appendChild(el)}if(!G||!FEED.length||UI.feedOff){el.style.display='none';return}el.style.display='';{const mp=document.getElementById('musp');const ms=window.MUS&&MUS.settings;el.style.bottom=(mp&&ms&&ms.x==null&&ms.y==null)?(mp.offsetHeight+18)+'px':'10px'}
-  el.innerHTML=`<div class="fh"><b>📜 ${L('Ne oldu, neden?','What happened, why?')}</b><button class="lnk" data-fd="x">${UI.feedMin?'▴':'▾'}</button></div>${UI.feedMin?'':FEED.slice(0,6).map(f=>`<div class="fi${f.me?' me':''}">${f.card&&img(f.card)?`<img src="${img(f.card)}" alt="" data-zn="${esc(f.card)}">`:'<span class="fx0">'+(f.icon||'•')+'</span>'}<div><div class="ft">${f.icon||''} ${esc(f.who||'')}${f.card?' · <b>'+esc(f.card)+'</b>':''}</div>${(f.lines||[]).map(l=>`<div class="fl1">• ${esc(l.t)}${l.why?`<div class="fw">${L('Neden','Why')}: ${esc(l.why)}</div>`:''}</div>`).join('')}</div></div>`).join('')}`}
-document.addEventListener('click',e=>{const f=e.target.closest('[data-fd]');if(f){UI.feedMin=!UI.feedMin;LS.set('km-ui-v1',UI);paintFeed();return}const z=e.target.closest('#feed [data-zn]');if(z)zoomCard(z.dataset.zn)});
+/* geniş ekranda sağda kendi sütunu (feedcol), dar ekranda düğme + açılır panel; hiçbir kutunun üstüne binmez */
+const feedWide=()=>innerWidth>=1280,feedOpen=()=>feedWide()?!UI.feedMin:!!UI.feedOpen;
+function paintFeed(){let el=$('feed');if(!el){el=document.createElement('div');el.id='feed';document.body.appendChild(el)}const show=!!G&&!UI.feedOff,open=show&&feedOpen(),col=open&&feedWide();
+  if(document.body.classList.contains('feedcol')!==col){document.body.classList.toggle('feedcol',col);setTimeout(()=>window.dispatchEvent(new Event('resize')),30)}
+  if(!show||!FEED.length&&!col){el.style.display='none';return}el.style.display='';el.className=open?(col?'':'drawer'):'tab';
+  {const mp=document.getElementById('musp'),ms=window.MUS&&MUS.settings;el.style.bottom=col?((mp&&ms&&ms.on&&ms.x==null)?mp.offsetHeight+20:12)+'px':''}
+  const y=el.querySelector('.fl')&&el.querySelector('.fl').scrollTop||0;
+  el.innerHTML=`<div class="fh"><b>📜 ${L('Ne oldu, neden?','What happened, why?')}</b>${open?`<button class="btn sm" data-fd="x" aria-label="${L('Kapat','Close')}">✕</button>`:'<span class="lnk">▴</span>'}</div>${!open?'':`<div class="fl">${FEED.slice(0,16).map(f=>{const im=f.card&&img(f.card);return `<div class="fi${f.me?' me':''}">${im?`<img src="${im}" alt="${esc(f.card)}" data-zn="${esc(f.card)}">`:`<span class="fx0">${f.icon||'•'}</span>`}<div><div class="ft">${im?(f.icon||'')+' ':''}${esc(f.who||'')}${f.card?'<b>'+esc(f.card)+'</b>':''}</div>${(f.lines||[]).map(l=>`<div class="fl1">${esc(l.t)}${l.why?`<div class="fw">${esc(l.why)}</div>`:''}</div>`).join('')}</div></div>`}).join('')||`<p class="mut" style="padding:14px;margin:0">${L('Oyun ilerledikçe her hamle ve sebebi burada görünecek.','Every move and its reason will show up here.')}</p>`}</div>`}`;
+  if(y>40){const q=el.querySelector('.fl');if(q)q.scrollTop=y}}
+document.addEventListener('click',e=>{const w=e.target.closest('#feed .fw');if(w){w.classList.toggle('all');return}const f=e.target.closest('[data-fd],#feed.tab');if(f){if(feedWide())UI.feedMin=!UI.feedMin;else UI.feedOpen=!UI.feedOpen;LS.set('km-ui-v1',UI);paintFeed();return}const z=e.target.closest('#feed [data-zn]');if(z)zoomCard(z.dataset.zn)});
+{let ft=0,wd=null;addEventListener('resize',()=>{if(wd===feedWide())return;wd=feedWide();clearTimeout(ft);ft=setTimeout(paintFeed,80)})}
 /* bot hamlesi kartı: ne oldu + neden; "adım adım" modunda Devam beklenir */
 function botShow(b,cardN,head,lines,why0){const ls=(lines||[]).filter(Boolean);feedPush({icon:b.icon,who:b.name,card:cardN,lines:[...(why0?[{t:head,why:why0}]:[{t:head}]),...ls],me:ls.some(l=>l.me)});
   if(botShowMode()!=='step'||!G)return Promise.resolve();
@@ -3192,6 +3201,8 @@ function sndDlg(){if(!window.SND)return;const d=$('dlg');const st=SND.settings,m
    <div class="help" style="margin:10px 0 4px">🌲 ${L('Diyar sesi (arka planda doğa ve büyü sesleri)','Plane ambience (nature and magic in the background)')}</div>
    <select id="sAm" style="width:100%;margin:0 0 6px">${[['auto',L('Desteme göre','Match my deck')],['W',L('Ova: rüzgâr ve çan','Plains: wind and bells')],['U',L('Ada: dalgalar','Island: waves')],['B',L('Bataklık: uğultu ve kabarcık','Swamp: drones and bubbles')],['R',L('Dağ: ateş ve gök gürültüsü','Mountain: fire and thunder')],['G',L('Orman: yapraklar ve kuşlar','Forest: leaves and birds')],['off',L('Kapalı','Off')]].map(([v,t])=>`<option value="${v}" ${(st.amb||'auto')===v?'selected':''}>${t}</option>`).join('')}</select>
    <input type="range" id="sAv" min="0" max="1" step="0.05" value="${st.av}" style="width:100%" aria-label="${L('Diyar sesi düzeyi','Ambience volume')}">
+   <div class="help" style="margin:10px 0 4px">🎴 ${L('Masa örtüsü','Playmat')}</div>
+   <select id="sMt" style="width:100%">${[['auto',L('Desteme göre','Match my deck')],['G',L('Orman yeşili','Forest green')],['U',L('Ada mavisi','Island blue')],['B',L('Bataklık moru','Swamp purple')],['R',L('Dağ kızılı','Mountain red')],['W',L('Ova altını','Plains gold')],['C',L('Taş grisi','Stone grey')]].map(([v,t])=>`<option value="${v}" ${(UI.mat||'auto')===v?'selected':''}>${t}</option>`).join('')}</select>
    <hr style="border:0;border-top:1px solid rgba(255,255,255,.1);margin:12px 0 8px"><b>⚙ ${L('Kural ayarları','Rule settings')}</b>
    <div class="help" style="margin:6px 0 4px">👑 ${L('Komutan mezarlığa / sürgüne giderken','When your commander would go to graveyard / exile')}</div>
    <select id="sCz" style="width:100%"><option value="ask" ${(UI.cmdz||'ask')==='ask'?'selected':''}>${L('Her seferinde sor','Ask every time')}</option><option value="cmd" ${UI.cmdz==='cmd'?'selected':''}>${L('Hep komuta bölgesine al','Always command zone')}</option><option value="stay" ${UI.cmdz==='stay'?'selected':''}>${L('Hep mezarlıkta / sürgünde kalsın','Always leave it there')}</option></select>
@@ -3205,7 +3216,7 @@ function sndDlg(){if(!window.SND)return;const d=$('dlg');const st=SND.settings,m
   $('sCz').onchange=()=>{UI.cmdz=$('sCz').value;LS.set('km-ui-v1',UI)};$('sAt').onchange=()=>{UI.trigm=$('sAt').value;LS.set('km-ui-v1',UI);paintTrig()};$('sBs').onchange=()=>{UI.botshow=$('sBs').value;LS.set('km-ui-v1',UI)};$('sFd').onchange=()=>{UI.feedOff=!$('sFd').checked;LS.set('km-ui-v1',UI);paintFeed()};
   $('sMu').onchange=()=>{window.MUS&&MUS.set({on:$('sMu').checked});btn()};$('sAl').onchange=()=>{window.MUS&&MUS.set({alb:$('sAl').value,on:true});$('sMu').checked=true;btn()};
   $('sMv').oninput=()=>window.MUS&&MUS.set({vol:+$('sMv').value});
-  const fx=()=>{SND.set({sfx:$('sFx').checked,sv:+$('sSv').value});btn()};$('sAm').onchange=()=>SND.set({amb:$('sAm').value});$('sAv').oninput=()=>SND.set({av:+$('sAv').value});$('sFx').onchange=fx;$('sSv').oninput=fx;$('sTest').onclick=()=>{fx();SND.test()}}
+  const fx=()=>{SND.set({sfx:$('sFx').checked,sv:+$('sSv').value});btn()};$('sMt').onchange=()=>{UI.mat=$('sMt').value;LS.set('km-ui-v1',UI);render()};$('sAm').onchange=()=>SND.set({amb:$('sAm').value});$('sAv').oninput=()=>SND.set({av:+$('sAv').value});$('sFx').onchange=fx;$('sSv').oninput=fx;$('sTest').onclick=()=>{fx();SND.test()}}
 const tgOwn=t=>/^pw\|/.test(t||'')?t.split('|')[1]:t;
 async function atkGo(){const d=$('dlg');const sels=[...d.querySelectorAll('[data-at]')];const gl=(d.querySelector('#atgt .on')||{dataset:{}}).dataset.tg;if(!gl||!sels.some(x=>x.value&&x.value!==gl))return doAttack();
   const multi=d.querySelectorAll('#atgt [data-tg]').length>1;const grp=new Map();const put=(t,u)=>{if(!grp.has(t))grp.set(t,[]);grp.get(t).push(u)};
