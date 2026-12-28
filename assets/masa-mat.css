@@ -43,6 +43,15 @@ body.ingame{background:
 /* desteler: örtüye oyulmuş yuvalar */
 .ingame .piles{border-left:1px solid color-mix(in srgb,var(--m3) 34%,transparent);padding:16px 6px 4px 14px;margin-left:4px}
 .ingame .pile{border-color:transparent;background:radial-gradient(90% 60% at 50% 42%,#0006,#0000 75%)}
+/* rakip: solda büyük kartlar, sağda araziler */
+.ingame #opps{height:clamp(170px,24vh,270px)}
+.ingame #opps .opp[data-pu]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:10px}
+.ingame #opps .opp .oh,.ingame #opps .opp .ost{grid-column:1/-1}
+.ingame #opps .opp .obf{grid-column:1;min-height:0;height:100%}
+.ingame #opps .opp .olands{grid-column:2;grid-row:3;margin:0;max-width:clamp(96px,9.5vw,190px);overflow:auto;align-content:flex-start;justify-content:flex-end;scrollbar-width:thin;border-left:1px solid #c9a35a30;padding-left:8px}
+.ingame #opps .oc{width:clamp(46px,7.6vh,78px)}
+.ingame #opps .oc.ol2{width:clamp(34px,4.7vh,48px)}
+.ingame .manab .row .mut{font-size:0!important}.ingame .manab .row .mut b{font-size:17px}
 /* rakip oturakları: komutanının renginde şerit */
 .ingame .opp{position:relative;border-radius:18px;background:linear-gradient(180deg,#26150ff5 0,#1b0f0bf5 50px,#120a07e6 51px,#1a110de0 100%)}
 .ingame .opp::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--oc,var(--brass));opacity:.95}
@@ -55,7 +64,7 @@ body.ingame{background:
 #feed{left:auto;right:12px;width:min(340px,92vw);max-height:none;padding:0;border-radius:16px;font-size:13.5px;line-height:1.42;display:flex;flex-direction:column;overflow:hidden}
 #feed .fh{margin:0;padding:10px 12px;font-size:15px;flex:none;border-bottom:1px solid var(--brassd);background:linear-gradient(180deg,#33211a,#22140d)}
 #feed .fh .btn{min-height:32px;padding:4px 10px}
-#feed .fl{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;padding:2px 0}
+#feed .fl{display:block;overflow:auto;flex:1;min-height:0;scrollbar-width:thin;padding:2px 0}
 #feed .fi{display:grid;grid-template-columns:58px minmax(0,1fr);gap:11px;padding:11px 12px;border-top:1px solid #f0d79a14;align-items:start}
 #feed .fi:first-child{border-top:0;background:#f0d79a0d}
 #feed .fi.me{background:#ff785a17;box-shadow:inset 3px 0 0 #ff7a55}
