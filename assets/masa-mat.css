@@ -57,7 +57,6 @@ body.ingame{background:
 .ingame .opp::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--oc,var(--brass));opacity:.95}
 .ingame .opp .obf:empty{min-height:0}
 .ingame .hand{background:linear-gradient(0deg,#120906 0,#1b0f0ae6 40%,#1b0f0a00 100%)}
-.ingame .hand>.in,.ingame .hand h3{transition:padding .2s}
 }
 
 /* ---------- "Ne oldu, neden?" ---------- */
@@ -88,3 +87,10 @@ body.ingame:not(.feedcol) .hand .in{padding-right:226px!important}
 body.ingame:not(.feedcol):has(#musp) .hand .in{padding-left:242px!important}
 }
 @media(min-width:900px) and (max-height:800px){.ingame .cmdz:not(:has(img)){display:none}.ingame #opps{height:clamp(160px,23vh,200px)}.ingame .side{gap:6px}.ingame .side .box{padding-top:6px;padding-bottom:6px}}
+
+@media(min-width:900px) and (max-height:980px){
+.ingame .side .manab{display:flex;align-items:center;gap:8px}.ingame .side .manab .row{flex:1;min-width:0}.ingame .side .manab .pool{margin:0;min-height:0}
+.ingame .side .manab .pool>.mut{display:none}
+.ingame .side .cmdz{padding:5px 10px}.ingame .side .cmdz img{width:36px!important}
+.ingame .side .life2 .mrow{margin-top:5px}.ingame .side #cdbox{padding:6px 10px;flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+}
