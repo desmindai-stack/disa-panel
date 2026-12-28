@@ -668,3 +668,9 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 `/app/#/yeni/<liste>` → `/listeler/<liste>.txt` dosyasını okuyup önizlemeye getirir; kaydetmek kullanıcının tıklamasıyla olur, giriş yoksa girişten sonra aynı sayfaya döner. İlk satır `# Ad` deste adıdır. İlk liste: `maha` (Maha, Its Feathers Night, 100 kart).
 - Yalıtılmış test alanı: `disa-panel.vercel.app/test/iso.html` bir kez açılınca o tarayıcıda eski adres yönlendirmez; testler kullanıcının edhpod oturumu ve desteleriyle aynı depoyu paylaşmaz.
 - 27 Aralık: `parseList` tek satıra yapışan listeyi, "32Swamp", "Swamp x32", "Swamp 32", "Swamp (32)" ve ``` işaretli metni de okur.
+
+## Masa şekli ve "Ne oldu, neden?" (28 Ara 2026)
+- `assets/masa-mat.css` (masa-theme.css'ten SONRA yüklenir): ceviz masa, tek parça keçe örtü (`.board`), örtü rengi `body[data-mat]` = destenin renk kimliği; ses/ayar penceresinde "Masa örtüsü" (UI.mat) ile elle seçilir.
+- `#feed`: ≥1280px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
+- Rakip kutusu ızgara: solda büyük kalıcılar, sağda araziler; üst şerit komutanın renk kimliği (`ciGrad`).
+- Dikkat: `.fl` genel bir sınıf (flex); panelde `display:block` ile ezildi.

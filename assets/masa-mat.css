@@ -80,5 +80,11 @@ body.ingame{background:
 body.feedcol #feed{width:var(--fw);top:calc(var(--hdr,62px) + 8px)}
 body.ingame.feedcol .gw{padding-right:calc(var(--fw) + 24px)!important}
 body.ingame.feedcol .hand{margin-right:calc(var(--fw) + 12px)}
-#feed.drawer{top:calc(var(--hdr,62px) + 8px);bottom:12px;z-index:58}
+#feed.drawer{top:calc(var(--hdr,62px) + 8px);bottom:12px;z-index:61}
 @media(max-width:700px){#feed.drawer{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:min(62vh,520px)}#feed.tab{right:8px;bottom:252px!important;padding:0;font-size:12px}#feed.tab .fh{padding:0;width:44px;height:44px;justify-content:center;background:none}#feed.tab{border-radius:50%}#feed.tab .fh b{font-size:0}#feed.tab .fh b::before{content:"📜";font-size:20px}#feed.tab .lnk{display:none}}
+/* panel kapalıyken köşe kutuları elin üstüne binmesin */
+@media(min-width:900px){
+body.ingame:not(.feedcol) .hand .in{padding-right:226px!important}
+body.ingame:not(.feedcol):has(#musp) .hand .in{padding-left:242px!important}
+}
+@media(min-width:900px) and (max-height:800px){.ingame .cmdz:not(:has(img)){display:none}.ingame #opps{height:clamp(160px,23vh,200px)}.ingame .side{gap:6px}.ingame .side .box{padding-top:6px;padding-bottom:6px}}

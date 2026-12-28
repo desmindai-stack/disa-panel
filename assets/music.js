@@ -43,6 +43,7 @@
     const h=panel.querySelector('[data-drag]');let d=null;h.onpointerdown=e=>{if(e.target.tagName==='BUTTON')return;d={x:e.clientX-panel.offsetLeft,y:e.clientY-panel.offsetTop};h.setPointerCapture(e.pointerId)};
     h.onpointermove=e=>{if(!d)return;S.x=Math.max(0,Math.min(innerWidth-220,e.clientX-d.x));S.y=Math.max(0,Math.min(innerHeight-60,e.clientY-d.y));place()};h.onpointerup=()=>{if(d){d=null;save()}};
     addEventListener('resize',place);return panel}
+  addEventListener('resize',()=>{if(!panel)return;const m=innerWidth<700;if(m!==place.m){place.m=m;panel.classList.toggle('tiny',m)}place()});
   function place(){if(!panel)return;if(innerWidth<700&&panel.classList.contains('tiny')){panel.style.left=(innerWidth-54)+'px';panel.style.top=(innerHeight-196)+'px';return}if(innerWidth>=700)panel.classList.remove('tiny');const hh=S.min?112:332;const col=document.body.classList.contains('feedcol')&&S.x==null;const fw=col?parseFloat(getComputedStyle(document.getElementById('feed')||panel).width)||264:0;panel.style.width=col?fw+'px':'';const x=S.x!=null?Math.min(S.x,innerWidth-220):col?innerWidth-fw-12:12,y=S.y!=null?Math.min(S.y,innerHeight-hh+10):innerHeight-hh;panel.style.left=Math.max(0,x)+'px';panel.style.top=Math.max(0,y)+'px'}
   function build(){if(P||!S.on)return;ui();cur=cur||(S.alb==='mix'?ALB[Math.floor(Math.random()*ALB.length)].id:S.alb);const a=ALB.find(x=>x.id===cur)||ALB[0];
     /* YouTube API artık videoId'siz (yalnız playlist) oynatıcıyı "Invalid video id" ile reddediyor: önce geçerli bir videoyla kur, playlist ise hazır olunca yükle */
