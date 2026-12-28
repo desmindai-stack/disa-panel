@@ -17,7 +17,8 @@
       for(let i=P.length-1;i>=0;i--){const p=P[i];if((p.mode||'lighter')!==mode)continue;p.t+=dt;if(p.t>=p.life){P.splice(i,1);continue}
         const k=p.t/p.life;p.vx*=Math.pow(p.drag,dt*60);p.vy=p.vy*Math.pow(p.drag,dt*60)+p.g*dt*60;p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;
         const a=p.a*(p.fadeIn&&k<.15?k/.15:1)*(1-Math.pow(k,1.6));
-        if(p.ring){const r=p.r0+(p.r1-p.r0)*(1-Math.pow(1-k,3));ctx.globalAlpha=a;ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(.5,p.w*(1-k));ctx.shadowColor=p.c;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
+        if(p.shape){const s=p.s*(p.grow?1+k*p.grow:1-k*.45);p.r+=p.vr*dt*60;ctx.globalAlpha=a;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.drawImage(p.shape,-s,-s,s*2,s*2);ctx.restore()}
+        else if(p.ring){const r=p.r0+(p.r1-p.r0)*(1-Math.pow(1-k,3));ctx.globalAlpha=a;ctx.strokeStyle=p.c;ctx.lineWidth=Math.max(.5,p.w*(1-k));ctx.shadowColor=p.c;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0}
         else{const s=p.s*(p.grow?1+k*p.grow:(1-k*.6));ctx.globalAlpha=a;ctx.drawImage(p.mode==='source-over'?smokeSprite():sprite(p.c),p.x-s,p.y-s,s*2,s*2)}}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     if(P.length)raf=requestAnimationFrame(loop);else{raf=0;last=0;ctx.clearRect(0,0,W,H)}}
@@ -84,5 +85,6 @@
   // Rakip panelinde yeni kart / can değişimi
   FX.oppIn=(el,cols)=>{if(!on()||!el)return;ready();const r=el.getBoundingClientRect();anim(el,[{transform:'scale(1.6)',filter:'brightness(2.4)',opacity:0},{transform:'none',filter:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.9,.3,1)'});const [x,y]=ctr(r);ring(x,y,cols[0],6,r.width*1.4,.55,3);sparks(x,y,cols,14,.6)};
   FX.oppLife=(panel,lifeEl,d)=>{if(!on()||!panel)return;FX.float(lifeEl,(d>0?'+':'−')+Math.abs(d),d>0);if(d<0)anim(panel,[{boxShadow:'inset 0 0 0 2px #ff4a3a, 0 0 30px #ff4a3a88'},{boxShadow:'none'}],{duration:700})};
+  FX._={P,kick,ring,glow,sparks,shake,smoke,sparkle,embers,anim,ctr,rnd,on,COL,vignette};
   window.EDHFX=FX;
 })();

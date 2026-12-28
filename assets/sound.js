@@ -1,7 +1,7 @@
 // EDHPod masa sesleri: kodla üretilen fantastik arka plan müziği + oyun ses efektleri (Web Audio, dosya yok).
 // Ayarlar localStorage 'km-snd-v1': {music, sfx, mv, sv}. Tarayıcı kuralı: ses ilk tıklamada başlar.
 (function(){
-  const KEY='km-snd-v1';let S={music:true,sfx:true,mv:.35,sv:.7};
+  const KEY='km-snd-v1';let S={music:true,sfx:true,mv:.35,sv:.7,amb:'auto',av:.35};
   try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
   const saveS=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
   let ctx=null,master,mus,sfx,rev,revIn,noiseBuf,timer=0,nextBar=0,bar=0,tension=0;
@@ -16,7 +16,7 @@
     const sr=ctx.createGain();sr.gain.value=.25;sfx.connect(sr);sr.connect(revIn);
     noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
     apply();loadSamples();document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()})}
-  function apply(){if(!ctx)return;const t=ctx.currentTime;mus.gain.setTargetAtTime(S.synth?S.mv*.22:0,t,.4);sfx.gain.setTargetAtTime(S.sfx?S.sv*.55:0,t,.05);
+  function apply(){if(!ctx)return;ambSync();const t=ctx.currentTime;mus.gain.setTargetAtTime(S.synth?S.mv*.22:0,t,.4);sfx.gain.setTargetAtTime(S.sfx?S.sv*.55:0,t,.05);
     if(S.synth&&!timer){nextBar=ctx.currentTime+.2;timer=setInterval(sched,250)}}
   const unlock=()=>{init();if(ctx&&ctx.state!=='running')ctx.resume();};
   ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true}));
@@ -45,6 +45,19 @@
     const n=tension>0?6:(Math.random()<.7?2:3);for(let i=0;i<n;i++){if(Math.random()<.35&&tension<=0)continue;const m=SCALE[Math.floor(Math.random()*SCALE.length)];bell(m,t+.6+i*(BAR/n),tension>0?.07:.05,mus,3)}
     if(tension>0){for(let b=0;b<8;b++)drum(t+b*BAR/8,b%4===0?.5:.25,mus);osc('sawtooth',hz(ch[0]-24),t,BAR,.06,mus,{a:.3,sus:1,r:.4,lp:300});tension--}}
 
+  // ---- diyar sesi: beş arazinin kodla üretilen ambiyansı (desteye göre ya da seçilen)
+  let AMB=null,deckCI=[];const kinds=()=>S.amb==='off'?[]:S.amb&&S.amb!=='auto'?[S.amb]:deckCI.slice(0,2);
+  function loopNoise(type,f,q,g,dest,lf,ld,gd){const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=ctx.createGain();gn.gain.value=g;s.connect(fl);fl.connect(gn);gn.connect(dest);const nodes=[s];
+    if(lf){const o=ctx.createOscillator();o.frequency.value=lf;if(ld){const a=ctx.createGain();a.gain.value=ld;o.connect(a);a.connect(fl.frequency)}if(gd){const a=ctx.createGain();a.gain.value=gd;o.connect(a);a.connect(gn.gain)}o.start();nodes.push(o)}s.start();return nodes}
+  function ambBuild(k){const out=ctx.createGain();out.gain.value=0;out.connect(master);const rv=ctx.createGain();rv.gain.value=.35;out.connect(rv);rv.connect(revIn);let N=[];const T=[];const every=(a,b,fn)=>{const go=()=>{T.push(setTimeout(()=>{try{if(ctx.state==='running')fn(ctx.currentTime)}catch(e){}go()},(a+Math.random()*(b-a))*1000))};go()};const r=(a,b)=>a+Math.random()*(b-a);
+    if(k==='G'){N=[...loopNoise('bandpass',520,.6,.10,out,.07,220,.05),...loopNoise('highpass',5200,.7,.012,out,.19,0,.008)];every(3,9,t=>{const f=r(2200,3800),n=2+Math.floor(r(0,4));for(let i=0;i<n;i++)osc('sine',f*(1+i*.04),t+i*.13,.09,.035,out,{to:f*r(1.1,1.35),glide:.07})});every(14,30,t=>osc('sine',r(420,520),t,.5,.05,out,{to:r(330,400),glide:.35,a:.06}))}
+    if(k==='U'){N=[...loopNoise('lowpass',620,.5,.13,out,.09,260,.10),...loopNoise('highpass',3600,.6,.014,out,.11,0,.013)];every(7,16,t=>osc('sine',r(180,260),t,1.8,.05,out,{to:r(320,420),glide:1.2,a:.5}))}
+    if(k==='B'){N=loopNoise('lowpass',240,.8,.13,out,.05,70,.05);[41.2,43.6].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.11;o.connect(g);g.connect(out);o.start();N.push(o)});every(1.5,5,t=>{const n=1+Math.floor(r(0,3));for(let i=0;i<n;i++){const f=r(150,300);osc('sine',f,t+i*.12,.12,.06,out,{to:f*2.3,glide:.1})}});every(18,36,t=>osc('sawtooth',r(150,190),t,2.4,.018,out,{to:r(105,130),glide:2,a:.7,lp:520}))}
+    if(k==='R'){N=[...loopNoise('lowpass',420,.6,.09,out,.13,120,.04)];every(.12,.55,t=>noise(t,.03,r(.03,.10),'bandpass',r(1200,4200),null,out,3));every(24,50,()=>{const b=SMP['cinematic-thunder-big'];if(!b)return;const s1=ctx.createBufferSource();s1.buffer=b;s1.playbackRate.value=.5;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=ctx.createGain();g.gain.value=.3;s1.connect(f);f.connect(g);g.connect(out);s1.start()})}
+    if(k==='W'){N=loopNoise('bandpass',760,.5,.07,out,.06,260,.04);every(6,15,t=>bell([74,76,79,81,86][Math.floor(r(0,5))],t,.03,out,4))}
+    return {k,out,stop(){T.forEach(clearTimeout);T.length=0;every.off=1;out.gain.setTargetAtTime(0,ctx.currentTime,.5);this.dead=1;setTimeout(()=>{T.forEach(clearTimeout);N.forEach(x=>{try{x.stop()}catch(e){}});out.disconnect()},2500)}}}
+  function ambSync(){if(!ctx)return;const ks=S.sfx?kinds():[];const cur=AMB||[];const same=cur.length===ks.length&&cur.every((a,i)=>a.k===ks[i]);if(!same){cur.forEach(a=>a.stop());AMB=ks.map(ambBuild)}AMB.forEach(a=>a.out.gain.setTargetAtTime(S.av*(ks.length>1?.62:.9),ctx.currentTime,.8))}
+
   // ---- efektler
   const last={};const thr=(k,ms)=>{const n=performance.now();if(last[k]&&n-last[k]<ms)return true;last[k]=n;return false};
   const FX={
@@ -70,6 +83,12 @@
     win(){const t=ctx.currentTime;[62,66,69,74].forEach((m,i)=>osc('sawtooth',hz(m),t+i*.16,i===3?2.2:.4,.09,null,{a:.02,lp:1800}));[62,66,69].forEach(m=>osc('triangle',hz(m+12),t+.64,2.2,.06,null,{a:.1,sus:1,r:1}));drum(t+.64,1)},
     lose(){const t=ctx.currentTime;[69,65,62,57].forEach((m,i)=>osc('sawtooth',hz(m),t+i*.35,i===3?2.4:.5,.08,null,{a:.05,lp:900}));drum(t+1.05,.9)},
     dice(){const t=ctx.currentTime;for(let i=0;i<6;i++)noise(t+i*.06+Math.random()*.02,.04,.3,'bandpass',1800+Math.random()*1500,null,null,4)},
+    strike(){const t=ctx.currentTime;noise(t,.35,.4,'bandpass',900,3800,null,2)},
+    wipe(){const t=ctx.currentTime;drum(t,1.2);noise(t,1.3,.5,'lowpass',2600,90);osc('sine',90,t,1.4,.7,null,{to:28,glide:1})},
+    /* büyünün rengine göre katman */
+    mana(ks){const t=ctx.currentTime;(ks||['C']).slice(0,2).forEach(k=>{if(k==='R'){noise(t,.7,.28,'lowpass',500,2600);for(let i=0;i<7;i++)noise(t+.1+Math.random()*.6,.03,.16,'bandpass',1500+Math.random()*2500,null,null,3)}
+      else if(k==='U'){[0,.09,.19,.3].forEach((d,i)=>osc('sine',320+i*90,t+d,.22,.11,null,{to:900+i*160,glide:.18}))}else if(k==='G'){noise(t,.6,.2,'bandpass',900,2600,null,1.2);osc('triangle',196,t,.7,.13,null,{to:294,glide:.4,a:.05})}
+      else if(k==='B'){osc('sawtooth',98,t,1.1,.12,null,{to:52,glide:.9,a:.12,lp:520});noise(t,.9,.16,'lowpass',900,150)}else if(k==='W'){[74,81,86].forEach((m,i)=>bell(m,t+i*.07,.09,null,1.8))}else osc('triangle',440,t,.5,.1,null,{to:660,glide:.2})})},
     opp(){const t=ctx.currentTime;[69,74].forEach((m,i)=>osc('triangle',hz(m),t+i*.07,.5,.08,null));noise(t,.3,.08,'highpass',5000,8000)}
   };
   // ---- kayıtlı sesler (CC0, assets/sfx) — yüklenene kadar sentez yedek
@@ -104,12 +123,14 @@
     win(){return s('sting-bright-long',0,.8,{rev:.25,vary:0})&&s('cinematic-drum-big',0,.5)&&s('shimmer-long-bright',.6,.4,{rev:.4})},
     lose(){return s('boom-drop-medium',0,.7)&&s('faller-2s-soft',0,.45)},
     dice(){if(!SMP['impact-light-hard'])return false;for(let i=0;i<5;i++)s('impact-light-hard',i*.07+Math.random()*.03,.5-i*.07,{rate:.9+Math.random()*.4});return true},
+    strike(){return s('whoosh-medium-hard',0,.55)&&s('impact-heavy-firm',.42,.5)},
+    wipe(){return s('reverse-whoosh-medium-strong',0,.35,{rate:1.5})&&s('cinematic-slam-big',.12,.75,{rev:.35})&&s('cinematic-thunder-big',.2,.55,{rate:.8,rev:.3})},
     opp(){return s('foley-card-touch',0,.55)&&s('shimmer-short-soft',.05,.3,{rev:.3})}
   };
   function play(k,arg){if(!S.sfx||!ctx||ctx.state!=='running')return;if(!smpLoading)loadSamples();if(thr(k,k==='tap'||k==='token'?90:60))return;
     try{const f=SFX[k];if(f&&f(arg))return;const g=FX[k==='perm'?'cast':k];g&&g(arg)}catch(e){window.SND.err=k+': '+e.message}}
 
-  window.SND={play,err:'',get loaded(){return Object.keys(SMP).length},get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
+  window.SND={play,deck(ci){const n=(ci||[]).filter(k=>/[WUBRG]/.test(k));if(n.join()===deckCI.join())return;deckCI=n;if(ctx)ambSync()},get ambient(){return (AMB||[]).map(a=>a.k)},err:'',get loaded(){return Object.keys(SMP).length},get state(){return ctx?ctx.state:'none'},get settings(){return Object.assign({},S)},
     set(o){Object.assign(S,o);saveS();if(ctx)apply();else if(o.sfx)unlock()},
     test(){unlock();setTimeout(()=>play('attack'),200)}};
 
