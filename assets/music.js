@@ -13,7 +13,7 @@
   const KEY='km-mus-v1';let S={on:true,vol:30,alb:'mix',x:null,y:null,min:true};
   try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-  const en=()=>{try{return (JSON.parse(localStorage.getItem('km-ui-v1')||'{}').lang)==='en'}catch(e){return false}};
+  const en=()=>{try{return (JSON.parse(localStorage.getItem('km-ui-v1')||'{}').lang)!=='tr'}catch(e){return true}};
   const nm=a=>en()?a.en:a.tr;
   let P=null,ready=false,cur=null,gest=false,apiLoading=false,panel=null;
   const order=()=>S.alb==='mix'?ALB.map(a=>a.id):[S.alb];

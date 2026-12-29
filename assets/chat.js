@@ -107,7 +107,7 @@
 
   /* ---------- veri ---------- */
   async function loadRoom(room,older){const r=R(room);if(r.loading)return;r.loading=true;try{const before=older&&r.msgs[0]?r.msgs[0].id:0;const got=(await C.db.list(room,before)).filter(m=>!C.blocks.has(m.sender));
-      if(older){r.msgs=got.concat(r.msgs);if(got.length<50)r.more=false}else{r.msgs=got;r.more=got.length>=50}r.loaded=true;C.ok=true;const lm=r.msgs[r.msgs.length-1];if(lm)r.last=Date.parse(lm.created_at);if(C.err&&/SQL|unavailable|açılamıyor/.test(C.err))C.err=''}
+      if(older){r.msgs=got.concat(r.msgs);if(got.length<50)r.more=false}else{r.msgs=got;r.more=got.length>=50}r.loaded=true;C.ok=true;const lm=r.msgs[r.msgs.length-1];if(lm)r.last=Date.parse(lm.created_at);if(C.err&&/SQL|unavailable|açılamıyor|nicht verfügbar/.test(C.err))C.err=''}
     catch(e){const t=errText(e);if(/08_chat/.test(t)){C.ok=false;C.err=t}else{r.loaded=true;C.err=t}}
     r.loading=false;if(C.open&&C.room===room){markSeen(room);paint(older?'top':'bottom')}else badges()}
   async function needNames(ids){ids=[...new Set(ids)].filter(i=>i&&!C.names[i]);if(!ids.length)return;try{Object.assign(C.names,await C.db.names(ids))}catch(e){}}

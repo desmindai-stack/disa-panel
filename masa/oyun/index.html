@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDHPod"><meta name="theme-color" content="#0b100c">
-<title>Masa · EDHPod</title>
+<title>Table · EDHPod</title>
 <link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/edhpod.css">
 <style>
@@ -325,12 +325,12 @@ body.menuopen .zprev{display:none!important}
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js?v=2"></script>
-<script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c3"></script>
+<script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c4"></script>
 <script src="/assets/samples.js?v=x1"></script>
 <script src="/assets/rules.js?v=r55"></script>
-<script src="/assets/fx.js?v=2"></script><script src="/assets/fx2.js?v=2"></script>
-<script src="/assets/sound.js?v=s5"></script>
-<script src="/assets/music.js?v=m7"></script>
+<script src="/assets/fx.js?v=2"></script><script src="/assets/fx2.js?v=3"></script>
+<script src="/assets/sound.js?v=s6"></script>
+<script src="/assets/music.js?v=m8"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
 <script>
 {
@@ -2867,7 +2867,7 @@ const kcNow=()=>KC&&Date.now()-KC.t<2500?KC:null;
 const aurOn=u=>G.z.bf.filter(a=>a.att===u&&!a.tok&&/\bAura\b/.test(KT(a.n))).length;
 function kalit(owner,c,how){if(how!=='gy'||owner==='me'||!c||c.tok||!isCre(c))return false;const k=statLines(G.z.bf).find(({l})=>/^If a nontoken creature an opponent controls would die, (?:instead )?exile that card and create a 2\/2 black Zombie creature token/i.test(l)||/^If a nontoken creature an opponent controls would die, instead exile/i.test(l));if(!k)return false;mkTok('Zombie 2/2','2/2',[],{col:'B'});log(`${k.s.n}: ${c.n} ${L('sürgün, 2/2 Zombie','exiled, 2/2 Zombie')}`);return true}
 /* görsel: ölümün geldiği yer (savaş dışı) */
-function fxSrc(){const k=kcNow();if(!k||!k.card||/savaş|combat/i.test(k.how||''))return null;const b=(G.bots||[]).find(x=>String(k.who||'').includes(x.name));const e=b?document.querySelector(`[data-pu="${b.id}"]`):(()=>{const m=G.z.bf.find(x=>x.n===k.card);return (m&&document.querySelector(`.c[data-u="${m.u}"]`))||document.querySelector('.ln-cre')})();return e?e.getBoundingClientRect():null}
+function fxSrc(){const k=kcNow();if(!k||!k.card||/savaş|combat|Kampf/i.test(k.how||''))return null;const b=(G.bots||[]).find(x=>String(k.who||'').includes(x.name));const e=b?document.querySelector(`[data-pu="${b.id}"]`):(()=>{const m=G.z.bf.find(x=>x.n===k.card);return (m&&document.querySelector(`.c[data-u="${m.u}"]`))||document.querySelector('.ln-cre')})();return e?e.getBoundingClientRect():null}
 function fxStrike(aid,did,atk){if(!FXo.strike)return;const at=(id,u)=>document.querySelector(id==='me'?`.c[data-u="${u}"]`:`[data-pu="${id}"] [data-ou="${u}"]`),R=e=>e&&e.getBoundingClientRect();const face=R(did==='me'?$('lifeV'):document.querySelector(`[data-pu="${did}"]`));FXo.strike(atk.map(a=>{const e=at(aid,a.c.u)||(aid!=='me'&&document.querySelector(`[data-pu="${aid}"]`)),b=(a.blk||[])[0];return {r:R(e),to:(b&&R(at(did,b.u)))||face,cols:a.c.tok?FXo.cols(['G']):colsOf(a.c.n),pow:pw_(a.c)}}))}
 function killCard(owner,c,how,force){if(kalit(owner,c,how)&&!(!force&&kw(c,'Indestructible')))how='ex';if(c&&owner!=='me')c.aurN=aurOn(c.u);if(c&&how!=='hand')mctSeen(c,owner);if(how!=='ex'&&how!=='hand'&&useRegen(c))return;if(!force&&how!=='ex'&&how!=='hand'&&kw(c,'Indestructible')){log(`🛡 ${c.n}: indestructible`);return}if(owner==='me'&&!c.tok&&G.z.bf.includes(c)){const to=how==='ex'?'ex':how==='hand'?'hand':'gy';if(FXo.mineOut)try{const e=document.querySelector(`.c[data-u="${c.u}"]`);e&&FXo.mineOut(e.getBoundingClientRect(),colsOf((kcNow()||{}).card||c.n),fxSrc())}catch(e){}move(c.u,isCmdr(c.n)&&to!=='hand'?cmdDest(c,to):to,{force:1});return}const bf=bfOf(owner);const i=bf.indexOf(c);if(i<0)return;if(owner!=='me'&&FXo.oppOut)try{FXo.oppOut(document.querySelector(`[data-ou="${c.u}"]`),c.tok?FXo.cols(['B']):colsOf(c.n),how,fxSrc())}catch(e){}const wasC=isCre(c);bf.splice(i,1);if(owner!=='me'&&how==='gy'&&wasC&&window.EDHR){setTimeout(()=>fire('dies',{c,opp:true}),0);statLines(G.z.bf).forEach(({s:src0,l})=>{const m=/Whenever a creature an opponent controls dies, that player loses (\d+) life/i.exec(l);if(m)setTimeout(()=>loseLife(owner,+m[1],src0.n),0)})}
   if(c.tok)return;const cmdr=owner==='me'?isCmdr(c.n):(G.bots.find(b=>b.id===owner).cmdN||[]).includes(c.n);c.t=false;c.ct=0;

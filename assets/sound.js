@@ -144,7 +144,7 @@
   wrap('token',()=>play('token'));
   wrap('life',(el,d)=>{d=+d||0;if(d<0)play('hit',-d);else if(d>0)play('heal')});
   wrap('oppLife',(p,el,d)=>{d=+d||0;if(d<0)play('hit',Math.min(3,-d));else if(d>0)play('heal')});
-  wrap('banner',(a)=>{a=String(a||'');if(/Kazandın|You win/.test(a))play('win');else if(/Elendin|You are out|Oyun bitti|Game over/.test(a))play('lose');else if(/başladı|Game on/.test(a))play('start');else if(/Tur|Turn|turun/.test(a))play('turn');else if(/☠/.test(a))play('die')});
+  wrap('banner',(a)=>{a=String(a||'');if(/Kazandın|You win|Du gewinnst/.test(a))play('win');else if(/Elendin|You are out|Du bist raus|Oyun bitti|Game over|Spiel vorbei/.test(a))play('lose');else if(/başladı|Game on|Los geht/.test(a))play('start');else if(/Tur|Turn|turun|\bZug\b/.test(a))play('turn');else if(/☠/.test(a))play('die')});
   wrap('dice',()=>play('dice'));
   wrap('oppIn',()=>play('opp'));
 })();
