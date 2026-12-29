@@ -51,7 +51,8 @@ function parseSummary(t){const o={plan:'',acilis:'',mulligan:'',kazanma:[],zayif
     if(k){cur=k;const v=m[2].trim();if(v){if(Array.isArray(o[k]))o[k].push(v.replace(/^[-•*]\s*/,''));else o[k]=v}continue}
     if(!cur)continue;const v=l.replace(/^[-•*]\s*|^\d+[.)]\s*/,'');if(Array.isArray(o[cur]))o[cur].push(v);else o[cur]=(o[cur]?o[cur]+' ':'')+v}
   return o}
-async function notes(deckId,uid,step){
+const LNG={en:'İngilizce',de:'Almanca'};const lg=(s,l)=>LNG[l]?s.replace(/Türkçe yazıyorsun\. [\s\S]*?(?=\n(Kurallara|Sadece))/,LNG[l]+' yazıyorsun. Kart adları ve anahtar kelimeler İngilizce kalır.')+`\nÖNEMLİ: Bütün açıklamaları ${LNG[l]} yaz. Biçimdeki etiketleri (PLAN, ACILIS, MULLIGAN, KAZANMA, ZAYIF, IPUCU, G, N, K, T, EKLE, ÇIKAR, NEDEN) aynen koru.`:s;
+async function notes(deckId,uid,step,lang){
   const ds=await sbGet(`decks?id=eq.${encodeURIComponent(deckId)}&select=id,name,owner,is_public,commanders,cards`);const d=ds[0];
   if(!d||!(d.is_public||d.owner===uid))return {err:'notfound'};
   const g=sig(d);const ex=(await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`))[0];
@@ -67,11 +68,11 @@ async function notes(deckId,uid,step){
   const sysC='Sen deneyimli bir Commander (EDH) koçusun ve Türkçe yazıyorsun. '+STYLE+'\nKurallara sadık kal: kart metninde yazmayan bir etki uydurma, mana maliyetlerini verilen metinden oku, emin olmadığın etkileşimi yazma. Kısa ve net yaz.';
   let r,notesObj;
   if(step===0){
-    r=await retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için Türkçe oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)\nHer madde tek cümle olsun.`,4000,true));
+    r=await retry(()=>claudeModel(NOTES_MODEL,lg(sysC,lang),`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nDeste listesi:\n${(d.cards||[]).map(x=>x.q+' '+x.n).join('\n')}\n\nBu deste için oyun rehberi yaz. TAM OLARAK bu biçimi kullan, başka bir şey yazma:\nPLAN: destenin kazanma planı, 2-3 cümle\nACILIS: iyi açılış eli ve ilk 3 tur, 2 cümle\nMULLIGAN: hangi el geri atılır, 1 cümle\nKAZANMA:\n- kazanma yolu (2-4 madde)\nZAYIF:\n- zayıf yan (2-4 madde)\nIPUCU:\n- oyun ipucu (3-5 madde)\nHer madde tek cümle olsun.`,4000,true));
     notesObj={summary:parseSummary(r.text),cards:{},done:[0],total,complete:total===1,at:new Date().toISOString(),up:(same&&ex.notes.up)||{}};
   }else{
     const b=nonBasic.slice((step-1)*BATCH,step*BATCH);
-    const ask=list=>retry(()=>claudeModel(NOTES_MODEL,sysC,`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki ${list.length} kartın HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz. Hiçbir kartı atlama. TAM OLARAK bu biçimi kullan, her kart için:\n### Kart Adı (aynen)\nG: destedeki görevi, 2-5 kelime\nN: ne zaman ve nasıl oynanır, 1 cümle\nK: komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle\nT: dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa "-"\n\nKartlar (ad | mana | tür | güç | metin):\n${list.map(line).join('\n')}`,5000,true));
+    const ask=list=>retry(()=>claudeModel(NOTES_MODEL,lg(sysC,lang),`Komutan (ad | mana | tür | güç | metin):\n${cmdTxt}\n\nAşağıdaki ${list.length} kartın HER BİRİ için, BU DESTE VE BU KOMUTANLA nasıl oynanacağını yaz. Hiçbir kartı atlama. TAM OLARAK bu biçimi kullan, her kart için:\n### Kart Adı (aynen)\nG: destedeki görevi, 2-5 kelime\nN: ne zaman ve nasıl oynanır, 1 cümle\nK: komutanla/desteyle uyumu, 1 cümle; zayıfsa açıkça söyle\nT: dikkat edilecek kural ya da tuzak, 1 kısa cümle; yoksa "-"\n\nKartlar (ad | mana | tür | güç | metin):\n${list.map(line).join('\n')}`,5000,true));
     const add={};const parse=(txt,list)=>{let cur=null;for(const raw of txt.split('\n')){const l=raw.replace(/\*\*/g,'').trim();if(!l)continue;const h=l.match(/^#{2,4}\s*(?:\d+[.)]\s*)?(.+)$/);
       if(h){const nm=h[1].trim();cur=list.find(x=>x.toLowerCase()===nm.toLowerCase())||list.find(x=>nm.toLowerCase().startsWith(x.toLowerCase().split(' // ')[0]))||nm;add[cur]={g:'',n:'',k:'',t:''};continue}
       const m=l.match(/^([GNKT])\s*:\s*(.*)$/);if(cur&&m){const v=m[2].trim();add[cur][m[1].toLowerCase()]=v==='-'?'':v}}};
@@ -99,7 +100,7 @@ async function upgrade(b,uid){
   const ds=await sbGet(`decks?id=eq.${encodeURIComponent(String(b.deckId||''))}&select=id,owner,is_public,commanders,cards`);const d=ds[0];
   if(!d||!(d.is_public||d.owner===uid))return {err:'notfound'};
   const focus=FOCUS[b.focus]?b.focus:'dengeli';const count=[5,10,20].includes(+b.count)?+b.count:10;const bracket=[2,3,4].includes(+b.bracket)?+b.bracket:3;
-  const budget=b.budgetUSD>0?Math.round(b.budgetUSD):0;const key=`${focus}|${budget}|${count}|${bracket}`;
+  const budget=b.budgetUSD>0?Math.round(b.budgetUSD):0;const key=`${focus}|${budget}|${count}|${bracket}`+(LNG[b.lang]?'|'+b.lang:'');
   const g=sig(d);const ex=(await sbGet(`deck_notes?deck_id=eq.${d.id}&select=sig,notes`))[0];const same=ex&&ex.sig===g&&ex.notes;
   if(same&&ex.notes.up&&ex.notes.up[key])return {up:ex.notes.up[key],key,cached:true,inT:0,outT:0};
   const names=[...new Set([...(d.commanders||[]),...(d.cards||[]).map(x=>x.n)])];const S=await scryFull(names);const get=n=>S[n.toLowerCase()]||S[n.split(' // ')[0].toLowerCase()];
@@ -111,7 +112,7 @@ async function upgrade(b,uid){
   const rc=roleCount((d.cards||[]).map(x=>({k:get(x.n),q:x.q})));
   const sys='Sen deneyimli bir Commander (EDH) deste kurucususun ve Türkçe yazıyorsun. '+STYLE+'\nSadece gerçek, Commander’da yasal kartlar öner. Komutanın renk kimliği dışına çıkma. Destede zaten olan kartı ekleme önerme.';
   const user=`Komutan (ad | mana | tür | metin):\n${cmdText}\nRenk kimliği: ${[...ci].join('')||'renksiz'}\nDestedeki görev sayıları (otomatik sayım): rampa ${rc.ramp}, kart çekme ${rc.draw}, removal ${rc.removal}, board wipe ${rc.wipe}, tutor ${rc.tutor}, koruma ${rc.protect}, arazi ${rc.land}\nHedef bracket: ${bracket} (Game Changer sınırı: ${gcMax===99?'yok':gcMax}; destede şu an ${gcNow} Game Changer var)\nBütçe: ${budget?('eklenecek kartların toplamı en fazla '+budget+' USD; ucuz ama etkili kartları seç'):'sınırsız'}\nOdak: ${FOCUS[focus]}\n\nDeste (adet ad | mana | tür | metin):\n${list}\n\nÖnce komutanın metnini ve destenin planını anla. Komutanla güçlü sinerjisi olan ya da destenin ana motoru olan kartları ÇIKARMA (kart metinlerine bakarak karar ver). Çıkarılacaklar en zayıf, temaya en az hizmet eden kartlar olsun. Görev sayılarını hesaba kat; olmayan bir eksikliği iddia etme.\nBu deste için ${count+Math.max(3,Math.ceil(count/2))} adet değişim öner (en iyiden başlayarak sırala; fazlası yedek). Her değişim bir kart ekler, bir kart çıkarır; deste 100 kartta kalır. Temel arazi çıkarmak serbest. TAM OLARAK bu biçimde, her değişim tek satır:\nEKLE: kart adı | ÇIKAR: kart adı | NEDEN: bir cümle`;
-  const r=await retry(()=>claudeModel(NOTES_MODEL,sys,user,4000,true));
+  const r=await retry(()=>claudeModel(NOTES_MODEL,lg(sys,b.lang),user,4000,true));
   const cand=[];for(const raw of r.text.split('\n')){const l=raw.replace(/\*\*/g,'').trim();const m=l.match(/EKLE:\s*(.+?)\s*\|\s*[ÇC]IKAR:\s*(.+?)\s*\|\s*NEDEN:\s*(.+)$/i);if(m)cand.push({add:m[1].trim(),cut:m[2].trim(),why:m[3].trim()})}
   const A=await scryFull([...new Set(cand.map(x=>x.add))]);const getA=n=>A[n.toLowerCase()]||A[n.split(' // ')[0].toLowerCase()];
   const inDeck=new Set(names.flatMap(n=>[n.toLowerCase(),n.split(' // ')[0].toLowerCase()]));const cutQ={};(d.cards||[]).forEach(x=>{cutQ[x.n.toLowerCase()]=(cutQ[x.n.toLowerCase()]||0)+x.q});
@@ -137,7 +138,7 @@ module.exports=async(req,res)=>{
       r=await translate(b.cards);const rows=Object.entries(r.texts).map(([name,text])=>({name,lang:'tr',text:text.slice(0,2900),source:'ai'}));
       if(rows.length)await sbUpsert('card_texts',rows,'name,lang');
       await addUsage(u.id,r.inT,r.outT);res.status(200).json({texts:r.texts});return}
-    if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id,Math.max(0,parseInt(b.step)||0));if(r.err){res.status(r.err==='restart'?409:404).json({error:r.err});return}
+    if(b.action==='notes'){r=await notes(String(b.deckId||''),u.id,Math.max(0,parseInt(b.step)||0),b.lang);if(r.err){res.status(r.err==='restart'?409:404).json({error:r.err});return}
       if(!r.cached)await addUsage(u.id,r.inT,r.outT*20);res.status(200).json({notes:r.notes,total:r.total,cached:!!r.cached});return}
     if(b.action==='upgrade'){r=await upgrade(b,u.id);if(r.err){res.status(404).json({error:r.err});return}
       if(!r.cached)await addUsage(u.id,r.inT,r.outT*20);res.status(200).json({up:r.up,key:r.key,cached:!!r.cached});return}

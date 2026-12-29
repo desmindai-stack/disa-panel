@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!-- EDHPod kart tarayıcı. Lisans: AGPL-3.0 (bkz. KAYNAK.txt). Kart tanıma: CollectorVision (HanClinto). -->
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assets/i18n.js?v=1"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b100c">
@@ -63,7 +64,7 @@ const BUILD='5b562f4';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const UI=LS.get('km-ui-v1',{lang:'tr'});const L=(a,b)=>UI.lang==='en'?b:a;
+const UI=LS.get('km-ui-v1',{lang:'en'});const L=(a,b)=>EDHI.t(a,b,UI.lang);
 const RATE=LS.get('km-rate-v1',{r:0});
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
 /* eşikler: AUTO üstü kendiliğinden eklenir; MIN–AUTO arası "bu mu?" diye sorulur */
@@ -73,7 +74,8 @@ const OPT=Object.assign({quick:1,foil:0,snd:1},LS.get('km-scan-opt',{}));
 const save=()=>{SES.t=Date.now();LS.set('km-scan-v1',SES)};const saveOpt=()=>LS.set('km-scan-opt',OPT);
 const snd=new Audio('cv/sounds/scan.wav');
 const imgOf=(id,size='small')=>`https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg`;
-const money=it=>{const u=it.f?(it.usdf??it.usd):(it.usd??it.usdf);if(u==null)return '–';return RATE.r?Math.round(u*RATE.r).toLocaleString('tr-TR')+' TL · '+u.toFixed(2)+' $':u.toFixed(2)+' $'};
+const cash=u=>{const c=UI.cur==='TRY'&&!RATE.r||UI.cur==='EUR'&&!((LS.get('km-rate-eur',{})||{}).r)?'USD':UI.cur||'USD';return c==='TRY'?Math.round(u*RATE.r).toLocaleString('tr-TR')+' TL':(c==='EUR'?u*LS.get('km-rate-eur',{}).r:u).toLocaleString(EDHI.loc(),{minimumFractionDigits:2,maximumFractionDigits:2})+(c==='EUR'?' €':' $')};
+const money=it=>{const u=it.f?(it.usdf??it.usd):(it.usd??it.usdf);if(u==null)return '–';return cash(u)};
 const val=it=>{const u=it.f?(it.usdf??it.usd):(it.usd??it.usdf);return (u||0)*it.q};
 
 /* ---------- arayüz ---------- */
@@ -82,7 +84,7 @@ function texts(){$('ttl').textContent=L('Kart tara','Scan cards');$('bQuick').te
   $('lic').innerHTML=L('Kart tanıma','Card recognition')+': <a href="https://github.com/HanClinto/CollectorVision" target="_blank" rel="noopener">CollectorVision</a> (AGPL-3.0) · <a href="KAYNAK.txt">'+L('kaynak ve lisans','source and license')+'</a> · '+L('kart verisi ve fiyatlar','card data and prices')+': <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a><br>'+L('Görüntü telefonundan çıkmaz; tanıma bu cihazda yapılır.','Images never leave your device; recognition runs here.')}
 function status(t,cls){const s=$('status');s.textContent=t;s.className='pill'+(cls?' '+cls:'')}
 function paint(){const n=SES.items.reduce((a,x)=>a+x.q,0);const v=SES.items.reduce((a,x)=>a+val(x),0);
-  $('tot').innerHTML=n?`<b>${n}</b> ${L('kart','cards')} · <b>${RATE.r?Math.round(v*RATE.r).toLocaleString('tr-TR')+' TL':v.toFixed(2)+' $'}</b>`:L('Henüz kart yok','No cards yet');$('bDone').disabled=!n;
+  $('tot').innerHTML=n?`<b>${n}</b> ${L('kart','cards')} · <b>${cash(v)}</b>`:L('Henüz kart yok','No cards yet');$('bDone').disabled=!n;
   const c=$('cnt');c.hidden=!n;c.textContent=n+' '+L('kart','cards');
   const it=SES.items[0];
   $('last').innerHTML=it?`<img src="${imgOf(it.id)}" alt="" data-z="${it.id}"><div style="flex:1;min-width:0"><div class="nm">${esc(it.n||'…')} ${it.f?'<span style="color:var(--gold)">✦</span>':''}</div><div class="sub">${esc((it.sn||it.s||'').toString())}${it.cn?' · #'+esc(it.cn):''}</div><div class="pr">${money(it)}</div>

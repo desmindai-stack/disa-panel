@@ -1,17 +1,30 @@
 {
-  "name": "EDHPod — Commander masası",
+  "name": "EDHPod: Commander decks and table",
   "short_name": "EDHPod",
-  "description": "Arkadaşlarınla online Commander (EDH) oyna: desteler, lobi, botlar, kurallı oyun masası.",
+  "description": "Commander (EDH) decks, collection, trades, life counter and an online table with friends.",
   "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0b100c",
   "theme_color": "#0b100c",
-  "lang": "tr",
+  "lang": "en",
   "icons": [
-    {"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/assets/logo-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

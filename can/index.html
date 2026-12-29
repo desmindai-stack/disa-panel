@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assets/i18n.js?v=1"></script>
 <script src="/assets/move.js"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b100c">
-<title>Can sayacı · EDHPod</title><meta name="description" content="Commander için 2-6 kişilik can sayacı: komutan hasarı, zehir, vergi, zar.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Life counter · EDHPod</title><meta name="description" content="Commander life counter for 2 to 6 players: commander damage, poison, tax, dice.">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/edhpod.css"><link rel="stylesheet" href="/assets/shell.css?v=3">
 <style>
 html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}body{user-select:none;-webkit-user-select:none;touch-action:manipulation}main{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#000}
@@ -30,7 +30,7 @@ html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}b
 <main id="main"></main>
 
 <div class="toast" id="toast"></div>
-<script src="/assets/lib.js?v=2"></script>
+<script src="/assets/lib.js?v=3"></script>
 <script>
 {const {$,L,esc,LS}=X;const COL=['#a5362a','#2a5fa0','#2f7a3c','#6a4590','#a87b1f','#4a545c','#8a3b63','#23807c'];
 const mkP=(i,o)=>({n:o&&o.n||L('Oyuncu ','Player ')+(i+1),c:o&&o.c!=null?o.c:i,l:G?G.st:40,cd:{},px:0,tx:0,en:0,xp:0});
@@ -54,7 +54,7 @@ const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 function menu(){const d=X.dlg();d.innerHTML=X.head(L('Can sayacı','Life counter'))+`<div class="seg2" style="margin-bottom:12px"><button data-m="undo" ${undo.length?'':'disabled'}>↩ ${L('Geri al','Undo')}</button><button data-m="first">🎯 ${L('Kim başlar?','Who starts?')}</button><button data-m="d20">🎲 D20</button><button data-m="d6">🎲 D6</button><button data-m="coin">🪙 ${L('Yazı tura','Coin')}</button><button data-m="fs">⛶ ${L('Tam ekran','Full screen')}</button><button data-m="log">🕘 ${L('Geçmiş','History')}</button></div><div id="mo"></div><h3 style="margin:14px 0 6px;font-size:16px">${L('Yeni oyun','New game')}</h3><div class="seg2" id="nn">${[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${G.n===n?'on':''}">${n} ${L('kişi','players')}</button>`).join('')}</div><div class="seg2" id="ns" style="margin-top:8px">${[20,25,30,40].map(n=>`<button data-st="${n}" class="${G.st===n?'on':''}">❤ ${n}</button>`).join('')}</div><button class="btn pri" data-m="new" style="width:100%;margin-top:12px">${L('Yeni oyun başlat','Start new game')}</button><a class="btn" href="/app/" style="width:100%;margin-top:8px">← EDHPod</a><p class="mut" style="font-size:11.5px;margin:12px 0 0">EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p>`;let n=G.n,st=G.st;
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=$('mo'),D=b.dataset;if(D.n){n=+D.n;$('nn').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}if(D.st){st=+D.st;$('ns').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
    switch(D.m){case 'new':snap();G.st=st;neu(n,st);G.p.forEach(p=>p.l=st);save();d.close();paint();break;case 'undo':if(undo.length){G=JSON.parse(undo.pop());save();paint();d.close()}break;case 'first':snap();G.f=rnd(G.n);save();paint();o.innerHTML=`<div class="big" style="font-size:44px">${esc(G.p[G.f].n)}</div>`;break;case 'd20':o.innerHTML=`<div class="big">${rnd(20)+1}</div>`;break;case 'd6':o.innerHTML=`<div class="big">${rnd(6)+1}</div>`;break;case 'coin':o.innerHTML=`<div class="big" style="font-size:54px">${rnd(2)?L('YAZI','HEADS'):L('TURA','TAILS')}</div>`;break;case 'fs':document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});d.close();break;
-    case 'log':o.innerHTML=G.log.slice(-40).reverse().map(([t,i,v,l])=>`<div class="ct" style="padding:6px 0"><span>${new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${esc((G.p[i]||{}).n)}</span><span><b style="color:${v>0?'var(--grn)':'var(--red)'}">${v>0?'+':''}${v}</b> → ${l}</span></div>`).join('')||`<p class="mut">${L('Henüz değişiklik yok.','No changes yet.')}</p>`}};d.onclose=()=>{d.onclose=null;d.onclick=null};d.showModal()}
+    case 'log':o.innerHTML=G.log.slice(-40).reverse().map(([t,i,v,l])=>`<div class="ct" style="padding:6px 0"><span>${new Date(t).toLocaleTimeString(EDHI.loc(),{hour:'2-digit',minute:'2-digit'})} · ${esc((G.p[i]||{}).n)}</span><span><b style="color:${v>0?'var(--grn)':'var(--red)'}">${v>0?'+':''}${v}</b> → ${l}</span></div>`).join('')||`<p class="mut">${L('Henüz değişiklik yok.','No changes yet.')}</p>`}};d.onclose=()=>{d.onclose=null;d.onclick=null};d.showModal()}
 document.addEventListener('click',e=>{if(e.target.id==='mn')menu();else{const o=e.target.closest('[data-o]');if(o)pd(+o.closest('.pl').dataset.i)}});
 addEventListener('resize',paint);let WL=null;const wake=async()=>{try{if(navigator.wakeLock&&!document.hidden)WL=await navigator.wakeLock.request('screen')}catch(e){}};document.addEventListener('visibilitychange',wake);document.addEventListener('pointerdown',()=>{if(!WL||WL.released)wake()});wake();paint()}
 </script>

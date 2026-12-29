@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assets/i18n.js?v=1"></script>
 <script src="/assets/move.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDHPod">
-<title>EDHPod · Commander destelerin ve online masan</title>
-<meta name="description" content="Commander destelerini ekle, kartları Türkçe oku, yükseltme önerisi al ve arkadaşlarınla online oyna. Ücretsiz.">
+<title>EDHPod · Your Commander decks and online table</title>
+<meta name="description" content="Build Commander decks, track your collection, find upgrades and play online with friends. Free, in English, German and Turkish.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://edhpod.vercel.app/">
-<meta property="og:title" content="EDHPod · Commander destelerin ve online masan">
-<meta property="og:description" content="Desteni 1 dakikada ekle, kartları Türkçe oku, arkadaşlarınla online oyna. Ücretsiz.">
+<meta property="og:title" content="EDHPod · Your Commander decks and online table">
+<meta property="og:description" content="Add your deck in a minute, find upgrades and play online with friends. Free.">
 <meta property="og:image" content="https://edhpod.vercel.app/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b100c">
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/edhpod.css">
 <style>
 .land{padding:56px 0 30px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center}
@@ -50,8 +50,8 @@
 <header class="top"><div class="w">
   <a class="brand" href="/"><i></i>EDHPod</a>
   <span class="sp"></span>
-  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
-  <a class="btn sm" id="topbtn" href="/app/#/giris">Giriş</a>
+  <div class="seg" id="lang"><button data-lg="en">EN</button><button data-lg="de">DE</button><button data-lg="tr">TR</button></div>
+  <a class="btn sm" id="topbtn" href="/app/#/giris">Sign in</a>
 </div></header>
 <main class="w" id="main"></main>
 <footer><div class="w" id="foot"></div></footer>
@@ -67,22 +67,22 @@
 <script>
 {
 const $=id=>document.getElementById(id);
-let UI={lang:'tr'};try{UI=JSON.parse(localStorage.getItem('km-ui-v1'))||UI}catch(e){}
-const L=(a,b)=>UI.lang==='en'?b:a;
+let UI={lang:'en'};try{UI=JSON.parse(localStorage.getItem('km-ui-v1'))||UI}catch(e){}
+const L=(a,b)=>EDHI.t(a,b,UI.lang);
 let logged=false;try{const a=JSON.parse(localStorage.getItem('edhpod-auth')||'null');logged=!!(a&&(a.access_token||(a.currentSession&&a.currentSession.access_token)))}catch(e){}
 function render(){document.documentElement.lang=UI.lang;
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===UI.lang));
   const tb=$('topbtn');tb.textContent=logged?L('Destelerim','My decks'):L('Giriş','Sign in');tb.href=logged?'/app/':'/app/#/giris';
   $('main').innerHTML=`<section class="land"><div>
       <h1>${L('Commander destelerin ve <em>online masan</em>','Your Commander decks and <em>online table</em>')}</h1>
-      <p class="lead">${L('Desteni 1 dakikada ekle, kartları Türkçe oku, arkadaşlarınla online oyna.','Add your deck in a minute, read every card in Turkish or English, play online with friends.')}</p>
+      <p class="lead">${L('Desteni 1 dakikada ekle, kartları Türkçe oku, arkadaşlarınla online oyna.','Add your deck in a minute, find upgrades that fit your budget and play online with friends.')}</p>
       <div class="cta">${logged?`<a class="btn pri" href="/app/">${L('Destelerime git','Go to my decks')} →</a><a class="btn" href="/masa/">🎲 ${L('Oyun masası','Game table')}</a>`
         :`<a class="btn pri" href="/app/#/kayit">${L('Hesap aç','Sign up')}</a><a class="btn" href="/app/#/giris">${L('Giriş yap','Sign in')}</a>`}</div>
-      <span class="free">${L('Ücretsiz · reklam yok · hesap 30 saniye','Free · no ads · sign-up takes 30 seconds')}</span></div>
+      <span class="free">${L('Ücretsiz · hesap 30 saniye','Free · sign-up takes 30 seconds')}</span></div>
     <figure class="hero-art"><img src="/assets/hero.jpg" alt="${L('EDHPod masasında dört kişilik bir Commander maçı','A four-player Commander game at the EDHPod table')}" width="900" height="900"></figure></section>
     <div class="feats">
       <div class="feat"><span class="ic">📥</span><b>${L('Desteni getir','Bring your deck')}</b><p>${L('Moxfield, Archidekt, ManaBox, kutu destesi ya da liste.','Moxfield, Archidekt, ManaBox, precons or a list.')}</p></div>
-      <div class="feat"><span class="ic">📖</span><b>${L('Türkçe kartlar','Cards in Turkish')}</b><p>${L('Her kartın metni Türkçe, terimler oyuncu dilinde.','Every card text translated, with players’ terms.')}</p></div>
+      <div class="feat"><span class="ic">📖</span><b>${L('Türkçe kartlar','Cards, prices, trades')}</b><p>${L('Her kartın metni Türkçe, terimler oyuncu dilinde.','Search every card, track your collection, keep a buy list and weigh trades.')}</p></div>
       <div class="feat"><span class="ic">✨</span><b>${L('Akıllı öneriler','Smart suggestions')}</b><p>${L('Oyun rehberi, kart detayları, bütçeye göre yükseltme.','Game guide, card notes, upgrades for your budget.')}</p></div>
       <div class="feat"><span class="ic">🎲</span><b>${L('Online masa','Online table')}</b><p>${L('2–4 kişi. Kodla katıl; can, kartlar, mezarlık canlı.','2–4 players. Join by code; life, cards, graveyard live.')}</p></div>
     </div>

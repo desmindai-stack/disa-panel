@@ -38,7 +38,7 @@
       '.smp:hover{border-color:rgba(255,190,120,.7);background:rgba(255,190,120,.09)}.smp:focus-visible{outline:2px solid #ffb37a;outline-offset:2px}'+
       '.smp[disabled]{opacity:.55;cursor:progress}.smp b{font-size:15px}.smp small{font-size:12px;line-height:1.3;opacity:.78}';
     document.head.appendChild(s)}
-  function html(lang){css();const en=lang==='en';
+  function html(lang){css();const en=lang!=='tr';
     return '<div class="smpg">'+LIST.map(d=>'<button type="button" class="smp" data-smp="'+esc(d.f)+'"><b>'+d.ic+' '+esc(en?d.en:d.tr)+'</b><small>'+esc(en?d.den:d.dtr)+'</small></button>').join('')+'</div>'}
   window.EDHSamples={LIST,make,html};
 })();

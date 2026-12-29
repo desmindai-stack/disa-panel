@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assets/i18n.js?v=1"></script>
 <script src="/assets/move.js"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDHPod"><meta name="theme-color" content="#0b100c">
 <title>EDHPod</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/edhpod.css">
 </head>
 <body data-page="decks">
 <header class="top"><div class="w">
   <a class="brand" href="/"><i></i>EDHPod</a>
   <nav class="nav" id="nav">
-    <a href="#/" data-r="">Destelerim</a>
-    <a href="#/yeni" data-r="yeni">Deste ekle</a>
-    <a href="/koleksiyon/" data-r="koleksiyon">Koleksiyon</a>
-    <a href="/masa/" data-r="masalar">Masalar</a>
-    <a href="/arkadaslar/" data-r="arkadaslar">Arkadaşlar</a>
+    <a href="#/" data-r="">My decks</a>
+    <a href="#/yeni" data-r="yeni">Add deck</a>
+    <a href="/koleksiyon/" data-r="koleksiyon">Collection</a>
+    <a href="/masa/" data-r="masalar">Tables</a>
+    <a href="/arkadaslar/" data-r="arkadaslar">Pod</a>
   </nav>
   <span class="sp"></span>
-  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="seg" id="lang"><button data-lg="en">EN</button><button data-lg="de">DE</button><button data-lg="tr">TR</button></div>
   <div class="user" id="user"></div>
 </div></header>
 <main id="main"></main>
@@ -34,8 +34,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
-<script src="/assets/presence.js"></script>
-<script src="/assets/chat.js?v=c2"></script>
+<script src="/assets/presence.js?v=2"></script>
+<script src="/assets/chat.js?v=c3"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
 <script>
 {
@@ -43,14 +43,14 @@ const PRECON="Commander\n1 Disa the Restless\n\nDeck\n1 Accursed Marauder\n1 Ang
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=LS.get('km-ui-v1',{lang:'tr'});
-const L=(tr,en)=>S.lang==='en'?en:tr;
+const S=LS.get('km-ui-v1',{lang:'en'});
+const L=(a,b)=>EDHI.t(a,b,S.lang);
 const saveUI=()=>LS.set('km-ui-v1',S);
 let RATE=LS.get('km-rate-v1',{r:51.3,t:0});
-const fU=v=>v==null?'–':(v<10?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+' $';
-const fT=v=>Math.round(v*RATE.r).toLocaleString('tr-TR')+' TL';
+const EURR=()=>(LS.get('km-rate-eur',{})||{}).r||0;const CUR=()=>S.cur==='EUR'&&!EURR()?'USD':S.cur||'USD';const cMul=()=>CUR()==='TRY'?RATE.r:CUR()==='EUR'?EURR():1;const SY=()=>({TRY:'TL',EUR:'€',USD:'$'})[CUR()];
+const fT=v=>{if(v==null)return '–';const x=v*cMul();return (CUR()==='TRY'||x>=100?Math.round(x).toLocaleString(EDHI.loc()):x.toLocaleString(EDHI.loc(),{minimumFractionDigits:2,maximumFractionDigits:2}))+' '+SY()};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
-(async()=>{if(Date.now()-RATE.t<12*3600e3)return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};LS.set('km-rate-v1',RATE);route()}}catch(e){}})();
+(async()=>{if(Date.now()-RATE.t<12*3600e3&&EURR())return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};LS.set('km-rate-v1',RATE);LS.set('km-rate-eur',{r:x.rates.EUR});route()}}catch(e){}})();
 
 /* ---------- storage (local now; Supabase later) ---------- */
 /* ---------- storage: yerel önbellek + hesap (Supabase) ---------- */
@@ -170,7 +170,7 @@ function home(){if(sb&&!(AU&&AU.user))return gate(L('Destelerini görmek ve yeni
 function tileH(d){const a=analyze(d);const c=a.cmds[0];
   return `<a class="tile" href="#/deste/${d.id}"><div class="art" style="background-image:url('${c?c.art:''}')"></div><div class="bd">
     <h3>${esc(d.name)}</h3><div class="meta">${pipsH(a.ci)}<span>${esc(a.cmds.map(c=>c.n).join(' + ')||L('Komutan yok','No commander'))}</span></div>
-    <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fU(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
+    <div class="meta" style="margin-top:8px"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100</span><span class="chip gold">${fT(a.val)}</span>${a.gc.length?`<span class="chip">GC ${a.gc.length}</span>`:''}</div></div></a>`}
 
 function newDeck(){if(sb&&!(AU&&AU.user))return gate(L('Deste eklemek için hesabına gir.','Sign in to add a deck.'));
   let t=S.addTab||'mox';if(!['mox','arch','mana','arena','pre','list','new'].includes(t))t='mox';
@@ -214,7 +214,7 @@ async function preview(p,name){const names=[...p.cmd,...p.deck.map(x=>x.n)];if(!
   const a=analyze({...PEND,id:'x'});const c=card(cmd[0]);
   $('res').innerHTML=`<div class="card prevw">${c&&c.img?`<img src="${c.sm||c.img}" alt="">`:''}<div style="flex:1;min-width:0">
    <label for="dn2">${L('Deste adı','Deck name')}</label><input type="text" id="dn2" value="${esc(PEND.name)}">
-   <div class="row" style="margin:10px 0"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100 ${L('kart','cards')}</span><span class="chip gold">${fU(a.val)} · ${fT(a.val)}</span>${nf.length?`<span class="chip bad">${nf.length} ${L('kart bulunamadı','not found')}</span>`:''}</div>
+   <div class="row" style="margin:10px 0"><span class="chip ${a.total===100?'ok':'bad'}">${a.total}/100 ${L('kart','cards')}</span><span class="chip gold">${fT(a.val)}</span>${nf.length?`<span class="chip bad">${nf.length} ${L('kart bulunamadı','not found')}</span>`:''}</div>
    <label>${L('Komutan','Commander')}</label>
    <select id="cmdSel">${[...new Set([...cmd,...legends.map(x=>x.n)])].map(n=>`<option ${cmd[0]===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
    ${a.iss.length?`<ul class="issues">${a.iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:`<p class="chip ok" style="margin-top:10px">${L('Deste kurallara uygun ✓','Deck is legal ✓')}</p>`}
@@ -260,7 +260,7 @@ function deckView(id){const d=Store.get(id);if(sb&&!(AU&&AU.user)&&d&&!OTHERS[id
       <div class="sub">${pipsH(a.ci)} ${esc(a.cmds.map(c=>c.n).join(' + '))}</div>
       <div class="stats">
         <div class="stat"><b style="color:${a.total===100?'var(--grn)':'var(--red)'}">${a.total}/100</b><span>${L('kart','cards')}</span></div>
-        <div class="stat"><b style="color:var(--gold)">${fU(a.val)}</b><span>≈ ${fT(a.val)}</span></div>
+        <div class="stat"><b style="color:var(--gold)">${fT(a.val)}</b><span>≈ ${fT(a.val)}</span></div>
         <div class="stat"><b>${a.avg.toFixed(2)}</b><span>${L('ort. mana','avg. mana')}</span></div>
         <div class="stat"><b>${a.lands}</b><span>${L('arazi','lands')}</span></div>
         <div class="stat"><b>${a.gc.length}</b><span>Game Changer · ${esc(a.bracket)}</span></div>
@@ -309,7 +309,7 @@ let CURD=null;
 const rowH=(x,off)=>{const k=x.k;const rs=roles(k);return `<div class="crow ${off?'off':''}" data-z="${esc(x.n)}">${k.img?`<img loading="lazy" src="${k.sm||k.img}" alt="${esc(x.n)}">`:`<div class="noimg">${esc(x.n)}</div>`}
   <div style="min-width:0"><div class="ch"><b>${esc(x.n)}</b>${k.c?`<span>${manaH(k.c)}</span>`:''}<span class="ty">${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</span></div>
   ${rs.length?`<div>${rs.map(r=>`<span class="rchip ${r}">${esc(roleName(r))}</span>`).join('')}</div>`:''}${k.o?txH(k):''}${CURD?detH(CURD,x.n):''}</div>
-  <div class="cp">${CURD&&Store.mine(CURD)&&AU&&AU.user&&!CURD.cmd.includes(x.n)?`<button class="xrm" data-rm="${esc(x.n)}" title="${L('Desteden çıkar','Remove from deck')}">✕</button>`:''}${x.q>1?`<span>×${x.q}</span>`:''}${k.usd!=null?`<span class="pr">${fU(k.usd)}</span>`:''}${k.gc?'<span class="gc2">GC</span>':''}${off?`<span style="color:var(--red)">${L('renk dışı','off-color')}</span>`:''}</div></div>`};
+  <div class="cp">${CURD&&Store.mine(CURD)&&AU&&AU.user&&!CURD.cmd.includes(x.n)?`<button class="xrm" data-rm="${esc(x.n)}" title="${L('Desteden çıkar','Remove from deck')}">✕</button>`:''}${x.q>1?`<span>×${x.q}</span>`:''}${k.usd!=null?`<span class="pr">${fT(k.usd)}</span>`:''}${k.gc?'<span class="gc2">GC</span>':''}${off?`<span style="color:var(--red)">${L('renk dışı','off-color')}</span>`:''}</div></div>`};
 /* ---------- kombolar (Commander Spellbook) ---------- */
 const CMB={};
 const FEATW=[['Near-infinite','Neredeyse sonsuz'],['Infinite','Sonsuz'],['Win the game','Oyunu kazanır'],['Draw the game','Oyunu berabere bitirir'],['colorless mana','renksiz mana'],['colored mana','renkli mana'],['mana','mana'],['card draw','kart çekme'],['damage','hasar'],['lifegain','can kazanma'],['lifeloss','can kaybı'],['life loss','can kaybı'],['death triggers','ölüm tetiği'],['ETB','girme tetiği'],['LTB','çıkma tetiği'],['sacrifice outlet','kurban yolu'],['creature tokens','yaratık jetonu'],['tokens','jeton'],['storm count','storm sayısı'],['Lock','Kilit'],['turns','ek tur'],['untap','untap'],['self-mill','kendini mill'],['graveyard','mezarlık']];
@@ -325,7 +325,7 @@ function comboH(c,miss){const tk='csb:'+c.id;const T=window.EDHTr;const dv=S.lan
   return `<div class="combo"><div class="pcs">${c.uses.map(n=>{const k=card(n);const m=miss&&miss.includes(n);return `<span data-z="${esc(n)}" class="${m?'miss':''}" title="${esc(n)}">${k&&(k.sm||k.img)?`<img loading="lazy" src="${k.sm||k.img}" alt="${esc(n)}">`:`<i style="font-size:10px">${esc(n)}</i>`}${m?`<em>${L('EKSİK','MISSING')}</em>`:''}</span>`}).join('')}</div>
    <div class="res">${c.out.slice(0,4).map(f=>esc(featTR(f))).join(' · ')}</div>
    ${c.req.length?`<div class="need">${L('Ayrıca gerekir: ','Also needs: ')}${esc(c.req.join(', '))}</div>`:''}
-   ${miss&&miss.length?`<div class="add">➕ ${L('Eklenecek kart: ','Card to add: ')}<b>${esc(miss.join(', '))}</b>${miss.map(n=>card(n)&&card(n).usd!=null?` · <span style="color:var(--gold)">${fU(card(n).usd)} ≈ ${fT(card(n).usd)}</span>`:'').join('')}</div>`:''}
+   ${miss&&miss.length?`<div class="add">➕ ${L('Eklenecek kart: ','Card to add: ')}<b>${esc(miss.join(', '))}</b>${miss.map(n=>card(n)&&card(n).usd!=null?` · <span style="color:var(--gold)">${fT(card(n).usd)} ≈ ${fT(card(n).usd)}</span>`:'').join('')}</div>`:''}
    <details data-cid="${c.id}"><summary>${L('Nasıl çalışır?','How does it work?')}</summary>
      ${c.pre?`<div class="steps"><b>${L('Hazırlık','Setup')}:</b> <span data-tx="${tk}:p">${esc(pv||c.pre)}</span></div>`:''}
      <div class="steps" data-tx="${tk}">${esc(dv||c.desc)}</div>${c.mana?`<div class="need">${L('Gereken mana: ','Mana needed: ')}${manaH(c.mana)}</div>`:''}</details></div>`}
@@ -347,7 +347,7 @@ async function loadNotes(d){if(!sb||NOTES[d.id]!==undefined||!isUUID(d.id))retur
   const r=await sb.from('deck_notes').select('sig,notes').eq('deck_id',d.id).maybeSingle();NOTES[d.id]=r.data||false;if(r.data&&location.hash.includes(d.id))route()}
 async function genNotes(d){const st=NOTES[d.id];if(st&&st.busy)return;const keep=st&&st.notes?st.notes:null;NOTES[d.id]={sig:st&&st.sig,notes:keep,busy:true,step:0,total:keep&&keep.total||0};paintNotes(d);
   const call=async step=>{const s=await sb.auth.getSession();const tok=s.data.session&&s.data.session.access_token;
-    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'notes',deckId:d.id,step})});const j=await r.json().catch(()=>({}));
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'notes',lang:S.lang,deckId:d.id,step})});const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.error==='limit'?L('Bugünkü yapay zekâ sınırı doldu, yarın tekrar dene.','Today\'s AI limit is reached, try tomorrow.'):j.error==='notconfigured'?L('Yapay zekâ henüz kurulmadı.','AI is not set up yet.'):j.error==='notfound'?L('Deste hesapta bulunamadı; önce giriş yapıp kaydet.','Deck not found in your account; sign in and save it first.'):(j.error||('HTTP '+r.status)));e.code=j.error;throw e}return j};
   try{let j;try{j=await call(0)}catch(e){if(e.code==='limit'||e.code==='notconfigured'||e.code==='notfound')throw e;j=await call(0)}
     const total=j.total;NOTES[d.id]={sig:sig(d),notes:j.notes,busy:true,step:1,total};paintNotes(d);route();
@@ -376,17 +376,17 @@ function notesH(d){const st=NOTES[d.id];const mine=Store.mine(d);
 function paintNotes(d){const el=$('nbox');if(el&&location.hash.includes(d.id))el.innerHTML=notesH(d)}
 const isDisa=d=>d&&(d.cmd||[]).includes('Disa the Restless');
 function needDisa(d){if(!isDisa(d)||window.DISA_NOTES||needDisa.busy)return;needDisa.busy=1;const sc=document.createElement('script');sc.src='/assets/disa-notes.js?v=h2';sc.onload=()=>{if(location.hash.includes(d.id))route()};document.head.appendChild(sc)}
-const curH=n=>{const t=window.DISA_NOTES&&(DISA_NOTES[n]||DISA_NOTES[n.split(' // ')[0]]);if(!t)return '';const T2=v=>S.lang==='en'&&window.DISA_NOTES_EN&&DISA_NOTES_EN[v]||v;const sec=(h,v,cl)=>v?`<p class="${cl||''}"><b>${h}:</b> ${manaH(T2(v))}</p>`:'';
-  return `<details class="det"><summary>${L('Detay: nasıl oynanır','Detail: how to play')}</summary><p style="color:var(--gold);font-weight:700">${L('Disa uyumu','Disa synergy')}: ${'●'.repeat(t.r)}${'○'.repeat(3-t.r)} ${(S.lang==='en'?['','weak','good','very strong']:['','zayıf','iyi','çok güçlü'])[t.r]||''}</p>${sec(L('Nasıl ve ne zaman oynanır','How and when to play'),t.k)}${sec(L('Disa ile uyumu','Synergy with Disa'),t.d)}${sec(L('Birlikte iyi','Good together'),t.c)}${sec(L('Dikkat','Watch out'),t.x,'trap')}<p class="mut" style="font-size:12px">${L('Disa paneli notu','From the Disa panel')}</p></details>`};
-const detH=(d,n)=>{if(isDisa(d)){const c=curH(n);if(c)return c}const ht=S.lang!=='en'&&window.KART_TR&&KART_TR[n];if(ht){const mh=(d.cmd||[]).some(q=>/^Maha, Its Feathers Night/.test(q));return `<details class="det"><summary>Detay: nasıl oynanır</summary><p><b>Nasıl oynanır:</b> ${manaH(ht.n)}</p>${mh?`<p><b>Maha ile uyumu:</b> ${manaH(ht.k)}</p>`:''}<p class="trap"><b>Dikkat:</b> ${manaH(ht.x)}</p></details>`}const x=noteOf(d,n);if(!x)return '';return `<details class="det"><summary>${L('Detay','Detail')}</summary>${x.g?`<span class="rchip" style="background:#3a2a12;color:var(--gold);border-color:#5a4220">${esc(x.g)}</span>`:''}${x.n?`<p><b>${L('Nasıl oynanır','How to play')}:</b> ${esc(x.n)}</p>`:''}${x.k?`<p><b>${L('Uyum','Synergy')}:</b> ${esc(x.k)}</p>`:''}${x.t?`<p class="trap"><b>${L('Dikkat','Watch out')}:</b> ${esc(x.t)}</p>`:''}</details>`};
+const curH=n=>{const t=window.DISA_NOTES&&(DISA_NOTES[n]||DISA_NOTES[n.split(' // ')[0]]);if(!t)return '';const T2=v=>S.lang!=='tr'&&window.DISA_NOTES_EN&&DISA_NOTES_EN[v]||v;const sec=(h,v,cl)=>v?`<p class="${cl||''}"><b>${h}:</b> ${manaH(T2(v))}</p>`:'';
+  return `<details class="det"><summary>${L('Detay: nasıl oynanır','Detail: how to play')}</summary><p style="color:var(--gold);font-weight:700">${L('Disa uyumu','Disa synergy')}: ${'●'.repeat(t.r)}${'○'.repeat(3-t.r)} ${(S.lang!=='tr'?['','weak','good','very strong']:['','zayıf','iyi','çok güçlü'])[t.r]||''}</p>${sec(L('Nasıl ve ne zaman oynanır','How and when to play'),t.k)}${sec(L('Disa ile uyumu','Synergy with Disa'),t.d)}${sec(L('Birlikte iyi','Good together'),t.c)}${sec(L('Dikkat','Watch out'),t.x,'trap')}<p class="mut" style="font-size:12px">${L('Disa paneli notu','From the Disa panel')}</p></details>`};
+const detH=(d,n)=>{if(isDisa(d)){const c=curH(n);if(c)return c}const ht=S.lang==='tr'&&window.KART_TR&&KART_TR[n];if(ht){const mh=(d.cmd||[]).some(q=>/^Maha, Its Feathers Night/.test(q));return `<details class="det"><summary>Detay: nasıl oynanır</summary><p><b>Nasıl oynanır:</b> ${manaH(ht.n)}</p>${mh?`<p><b>Maha ile uyumu:</b> ${manaH(ht.k)}</p>`:''}<p class="trap"><b>Dikkat:</b> ${manaH(ht.x)}</p></details>`}const x=noteOf(d,n);if(!x)return '';return `<details class="det"><summary>${L('Detay','Detail')}</summary>${x.g?`<span class="rchip" style="background:#3a2a12;color:var(--gold);border-color:#5a4220">${esc(x.g)}</span>`:''}${x.n?`<p><b>${L('Nasıl oynanır','How to play')}:</b> ${esc(x.n)}</p>`:''}${x.k?`<p><b>${L('Uyum','Synergy')}:</b> ${esc(x.k)}</p>`:''}${x.t?`<p class="trap"><b>${L('Dikkat','Watch out')}:</b> ${esc(x.t)}</p>`:''}</details>`};
 /* ---------- yükseltme önerileri ---------- */
-S.up=S.up||{focus:'dengeli',budget:2000,count:10,bracket:3};const UPB={};const UNDO={};
-const upKey=()=>{const b=S.up.budget?Math.round(S.up.budget/RATE.r):0;return {key:`${S.up.focus}|${b}|${S.up.count}|${S.up.bracket}`,budgetUSD:b}};
+const BO=()=>CUR()==='TRY'?[500,2000]:[10,50];S.up=S.up||{focus:'dengeli',budget:BO()[1],count:10,bracket:3};if(S.up.budget&&!BO().includes(S.up.budget))S.up.budget=BO()[1];const UPB={};const UNDO={};
+const upKey=()=>{const b=S.up.budget?Math.round(S.up.budget/cMul()):0;return {key:`${S.up.focus}|${b}|${S.up.count}|${S.up.bracket}`+(S.lang!=='tr'?'|'+S.lang:''),budgetUSD:b}};
 const upData=d=>{const st=NOTES[d.id];return st&&st.notes&&st.notes.up&&st.notes.up[upKey().key]};
 const hasCard=(d,n)=>d.cmd.includes(n)||d.cards.some(x=>x.n===n||x.n.split(' // ')[0]===n.split(' // ')[0]);
 /* Disa paneli planları (elle hazırlanmış) */
 const DPORD=['H','I','C','K','G','E','A','B'];let DPRES=null;
-const DT2=v=>S.lang==='en'&&window.DISA_PLANS_EN&&DISA_PLANS_EN[v]||v;
+const DT2=v=>S.lang!=='tr'&&window.DISA_PLANS_EN&&DISA_PLANS_EN[v]||v;
 function dplanRows(d,key){const P=window.DISA_PLANS&&DISA_PLANS[key];if(!P)return [];const has=n=>n&&hasCard(d,n);
   const ref=new Set();Object.values(DISA_PLANS).forEach(p=>p.rows.forEach(r=>[r.add,r.cut,r.alt].forEach(n=>n&&ref.add(n))));
   const pool=d.cards.map(x=>x.n).filter(n=>!ref.has(n)&&!/^(Forest|Island|Swamp|Mountain|Plains|Wastes)$/.test(n)&&window.DISA_NOTES&&DISA_NOTES[n]&&DISA_NOTES[n].r===1);const used=new Set();
@@ -401,37 +401,37 @@ function dplanH(d){if(!isDisa(d)||!window.DISA_PLANS)return '';const k=DPORD.inc
   return `<div class="dplan"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b style="font-size:16px">📋 ${L('Disa panelindeki planların','Your Disa panel plans')}</b><span class="mut" style="font-size:13px">${L('Senin için hazırladığımız planlar','The plans we prepared for you')}</span></div>
     <div class="fl" style="margin:10px 0">${DPORD.map(x=>`<button data-dplan="${x}" class="${k===x?'on':''}">${esc(DT2(DISA_PLANS[x].t))}</button>`).join('')}</div>
     <p class="help" style="margin:0 0 10px">${DT2(P.info)}</p>
-    <div class="uptot"><b>${done}/${rows.length} ${L('uygulandı','applied')}</b> · ${L('kalan eklemeler','remaining adds')}: <span style="color:var(--gold)">${fU(cost)} ≈ ${fT(cost)}</span><span class="sp"></span>${left.length?`<button class="btn sm pri" data-a="dpall">${L('Hepsini uygula','Apply all')} (${left.length})</button>`:''}<button class="btn sm" data-a="dpshare">📋 ${L('Paylaşılacak liste','Shareable list')}</button></div>
-    <div class="uppairs">${rows.map((r,i)=>`<div class="upp ${r.st==='done'?'done':''}"><span class="chip" style="font-size:11px;margin-bottom:6px">${esc(DT2(r.cat))}</span><div class="sides"><div class="side add" data-z="${esc(r.add)}">${im(r.add)}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(r.add)}</b><small>${r.usd!=null?fU(r.usd)+' ≈ '+fT(r.usd):''}${r.shop?' · '+esc(r.shop):''}</small></div></div>
+    <div class="uptot"><b>${done}/${rows.length} ${L('uygulandı','applied')}</b> · ${L('kalan eklemeler','remaining adds')}: <span style="color:var(--gold)">${fT(cost)}</span><span class="sp"></span>${left.length?`<button class="btn sm pri" data-a="dpall">${L('Hepsini uygula','Apply all')} (${left.length})</button>`:''}<button class="btn sm" data-a="dpshare">📋 ${L('Paylaşılacak liste','Shareable list')}</button></div>
+    <div class="uppairs">${rows.map((r,i)=>`<div class="upp ${r.st==='done'?'done':''}"><span class="chip" style="font-size:11px;margin-bottom:6px">${esc(DT2(r.cat))}</span><div class="sides"><div class="side add" data-z="${esc(r.add)}">${im(r.add)}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(r.add)}</b><small>${r.usd!=null?fT(r.usd):''}${r.shop?' · '+esc(r.shop):''}</small></div></div>
         <div class="side cut" data-z="${esc(r.cut)}">${im(r.cut)}<div><span class="r">🔴 ${L('Çıkar','Cut')}</span><b>${esc(r.cut)}</b>${r.sub?`<small style="color:var(--mut)">${L('asıl kart destende yok, yerine','planned cut not in deck; instead')}</small>`:''}</div></div></div>
         <p class="why">${esc(DT2(r.why))}</p>${r.alt?`<p class="why" style="margin-top:-4px">🟡 ${L('Alınmazsa','If you skip it')}: <b data-z="${esc(r.alt)}" style="cursor:zoom-in">${esc(r.alt)}</b></p>`:''}
         ${r.st==='done'?`<span class="chip ok">✓ ${L('Uygulandı','Applied')}</span>`:r.st==='both'?`<span class="chip">${L('Eklenecek kart zaten destede','The card is already in the deck')}</span>`:r.st==='nocut'?`<span class="chip">${L('Çıkarılacak kart bulunamadı','No card to cut')}</span>`:`<div class="row" style="gap:6px"><button class="btn sm" data-a="dpone" data-i="${i}">${L('Uygula','Apply')}</button>${r.alt&&!hasCard(d,r.alt)?`<button class="btn sm ghost" data-a="dpalt" data-i="${i}">🟡 ${L('Ucuzunu uygula','Apply the cheaper one')}</button>`:''}</div>`}</div>`).join('')}</div>
     <p class="help" style="margin:14px 0 6px;border-top:1px solid var(--line);padding-top:12px">${L('İstersen aşağıdan Claude’a yeni öneri de yaptırabilirsin:','Or ask Claude for new suggestions below:')}</p></div>`}
 function shareDplan(d){const k=DPORD.includes(S.dplan)?S.dplan:'H';const P=DISA_PLANS[k];const rows=dplanRows(d,k).filter(r=>r.st!=='done');
-  const t=[`${d.name} – ${DT2(P.t)}`,'',...rows.map(r=>`🟢 ${L('Ekle','Add')}: ${r.add}${r.usd!=null?' ('+fT(r.usd)+(r.shop?', '+r.shop:'')+')':''}\n🔴 ${L('Çıkar','Cut')}: ${r.cut}${r.alt?`\n🟡 ${L('Alınmazsa','If skipped')}: ${r.alt}`:''}`),'',`${L('Toplam','Total')}: ${fU(rows.reduce((a,r)=>a+(r.usd||0),0))} ≈ ${fT(rows.reduce((a,r)=>a+(r.usd||0),0))}`].join('\n');
+  const t=[`${d.name} – ${DT2(P.t)}`,'',...rows.map(r=>`🟢 ${L('Ekle','Add')}: ${r.add}${r.usd!=null?' ('+fT(r.usd)+(r.shop?', '+r.shop:'')+')':''}\n🔴 ${L('Çıkar','Cut')}: ${r.cut}${r.alt?`\n🟡 ${L('Alınmazsa','If skipped')}: ${r.alt}`:''}`),'',`${L('Toplam','Total')}: ${fT(rows.reduce((a,r)=>a+(r.usd||0),0))} ≈ ${fT(rows.reduce((a,r)=>a+(r.usd||0),0))}`].join('\n');
   navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>prompt(L('Liste','List'),t))}
 function upH(d){if(!Store.mine(d)||!(AU&&AU.user))return '';const u=S.up;const res=upData(d);const busy=UPB[d.id];
   const opt=(k,v,lab)=>`<button data-upk="${k}" data-upv="${v}" class="${String(u[k])===String(v)?'on':''}">${lab}</button>`;
   const head=`<summary><b style="font-size:17px">⬆️ ${L('Yükseltme önerileri','Upgrade suggestions')}</b> <span class="tg">${L('göster / gizle','show / hide')}</span></summary>`;
   const form=`<p class="help" style="margin:8px 0 12px">${L('Ne istediğini seç; Claude destene uygun değişimler önersin. Her öneri bir kart ekler, bir kart çıkarır.','Pick what you want; Claude suggests swaps for your deck. Each swap adds one card and cuts one.')}</p>
     <div class="upf"><div><label>${L('Odak','Focus')}</label><div class="fl">${opt('focus','dengeli',L('Dengeli','Balanced'))}${opt('focus','guc',L('Güç ve kombo','Power & combo'))}${opt('focus','koruma',L('Koruma','Protection'))}</div></div>
-    <div><label>${L('Bütçe (eklenecekler toplamı)','Budget (total for adds)')}</label><div class="fl">${opt('budget',500,'500 TL')}${opt('budget',2000,'2.000 TL')}${opt('budget',0,L('Sınırsız','Unlimited'))}</div></div>
+    <div><label>${L('Bütçe (eklenecekler toplamı)','Budget (total for adds)')}</label><div class="fl">${BO().map(x=>opt('budget',x,x.toLocaleString(EDHI.loc())+' '+SY())).join('')}${opt('budget',0,L('Sınırsız','Unlimited'))}</div></div>
     <div><label>${L('Değişim sayısı','Swaps')}</label><div class="fl">${opt('count',5,'5')}${opt('count',10,'10')}${opt('count',20,'20')}</div></div>
     <div><label>${L('Hedef bracket','Target bracket')}</label><div class="fl">${opt('bracket',2,'2')}${opt('bracket',3,'3')}${opt('bracket',4,'4')}</div></div></div>
     <div class="row" style="margin-top:12px"><button class="btn pri" data-a="upgo" ${busy?'disabled':''}>${busy?`<span class="load"></span> ${L('Claude düşünüyor… (30–60 sn)','Claude is thinking… (30–60 s)')}`:res?'↻ '+L('Yeniden öner','Suggest again'):'✨ '+L('Öneri al','Get suggestions')}</button>${UNDO[d.id]?`<button class="btn" data-a="upundo">↶ ${L('Son değişikliği geri al','Undo last change')}</button>`:''}</div>
     ${busy&&busy.err?`<p style="color:var(--red);font-size:14px">${esc(busy.err)}</p>`:''}`;
   let out='';if(res){const ps=res.pairs||[];const left=ps.filter(p=>!(hasCard(d,p.add)&&!hasCard(d,p.cut)));
-    out=`<div class="uptot"><b>${ps.length} ${L('değişim','swaps')}</b> · ${L('eklenecekler','adds')}: <span style="color:var(--gold)">${fU(res.total)} ≈ ${fT(res.total)}</span>${ps.length<res.count?` <span class="mut" style="font-size:13px">(${L('kurallara uyan','valid')} ${ps.length}/${res.count})</span>`:''}
+    out=`<div class="uptot"><b>${ps.length} ${L('değişim','swaps')}</b> · ${L('eklenecekler','adds')}: <span style="color:var(--gold)">${fT(res.total)}</span>${ps.length<res.count?` <span class="mut" style="font-size:13px">(${L('kurallara uyan','valid')} ${ps.length}/${res.count})</span>`:''}
       <span class="sp"></span>${left.length?`<button class="btn sm pri" data-a="upall">${L('Hepsini uygula','Apply all')} (${left.length})</button>`:''}<button class="btn sm" data-a="upshare">📋 ${L('Paylaşılacak liste','Shareable list')}</button></div>
       <div class="uppairs">${ps.map((p,i)=>{const done=hasCard(d,p.add)&&!hasCard(d,p.cut);const ka=card(p.add),kc=card(p.cut);
-        return `<div class="upp ${done?'done':''}"><div class="sides"><div class="side add" data-z="${esc(p.add)}">${ka&&(ka.sm||ka.img)?`<img src="${ka.sm||ka.img}" alt="">`:'<i></i>'}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(p.add)}</b><small>${p.usd!=null?fU(p.usd)+' ≈ '+fT(p.usd):''}${p.gc?' · GC':''}</small></div></div>
+        return `<div class="upp ${done?'done':''}"><div class="sides"><div class="side add" data-z="${esc(p.add)}">${ka&&(ka.sm||ka.img)?`<img src="${ka.sm||ka.img}" alt="">`:'<i></i>'}<div><span class="g">🟢 ${L('Ekle','Add')}</span><b>${esc(p.add)}</b><small>${p.usd!=null?fT(p.usd)+' ≈ '+fT(p.usd):''}${p.gc?' · GC':''}</small></div></div>
           <div class="side cut" data-z="${esc(p.cut)}">${kc&&(kc.sm||kc.img)?`<img src="${kc.sm||kc.img}" alt="">`:'<i></i>'}<div><span class="r">🔴 ${L('Çıkar','Cut')}</span><b>${esc(p.cut)}</b></div></div></div>
           <p class="why">${esc(p.why)}</p>${done?`<span class="chip ok">✓ ${L('Uygulandı','Applied')}</span>`:`<button class="btn sm" data-a="upone" data-i="${i}">${L('Uygula','Apply')}</button>`}</div>`}).join('')}</div>`}
   return `<details class="card upbox" ${S.upopen!==false?'open':''}>${head}${dplanH(d)}${form}${out}</details>`}
 function paintUp(d){const el=$('upbox');if(el&&location.hash.includes(d.id))el.innerHTML=upH(d)}
 async function getUp(d){if(UPB[d.id]&&!UPB[d.id].err)return;UPB[d.id]={};paintUp(d);const {budgetUSD}=upKey();
   try{const s=await sb.auth.getSession();const tok=s.data.session&&s.data.session.access_token;
-    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'upgrade',deckId:d.id,focus:S.up.focus,budgetUSD,count:S.up.count,bracket:S.up.bracket})});const j=await r.json().catch(()=>({}));
+    const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'upgrade',lang:S.lang,deckId:d.id,focus:S.up.focus,budgetUSD,count:S.up.count,bracket:S.up.bracket})});const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error==='limit'?L('Bugünkü yapay zekâ sınırı doldu, yarın tekrar dene.','Today\'s AI limit is reached.'):j.error==='notfound'?L('Deste hesapta bulunamadı.','Deck not found in your account.'):(j.error||('HTTP '+r.status)));
     const st=NOTES[d.id]&&NOTES[d.id].notes?NOTES[d.id]:{sig:sig(d),notes:{up:{}}};st.notes.up=st.notes.up||{};st.notes.up[j.key]=j.up;NOTES[d.id]=st;delete UPB[d.id];
     const need=(j.up.pairs||[]).map(p=>p.add);if(need.length)await resolve(need).catch(()=>{});
@@ -441,7 +441,7 @@ async function getUp(d){if(UPB[d.id]&&!UPB[d.id].err)return;UPB[d.id]={};paintUp
 function applyPairs(d,ps){UNDO[d.id]=d.cards.map(x=>({...x}));
   for(const p of ps){if(hasCard(d,p.add)&&!hasCard(d,p.cut))continue;const i=d.cards.findIndex(x=>x.n===p.cut);if(i>=0){if(d.cards[i].q>1)d.cards[i].q--;else d.cards.splice(i,1)}if(!hasCard(d,p.add))d.cards.push({n:p.add,q:1})}
   Store.save(d);toast(L('Desteye işlendi','Applied to the deck'));route()}
-function shareUp(d){const res=upData(d);if(!res)return;const t=[`${d.name} – ${L('yükseltme','upgrade')} (${res.pairs.length})`,'',...res.pairs.map(p=>`🟢 ${L('Ekle','Add')}: ${p.add}${p.usd!=null?' ('+fT(p.usd)+')':''}\n🔴 ${L('Çıkar','Cut')}: ${p.cut}`),'',`${L('Toplam','Total')}: ${fU(res.total)} ≈ ${fT(res.total)}`].join('\n');
+function shareUp(d){const res=upData(d);if(!res)return;const t=[`${d.name} – ${L('yükseltme','upgrade')} (${res.pairs.length})`,'',...res.pairs.map(p=>`🟢 ${L('Ekle','Add')}: ${p.add}${p.usd!=null?' ('+fT(p.usd)+')':''}\n🔴 ${L('Çıkar','Cut')}: ${p.cut}`),'',`${L('Toplam','Total')}: ${fT(res.total)}`].join('\n');
   navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı; WhatsApp’a yapıştırabilirsin','List copied; paste it anywhere')),()=>prompt(L('Liste','List'),t))}
 /* ---------- elle ekle / çıkar ---------- */
 let ACT=null;async function acFetch(q){clearTimeout(ACT);ACT=setTimeout(async()=>{if(q.length<2)return;try{const j=await fetch('https://api.scryfall.com/cards/autocomplete?q='+encodeURIComponent(q)).then(r=>r.json());const dl=$('acl');if(dl)dl.innerHTML=(j.data||[]).slice(0,12).map(n=>`<option value="${esc(n)}">`).join('')}catch(e){}},220)}
@@ -451,7 +451,7 @@ async function addCard(d,name){name=name.trim();if(!name)return;try{await resolv
   UNDO[d.id]=d.cards.map(x=>({...x}));if(ex)ex.q++;else d.cards.push({n:k.n,q:1});Store.save(d);toast(k.n+' '+L('eklendi','added'));route()}
 function rmCard(d,n){const i=d.cards.findIndex(x=>x.n===n);if(i<0)return;UNDO[d.id]=d.cards.map(x=>({...x}));if(d.cards[i].q>1)d.cards[i].q--;else d.cards.splice(i,1);Store.save(d);toast(n+' '+L('çıkarıldı','removed'));route()}
 const primary=t=>['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'].find(k=>new RegExp('\\b'+k+'\\b').test(t))||'Artifact';
-const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fU(x.k.usd)}</span>`:''}<div class="nm"><span>${esc(x.n)}</span>${x.k.usd!=null?`<b>${fU(x.k.usd)}</b>`:''}</div></div>`;
+const cardH=(x,off)=>`<div class="ci" data-z="${esc(x.n)}">${x.k.img?`<img loading="lazy" src="${x.k.sm&&innerWidth<640?x.k.sm:x.k.img}" alt="${esc(x.n)}">`:`<div class="ci noimg">${esc(x.n)}</div>`}${x.q>1?`<span class="q">×${x.q}</span>`:''}${x.k.gc?'<span class="gc">GC</span>':''}${off?`<span class="x">${L('renk dışı','off-color')}</span>`:''}${x.k.usd!=null?`<span class="p">${fT(x.k.usd)}</span>`:''}<div class="nm"><span>${esc(x.n)}</span>${x.k.usd!=null?`<b>${fT(x.k.usd)}</b>`:''}</div></div>`;
 
 
 function goNext(){let n=null;try{n=sessionStorage.getItem('edhpod-next');sessionStorage.removeItem('edhpod-next')}catch(e){}if(n&&n.startsWith('/'))location.href=n;else location.hash='#/'}
@@ -500,7 +500,7 @@ function tables(){return `<div class="w"><section>
 
 /* ---------- modal ---------- */
 function zoom(n){const k=card(n);if(!k)return;$('mod').innerHTML=`<div>${k.img?`<img src="${k.img}" alt="${esc(k.n)}">`:''}</div><div><button class="btn sm x" data-a="close">✕</button><h3>${esc(k.n)}</h3><div class="help">${manaH(k.c)} · ${esc(k.t)}${k.pt?' · '+esc(k.pt):''}</div>${(()=>{const v=S.lang==='tr'&&window.EDHTr?EDHTr.get(TRK(k)):null;if(S.lang==='tr'&&!v&&k.o)setTimeout(()=>EDHTr.request([{key:TRK(k),text:k.o,names:trNames(k)}],true),0);return `<div class="ot" data-tx="${esc(TRK(k))}">${manaH(v||k.o)}</div>${v?`<details style="font-size:13px;color:var(--mut);margin-bottom:8px"><summary>English</summary><div style="white-space:pre-line;margin-top:4px">${manaH(k.o)}</div></details>`:''}`})()}${roles(k).length?`<div style="margin-bottom:8px">${roles(k).map(r=>`<span class="rchip ${r}">${esc(roleName(r))}</span>`).join('')}</div>`:''}${CURD&&location.hash.includes(CURD.id)?detH(CURD,k.n).replace('<details class="det">','<details class="det" open>'):''}
-  <div class="row"><span class="chip gold">${fU(k.usd)}${k.usd!=null?' · '+fT(k.usd):''}</span>${k.gc?'<span class="chip">Game Changer</span>':''}<span class="chip ${k.leg==='banned'?'bad':'ok'}">Commander: ${k.leg==='legal'?L('yasal','legal'):k.leg==='banned'?L('yasaklı','banned'):esc(k.leg)}</span></div></div>`;$('ov').classList.add('on')}
+  <div class="row"><span class="chip gold">${fT(k.usd)}</span>${k.gc?'<span class="chip">Game Changer</span>':''}<span class="chip ${k.leg==='banned'?'bad':'ok'}">Commander: ${k.leg==='legal'?L('yasal','legal'):k.leg==='banned'?L('yasaklı','banned'):esc(k.leg)}</span></div></div>`;$('ov').classList.add('on')}
 
 /* ---------- router ---------- */
 let AUTHMAIL='',AUTHERR='';
@@ -511,7 +511,7 @@ function route(){if(/error_code=|error=access_denied/.test(location.hash)){AUTHE
   $('user').innerHTML=AU&&AU.user?`<a class="av" href="#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="#/giris">${L('Giriş','Sign in')}</a>`;
   $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'||r==='kod'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
   if(r==='yeni'&&arg){if(sb&&!(AU&&AU.user)){try{sessionStorage.setItem('edhpod-next','/app/#/yeni/'+arg)}catch(x){}}else setTimeout(()=>getList(arg),0)}
-  $('foot').innerHTML=`${L('EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
+  $('foot').innerHTML=`${L('EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, converted at the daily rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
@@ -581,6 +581,6 @@ if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RE
 route();
 }
 </script>
-<script src="/assets/shell.js?v=3"></script>
+<script src="/assets/shell.js?v=4"></script>
 </body>
 </html>

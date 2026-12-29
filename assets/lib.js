@@ -4,7 +4,7 @@ const X=window.X={};
 X.$=id=>document.getElementById(id);
 X.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS=X.LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-X.S=LS.get('km-ui-v1',{lang:'tr'});const L=X.L=(a,b)=>X.S.lang==='en'?b:a;
+X.S=LS.get('km-ui-v1',{lang:'en'});const L=X.L=(a,b)=>EDHI.t(a,b,X.S.lang);
 X.saveUI=o=>{Object.assign(X.S,o);LS.set('km-ui-v1',Object.assign(LS.get('km-ui-v1',{}),o))};
 X.toast=m=>{let t=X.$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}const o=document.querySelector('dialog[open]');(o||document.body).appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(X.toast.h);X.toast.h=setTimeout(()=>t.classList.remove('on'),2800)};
 const AU=()=>window.EDHAuth||{};X.uid=()=>AU().user&&AU().user.id;const sb=()=>AU().sb;
@@ -14,8 +14,10 @@ X.rates=async()=>{if(Date.now()-(RATE.t||0)<12*36e5&&RATE.r&&EUR.r)return;try{co
 X.rate=()=>RATE.r||0;
 const num=v=>v==null||v===''?null:+v;
 X.usd=(k,foil)=>{const p=k.prices||{};const a=num(p.usd),b=num(p.usd_foil)??num(p.usd_etched);const e=num(foil?p.eur_foil:p.eur);const v=foil?(b??a):(a??b);return v!=null?v:e!=null&&EUR.r?e/EUR.r:null};
-X.cur=()=>X.S.cur||'TRY';
-X.fmt=u=>{if(u==null)return '–';const c=X.cur();if(c==='TRY')return RATE.r?Math.round(u*RATE.r).toLocaleString('tr-TR')+' TL':u.toFixed(2)+' $';if(c==='EUR')return (u*(EUR.r||1)).toFixed(2)+' €';return u.toFixed(2)+' $'};
+X.cur=()=>X.S.cur||'USD';X.sym=c=>({TRY:'TL',EUR:'€',USD:'$'})[c||X.cur()];X.loc=()=>EDHI.loc();
+X.fromUsd=(u,c)=>{c=c||X.cur();return c==='TRY'?(RATE.r?u*RATE.r:null):c==='EUR'?(EUR.r?u*EUR.r:null):u};X.toUsd=(v,c)=>{c=c||X.cur();return c==='TRY'?(RATE.r?v/RATE.r:null):c==='EUR'?(EUR.r?v/EUR.r:null):v};
+X.num=t=>{t=String(t).replace(/[^\d.,]/g,'');const m=t.match(/^(.*)[.,](\d{1,2})$/);return parseFloat(m?m[1].replace(/[.,]/g,'')+'.'+m[2]:t.replace(/[.,]/g,''))};
+X.fmt=u=>{if(u==null)return '–';let c=X.cur(),v=X.fromUsd(u,c);if(v==null){c='USD';v=u}return c==='TRY'?Math.round(v).toLocaleString('tr-TR')+' TL':v.toLocaleString(X.loc(),{minimumFractionDigits:2,maximumFractionDigits:2})+' '+X.sym(c)};
 /* ---- Scryfall: sıraya koyar (saniyede ~8), 429'da bekler ---- */
 let chain=Promise.resolve();const zz=ms=>new Promise(r=>setTimeout(r,ms));
 X.sf=(path,opt)=>{const go=async()=>{for(let i=0;i<4;i++){let r;try{r=await fetch(path.startsWith('http')?path:'https://api.scryfall.com'+path,opt)}catch(e){if(i===3)throw e;await zz(900);continue}if(r.status===429){await zz(1500*(i+1));continue}const j=await r.json();if(!r.ok&&r.status!==404)throw new Error(j.details||r.status);return j}throw new Error('scryfall')};const p=chain.then(go,go);chain=p.then(()=>zz(110),()=>zz(110));return p};

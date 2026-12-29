@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/assets/i18n.js?v=1"></script>
 <script src="/assets/move.js"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDHPod"><meta name="theme-color" content="#0b100c">
 <title>Masa · EDHPod</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/edhpod.css">
 <style>
 body{background:radial-gradient(1400px 700px at 50% 30%,#1c3320 0,#10200f 55%,#0a120b 100%);background-attachment:fixed}
@@ -312,9 +312,9 @@ body.menuopen .zprev{display:none!important}
 <body>
 <header class="top"><div class="w">
   <a class="brand" href="/"><i></i>EDHPod</a>
-  <nav class="nav" id="nav"><a href="/app/" data-k="decks">Destelerim</a><a href="/app/#/yeni" data-k="add">Deste ekle</a><a href="/koleksiyon/" data-k="col">Koleksiyon</a><a href="/masa/" class="on" data-k="tables">Masalar</a><a href="/arkadaslar/" data-k="friends">Arkadaşlar</a></nav>
+  <nav class="nav" id="nav"><a href="/app/" data-k="decks">My decks</a><a href="/app/#/yeni" data-k="add">Add deck</a><a href="/koleksiyon/" data-k="col">Collection</a><a href="/masa/" class="on" data-k="tables">Tables</a><a href="/arkadaslar/" data-k="friends">Pod</a></nav>
   <span class="sp"></span>
-  <div class="seg" id="lang"><button data-lg="tr">TR</button><button data-lg="en">EN</button></div>
+  <div class="seg" id="lang"><button data-lg="en">EN</button><button data-lg="de">DE</button><button data-lg="tr">TR</button></div>
 </div></header>
 <div id="app"></div>
 <div class="zprev" id="prev" popover="manual"><img alt=""><div class="zpt"></div></div>
@@ -324,8 +324,8 @@ body.menuopen .zprev{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
-<script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js"></script>
-<script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c2"></script>
+<script>window.EDHPRES_NOCH=true</script><script src="/assets/presence.js?v=2"></script>
+<script>window.EDHCHAT_NOFAB=true</script><script src="/assets/chat.js?v=c3"></script>
 <script src="/assets/samples.js?v=x1"></script>
 <script src="/assets/rules.js?v=r55"></script>
 <script src="/assets/fx.js?v=2"></script><script src="/assets/fx2.js?v=2"></script>
@@ -337,7 +337,7 @@ body.menuopen .zprev{display:none!important}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const UI=LS.get('km-ui-v1',{lang:'tr'});if(window.EDHFX)EDHFX.enabled=UI.fx!=='off';const L=(a,b)=>UI.lang==='en'?b:a;
+const UI=LS.get('km-ui-v1',{lang:'en'});if(window.EDHFX)EDHFX.enabled=UI.fx!=='off';const L=(a,b)=>EDHI.t(a,b,UI.lang);
 const CARDS=LS.get('km-cards-v1',{});
 const card=n=>{const k=CARDS['face:'+String(n).toLowerCase()]||CARDS[String(n).toLowerCase()]||CARDS[String(n).split(' // ')[0].toLowerCase()];if(k&&k.lay==='prepare'&&!k._pf&&k.f&&k.f[0]){k.t=k.f[0].t;k.c=k.f[0].c;k.o=k.f[0].o;k._pf=1}return k};
 const FXo=window.EDHFX||{snap(){},moved(){},drawn(){},rot(){},token(){},life(){},float(){},banner(){},dice(r,cb){cb&&cb()},oppIn(){},oppLife(){},cols:()=>['#ddd'],enabled:true};
@@ -503,10 +503,10 @@ const closeMenu=()=>{const m=menuEl();m.classList.remove('on');document.body.cla
 const pipH=t=>esc(t).replace(/\{([^}]+)\}/g,(m,x)=>`<span class="pip ${/^[WUBRG]$/.test(x)?x:'C'}">${esc(x)}</span>`);
 let ZN_N=null;
 /* elle yazılmış Türkçe notlar (assets/kart-tr.js) */
-function trNote(n,kisa){const h=UI.lang!=='en'&&window.KART_TR&&KART_TR[n];if(!h)return '';const mh=G&&((G.cmdN||[]).some(x=>/^Maha, Its Feathers Night/.test(x)));const p=(t,v,c)=>v?`<div style="margin-top:6px${c?';color:#ffb37a':''}"><b>${t}:</b> ${pipH(v)}</div>`:'';return `<div class="trn" style="border-top:1px solid #c9964a55;margin-top:8px;padding-top:4px;font-size:${kisa?13:14.5}px;line-height:1.45">${kisa&&mh?'':p('Nasıl oynanır',h.n)}${mh?p('Maha ile',h.k):''}${kisa?'':p('Dikkat',h.x,1)}</div>`}
+function trNote(n,kisa){const h=UI.lang==='tr'&&window.KART_TR&&KART_TR[n];if(!h)return '';const mh=G&&((G.cmdN||[]).some(x=>/^Maha, Its Feathers Night/.test(x)));const p=(t,v,c)=>v?`<div style="margin-top:6px${c?';color:#ffb37a':''}"><b>${t}:</b> ${pipH(v)}</div>`:'';return `<div class="trn" style="border-top:1px solid #c9964a55;margin-top:8px;padding-top:4px;font-size:${kisa?13:14.5}px;line-height:1.45">${kisa&&mh?'':p('Nasıl oynanır',h.n)}${mh?p('Maha ile',h.k):''}${kisa?'':p('Dikkat',h.x,1)}</div>`}
 function zoomCard(n){const k=card(n);const src=img(n,true);ZN_N=n;const d=$('dlg');
-  const tr=UI.lang!=='en'&&window.EDHTr&&k&&k.o?EDHTr.get(k.n):null;
-  if(UI.lang!=='en'&&window.EDHTr&&k&&k.o&&!tr)EDHTr.request([{key:k.n,text:k.o,names:[k.n,k.n.split(',')[0]]}],true);
+  const tr=UI.lang==='tr'&&window.EDHTr&&k&&k.o?EDHTr.get(k.n):null;
+  if(UI.lang==='tr'&&window.EDHTr&&k&&k.o&&!tr)EDHTr.request([{key:k.n,text:k.o,names:[k.n,k.n.split(',')[0]]}],true);
   d.innerHTML=`<div class="zc"><div>${src?`<img src="${src}" alt="${esc(n)}">`:`<div class="fb" style="aspect-ratio:488/680;display:flex;align-items:center;justify-content:center">${esc(n)}</div>`}</div>
     <div class="zt"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:nowrap"><h2 style="margin:0;font-size:20px">${esc(n)}</h2><button class="btn sm" data-a="vclose">✕</button></div>
     ${k?`<div class="mut" style="font-size:13px;margin:4px 0 10px">${pipH(k.c||'')} ${esc(k.t||'')}${k.pt?' · '+esc(k.pt):''}</div>`:''}
@@ -718,7 +718,7 @@ function prevHide(){const p=$('prev');PREVK='';PREVSTICK=false;p.style.display='
 function prevShow(el,o,stick){const p=$('prev');if(!o||(!o.src&&!o.n)){prevHide();return}const key=(o.n||'')+'|'+(o.pp||'')+'|'+(o.wy||[]).join()+'|'+(stick?1:0);const r=el.getBoundingClientRect();
   const side=stick?'mid':(r.left+r.width/2>innerWidth/2?'l':'r');
   if(key!==PREVK){PREVK=key;const k=o.n?card(o.n):null;const im=p.querySelector('img');if(o.src){im.src=o.src;im.style.display=''}else im.style.display='none';
-    const tr=UI.lang!=='en'&&window.EDHTr&&k&&k.o?EDHTr.get(k.n):null;const pp=o.pp||(k&&k.pt&&/Creature/.test(k.t||'')?k.pt:'');
+    const tr=UI.lang==='tr'&&window.EDHTr&&k&&k.o?EDHTr.get(k.n):null;const pp=o.pp||(k&&k.pt&&/Creature/.test(k.t||'')?k.pt:'');
     p.querySelector('.zpt').innerHTML=o.n?`<div class="zn"><span>${esc(o.n)}</span>${pp?`<span class="zpp">${esc(pp)}${k&&k.pt&&/^\d+\/\d+$/.test(k.pt)&&k.pt!==pp.split(' ')[0]?` <small>(${L('basılı','printed')} ${esc(k.pt)})</small>`:''}</span>`:''}</div>${(o.wy||[]).length?`<div style="font-size:12.5px;color:#ffcf9a;margin:2px 0 4px">${L('Dayanıklılık','Toughness')}: ${esc(o.wy.join(', '))}</div>`:''}${k?`<div class="zty">${pipH(k.c||'')} ${esc(k.t||'')}</div>`:''}${k&&k.o?`<div class="zox">${pipH(tr||k.o)}</div>${trNote(o.n,1)}`:''}`:''}
   const w=stick?Math.min(320,innerWidth*0.86,(innerHeight*0.9-innerHeight*0.38)/1.394):Math.max(190,Math.min(340,(innerHeight-48-innerHeight*0.34)/1.394));p.style.width=Math.round(w)+'px';
   p.classList.remove('l','r','mid');p.classList.add(side);PREVSTICK=!!stick;p.style.display='block';
@@ -1095,8 +1095,8 @@ function peekFill(d){const pn=d.querySelector('.peekp');if(!pn)return;const sec=
   const bf=G.z.bf.filter(c=>!isLandT(c.tok?'':KT(c.n)));const lands=G.z.bf.length-bf.length;
   pn.innerHTML=`<div class="peekd">${L('Bir karta tıkla: özelliği burada görünür.','Click a card to read it here.')}</div>`+sec(L('Elim','Hand'),G.z.hand)+sec(L('Masam','Battlefield')+(lands?` (+${lands} ${L('arazi','lands')})`:''),bf)+sec(L('Mezarlığım','Graveyard'),G.z.gy)+sec(L('Komuta bölgesi','Command zone'),G.z.cmd||[])}
 document.addEventListener('click',e=>{const pb=e.target.closest&&e.target.closest('[data-peek]');if(pb){const d=pb.closest('dialog');const pn=d.querySelector('.peekp');if(pn.hidden){peekFill(d);pn.hidden=false;d.dataset.mw=d.style.maxWidth||'';d.style.maxWidth='880px';pb.textContent='▴ '+L('Kartları gizle','Hide cards')}else{pn.hidden=true;d.style.maxWidth=d.dataset.mw||'';pb.textContent='👁 '+L('Kartlarıma bak (el · masa · mezarlık)','Look at my cards (hand · battlefield · graveyard)')}return}
-  const pv=e.target.closest&&e.target.closest('[data-pv]');if(pv){const d=pv.closest('dialog');const u=pv.dataset.pv;const c=[...G.z.hand,...G.z.bf,...G.z.gy,...(G.z.cmd||[])].find(x=>x.u===u);const box=d.querySelector('.peekd');if(!c||!box)return;d.querySelectorAll('.pv.on').forEach(x=>x.classList.remove('on'));pv.classList.add('on');const k=c.tok?null:card(c.n);const tr=UI.lang!=='en'&&k&&k.o&&window.EDHTr?EDHTr.get(k.n):'';const src=c.tok?c.img:img(c.n);
-    box.innerHTML=`<div class="peekc">${src?`<img src="${src}" alt="">`:''}<div style="min-width:0"><b style="font-size:16px">${esc(c.n)}</b>${k&&k.c?` <span style="opacity:.8">${pipH(k.c)}</span>`:''}<div style="font-size:12.5px;opacity:.75;margin:2px 0 6px">${esc(k?k.t||'':'Token')}${k&&k.pt?' · '+esc(k.pt):c.pt?' · '+esc(c.pt):''}</div><div class="zo" style="font-size:14px">${k&&k.o?pipH(tr||k.o):L('Metin yok.','No text.')}</div></div></div>`;if(UI.lang!=='en'&&k&&k.o&&!tr&&window.EDHTr)try{EDHTr.request([{key:k.n,text:k.o,names:[k.n,k.n.split(',')[0]]}],true)}catch(_){}
+  const pv=e.target.closest&&e.target.closest('[data-pv]');if(pv){const d=pv.closest('dialog');const u=pv.dataset.pv;const c=[...G.z.hand,...G.z.bf,...G.z.gy,...(G.z.cmd||[])].find(x=>x.u===u);const box=d.querySelector('.peekd');if(!c||!box)return;d.querySelectorAll('.pv.on').forEach(x=>x.classList.remove('on'));pv.classList.add('on');const k=c.tok?null:card(c.n);const tr=UI.lang==='tr'&&k&&k.o&&window.EDHTr?EDHTr.get(k.n):'';const src=c.tok?c.img:img(c.n);
+    box.innerHTML=`<div class="peekc">${src?`<img src="${src}" alt="">`:''}<div style="min-width:0"><b style="font-size:16px">${esc(c.n)}</b>${k&&k.c?` <span style="opacity:.8">${pipH(k.c)}</span>`:''}<div style="font-size:12.5px;opacity:.75;margin:2px 0 6px">${esc(k?k.t||'':'Token')}${k&&k.pt?' · '+esc(k.pt):c.pt?' · '+esc(c.pt):''}</div><div class="zo" style="font-size:14px">${k&&k.o?pipH(tr||k.o):L('Metin yok.','No text.')}</div></div></div>`;if(UI.lang==='tr'&&k&&k.o&&!tr&&window.EDHTr)try{EDHTr.request([{key:k.n,text:k.o,names:[k.n,k.n.split(',')[0]]}],true)}catch(_){}
     box.scrollIntoView({block:'nearest'})}});
 function askBox(html,bind){const p=AQ.then(()=>askBox0(html,bind));AQ=p.catch(()=>{});return p}
 function askBox0(html,bind){return new Promise(res=>{let d=$('askd');if(!d){d=document.createElement('dialog');d.id='askd';d.style.cssText='max-width:520px;z-index:99999';document.body.appendChild(d)}d.innerHTML=html;d.style.maxWidth='520px';peekAdd(d);d.oncancel=e=>{e.preventDefault();d.close();res(null)};if(!d.open)d.showModal();bind(d,v=>{d.oncancel=null;d.close();res(v)})})}

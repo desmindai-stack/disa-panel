@@ -19,3 +19,5 @@ ile sunulur; metni cv/LICENSE dosyasındadır. Kaynak kodun tamamı bu adreste o
 
 Kart verileri ve görselleri: Scryfall (https://scryfall.com). Magic: The Gathering,
 Wizards of the Coast'a aittir. Bu site hayran yapımıdır, ücretsizdir.
+
+Bu sayfanın yüklediği /assets/i18n.js ve /assets/de.js de AGPL-3.0 ile sunulur (küçültülmemiş kaynak aynı adreste).

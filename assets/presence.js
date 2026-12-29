@@ -2,8 +2,8 @@
 // Masalar sayfası kendi 'lobby' kanalını açar; orada window.EDHPRES_NOCH=true ile yalnız rozet çalışır.
 (function(){
   const A=window.EDHAuth;if(!A||!A.sb)return;const sb=A.sb;
-  const lang=()=>{try{return (JSON.parse(localStorage.getItem('km-ui-v1'))||{}).lang||'tr'}catch(e){return 'tr'}};
-  const L=(a,b)=>lang()==='en'?b:a;
+  const lang=()=>{try{return (JSON.parse(localStorage.getItem('km-ui-v1'))||{}).lang||'en'}catch(e){return 'en'}};
+  const L=(a,b)=>EDHI.t(a,b,lang());
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const P={online:{},ch:null,uid:null,pending:0,subs:[],page:document.body&&document.body.dataset.page||'site'};
   P.on=f=>{P.subs.push(f);try{f(P)}catch(e){}};
