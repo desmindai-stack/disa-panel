@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/assets/i18n.js?v=1"></script>
+<script src="/assets/i18n.js?v=2"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b100c">
@@ -88,7 +88,7 @@ const lname=n=>String(n).split(' // ')[0].toLowerCase();
 function unit(it,P){const a=(P||PR).p[it.id];if(!a)return null;const u=it.f?(a[1]??a[0]):(a[0]??a[1]);const e=it.f?(a[3]??a[2]):(a[2]??a[3]);return {u,e}}
 function conv(x){if(!x)return null;if(S.cur==='EUR')return x.e!=null?x.e:(x.u!=null&&EUR.r?x.u*EUR.r:null);if(x.u==null)return x.e!=null&&EUR.r?(S.cur==='TRY'?x.e/EUR.r*RATE.r:x.e/EUR.r):null;return S.cur==='TRY'?x.u*(RATE.r||0):x.u}
 const SYM={TRY:' TL',USD:' $',EUR:' €'};
-const fmt=v=>v==null?'–':(S.cur==='TRY'?Math.round(v).toLocaleString(EDHI.loc()):v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+SYM[S.cur];
+const fmt=v=>S.cur==='USD'&&v!=null?EDHI.usd(v<100?v.toFixed(2):Math.round(v).toLocaleString(EDHI.loc())):v==null?'–':(S.cur==='TRY'?Math.round(v).toLocaleString(EDHI.loc()):v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US'))+SYM[S.cur];
 function totals(items,P){let u=0,e=0,n=0,miss=0;items.forEach(it=>{const x=unit(it,P);n+=it.q;if(!x||(x.u==null&&x.e==null)){miss+=it.q;return}u+=(x.u||0)*it.q;e+=(x.e??(x.u!=null&&EUR.r?x.u*EUR.r:0))*it.q});return {u,e,n,miss}}
 function saveCol(local){COL.upd=Date.now();COL.dirty=1;if(!LS.set('km-col-v1',COL))toast(L('Tarayıcı deposu doldu; hesabına giriş yapıp koleksiyonu hesaba kaydet.','Browser storage is full; sign in to keep the collection in your account.'));if(!local)push()}
 /* klasörler: kartın üstünde ad olarak durur (it.b); boş klasörler COL.bn listesinde */
@@ -321,6 +321,6 @@ else{paint();autoPrices();if(AU)AU.on(()=>{paint();if(me())pull()});else paintSy
 window.__col={moveItems,folders,addFolder,renameFolder,delFolder,get COL(){return COL},get PR(){return PR},get HIST(){return HIST},addItems,exportText,parseImport,refreshPrices,refreshDecks,deckVal,totals};
 }
 </script>
-<script src="/assets/shell.js?v=4"></script>
+<script src="/assets/shell.js?v=5"></script>
 </body>
 </html>

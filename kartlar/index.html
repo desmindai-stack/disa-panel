@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/assets/i18n.js?v=1"></script>
+<script src="/assets/i18n.js?v=2"></script>
 <script src="/assets/move.js"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -47,7 +47,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/presence.js?v=2"></script><script src="/assets/chat.js?v=c4"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
-<script src="/assets/lib.js?v=3"></script><script src="/assets/page.js?v=4"></script>
+<script src="/assets/lib.js?v=4"></script><script src="/assets/page.js?v=5"></script>
 <script>
 {const {$,L,esc,sf,fmt,LS,toast,S}=X;
 const F0={q:'',txt:0,ci:'',t:'',cmc:'',mx:'',r:'',set:'',cmdr:0,own:'',leg:1,o:'edhrec'};let F={...F0,...LS.get('km-kf-v1',{}),q:''},R=[],NEXT=null,TOTAL=0,BUSY=0,TAB='ara',SETS=null,RUN=0,OPENF=false,SQ='';
@@ -126,6 +126,6 @@ document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;cons
 function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==='istek'||h==='setler'){TAB=h==='setler'?'set':'istek';shell();scrollTo(0,0);return}if(h==='ara'){if(TAB!=='ara'||F.set){F.set='';F.leg=1}TAB='ara';shell();if(query())run();return}if(location.hash.length>1){F={...F0,...Object.fromEntries(new URLSearchParams(location.hash.slice(1)))};['txt','cmdr','leg'].forEach(k=>F[k]=+F[k]||0);if(!location.hash.includes('leg='))F.leg=1;TAB='ara';shell();run();return}TAB='ara';shell();if(query())run()}
 addEventListener('hashchange',fromHash);X.onLang.push(()=>{shell();if(TAB==='ara')list()});X.rates().then(()=>{if(TAB==='ara')list()});fromHash()}
 </script>
-<script src="/assets/shell.js?v=4"></script>
+<script src="/assets/shell.js?v=5"></script>
 </body>
 </html>

@@ -705,3 +705,12 @@ Kullanıcı isteği: örneklere bak ama kopyalama, kendi yapımız olsun. ManaBo
 - Kartla ilgili her şey `#cstrip` şeridinde: Kart bul, Bendekiler, Alacaklarım, Setler, Kamerayla ekle. Adresler: `/kartlar/#ara|#istek|#setler`.
 - Kural: başka uygulamanın adı yalnız içe/dışa aktarmada; ekran görüntüsü, simge, metin, kod alınmaz.
 - Wizards Fan Content Policy resmi metni bütün altbilgilerde. Site ücretsiz kalmalı; ödeme duvarı politikaya ve Scryfall kurallarına aykırı. Politika, Wizards içeriğinin başka oyunlarda kullanılmasını da yasaklıyor: online masa gri alan, mağaza uygulamasından önce hukuki görüş/izin gerekir.
+
+## Global sürüm: dil, para, gelir (29 Ara 2026)
+- Karar: ürün ücretsiz; gelir yalnız bağış ve reklam. Ödeme duvarı yok.
+- `assets/i18n.js` (her sayfada ilk betik): dil tarayıcıdan (tr/de, diğerleri en), para birimi TRY/EUR/USD. `EDHI.t(tr,en,lang)`, `EDHI.loc()`, `EDHI.usd()`. Üstte `DONATE` ve `CONTACT` sabitleri: dolunca altbilgide görünür.
+- `assets/de.js`: anahtar = İngilizce metin, `{0}` yer tutucu. Karşılığı olmayan metin İngilizce kalır. Site tamam; masada düğme ve pencereler Almanca, oyun kaydı/kart etkisi satırları (~1.200) İngilizce.
+- Yeni metin yazarken: `L('Türkçe','English')` + de.js'e İngilizce anahtarla Almanca. Metin üzerinde çalışan regex'lere Almanca karşılığı eklenir.
+- Almanca kart metni Scryfall'ın resmi Almanca baskısından (`lang:de`). Yapay zekâ rehberi seçili dilde yazar (`lang` alanı).
+- Yazı tipleri kendi sunucumuzda (`assets/fonts`, OFL). Gizlilik sayfası `/privacy/`.
+- Reklam için: Google AEA/İngiltere/İsviçre'de sertifikalı onay penceresi ister. Reklam kodu henüz yok. `tara/` AGPL olduğu için reklam betiği oraya konmaz.

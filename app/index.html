@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/assets/i18n.js?v=1"></script>
+<script src="/assets/i18n.js?v=2"></script>
 <script src="/assets/move.js"></script>
 <link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64"><link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -48,7 +48,7 @@ const L=(a,b)=>EDHI.t(a,b,S.lang);
 const saveUI=()=>LS.set('km-ui-v1',S);
 let RATE=LS.get('km-rate-v1',{r:51.3,t:0});
 const EURR=()=>(LS.get('km-rate-eur',{})||{}).r||0;const CUR=()=>S.cur==='EUR'&&!EURR()?'USD':S.cur||'USD';const cMul=()=>CUR()==='TRY'?RATE.r:CUR()==='EUR'?EURR():1;const SY=()=>({TRY:'TL',EUR:'€',USD:'$'})[CUR()];
-const fT=v=>{if(v==null)return '–';const x=v*cMul();return (CUR()==='TRY'||x>=100?Math.round(x).toLocaleString(EDHI.loc()):x.toLocaleString(EDHI.loc(),{minimumFractionDigits:2,maximumFractionDigits:2}))+' '+SY()};
+const fT=v=>{if(v==null)return '–';const x=v*cMul();const t=CUR()==='TRY'||x>=100?Math.round(x).toLocaleString(EDHI.loc()):x.toLocaleString(EDHI.loc(),{minimumFractionDigits:2,maximumFractionDigits:2});return CUR()==='USD'?EDHI.usd(t):t+' '+SY()};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 (async()=>{if(Date.now()-RATE.t<12*3600e3&&EURR())return;try{const x=await fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json());if(x.rates&&x.rates.TRY){RATE={r:x.rates.TRY,t:Date.now()};LS.set('km-rate-v1',RATE);LS.set('km-rate-eur',{r:x.rates.EUR});route()}}catch(e){}})();
 
@@ -581,6 +581,6 @@ if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RE
 route();
 }
 </script>
-<script src="/assets/shell.js?v=4"></script>
+<script src="/assets/shell.js?v=5"></script>
 </body>
 </html>

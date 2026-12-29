@@ -26,6 +26,6 @@ function sheet(){let d=document.getElementById('sheet');if(!d){d=document.create
   const ios=/iPhone|iPad/.test(navigator.userAgent);d.innerHTML=`<div class="shi"><div class="grab" data-x></div><h2>${L('Nasıl oynayalım?','How do we play?')}</h2>${PL().map(x=>`<a href="${x[0]}"><i>${x[1]}</i><span><b>${x[2]}</b><small>${x[3]}</small></span></a>`).join('')}${standalone()?'':IP?`<button type="button" id="ipb"><i>📲</i><span><b>${L('Telefona yükle','Install')}</b><small>${L('Ana ekrana uygulama gibi eklenir','Adds the app to your home screen')}</small></span></button>`:ios?`<p>📲 ${L('Ana ekrana eklemek için Safari’de Paylaş → “Ana Ekrana Ekle”.','To install: Safari → Share → “Add to Home Screen”.')}</p>`:''}</div>`;
   const b=document.getElementById('ipb');if(b)b.onclick=async()=>{d.close();const p=IP;IP=null;p.prompt()};d.showModal()}
 function paint(){rd();nav();bar();strip()}
-function init(){const c=document.createElement('link');c.rel='stylesheet';c.href='/assets/shell.css?v=3';document.head.appendChild(c);paint();document.addEventListener('click',e=>{if(e.target.closest('#lang button'))setTimeout(paint,60)})}
+function init(){const c=document.createElement('link');c.rel='stylesheet';c.href='/assets/shell.css?v=4';document.head.appendChild(c);paint();document.addEventListener('click',e=>{if(e.target.closest('#lang button'))setTimeout(paint,60)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
