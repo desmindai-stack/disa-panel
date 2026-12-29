@@ -671,7 +671,7 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 
 ## Masa şekli ve "Ne oldu, neden?" (28 Ara 2026)
 - `assets/masa-mat.css` (masa-theme.css'ten SONRA yüklenir): ceviz masa, tek parça keçe örtü (`.board`), örtü rengi `body[data-mat]` = destenin renk kimliği; ses/ayar penceresinde "Masa örtüsü" (UI.mat) ile elle seçilir.
-- `#feed`: ≥1280px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
+- `#feed`: ≥1500px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
 - Rakip kutusu ızgara: solda büyük kalıcılar, sağda araziler; üst şerit komutanın renk kimliği (`ciGrad`).
 - Dikkat: `.fl` genel bir sınıf (flex); panelde `display:block` ile ezildi.
 
@@ -685,3 +685,8 @@ Genel altyapı (bütün desteler):
 Canlıda geçti — 4: Outpost Siege Dragons, Atsushi (Treasure), Herald's Horn "aldı", Tyrant's Familiar hedefi, Parapet Thrasher, Thunderbreak Regent, Leyline Tyrant (iki yetenek), Spit Flame, Breaching Dragonstorm, Thundermane Dragon, Goddric. 5: Angelic Sleuth, Metropolis Reformer, Firemane Commando, Herald of War, Angelic Destiny, Tome of Legends, Sephara alternatif bedel, Serra Avenger, Herald of Eternal Dawn, Archangel of Tithes (saldırı ve blok vergisi), Seraph of the Sword, Metallic Mimic türü, Merchant of Truth. 6: Rishkar's Expertise, Rhonas, Challenger Troll, Kenrith's Transformation, Yeva, Tangleweave Armor, Collective Resistance (Escalate), Loot, Hammerskull, Elder Gargaroth (blok), Ripjaw Raptor (savaşta), Goreclaw, Paradise Druid, Rishkar manası.
 Denenmedi: Reformer'ın hasardan ölürken can kazandırması (düzeltme sonrası, aynı yol Ripjaw'da geçti), senin blok pencerende tek blok sınırı uyarısı, Escalate'in mana dışı bedelleri (yapılmadı).
 Sıradaki: 7. Wretched Ranks.
+
+## Rakip alanı (29 Ara 2026)
+- `fitOpps`/`fanFit`: rakibin bütün kalıcıları kaydırmasız sığar; satır sayısını ve bindirme payını kendisi seçer. Kalabalıkta `#opps.tall` (28,5vh), boşken 21vh. Tap'li rakip kartı 90° yerine eğik + karartılmış (yer kazancı). 3+ aynı jeton `grpTok` ile tek kartta ×N.
+- `oppBig(id)` / `[data-obig]`: ⤢ düğmesi rakibin masasını pencerede büyük gösterir.
+- Ahşap: `UI.wood` → `body[data-wood]` (mese varsayılan, ceviz, maun, abanoz, gri).
