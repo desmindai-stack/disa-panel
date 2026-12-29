@@ -24,7 +24,7 @@
 .quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}.quick button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:inherit;min-height:76px}.quick button:hover{border-color:var(--gold)}.quick i{font-style:normal;font-size:26px}.quick small{display:block;color:var(--mut)}
 .set{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;color:inherit;margin-top:8px}.set img{width:30px;height:30px;object-fit:contain;filter:invert(.85)}.set .g{flex:1;min-width:0}.set b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.set small{color:var(--mut)}.set .pg{width:84px;text-align:right;font-size:13px;color:var(--gold)}.set .m{height:5px;border-radius:4px;background:var(--pan3);overflow:hidden;margin-top:4px}.set .m i{display:block;height:100%;background:var(--grn)}
 .det{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}.det .im{text-align:center}.det .im img{width:100%;border-radius:4.8%/3.5%}.det details summary{background:none;color:var(--mut);padding:4px 0}.otx{white-space:pre-line;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:13px;line-height:1.55}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.acts .btn{padding:8px 6px;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.acts .btn{padding:8px 4px;font-size:13.5px;white-space:nowrap;gap:4px}
 .prn{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x proximity}.prn button{flex:none;width:92px;border:2px solid transparent;border-radius:10px;background:var(--pan);padding:4px;color:inherit;cursor:pointer;font-size:11.5px;text-align:center;scroll-snap-align:start}.prn button.on{border-color:var(--gold)}.prn img{width:100%;border-radius:5px;display:block}.prn b{color:var(--gold);display:block}
 .pp{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pp span{background:var(--pan2);border-radius:10px;padding:7px 11px;font-size:14px}.pp b{color:var(--gold)}
 @media(max-width:700px){.det{grid-template-columns:1fr}.det .im img{width:min(64vw,270px)}}
@@ -47,7 +47,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/presence.js"></script><script src="/assets/chat.js?v=c2"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
-<script src="/assets/lib.js?v=1"></script><script src="/assets/page.js?v=1"></script>
+<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=1"></script>
 <script>
 {const {$,L,esc,sf,fmt,LS,toast,S}=X;
 const F0={q:'',txt:0,ci:'',t:'',cmc:'',mx:'',r:'',set:'',cmdr:0,own:'',leg:1,o:'edhrec'};let F={...F0,...LS.get('km-kf-v1',{}),q:''},R=[],NEXT=null,TOTAL=0,BUSY=0,TAB='ara',SETS=null,RUN=0,OPENF=false,SQ='';
@@ -101,7 +101,7 @@ function det(){const k=K,d=X.dlg();const two=k.card_faces&&k.card_faces[0].image
   d.innerHTML=X.head(esc(k.name))+`<div class="det"><div class="im"><img src="${two?k.card_faces[FC].image_uris.normal:X.img(k)}" alt="${esc(k.name)}">${two?`<button class="btn sm" data-a="flip" style="margin-top:8px">🔄 ${L('Diğer yüzü','Other side')}</button>`:''}</div><div style="min-width:0"><div style="margin-bottom:8px">${X.mana(X.face(k,'mana_cost'))} <b>${esc(X.face(k,'type_line'))}</b>${k.power!=null?` · <b>${k.power}/${k.toughness}</b>`:''}</div>
    <div class="otx">${X.mana(tr||o)}</div>${tr?`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer;font-size:14px">English</summary><div class="otx" style="margin-top:6px">${X.mana(o)}</div></details>`:''}
    <div class="pp"><span>${L('Bu baskı','This print')}: <b>${fmt(X.usd(k))}</b></span>${p.usd_foil?`<span>Foil: <b>${fmt(X.usd(k,1))}</b></span>`:''}${best.length>1?`<span>${L('En ucuz baskı','Cheapest')}: <b>${fmt(Math.min(...best))}</b></span>`:''}${own?`<span style="color:var(--grn)">✓ ${L('Bende','Owned')}: ${own}</span>`:''}${lg==='banned'?`<span style="color:var(--red)">${L('Commander’da yasak','Banned in Commander')}</span>`:lg==='legal'?'':`<span class="mut">${L('Commander’da oynanmaz','Not Commander legal')}</span>`}${k.game_changer?'<span style="color:var(--gold)">Game Changer</span>':''}</div>
-   <div class="acts"><button class="btn pri" data-a="todeck">🂠 ${L('Desteye','To deck')}</button><button class="btn" data-a="tocol">＋ ${L('Koleksiyona','To collection')}</button><button class="btn" data-a="towish">${X.wishHas(k.name)?'★ '+L('Listede','Listed'):'☆ '+L('İstek','Wish')}</button></div>
+   <div class="acts"><button class="btn pri" data-a="todeck">＋ ${L('Desteye','To deck')}</button><button class="btn" data-a="tocol">＋ ${L('Koleksiyon','Collection')}</button><button class="btn" data-a="towish">${X.wishHas(k.name)?'★ '+L('Listede','Listed'):'☆ '+L('İstek','Wish')}</button></div>
    ${p.usd_foil?`<label class="ck"><input type="checkbox" id="fo2" ${FOIL?'checked':''}> Foil</label>`:''}
    <h3 style="margin:12px 0 4px;font-size:16px">${L('Baskılar','Prints')}</h3><div class="prn" id="prn">${prnH()}</div>
    <div class="seg2" style="margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="https://www.geeksidecards.com/search?q=${encodeURIComponent(k.name.split(' // ')[0])}">Geekside ↗</a><a class="btn sm" target="_blank" rel="noopener" href="https://edhrec.com/route/?cc=${encodeURIComponent(k.name.split(' // ')[0])}">EDHREC ↗</a><button class="btn sm" data-a="rul">${L('Resmi açıklamalar','Rulings')}</button></div><div id="rul"></div></div></div>`}
@@ -125,6 +125,6 @@ document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;cons
 function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==='istek'){TAB='istek';shell();return}if(location.hash.length>1){F={...F0,...Object.fromEntries(new URLSearchParams(location.hash.slice(1)))};['txt','cmdr','leg'].forEach(k=>F[k]=+F[k]||0);if(!location.hash.includes('leg='))F.leg=1;TAB='ara';shell();run();return}TAB='ara';shell();if(query())run()}
 addEventListener('hashchange',fromHash);X.onLang.push(()=>{shell();if(TAB==='ara')list()});X.rates().then(()=>{if(TAB==='ara')list()});fromHash()}
 </script>
-<script src="/assets/shell.js?v=1"></script>
+<script src="/assets/shell.js?v=2"></script>
 </body>
 </html>

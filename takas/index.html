@@ -32,13 +32,13 @@
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/presence.js"></script><script src="/assets/chat.js?v=c2"></script>
-<script src="/assets/lib.js?v=1"></script><script src="/assets/page.js?v=1"></script>
+<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=1"></script>
 <script>
 {const {$,L,esc,sf,fmt,LS,toast}=X;let T=LS.get('km-tk-v1',{a:[],b:[]});const H=X.list('trades','km-trades-v1');
 const val=x=>x.mp!=null?x.mp:x.u;const tot=s=>T[s].reduce((a,x)=>a+(val(x)||0)*x.q,0);const mk=k=>({id:k.id,n:k.name,s:k.set,sn:k.set_name,cn:k.collector_number,o:k.oracle_id||(k.card_faces||[{}])[0].oracle_id,q:1,f:0,u:X.usd(k),p:k.prices});
 const save=()=>{LS.set('km-tk-v1',T);paint()};
 function bal(){const a=tot('a'),b=tot('b'),d=a-b,mx=Math.max(a,b);const eq=mx&&Math.abs(d)/mx<=.05;const v=!mx?L('İki tarafa da kart ekle','Add cards to both sides'):eq?'✓ '+L('Dengeli takas','Fair trade'):d>0?L(`Arkadaşın ${fmt(d)} daha vermeli`,`They owe ${fmt(d)} more`):L(`Sen ${fmt(-d)} daha vermelisin`,`You owe ${fmt(-d)} more`);
-  return `<div class="bal ${!mx?'':eq?'eq':'no'}"><div><small>${L('Sen veriyorsun','You give')}</small><b>${fmt(a)}</b></div><div class="v">${v}</div><div><small>${L('Sen alıyorsun','You get')}</small><b>${fmt(b)}</b></div></div>`}
+  return `<div class="bal ${!mx?'':eq?'eq':'no'}"><div><small>${L('Verdiğin','You give')}</small><b>${fmt(a)}</b></div><div class="v">${v}</div><div><small>${L('Aldığın','You get')}</small><b>${fmt(b)}</b></div></div>`}
 const row=(x,s,i)=>`<div class="tr" data-s="${s}" data-i="${i}"><img src="https://cards.scryfall.io/small/front/${x.id[0]}/${x.id[1]}/${x.id}.jpg" alt=""><div style="min-width:0"><b>${esc(x.n)}</b><button class="vr" data-a="ver">${esc(x.sn)} #${esc(x.cn)} ▾</button><br><button class="fo ${x.f?'on':''}" data-a="foil">Foil</button></div><div><button class="pr" data-a="pr" title="${L('Fiyatı elle yaz','Set price by hand')}">${fmt(val(x)==null?null:val(x)*x.q)}${x.mp!=null?' ✎':''}</button><div class="qx"><button data-a="dec" aria-label="−">−</button><b>${x.q}</b><button data-a="inc" aria-label="+">+</button></div></div></div>`;
 function side(s,t){return `<div class="card"><h2 style="margin:0 0 10px;font-size:20px">${t}</h2><div class="ib"><input type="text" id="in-${s}" placeholder="${L('Kart adı yaz','Card name')}" autocapitalize="off" spellcheck="false"></div><div id="l-${s}" style="margin-top:8px"></div></div>`}
 function shell(){$('main').innerHTML=`<div id="bal"></div><div class="two">${side('a',L('Verdiklerin','You give'))}${side('b',L('Aldıkların','You get'))}</div><div class="seg2" style="margin:16px 0"><button data-a="done" class="on">✓ ${L('Takası bitir','Finish trade')}</button><button data-a="copy">📋 ${L('Özeti kopyala','Copy summary')}</button><button data-a="clr">${L('Temizle','Clear')}</button></div><div id="hist"></div>`;
@@ -56,6 +56,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     const fin=u=>{let miss=0;if(u){T.a.forEach(x=>{miss+=x.q-X.takeFromCol(x.id,x.q,x.f,x.n)});T.b.forEach(x=>X.addToCol({id:x.id,name:x.n,set:x.s,set_name:x.sn,collector_number:x.cn,prices:x.p},x.q,x.f))}H.data.items.unshift({t:Date.now(),a:names('a'),b:names('b'),ua:tot('a'),ub:tot('b')});H.data.items=H.data.items.slice(0,200);H.save();T={a:[],b:[]};d.close();save();toast(!u?L('Takas geçmişe kaydedildi','Trade saved'):miss?L(`Koleksiyon güncellendi; verdiğin ${miss} kart koleksiyonunda yoktu`,`Collection updated; ${miss} given card(s) were not in it`):L('Koleksiyon güncellendi','Collection updated'))};$('fy').onclick=()=>fin(1);$('fn2').onclick=()=>fin(0)}});
 X.onLang.push(shell);if(window.EDHAuth)EDHAuth.on(()=>X.uid()&&H.pull());X.rates().then(paint);shell()}
 </script>
-<script src="/assets/shell.js?v=1"></script>
+<script src="/assets/shell.js?v=2"></script>
 </body>
 </html>

@@ -9,13 +9,13 @@
 <title>Can sayacı · EDHPod</title><meta name="description" content="Commander için 2-6 kişilik can sayacı: komutan hasarı, zehir, vergi, zar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/edhpod.css"><link rel="stylesheet" href="/assets/shell.css?v=1">
+<link rel="stylesheet" href="/assets/edhpod.css"><link rel="stylesheet" href="/assets/shell.css?v=2">
 <style>
 html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}body{user-select:none;-webkit-user-select:none;touch-action:manipulation}main{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#000}
 #bd{width:100%;height:100%;display:grid;gap:6px;padding:6px}.pl{position:relative;overflow:hidden;border-radius:20px;background:var(--c)}.in{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
 .in::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 40%,#fff2,#0006)}
 .tap{position:absolute;top:0;bottom:0;width:50%;border:0;background:none;color:#fff8;font:700 34px Inter;cursor:pointer;z-index:1;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}.tap.m{left:0;justify-content:flex-start;padding-left:18px}.tap.p{right:0;justify-content:flex-end;padding-right:18px}.tap:active{background:#fff2}
-.lf{position:relative;font:900 min(24vmin,118px)/1 Cinzel,serif;text-shadow:0 4px 18px #0009;pointer-events:none;z-index:2}.dl{position:absolute;top:calc(50% - min(15vmin,78px));z-index:2;font:800 24px Inter;pointer-events:none;opacity:0;transition:opacity .25s}.dl.on{opacity:1}
+.lf{position:relative;font:900 min(24vmin,118px)/1 Cinzel,serif;text-shadow:0 4px 18px #0009;pointer-events:none;z-index:2}.dl{position:absolute;top:50%;left:calc(50% + min(24vmin,120px));transform:translateY(-50%);text-shadow:0 2px 6px #000;z-index:2;font:800 24px Inter;pointer-events:none;opacity:0;transition:opacity .25s}.dl.on{opacity:1}
 .nm{position:relative;z-index:3;border:0;background:#0005;border-radius:999px;padding:8px 16px;color:#fff;font:700 15px Inter;cursor:pointer;max-width:80%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bx{position:relative;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:34px;margin-top:6px}.bx button{border:0;border-radius:999px;background:#0006;color:#fff;font:700 14px Inter;padding:7px 11px;cursor:pointer}.bx .hot{background:#b3261e}
 .dead{filter:grayscale(1) brightness(.45)}.mnu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:58px;height:58px;border-radius:50%;border:4px solid #000;background:linear-gradient(180deg,#f1c56c,#b9822a);font-size:24px;cursor:pointer;color:#1a120a}
@@ -30,7 +30,7 @@ html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}b
 <main id="main"></main>
 
 <div class="toast" id="toast"></div>
-<script src="/assets/lib.js?v=1"></script>
+<script src="/assets/lib.js?v=2"></script>
 <script>
 {const {$,L,esc,LS}=X;const COL=['#a5362a','#2a5fa0','#2f7a3c','#6a4590','#a87b1f','#4a545c','#8a3b63','#23807c'];
 const mkP=(i,o)=>({n:o&&o.n||L('Oyuncu ','Player ')+(i+1),c:o&&o.c!=null?o.c:i,l:G?G.st:40,cd:{},px:0,tx:0,en:0,xp:0});
