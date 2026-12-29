@@ -153,7 +153,7 @@ function deckSnap(){if(NP.d!==today())return;decks().forEach(d=>{const v=deckVal
 
 /* ---------- görünüm ---------- */
 function shell(){$('foot').innerHTML=`<span>EDHPod · ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır. Kart verisi ve fiyatlar: Scryfall.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site. Card data and prices: Scryfall.')}</span>`;
-  document.querySelectorAll('#nav a').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(t&&a.firstChild)a.firstChild.textContent=t});
+  document.querySelectorAll('#nav a[data-k]').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(t&&a.firstChild)a.firstChild.textContent=t});
   if(window.EDHPres&&EDHPres.badge)EDHPres.badge();document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
   $('user').innerHTML=me()?`<a class="av" href="/app/#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="/app/#/giris">${L('Giriş','Sign in')}</a>`}
 function chg(now,then){if(then==null||!then||now==null)return '';const d=now-then;if(Math.abs(d)<0.005)return '';const p=d/then*100;return `<span class="delta ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))} (${p>0?'+':''}${p.toFixed(1)}%)</span>`}
@@ -320,5 +320,6 @@ else{paint();autoPrices();if(AU)AU.on(()=>{paint();if(me())pull()});else paintSy
 window.__col={moveItems,folders,addFolder,renameFolder,delFolder,get COL(){return COL},get PR(){return PR},get HIST(){return HIST},addItems,exportText,parseImport,refreshPrices,refreshDecks,deckVal,totals};
 }
 </script>
+<script src="/assets/shell.js?v=1"></script>
 </body>
 </html>
