@@ -125,3 +125,6 @@ body.ingame.feedcol .side .logb{display:none}.ingame .side #cdbox{flex:0 0 auto;
 .obig .oc .pt.opt{font-size:15px;padding:3px 7px}
 dialog#dlg.obigd{width:min(1240px,94vw);max-width:none}
 @media(max-width:899px){.obb{width:26px;height:26px}}
+@media(min-width:900px) and (max-height:980px){
+.ingame .side{gap:5px!important}.ingame .side #cdbox{padding:5px 10px 4px}.ingame .side #cdbox .cdrow{margin:0!important;padding:0!important;min-height:0;font-size:12.5px;line-height:1.1}.ingame .side #cdbox .cdrow button{width:22px!important;height:20px!important;min-height:0!important;padding:0!important}
+.ingame .side .cmdz img{width:30px!important}.ingame .side .life2{padding-top:7px;padding-bottom:6px}}
