@@ -47,7 +47,7 @@ const me=()=>AU&&AU.user&&AU.user.id;
 let FR=[],NAMES={},MYT=null,DECKS={},OPEN=null,Q='',RES=null,LOADED=false,ERR='',RM=null,ADDED=null;
 const link=()=>location.origin+'/arkadaslar/?ekle='+me();
 
-function shell(){$('foot').innerHTML=`<span>EDHPod · ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site.')}</span>`;
+function shell(){$('foot').innerHTML=`<span>EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. ${L('Magic: The Gathering, Wizards of the Coast’a aittir. Bu site hayran yapımıdır.','Magic: The Gathering belongs to Wizards of the Coast. This is a fan site.')}</span>`;
   document.querySelectorAll('#nav a[data-k]').forEach(a=>{const t={decks:L('Destelerim','My decks'),add:L('Deste ekle','Add deck'),col:L('Koleksiyon','Collection'),tables:L('Masalar','Tables'),friends:L('Arkadaşlar','Friends')}[a.dataset.k];if(a.firstChild)a.firstChild.textContent=t});
   if(PR.badge)PR.badge();
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lg===S.lang));
@@ -137,6 +137,6 @@ if(sb)sb.channel('frpage').on('postgres_changes',{event:'*',schema:'public',tabl
 paint();
 }
 </script>
-<script src="/assets/shell.js?v=2"></script>
+<script src="/assets/shell.js?v=3"></script>
 </body>
 </html>

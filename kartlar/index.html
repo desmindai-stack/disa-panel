@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/edhpod.css">
 <style>
-.sb{position:sticky;top:62px;z-index:15;background:linear-gradient(var(--bg) 82%,transparent);padding:14px 0 12px}@media(max-width:899px){.sb{top:52px;padding-top:10px}}
+.sb:empty{display:none}.sb{position:sticky;top:62px;z-index:15;background:linear-gradient(var(--bg) 82%,transparent);padding:14px 0 12px}@media(max-width:899px){.sb{top:52px;padding-top:10px}}
 .sbar{display:flex;gap:8px}.sbar .in{flex:1;position:relative;min-width:0}.sbar input{padding-right:40px;min-height:48px;font-size:16px}.sbar .clr{position:absolute;right:6px;top:7px;width:34px;height:34px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
 .fbtn{position:relative;min-width:48px}.fbtn em{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#fff;font:800 11px Inter;border-radius:9px;padding:2px 6px}
 .fl2{display:none;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;max-height:62vh;overflow:auto}.fl2.on{display:block}.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.fl2 label{font-size:13px;color:var(--mut)}
@@ -47,7 +47,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/presence.js"></script><script src="/assets/chat.js?v=c2"></script>
 <script src="/assets/kart-tr.js?v=2"></script><script src="/assets/tr.js?v=2"></script>
-<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=1"></script>
+<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=2"></script>
 <script>
 {const {$,L,esc,sf,fmt,LS,toast,S}=X;
 const F0={q:'',txt:0,ci:'',t:'',cmc:'',mx:'',r:'',set:'',cmdr:0,own:'',leg:1,o:'edhrec'};let F={...F0,...LS.get('km-kf-v1',{}),q:''},R=[],NEXT=null,TOTAL=0,BUSY=0,TAB='ara',SETS=null,RUN=0,OPENF=false,SQ='';
@@ -76,7 +76,7 @@ function filtH(){return `<div class="fg"><div style="grid-column:1/-1"><label>${
   <div><label for="fo">${L('Koleksiyonumda','In my collection')}</label><select id="fo">${opt([['',L('Farketmez','Any')],['1',L('Bende olanlar','Owned')],['0',L('Bende olmayanlar','Not owned')]],F.own)}</select></div>
   <div><label class="ck"><input type="checkbox" id="fx" ${F.txt?'checked':''}>${L('Adda değil, kart metninde ara','Search rules text, not name')}</label><label class="ck"><input type="checkbox" id="fk" ${F.cmdr?'checked':''}>${L('Yalnız komutan olabilenler','Can be a commander')}</label><label class="ck"><input type="checkbox" id="fl" ${F.leg?'checked':''}>${L('Commander’da yasal','Commander legal')}</label></div></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" data-a="ok" style="flex:1">${L('Göster','Show')}</button><button class="btn" data-a="clr">${L('Temizle','Clear')}</button></div>`}
-function shell(){$('main').innerHTML=`<div class="sb"><div class="seg2" style="margin-bottom:10px">${[['ara',L('Ara','Search')],['set',L('Setler','Sets')],['istek','⭐ '+L('İstek listem','Wishlist')]].map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div>
+function shell(){$('main').innerHTML=`<div class="sb">
   ${TAB==='istek'?'':`<div class="sbar"><div class="in"><input type="text" id="q" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${TAB==='set'?L('Set adı: Modern Horizons 3','Set name'):F.txt?L('Metinde ara: exile target creature','Rules text'):L('Kart adı yaz','Card name')}" value="${esc(TAB==='set'?SQ:F.q.replace(/^!"(.*)"$/,'$1'))}"><button class="clr" data-a="cq" aria-label="${L('Sil','Clear')}">✕</button></div>${TAB==='ara'?`<button class="btn fbtn" data-a="flt" aria-label="${L('Filtreler','Filters')}">⚙<em id="fn" hidden></em></button>`:''}</div>${TAB==='ara'?`<div class="fl2 ${OPENF?'on':''}" id="flt">${filtH()}</div>`:''}`}</div>
   ${F.set&&TAB==='ara'?`<div class="chip gold" style="margin-bottom:10px">${L('Set','Set')}: ${esc(((SETS||[]).find(s=>s.code===F.set)||{}).name||F.set.toUpperCase())} <button data-a="noset" style="border:0;background:none;cursor:pointer">✕</button></div>`:''}<div id="res" style="padding-bottom:40px"></div>`;
   const q=$('q');if(q&&TAB==='ara'){X.suggest(q,(v,raw)=>{q.value=v;F.q=raw?v:(/[:<>=]/.test(v)?v:'!"'+v+'"');q.blur();OPENF=false;$('flt').classList.remove('on');run()})}if(q&&TAB==='set')q.oninput=()=>{SQ=q.value;setsH()};
@@ -107,9 +107,9 @@ function det(){const k=K,d=X.dlg();const two=k.card_faces&&k.card_faces[0].image
    <div class="seg2" style="margin-top:8px"><a class="btn sm" target="_blank" rel="noopener" href="https://www.geeksidecards.com/search?q=${encodeURIComponent(k.name.split(' // ')[0])}">Geekside ↗</a><a class="btn sm" target="_blank" rel="noopener" href="https://edhrec.com/route/?cc=${encodeURIComponent(k.name.split(' // ')[0])}">EDHREC ↗</a><button class="btn sm" data-a="rul">${L('Resmi açıklamalar','Rulings')}</button></div><div id="rul"></div></div></div>`}
 if(window.EDHTr)EDHTr.on(()=>{const d=$('xd');if(d&&d.open&&K&&!d.querySelector('.det details')&&d.querySelector('.det')&&EDHTr.get(K.name))det()});
 async function deckPick(){const a=await X.pullDecks();const d=X.dlg();d.innerHTML=X.head(L('Hangi desteye?','Which deck?'))+(a.length?a.map(x=>`<button class="pk" data-dk="${x.id}"><span><b>${esc(x.name)}</b><br><span class="mut" style="font-size:13px">${esc(x.cmd.join(' + '))}</span></span>${X.inDeck(x,K.name)?`<span class="mut">✓ ${L('destede','in deck')}</span>`:X.fits(x,K)?'':`<small>${L('renk uymuyor','color mismatch')}</small>`}</button>`).join(''):`<p>${L('Bu cihazda desten yok.','No decks on this device.')}</p><a class="btn pri" href="/app/${X.uid()?'#/yeni':'#/giris'}">${X.uid()?L('Deste ekle','Add deck'):L('Giriş yap','Sign in')}</a>`)}
-const setTab=t=>{TAB=t;if(t==='istek')history.replaceState(null,'','#istek');shell();scrollTo(0,0)};
+const setTab=t=>{location.hash=t};
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-wo]');if(!b)return;const D=b.dataset;
-  if(D.tab){setTab(D.tab);return}if(D.c){const k=R.find(x=>x.id===D.c);if(k)openCard(k);return}if(D.s){F={...F0,set:D.s,leg:0};TAB='ara';shell();run();scrollTo(0,0);return}
+  if(D.tab){setTab(D.tab);return}if(D.c){const k=R.find(x=>x.id===D.c);if(k)openCard(k);return}if(D.s){F={...F0,set:D.s,leg:0};TAB='ara';shell();run();dispatchEvent(new Event('edh-tab'));scrollTo(0,0);return}
   if(D.qk){F={...F0,...QK()[+D.qk][3]};shell();run();return}
   if(D.ci){const s=new Set(F.ci);if(D.ci==='C'){F.ci=F.ci==='C'?'':'C'}else{s.delete('C');s.has(D.ci)?s.delete(D.ci):s.add(D.ci);F.ci='WUBRG'.split('').filter(x=>s.has(x)).join('')}document.querySelectorAll('[data-ci]').forEach(x=>x.classList.toggle('on',F.ci.includes(x.dataset.ci)));run();return}
   if(D.pr){const k=PR.find(x=>x.id===D.pr);if(k){const sx=$('prn').scrollLeft;K=k;FC=0;FOIL=0;det();$('prn').scrollLeft=sx}return}
@@ -122,9 +122,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
    case 'wcopy':{const t=X.wish.data.items.map(x=>(x.q||1)+' '+x.n).join('\n');navigator.clipboard.writeText(t).then(()=>toast(L('Liste kopyalandı','List copied')),()=>toast(L('Kopyalanamadı','Copy failed')))}}});
 document.addEventListener('change',e=>{const i=e.target.id,v=e.target.value;const m={ft:'t',fc:'cmc',fm:'mx',fr:'r',fo:'own'}[i];if(m){F[m]=m==='mx'?v.replace(/\D/g,''):v;run()}else if({fx:1,fk:1,fl:1}[i]){F[{fx:'txt',fk:'cmdr',fl:'leg'}[i]]=e.target.checked?1:0;run()}else if(i==='so'){const [a,b]=v.split('|');F.o=a;F.o2=b||'';run()}else if(i==='fo2')FOIL=e.target.checked?1:0;
   if('mx' in e.target.dataset){const x=X.wish.data.items.find(y=>y.n===e.target.closest('[data-w]').dataset.w);x.mx=+e.target.value.replace(/\D/g,'')||0;X.wish.save();wishH()}});
-function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==='istek'){TAB='istek';shell();return}if(location.hash.length>1){F={...F0,...Object.fromEntries(new URLSearchParams(location.hash.slice(1)))};['txt','cmdr','leg'].forEach(k=>F[k]=+F[k]||0);if(!location.hash.includes('leg='))F.leg=1;TAB='ara';shell();run();return}TAB='ara';shell();if(query())run()}
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h==='istek'||h==='setler'){TAB=h==='setler'?'set':'istek';shell();scrollTo(0,0);return}if(h==='ara'){if(TAB!=='ara'||F.set){F.set='';F.leg=1}TAB='ara';shell();if(query())run();return}if(location.hash.length>1){F={...F0,...Object.fromEntries(new URLSearchParams(location.hash.slice(1)))};['txt','cmdr','leg'].forEach(k=>F[k]=+F[k]||0);if(!location.hash.includes('leg='))F.leg=1;TAB='ara';shell();run();return}TAB='ara';shell();if(query())run()}
 addEventListener('hashchange',fromHash);X.onLang.push(()=>{shell();if(TAB==='ara')list()});X.rates().then(()=>{if(TAB==='ara')list()});fromHash()}
 </script>
-<script src="/assets/shell.js?v=2"></script>
+<script src="/assets/shell.js?v=3"></script>
 </body>
 </html>

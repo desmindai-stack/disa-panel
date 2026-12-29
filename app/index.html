@@ -511,7 +511,7 @@ function route(){if(/error_code=|error=access_denied/.test(location.hash)){AUTHE
   $('user').innerHTML=AU&&AU.user?`<a class="av" href="#/giris" title="${esc(AU.name())}" style="text-decoration:none">${esc((AU.name()[0]||'?').toUpperCase())}</a>`:`<a class="btn sm" href="#/giris">${L('Giriş','Sign in')}</a>`;
   $('main').innerHTML=r==='giris'||r==='kayit'||r==='sifre'||r==='kod'?authView(r):r==='yeni'?newDeck():r==='deste'?deckView(arg):r==='masalar'?(location.replace('/masa/'),''):home();
   if(r==='yeni'&&arg){if(sb&&!(AU&&AU.user)){try{sessionStorage.setItem('edhpod-next','/app/#/yeni/'+arg)}catch(x){}}else setTimeout(()=>getList(arg),0)}
-  $('foot').innerHTML=`${L('EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
+  $('foot').innerHTML=`${L('EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. EDHPod resmi olmayan bir hayran içeriğidir ve Wizards of the Coast tarafından onaylanmamıştır. Magic: The Gathering ve kart görselleri © Wizards of the Coast LLC. Kart verisi ve görselleri Scryfall’dan. Fiyatlar TCGplayer kaynaklıdır, TL değerleri güncel kurla çevrilir.','EDHPod is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images from Scryfall; prices from TCGplayer, TL converted at the current rate.')}`;
   document.title=(r==='deste'&&Store.get(arg)?Store.get(arg).name+' · ':'')+'EDHPod'}
 addEventListener('hashchange',()=>{DF={f:'all',q:'',s:'cmc',r:''};route();scrollTo(0,0)});
 document.addEventListener('click',e=>{const kp=e.target.closest('[data-keep]');if(kp){try{const h=location.hash;if(/^#\/deste\//.test(h))sessionStorage.setItem('edhpod-next','/app/'+h)}catch(x){}}
@@ -581,6 +581,6 @@ if(AU)AU.on(A=>{if(A.user)syncDecks();else SYNCED=null;if(A.event==='PASSWORD_RE
 route();
 }
 </script>
-<script src="/assets/shell.js?v=2"></script>
+<script src="/assets/shell.js?v=3"></script>
 </body>
 </html>
