@@ -698,3 +698,10 @@ Sıradaki: 7. Wretched Ranks.
 - `user_lists` (sql/10): istek listesi ve takas geçmişi; tablo yoksa liste cihazda kalır.
 - `sw.js`: önce ağ, yoksa önbellek. Asset sürümü değişince ön yükleme listesindeki `?v=` de değişmeli. Uygulama içi tarayıcı panelinde service worker kaydolmuyor; internetsiz test yerel Chromium ile yapıldı.
 - Telefon uygulaması: önce ana ekrana ekleme (PWA), sonra aynı site Capacitor ile paketlenir. Denenmedi: gerçek telefon, girişli eşitleme.
+
+### Düzen EDHPod'a özgü (29 Ara 2026, ikinci tur)
+Kullanıcı isteği: örneklere bak ama kopyalama, kendi yapımız olsun. ManaBox alt menüsü Home/Search/Collection/Decks/Scan; ilk sürümümüz buna çok yakındı, değiştirildi.
+- Menü: **Desteler · Kartlar · (Oyna) · Takas · Ekip**. Ortadaki düğme kendi logomuz; "Nasıl oynayalım?" penceresi: Arkadaşlarla / Tek başına / Gerçek masada.
+- Kartla ilgili her şey `#cstrip` şeridinde: Kart bul, Bendekiler, Alacaklarım, Setler, Kamerayla ekle. Adresler: `/kartlar/#ara|#istek|#setler`.
+- Kural: başka uygulamanın adı yalnız içe/dışa aktarmada; ekran görüntüsü, simge, metin, kod alınmaz.
+- Wizards Fan Content Policy resmi metni bütün altbilgilerde. Site ücretsiz kalmalı; ödeme duvarı politikaya ve Scryfall kurallarına aykırı. Politika, Wizards içeriğinin başka oyunlarda kullanılmasını da yasaklıyor: online masa gri alan, mağaza uygulamasından önce hukuki görüş/izin gerekir.
