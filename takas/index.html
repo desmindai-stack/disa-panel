@@ -32,7 +32,7 @@
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/assets/config.js"></script><script src="/assets/auth.js"></script><script src="/assets/presence.js"></script><script src="/assets/chat.js?v=c2"></script>
-<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=2"></script>
+<script src="/assets/lib.js?v=2"></script><script src="/assets/page.js?v=3"></script>
 <script>
 {const {$,L,esc,sf,fmt,LS,toast}=X;let T=LS.get('km-tk-v1',{a:[],b:[]});const H=X.list('trades','km-trades-v1');
 const val=x=>x.mp!=null?x.mp:x.u;const tot=s=>T[s].reduce((a,x)=>a+(val(x)||0)*x.q,0);const mk=k=>({id:k.id,n:k.name,s:k.set,sn:k.set_name,cn:k.collector_number,o:k.oracle_id||(k.card_faces||[{}])[0].oracle_id,q:1,f:0,u:X.usd(k),p:k.prices});
