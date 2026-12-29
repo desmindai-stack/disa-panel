@@ -8,11 +8,16 @@ body[data-mat=G]{--m1:#1f5535;--m2:#0b2114;--m3:#7fc46f}
 body[data-mat=C]{--m1:#454a50;--m2:#15181b;--m3:#b7c0c8}
 body:not(.ingame) #feed{display:none!important}
 
-/* masa: koyu ceviz */
+/* masa: ahşap (ses penceresinden seçilir) */
+body{--w1:#8a5c32;--w2:#633d1f;--w3:#331c0d}
+body[data-wood=ceviz]{--w1:#4c2d1c;--w2:#341d12;--w3:#190d08}
+body[data-wood=maun]{--w1:#7a3020;--w2:#511b12;--w3:#260b07}
+body[data-wood=abanoz]{--w1:#34302d;--w2:#201d1b;--w3:#0c0b0a}
+body[data-wood=gri]{--w1:#726a5f;--w2:#4d463e;--w3:#25211d}
 body.ingame{background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .14' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 0 0 0 1.7 -.62'/%3E%3C/filter%3E%3Crect width='900' height='300' filter='url(%23w)'/%3E%3C/svg%3E"),
-  repeating-linear-gradient(180deg,#0000 0 148px,#0007 148px 150px,#ffffff08 150px 151px),
-  radial-gradient(110% 90% at 50% 42%,#4c2d1c 0,#341d12 45%,#190d08 100%);background-attachment:fixed}
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .14' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.7 -.62'/%3E%3C/filter%3E%3Crect width='900' height='300' filter='url(%23w)'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(180deg,#0000 0 148px,#0007 148px 150px,#ffffff10 150px 151px),
+  radial-gradient(110% 90% at 50% 42%,var(--w1) 0,var(--w2) 45%,var(--w3) 100%);background-attachment:fixed}
 
 @media(min-width:900px){
 /* örtü: üst kenarı hafif kavisli, pirinç şeritli, beş mana taşlı */
@@ -43,14 +48,27 @@ body.ingame{background:
 /* desteler: örtüye oyulmuş yuvalar */
 .ingame .piles{border-left:1px solid color-mix(in srgb,var(--m3) 34%,transparent);padding:16px 6px 4px 14px;margin-left:4px}
 .ingame .pile{border-color:transparent;background:radial-gradient(90% 60% at 50% 42%,#0006,#0000 75%)}
-/* rakip: solda büyük kartlar, sağda araziler */
-.ingame #opps{height:clamp(170px,24vh,270px)}
-.ingame #opps .opp[data-pu]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:10px}
-.ingame #opps .opp .oh,.ingame #opps .opp .ost{grid-column:1/-1}
-.ingame #opps .opp .obf{grid-column:1;min-height:0;height:100%}
-.ingame #opps .opp .olands{grid-column:2;grid-row:3;margin:0;max-width:clamp(96px,9.5vw,190px);overflow:auto;align-content:flex-start;justify-content:flex-end;scrollbar-width:thin;border-left:1px solid #c9a35a30;padding-left:8px}
-.ingame #opps .oc{width:clamp(46px,7.6vh,78px)}
-.ingame #opps .oc.ol2{width:clamp(34px,4.7vh,48px)}
+/* üst çubuklar tek satır: kazanılan yer rakiplere */
+.ingame .top{min-height:0!important}
+.ingame .gbar{flex-wrap:nowrap!important}.ingame .gbar h1{flex:0 1 auto;min-width:60px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px!important}
+.ingame .gbar .btn,.ingame .gbar .turn,.ingame .gbar .phs{flex:none}.ingame .gbar .sp{min-width:0!important}
+/* rakip: başlık tek satır, solda kalıcılar, sağda araziler */
+.ingame #opps{height:clamp(168px,21vh,240px)!important}
+.ingame #opps.tall{height:clamp(196px,28.5vh,330px)!important}
+.ingame #opps .opp{padding:8px 10px 6px 12px}
+.ingame #opps .opp[data-pu]{display:grid;grid-template-columns:minmax(0,1fr) auto var(--lw,0px);grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:6px}
+.ingame #opps .opp .oh{grid-column:1;gap:8px;flex-wrap:nowrap;min-width:0}.ingame #opps .oav{width:36px;height:36px}
+.ingame #opps .opp .ost{grid-column:2/-1;margin:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:9px;white-space:nowrap}
+.ingame #opps .onm .dk{font-size:11.5px}.ingame #opps .opp .ol{font-size:24px}
+.obb{border:1px solid var(--brassd);background:#0006;color:var(--brass2);border-radius:8px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;flex:none}.obb:hover{border-color:var(--brass2);background:#c9a35a33}
+.ingame #opps .opp .obf{grid-column:1/3;grid-row:2;min-height:0;height:100%;gap:6px 0;overflow:visible;align-content:flex-start;align-items:flex-start;flex-wrap:wrap}
+.ingame #opps .opp .olands{grid-column:3;grid-row:2;margin:0;gap:4px 0;overflow:visible;flex-wrap:wrap;align-content:flex-start;border-left:1px solid #c9a35a30;padding-left:8px}
+.ingame #opps .oc,.ingame #opps .oc.ol2{width:var(--ocw,60px)}
+#opps .br{flex-basis:100%;height:0}
+#opps .oc.tapped,#opps .oc.ol2.tapped{transform:rotate(8deg) scale(.94);margin-right:0;opacity:1}
+#opps .oc.tapped img,#opps .oc.tapped .fb{filter:brightness(.5) saturate(.6)}
+#opps .oc:hover{z-index:60!important;transform:translateY(-4px)}
+#opps .fan .oc .pt.opt{left:1px;transform:none}
 .ingame .manab .row .mut{font-size:0!important}.ingame .manab .row .mut b{font-size:17px}
 /* rakip oturakları: komutanının renginde şerit */
 .ingame .opp{position:relative;border-radius:18px;background:linear-gradient(180deg,#26150ff5 0,#1b0f0bf5 50px,#120a07e6 51px,#1a110de0 100%)}
@@ -86,7 +104,7 @@ body.ingame.feedcol .hand{margin-right:calc(var(--fw) + 12px)}
 body.ingame:not(.feedcol) .hand .in{padding-right:226px!important}
 body.ingame:not(.feedcol):has(#musp) .hand .in{padding-left:242px!important}
 }
-@media(min-width:900px) and (max-height:800px){.ingame .cmdz:not(:has(img)){display:none}.ingame #opps{height:clamp(160px,23vh,200px)}.ingame .side{gap:6px}.ingame .side .box{padding-top:6px;padding-bottom:6px}}
+@media(min-width:900px) and (max-height:800px){.ingame .cmdz:not(:has(img)){display:none}.ingame .side{gap:6px}.ingame .side .box{padding-top:6px;padding-bottom:6px}}
 
 @media(min-width:900px) and (max-height:980px){
 .ingame .side .manab{display:flex;align-items:center;gap:8px}.ingame .side .manab .row{flex:1;min-width:0}.ingame .side .manab .pool{margin:0;min-height:0}
@@ -98,3 +116,10 @@ body.ingame:not(.feedcol):has(#musp) .hand .in{padding-left:242px!important}
 .ingame .side .manab:has(.pip){flex-wrap:wrap;row-gap:5px}.ingame .side .manab:has(.pip) .row{flex:1 0 100%}
 body.ingame.feedcol .side .logb{display:none}.ingame .side #cdbox{flex:0 0 auto;max-height:150px}
 }
+
+.obh{font:700 14px Cinzel,serif;color:var(--brass2);margin:14px 0 8px}
+.obig{display:flex;flex-wrap:wrap;gap:14px 12px}.obig .oc{width:clamp(84px,9vw,134px)}
+.obig .oc.tapped{transform:rotate(8deg) scale(.95);margin:0}.obig .oc.tapped img{filter:brightness(.55) saturate(.6)}
+.obig .oc .pt.opt{font-size:15px;padding:3px 7px}
+dialog#dlg.obigd{width:min(1240px,94vw);max-width:none}
+@media(max-width:899px){.obb{width:26px;height:26px}}
