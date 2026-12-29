@@ -690,3 +690,11 @@ Sıradaki: 7. Wretched Ranks.
 - `fitOpps`/`fanFit`: rakibin bütün kalıcıları kaydırmasız sığar; satır sayısını ve bindirme payını kendisi seçer. Kalabalıkta `#opps.tall` (28,5vh), boşken 21vh. Tap'li rakip kartı 90° yerine eğik + karartılmış (yer kazancı). 3+ aynı jeton `grpTok` ile tek kartta ×N.
 - `oppBig(id)` / `[data-obig]`: ⤢ düğmesi rakibin masasını pencerede büyük gösterir.
 - Ahşap: `UI.wood` → `body[data-wood]` (mese varsayılan, ceviz, maun, abanoz, gri).
+
+## Uygulama iskeleti (29 Ara 2026)
+- `assets/shell.js` + `shell.css`: <900px alt menü (`#tabbar`: Desteler, Koleksiyon, Tara, Kartlar, Menü), geniş ekranda "Kartlar" ve "Araçlar". Masa oyun ekranı, `/tara/` (AGPL) ve `/can/` dışında her yerde.
+- `assets/lib.js` (`X.*`): ortak kart/fiyat/deste/koleksiyon işlevleri. `assets/page.js`: yeni sayfaların üst çubuğu. Sayfalardaki menü etiket kodu yalnız `#nav a[data-r|data-k]` bağlantılarına dokunur.
+- `/kartlar/`: Scryfall araması (süzgeç, sonsuz kaydırma, durum adres satırında), Setler (tamamlama), İstek listesi (`#istek`, hedef TL). `/takas/`: iki taraflı hesap, koleksiyona işleme, geçmiş. `/can/`: 2–6 kişilik sayaç, hesap istemez.
+- `user_lists` (sql/10): istek listesi ve takas geçmişi; tablo yoksa liste cihazda kalır.
+- `sw.js`: önce ağ, yoksa önbellek. Asset sürümü değişince ön yükleme listesindeki `?v=` de değişmeli. Uygulama içi tarayıcı panelinde service worker kaydolmuyor; internetsiz test yerel Chromium ile yapıldı.
+- Telefon uygulaması: önce ana ekrana ekleme (PWA), sonra aynı site Capacitor ile paketlenir. Denenmedi: gerçek telefon, girişli eşitleme.
