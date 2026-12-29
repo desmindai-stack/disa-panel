@@ -714,3 +714,4 @@ Kullanıcı isteği: örneklere bak ama kopyalama, kendi yapımız olsun. ManaBo
 - Almanca kart metni Scryfall'ın resmi Almanca baskısından (`lang:de`). Yapay zekâ rehberi seçili dilde yazar (`lang` alanı).
 - Yazı tipleri kendi sunucumuzda (`assets/fonts`, OFL). Gizlilik sayfası `/privacy/`.
 - Reklam için: Google AEA/İngiltere/İsviçre'de sertifikalı onay penceresi ister. Reklam kodu henüz yok. `tara/` AGPL olduğu için reklam betiği oraya konmaz.
+- 29 Ara 2026, kullanıcı kararı: **bağış ve reklam şimdilik EKLENMEYECEK.** Kullanıcı istemeden bağış düğmesi, reklam alanı ya da reklam betiği konmaz; `DONATE` boş kalır.
