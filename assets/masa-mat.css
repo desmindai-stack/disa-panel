@@ -49,7 +49,9 @@ body.ingame{background:
 .ingame .piles{border-left:1px solid color-mix(in srgb,var(--m3) 34%,transparent);padding:16px 6px 4px 14px;margin-left:4px}
 .ingame .pile{border-color:transparent;background:radial-gradient(90% 60% at 50% 42%,#0006,#0000 75%)}
 /* üst çubuklar tek satır: kazanılan yer rakiplere */
-.ingame .top{min-height:0!important}
+.ingame .top,.ingame .top>*{min-height:0!important;padding-top:3px!important;padding-bottom:3px!important}
+.ingame .top a,.ingame .top button{padding-top:5px!important;padding-bottom:5px!important;min-height:0!important}.ingame .top img{max-height:32px!important;width:auto}
+.ingame #opps .z0{display:none}.ingame #opps .onm{min-width:0;flex:1 1 auto}.ingame #opps .onm b{display:block;font-size:14.5px}.ingame #opps .opp .ol{margin-left:0}
 .ingame .gbar{flex-wrap:nowrap!important}.ingame .gbar h1{flex:0 1 auto;min-width:60px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px!important}
 .ingame .gbar .btn,.ingame .gbar .turn,.ingame .gbar .phs{flex:none}.ingame .gbar .sp{min-width:0!important}
 /* rakip: başlık tek satır, solda kalıcılar, sağda araziler */
@@ -58,7 +60,7 @@ body.ingame{background:
 .ingame #opps .opp{padding:8px 10px 6px 12px}
 .ingame #opps .opp[data-pu]{display:grid;grid-template-columns:minmax(0,1fr) auto var(--lw,0px);grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:6px}
 .ingame #opps .opp .oh{grid-column:1;gap:8px;flex-wrap:nowrap;min-width:0}.ingame #opps .oav{width:36px;height:36px}
-.ingame #opps .opp .ost{grid-column:2/-1;margin:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:9px;white-space:nowrap}
+.ingame #opps .opp .ost{grid-column:2/-1;margin:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:7px;font-size:12px;white-space:nowrap}
 .ingame #opps .onm .dk{font-size:11.5px}.ingame #opps .opp .ol{font-size:24px}
 .obb{border:1px solid var(--brassd);background:#0006;color:var(--brass2);border-radius:8px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;flex:none}.obb:hover{border-color:var(--brass2);background:#c9a35a33}
 .ingame #opps .opp .obf{grid-column:1/3;grid-row:2;min-height:0;height:100%;gap:6px 0;overflow:visible;align-content:flex-start;align-items:flex-start;flex-wrap:wrap}
