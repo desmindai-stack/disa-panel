@@ -671,7 +671,7 @@ Basitleştirme: Fatespinner'da bot savaş ya da kart çekmeyi atlar (ana evreyi 
 
 ## Masa şekli ve "Ne oldu, neden?" (28 Ara 2026)
 - `assets/masa-mat.css` (masa-theme.css'ten SONRA yüklenir): ceviz masa, tek parça keçe örtü (`.board`), örtü rengi `body[data-mat]` = destenin renk kimliği; ses/ayar penceresinde "Masa örtüsü" (UI.mat) ile elle seçilir.
-- `#feed`: ≥1500px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
+- `#feed`: ≥1700px sağda kendi sütunu (`body.feedcol`, `--fw`), müzik kutusu bu sütunun altına oturur; daha dar ekranda sağ altta düğme, basınca çekmece. `UI.feedMin` geniş, `UI.feedOpen` dar ekran durumudur. Sebep metni 3 satır, dokununca tamamı açılır.
 - Rakip kutusu ızgara: solda büyük kalıcılar, sağda araziler; üst şerit komutanın renk kimliği (`ciGrad`).
 - Dikkat: `.fl` genel bir sınıf (flex); panelde `display:block` ile ezildi.
 

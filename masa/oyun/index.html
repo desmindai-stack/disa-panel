@@ -307,7 +307,7 @@ body.menuopen .zprev{display:none!important}
 .gbar .gmore{display:none}
 @media(max-width:599px){.ingame .gbar .sec{display:none}.ingame .gbar.more .sec{display:inline-flex}.ingame .gbar .gmore{display:inline-flex}.ingame .gbar.more .gmore{background:var(--acc);color:#fff}}
 </style>
-<link rel="stylesheet" href="/assets/masa-theme.css?v=t3"><link rel="stylesheet" href="/assets/masa-mat.css?v=9">
+<link rel="stylesheet" href="/assets/masa-theme.css?v=t3"><link rel="stylesheet" href="/assets/masa-mat.css?v=10">
 </head>
 <body>
 <header class="top"><div class="w">
@@ -2974,7 +2974,7 @@ function howling(){if(!G)return 0;let k=0;[G.z.bf,...(G.bots||[]).filter(b=>!b.d
 const botShowMode=()=>UI.botshow||'step';
 function feedPush(x){FEED.unshift(Object.assign({t:Date.now()},x));FEED.length=Math.min(FEED.length,40);paintFeed()}
 /* geniş ekranda sağda kendi sütunu (feedcol), dar ekranda düğme + açılır panel; hiçbir kutunun üstüne binmez */
-const feedWide=()=>innerWidth>=1500,feedOpen=()=>feedWide()?!UI.feedMin:!!UI.feedOpen;
+const feedWide=()=>innerWidth>=1700,feedOpen=()=>feedWide()?!UI.feedMin:!!UI.feedOpen;
 function paintFeed(){let el=$('feed');if(!el){el=document.createElement('div');el.id='feed';document.body.appendChild(el)}const show=!!G&&!UI.feedOff,open=show&&feedOpen(),col=open&&feedWide();
   if(document.body.classList.contains('feedcol')!==col){document.body.classList.toggle('feedcol',col);setTimeout(()=>window.dispatchEvent(new Event('resize')),30)}
   if(!show||!FEED.length&&!col){el.style.display='none';return}el.style.display='';el.className=open?(col?'':'drawer'):'tab';
